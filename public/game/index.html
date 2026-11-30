@@ -309,6 +309,10 @@ body:has(#app.mid) header .wrap{max-width:1040px}
 .ver .vimg img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.35)}
 @media(min-width:760px){.pick{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.ver{padding:16px 18px 20px}.ver strong{font-size:23px}.ver span{font-size:14px}.ver .ko{font-size:13px}.ver .vimg img{aspect-ratio:1}}
 @media(min-width:760px) and (max-height:820px){.ver .vimg img{aspect-ratio:1}}
+
+.cont{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px solid var(--acc);border-radius:16px;padding:14px 18px;margin:0 0 18px}
+.cont b{font-size:17px}.cont-m{font-size:14px;color:var(--mute)}.cont-b{display:flex;gap:8px;flex-wrap:wrap}.cont .btn{margin:0}
+.hist.fallnote{background:light-dark(#f3e9e4,#2a1c18);border-left:4px solid var(--mute);border-radius:4px 12px 12px 4px}
 </style>
 </head>
 <body>
@@ -1996,6 +2000,7 @@ function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
   const cards=S.plan.ids.map(id=>el.find(e=>e.id===id)).filter(Boolean);
   const who=e=>val(e.who,S).filter(id=>S.rel[id]).map(id=>{const p=S.D.people.find(x=>x.id===id),n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('');
   layout(`${statsHTML()}${head({y:sc.y,t:['이번 시기, 무엇을 할까?','这段日子，做点什么？']})}
+   ${fallK(S)?`<div class="hist fallnote"><b>${FALL[fallK(S)].loc[1]}<span class="ko i">${FALL[fallK(S)].loc[0]}에서</span></b>${L(FALL[fallK(S)].line)}</div>`:''}
    <div class="hist"><b>日程 · 일정</b>${L([`다음 역사 사건 「${sc.t[0]}」까지, 이 시기에 남은 행동력은 ${ap}/${AP_MAX}. 일을 하나 고르면 1이 줄어요. 고르지 않은 일은 다른 회차에서 만날 수 있어요.`,`在下一个历史事件“${sc.t[1]}”之前，这个时期还剩${ap}/${AP_MAX}点行动力。做一件事减1；没选的事，换一局还能遇到。`])}</div>
    <div class="choices">${cards.map(e=>`<button class="choice plan" data-id="${e.id}" type="button">${L(e.tz)}${val(e.who,S).length?`<span class="chips"><span class="who">${who(e)}</span></span>`:''}</button>`).join('')}
    <button class="choice skip" type="button">${L(['이 시기는 조용히 보내고 다음 사건으로','这段日子平静度过，直接进入下一个事件'])}</button></div>`);
@@ -2004,7 +2009,7 @@ function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
   scrollTo(0,0)}
 function dailyNext(j){if(!S.D.daily||S.i<0)return false;const sc=S.D.scenes,y=+sc[j].y,si=segOf(y),ap=S.ap[si]??AP_MAX;
   if((S.dN||0)>=2||ap<=0)return false;
-  const el=S.D.daily.filter(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S));
+  const el=S.D.daily.filter(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e));
   if(!el.length)return false;planner(j,el,si);return true}
 
 
@@ -2031,12 +2036,14 @@ const vimg=v=>`<span class="vimg">${['f','m'].map(g=>`<img src="img/thumb/${STYL
 function pick(){
   app.classList.remove('wide');app.classList.add('mid');S=null;document.body.classList.remove('palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
   app.innerHTML=`<p class="lead">${L(['시대마다 다른 인생. 선택에 따라 결말이 달라지고, 마지막에는 당신이 걸어온 길이 연표로 정리됩니다.','不同的时代，不同的人生。结局随选择而变，最后会以年表回顾你走过的路。'])}</p>
+  ${contHTML()}
   <div class="pick">
    <button class="ver m" data-g="modern" type="button">${vimg('modern')}<em>现代剧 · 青春与北漂 <span class="ko i">현대극 · 청춘과 북표</span></em><strong>青春与北漂 2005—2019</strong>${L(['책상 위 38선과 옥상 단속, 고고와 타임캡슐, 귀성 열차와 반지하 셋방, 응급실 재회와 집값. 교복에서 베이징 정착까지 15년.','从课桌三八线、天台查早恋、高考和时间胶囊，到春运列车、地下室、急诊室重逢和房价——从校服到在北京扎根的十五年。'])}<span class="ref">出身八种 · 参考：《最好的我们》《致我们单纯的小美好》《欢乐颂》《北京女子图鉴》《后来的我们》</span></button>
    <button class="ver p" data-g="hist" type="button">${vimg('hist')}<em>时代剧 · 盛世宫阙与长安 <span class="ko i">시대극 · 성세의 궁궐과 장안</span></em><strong>平城宫 436—452 · 长安 725—756</strong>${L(['1부: 북위 평성궁에서 죄인의 자식으로 살아남기. 2부: 몇 대 뒤 후손이 선대의 유품을 안고 당 장안에 들어간다. 금비녀 누명, 국사지옥, 이백의 술잔, 마외역까지.','第一部：在北魏平城宫以罪臣之后求生。第二部：数代之后，后人带着先祖遗物走进唐长安。金簪冤案、国史之狱、李白的酒杯，直到马嵬坡。'])}<span class="ref">家世八种 · 参考：《锦绣未央》《星汉灿烂》《长安十二时辰》《逐玉》</span></button>
   </div>
   <p class="note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="/">${L(['화풍 바꾸기','切换画风'])}</a></p><p class="note">${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자의 역사와 \'실존 인물\'로 표시된 인물만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；只有“历史事件”栏中的史实与标注为“真实人物”的角色依据真实记载。'])}</p>`;
   app.querySelectorAll('.ver').forEach(b=>b.onclick=()=>setup(b.dataset.g));
+  const cb=document.getElementById('cont');if(cb)cb.onclick=loadGame;const db=document.getElementById('contdel');if(db)db.onclick=()=>{clearSave();pick()};
   scrollTo(0,0);
 }
 
@@ -2090,7 +2097,10 @@ function start(g,gd,oi,typed){
   S.fired=new Set();S.partner=null;S.jeal=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
   S.relOpen=matchMedia('(min-width:900px)').matches;S.lastRel={};
   app.classList.remove('wide');
-  app.classList.add('mid');
+  showIntro();saveGame();
+}
+function showIntro(){const D=S.D;
+  app.classList.remove('wide');app.classList.add('mid');
   app.innerHTML=`<div class="intro"><div class="intro-t">${statsHTML()}<h2>${L(D.title)}</h2><div class="story">${D.intro.map(P).join('')}</div><button class="btn" id="go" type="button">开始故事 · 이야기 시작</button></div><div class="intro-me">${meHTML()}</div></div>`;
   document.getElementById('go').onclick=next;scrollTo(0,0);
 }
@@ -2418,7 +2428,7 @@ function layout(inner){
 function next(){
   const sc=S.D.scenes;
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
-  if(!dead()&&j<sc.length){const y=+sc[j].y,e=(S.D.inter||[]).find(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S));
+  if(!dead()&&j<sc.length){const y=+sc[j].y,e=(S.D.inter||[]).find(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e));
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     if(e&&S.evN<2){S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
     if(dailyNext(j))return;}
@@ -2440,6 +2450,7 @@ function moveLoc(c,o){
   else for(const f of fl)if(LOC_FLAG[f])S.loc=LOC_FLAG[f];
 }
 function show(c){
+  const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
   (c.meet||[]).forEach(id=>S.rel[id].met=true);
   for(const k in S.rel)syncOne(S.rel[k]);
   if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect()}
@@ -2452,6 +2463,7 @@ function show(c){
     return a.length?`<span class="chips">${a.join('')}</span>`:''};
   layout(`${statsHTML()}${head(c)}
    <div class="hist"><b>${c.kl?c.kl[0]+'<span class="ko i">'+c.kl[1]+'</span>':c.k==='culture'?'文化点滴 · 중국 문화':c.k==='event'?'人际事件 · 관계 사건':'历史事件 · 실제 사건'}</b>${L(c.h)}</div>
+   ${c.fallN?`<div class="hist fallnote"><b>${FALL[c.fallN].loc[1]}<span class="ko i">${FALL[c.fallN].loc[0]}에서</span></b>${L(FALL[c.fallN].line)}</div>`:''}
    <div class="story">${c.x.map(P).join('')}</div>
    <div class="choices">${opts.map(([o,j])=>{const lk=reqFail(o),sk=SEEN[skey(c,j)];return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}${L(ctext(o))}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk===2&&!lk?'<span class="seen">✓ 以前选过<span class="ko i">예전에 고른 선택지</span></span>':''}</button>`}).join('')}</div>`);
   app.querySelectorAll('.choice:not(.locked)').forEach(b=>b.onclick=()=>choose(c,c.c[+b.dataset.j]));
@@ -2467,7 +2479,7 @@ function choose(c,o){
   {const j=c.c.indexOf(o);if(j>=0){SEEN[skey(c,j)]=2;saveSeen()}}
   if(o.cul&&S.D.slow){S.cul=Math.min(10,(S.cul||0)+o.cul);fx.push(`<span class="up">文化理解 +${o.cul}<span class="ko i">문화 이해</span></span>`)}
   let noteH='';if(o.note){S.notes.push({t:c.t,n:o.note,ok:!!o.cul});noteH=`<div class="cnote ${o.cul?'ok':'ng'}"><b>${o.cul?'文化笔记':'文化提示'}<span class="ko i">${o.cul?'문화 노트 · 도감에 기록':'알아 두면 좋은 풍습'}</span></b>${L(o.note)}</div>`}
-  (o.set||[]).forEach(f=>S.f.add(f));if(o.run)o.run(S);
+  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;if(o.run)o.run(S);
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
     {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&cands(S).includes(k)&&cands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
@@ -2481,7 +2493,7 @@ function choose(c,o){
    <div class="result">${L(r)}${fx.length?`<div class="fx">${fx.join('')}</div>`:''}</div>${noteH}
    ${cards.length?`<div class="rcs">${cards.map(card).join('')}</div>`:''}
    <button class="btn" id="nx" type="button">${dead()?'走向结局 · 운명의 끝으로':'下一幕 · 다음 장면'}</button>`);
-  document.getElementById('nx').onclick=next;
+  document.getElementById('nx').onclick=next;saveGame();
 }
 
 const QUOTE={tang:['…재부팅은 이렇게. 기억하죠?','……重启要这样操作，记得吗？'],family:['밥은 잘 챙겨 먹고 다니니?','吃饭了没？'],guyan:['그 쪽지, 아직 갖고 있어.','那张纸条，我还留着。'],xiabei:['그날 컵라면, 내 인생에서 제일 맛있었어.','那天的泡面，是我这辈子吃过最好吃的。'],boss:['…나쁘지 않았어요. 당신이라서.','……还不错。因为是你。'],mentor:['네가 버틴 거야. 잊지 마.','是你自己撑下来的，别忘了。'],wang:['우리 그때 컵라면, 평생 기억할 거야.','咱们那时候的泡面，我会记一辈子。'],rm:['수박 반쪽 빚진 거, 아직 안 갚았다?','那半个西瓜，你还欠着呢。'],zhao:['다음 창업도 나랑 하는 거다.','下次创业，还得跟我一起。'],fang:['당신은 내가 놓친 가장 좋은 투자였어요.','你是我错过的最好的一笔投资。'],ma:['젊은이, 달걀 하나 더 얹었다.','年轻人，多给你加了个蛋。'],lu:['다음 앨범 첫 곡은 네 얘기야.','下张专辑第一首，写的是你。'],chen:['우선순위, 잊지 마.','记住，先排优先级。'],gul:['네 이야기, 다큐 마지막 장면에 넣었어.','你的故事，我放在了片子的最后一个镜头。'],zhou:['선배 덕분에 끝까지 버텼어요.','多亏了前辈，我才坚持到最后。'],gao2:['자네 글, 계속 쓰게.','你的文章，要一直写下去。'],xuan:['다음 그림엔 네 얼굴을 그릴래.','下一幅画，我想画你。'],sui:['월세는 칼같이, 만두는 넉넉하게. 알지?','房租按时交，饺子管够，记住没？'],liu:['천천히 걸어. 베이징은 안 도망가.','慢慢走，北京跑不了。'],zheng:['어디든 배달해 줄게. 마음도.','哪儿都给你送到，心意也是。'],shen:['계약서 맨 끝까지 읽어요. 사람도요.','合同要读到最后一行，人也一样。'],han:['숫자보다, 왜 시작했는지를 잊지 마요.','别只盯着数字，别忘了你为什么出发。'],
@@ -2546,7 +2558,7 @@ function lastWords(){
   return `<h3>${L(['마지막 한마디','最后一句话'],1)}</h3><div class="last">${avHTML(p,80)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><q class="zh">${q[1]}</q><span class="ko">"${q[0]}"</span></div></div>`;
 }
 const endKind=k=>{const K=S.D.kinds||{};const n=K.bad&&K.bad.includes(k)?['坏结局','배드 엔딩']:K.mid&&K.mid.includes(k)?['普通结局','중도 엔딩']:K.happy&&K.happy.includes(k)?['好结局','해피 엔딩']:null;const tot=K.bad?K.bad.length+K.mid.length+K.happy.length:0;return n?`结局 · ${n[0]} <span class="ko i">${n[1]} · 전체 ${tot}종</span>`:'结局 · 엔딩'};
-function ending(){
+function ending(){clearSave();
   const [t,d]=S.D.end(S),O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
   app.classList.add('wide');
   app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div></div>
@@ -2855,7 +2867,7 @@ const PEAK_BIG={
    ['한밤중 금군이 처소를 에워쌌다. "모반을 꾀했다는 고변이 있었다." 당신을 따르던 이들의 이름이 명단에 빼곡하다.','半夜，禁军把住处团团围住：“有人告你谋反。”名单上密密麻麻全是追随过你的人。'],
    [{t:['따르던 이들을 지키려 혼자 죄를 진다','为保护追随者，独自担下罪名'],fx:{power:-4,life:-2},r:['옥에서 석 달을 보냈다. 풀려나던 날, 옥문 앞에 사람들이 줄지어 서 있었다.','你在牢里关了三个月。出狱那天，狱门外排着长长的队。']},
     {t:['고변한 자의 정체를 밝혀낸다','揭出告变之人的真面目'],req:{st:{wit:6}},fx:{power:-2,wit:1,life:-1},r:['고변자는 당신 세력을 노린 다른 무리였다. 판이 뒤집혔다.','告变的是觊觎你势力的另一伙人。局势翻转了。']},
-    {t:['세력을 모두 흩고 궁을 떠난다','遣散所有势力，离开宫城'],fx:{power:-6,life:2},set:['escape'],r:['성문을 나서며 뒤돌아보지 않았다.','出城门时，你没有回头。']}])],
+    {t:['세력을 모두 흩고 궁을 떠난다','遣散所有势力，离开宫城'],fx:{power:-6,life:2},set:['escape','outcourt'],r:['성문을 나서며 뒤돌아보지 않았다.','出城门时，你没有回头。']}])],
  life:[PB(['사냥터의 맹수','猎场的猛兽'],['사극에서 사냥터에서 맹수로부터 황제를 구하는 장면은 무명의 인물이 단번에 발탁되는 대표적인 분기점이다.','在历史剧里，在猎场从猛兽口中救下皇帝，是无名之辈一举被提拔的经典节点。'],
    ['황실 사냥터. 덤불에서 곰이 뛰쳐나와 윗분의 말을 덮쳤다. 시위들이 얼어붙은 사이, 당신 몸이 먼저 움직였다.','皇家猎场。一头熊从灌木丛里扑出来，直扑上头的坐骑。侍卫们都愣住了，你的身子先动了。'],
    [{t:['맨몸으로 막아선다','赤手空拳挡上去'],fx:{life:-4,favor:4,power:1},set:['savedemperor'],r:['곰은 쓰러졌고 당신은 사흘을 앓았다. 깨어나니 머리맡에 하사품이 쌓여 있었다.','熊倒下了，你病了三天。醒来时枕边堆满了赏赐。']},
@@ -2932,7 +2944,7 @@ PEAK_BIG_V.tang={
    ['당신이 지은 시 한 수가 장안에 퍼졌다. 그런데 누군가 그 시가 재상을 비꼰 것이라고 고했다. 어사대에서 사람이 나왔다.','你写的一首诗传遍了长安。可有人告发说，那首诗是在讥讽宰相。御史台来人了。'],
    [{t:['시의 본뜻을 당당히 해명한다','从容说明诗的本意'],req:{st:{wit:6}},fx:{wit:-2,favor:1},r:['"이 구절은 봄을 노래한 것입니다." 한 줄씩 짚자 어사의 표정이 풀렸다.','“这一句写的是春景。”你一句句讲下去，御史的脸色缓和了。']},
     {t:['시를 고쳐 쓰고 사죄한다','改写诗句，赔罪'],fx:{wit:-3,life:1},r:['고친 시는 아무도 외우지 않았다. 원래 시는 모두가 외웠다.','改过的诗没人记得。原来那首，人人都会背。']},
-    {t:['붓을 꺾고 장안을 떠난다','折笔，离开长安'],fx:{wit:-4,life:1},set:['flee'],r:['붓을 강물에 던졌다. 몇 년 뒤, 다른 이름으로 다시 쓰기 시작했다.','你把笔扔进了河里。几年后，用另一个名字重新提笔。']}])],
+    {t:['붓을 꺾고 장안을 떠난다','折笔，离开长安'],fx:{wit:-4,life:1},set:['flee','outcity'],r:['붓을 강물에 던졌다. 몇 년 뒤, 다른 이름으로 다시 쓰기 시작했다.','你把笔扔进了河里。几年后，用另一个名字重新提笔。']}])],
  power:[PB(['절도사의 막부로','入节度使幕府'],['당나라 중기 문인과 재주 있는 이들은 변방 절도사의 막부(幕府)에 초빙되어 출세의 길을 찾기도 했다.','唐代中期，有才之士常被边镇节度使征辟入幕，以此谋求出路。'],
    ['장안의 인맥이 하서(河西)와 범양까지 닿았다. 두 절도사가 동시에 막부로 초빙하는 서신을 보냈다.','你在长安的人脉一路通到了河西和范阳。两位节度使同时来信，邀你入幕。'],
    [{t:['하서 절도사의 막부로 간다','去河西节度使幕府'],fx:{power:-2,wit:2,life:-1},r:['서쪽 변경의 바람은 거칠었다. 대신 그곳의 일은 정직했다.','西边的风很粗粝，那里的事却很直接。']},
@@ -3108,9 +3120,93 @@ const HIST={...PALACE,key:'hist',anc:1,theme:'palace',
   return T;
  }};
 HIST.kinds={bad:['궁중의 이슬','함께 무너진 권세','바람에 지는 꽃','반역 누명','마외역의 희생양','귀비의 그림자','동관의 바람','차가운 황좌'],
- mid:['촉으로 가는 길','함락된 장안','시인의 벗','강남의 귀향','성세의 끝을 본 사람','엇갈린 동심결','석굴의 등불','변경의 무명 장수','비단길의 대상단','백발의 생존자'],
+ mid:['냉궁의 겨울','영남의 달','촉으로 가는 길','함락된 장안','시인의 벗','강남의 귀향','성세의 끝을 본 사람','엇갈린 동심결','석굴의 등불','변경의 무명 장수','비단길의 대상단','백발의 생존자'],
  happy:['길 위의 연리지','장안을 되찾은 사람','서시의 찻집 부부','내가 고른 사람','가문의 누명을 벗기다','내명부를 호령하는 상궁','성당의 이름','서시의 거상']};
 G.hist=HIST;
+
+/* ───────── 이어하기（자동 저장） ───────── */
+const SAVE_KEY='cnlife_save_v1';
+function saveGame(){if(!S||!S.D)return;try{const o={};for(const k in S){if(k==='D')continue;const v=S[k];o[k]=v instanceof Set?{__set:[...v]}:v}
+  localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,t:Date.now(),s:o}))}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function readSave(){try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return r&&r.s&&G[r.s.g]?r:null}catch(e){return null}}
+function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.scenes[o.i],y=sc?sc.y:(D.scenes[0]||{}).y,ti=o.part2&&D.title2?D.title2:D.title,nm=o.nm||['',''];
+  const d=new Date(r.t),ds=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  return `<div class="cont"><div><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
+function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
+  S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
+  ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.lastRel={};S.focus=new Set();
+  document.body.classList.remove('palace','tang','campus');document.body.classList.add(S.part2?'tang':(D.theme||(S.g==='palace'?'palace':'modern')));
+  setTitle(S.part2&&D.title2?D.title2:D.title);home.hidden=false;
+  if(S.i<0&&!S.log.length)return showIntro();
+  next();
+}
+
+/* ───────── 폐위·유배 뒤의 선택지 ───────── */
+const FALL={
+ coldpalace:{g:'palace',loc:['냉궁','冷宫'],home:['평성궁','平城宫'],line:['이 일은 냉궁 담장 너머로 전해 들었다. 지금의 당신은 어전에 나설 수도, 연회에 낄 수도 없다.','这件事，你是隔着冷宫的高墙听说的。如今的你，既上不了御前，也进不了宴席。']},
+ outcourt:{g:'palace',loc:['궁 밖','宫外'],home:['평성궁','平城宫'],line:['궁을 떠난 뒤라, 이 일은 성 안 사람들의 입을 통해 들었다.','离宫之后，这件事你是从城里人的口中听来的。']},
+ exiled:{g:'tang',loc:['영남 유배지','岭南贬所'],home:['장안','长安'],line:['장안의 소식은 몇 달 늦게 영남에 닿았다. 지금의 당신은 그 자리에 없다.','长安的消息，要晚好几个月才传到岭南。如今的你并不在场。']},
+ outcity:{g:'tang',loc:['장안 밖','长安城外'],home:['장안','长安'],line:['장안을 떠난 뒤라, 이 소식은 길 위에서 들었다.','离开长安之后，这个消息是你在路上听说的。']}};
+const fallK=s=>s&&s.f&&Object.keys(FALL).find(k=>s.f.has(k)&&FALL[k].g===GK(s));
+const COURT_RE={palace:/어전|연회|교지|책봉|사냥|윗분께|황제께|御前|宴|圣旨|册封|围猎|面圣/,tang:/어전|연회|교지|근정루|흥경궁|대명궁|조정에|장안에 남|황제를 따라|귀비 곁|御前|宴|圣旨|勤政楼|兴庆宫|入朝|留在长安|随驾|贵妃身边/};
+const COURT_SET=['raised','advisor','savedemperor','court','jinshi','clearname','follow_emperor','yang_side','fall_yang','stay_city'];
+const courtOpt=(o,k)=>{const fx=o.fx||{};if(val(fx.favor,S)>0)return true;if((o.set||[]).some(f=>COURT_SET.includes(f)))return true;
+  const t=ctext(o);return COURT_RE[FALL[k].g].test((t[0]||'')+(t[1]||''))};
+const FALL_OPTS={
+ coldpalace:s=>[{t:['냉궁의 늙은 궁녀에게 옛 궁중의 비사를 듣는다','听冷宫里的老宫女讲宫中旧事'],fx:{wit:1},r:['"이 궁에서 살아남는 법은 하나뿐이야. 아무것도 잊지 않는 것."','“在这宫里活下来只有一个法子：什么都别忘。”']},
+  {t:['담장 너머의 소식을 모아 기록해 둔다','把墙外传来的消息一条条记下来'],fx:{wit:1,power:1},r:['낡은 소매 안쪽에 깨알 같은 글씨가 쌓여 갔다.','旧衣袖的里子上，攒满了蝇头小字。']},
+  ...(romTarget(s)?[{t:['그 사람에게 몰래 짧은 서신을 보낸다','偷偷给那个人捎去一封短信'],fx:{life:-1},run:x=>addRelPts(x,romTarget(x),4),r:['답장은 사흘 뒤, 약 봉지 속에 접혀 돌아왔다.','三天后，回信折在一包药里送了回来。']}]:[]),
+  {t:['몸을 돌보며 때를 기다린다','养好身子，等待时机'],fx:{life:1},r:['냉궁의 겨울은 길었다. 그래도 봄은 냉궁에도 왔다.','冷宫的冬天很长。可春天，也会来到冷宫。']}],
+ outcourt:s=>[{t:['성 안 저잣거리에서 소식을 모은다','在城中街市打听消息'],fx:{wit:1},r:['궁 안보다 저잣거리의 소문이 더 빨랐다.','街市上的传闻，比宫里还快。']},
+  {t:['옛 동료를 몰래 만나 궁 안 사정을 듣는다','偷偷见旧同僚，打听宫里的情形'],fx:{power:1,life:-1},r:['"다들 네 이야기를 해." 옛 동료가 목소리를 낮췄다.','“大家都在说你。”旧同僚压低了声音。']},
+  {t:['궁의 일에서 손을 떼고 생업을 꾸린다','不再过问宫中事，安心营生'],fx:{life:1},r:['담장 밖의 하루는 짧고 단순했다.','宫墙外的日子，又短又简单。']}],
+ exiled:s=>[{t:['영남의 아이들에게 글을 가르친다','教岭南的孩子们读书识字'],fx:{power:1},r:['서당 마루에 아이들이 늘어 갔다. 장안보다 이곳에서 당신 이름이 더 자주 불렸다.','学堂里的孩子越来越多。在这里，你的名字被叫得比在长安还多。']},
+  {t:['장안 소식을 듣고 시 한 수를 쓴다','听到长安的消息，写下一首诗'],fx:{wit:1},r:['시는 상인의 짐에 섞여 북쪽으로 올라갔다.','那首诗混在商人的货里，一路北上。']},
+  ...(romTarget(s)?[{t:['그 사람에게 긴 편지를 부친다','给那个人寄去一封长信'],run:x=>addRelPts(x,romTarget(x),4),r:['편지가 닿는 데 석 달이 걸렸다. 답장은 더 길었다.','信走了三个月才到。回信更长。']}]:[]),
+  {t:['남쪽의 습한 바람에 몸을 추스른다','在南方湿热的风里调养身子'],fx:{life:1},r:['여지(荔枝)가 익는 계절이 두 번 지나갔다.','荔枝熟了两回。']}],
+ outcity:s=>[{t:['다른 이름으로 시를 써서 장안에 보낸다','换个名字写诗，寄回长安'],fx:{wit:1},r:['누가 썼는지 아무도 몰랐다. 그래도 사람들은 그 시를 외웠다.','没人知道是谁写的，可大家都背得出来。']},
+  {t:['떠도는 길에서 사람들을 돕는다','在漂泊路上帮助旁人'],fx:{power:1},r:['길 위의 은혜는 길 위에서 돌아왔다.','路上的恩情，在路上又回来了。']},
+  {t:['조용히 몸을 추스른다','安静地调养身体'],fx:{life:1},r:['장안의 소란이 멀게만 느껴졌다.','长安的喧嚣，显得那么遥远。']}]};
+function fallAdjust(list,k){const kept=list.filter(o=>!courtOpt(o,k)),n=kept.filter(o=>ok(o,S)).length,ex=FALL_OPTS[k](S);
+  return kept.concat(ex.slice(0,Math.max(1,Math.min(ex.length,3-n))))}
+function fallSkipEv(e){const k=fallK(S);if(!k||e.k==='fall')return false;if(/^peak_favor/.test(e.id))return true;
+  try{const c=e.make(S);return COURT_RE[FALL[k].g].test(JSON.stringify([e.tz,c.t,c.x]))}catch(err){return false}}
+const unfall=(...ks)=>s=>{ks.forEach(k=>s.f.delete(k));const k0=ks.find(k=>FALL[k]);if(k0)s.loc=FALL[k0].home;s.fallAnc=null};
+const FEV=(id,g,y0,y1,flag,stay,make)=>({id,y0,y1,k:'fall',g,cond:s=>GK(s)===g&&s.f.has(flag)&&!s.f.has(stay)&&s.anc>=(s.fallAnc||0)+1,make});
+const FALL_EV=[
+ FEV('fall_cp','palace',436,452,'coldpalace','coldstay',s=>({kl:['冷宫 · 복권의 기회','冷宫 · 복권의 기회'],t:['냉궁의 문','冷宫之门'],
+  h:['북위 궁정에서도 폐출된 이가 다시 불려 나오는 일이 드물게 있었다. 대개 바깥의 누군가가 길을 열어 주거나, 냉궁에서 쥔 비밀이 무기가 되었다.','北魏宫廷里，被废黜的人偶尔也会被重新召回。多半是宫外有人替其开路，或是在冷宫里握住的秘密成了武器。'],
+  x:[['냉궁에 든 지 해가 바뀌었다. 낡은 문틈으로 바람이 든다. 이대로 잊힐 것인가, 다시 저 문을 열 것인가.','进冷宫已经换了年头。破旧的门缝里灌进风来。就这样被遗忘，还是再推开那扇门？']],
+  c:[{t:['냉궁에서 들은 비밀로 누명의 빈틈을 짚어 상소한다','凭冷宫里听来的秘密，上书点破冤情的破绽'],req:{st:{wit:6}},fx:{favor:3,wit:-1},run:unfall('coldpalace'),r:['상소가 올라간 지 열흘, 냉궁의 자물쇠가 풀렸다.','奏疏递上去第十天，冷宫的锁开了。']},
+   ...(romTarget(s)&&s.rel[romTarget(s)].v>=2?[{t:['그 사람이 바깥에서 길을 열어 준다','那个人在外面替你开了路'],fx:{favor:2,life:-1},run:x=>{unfall('coldpalace')(x);addRelPts(x,romTarget(x),8)},r:['문 앞에 그 사람이 서 있었다. "늦어서 미안해."','门口站着那个人：“对不起，来晚了。”']}]:[]),
+   {t:['따르던 이들이 연명 탄원서를 올린다','追随者们联名上书求情'],req:{st:{power:5}},fx:{favor:2,power:-2},run:unfall('coldpalace'),r:['스무 명의 이름이 적힌 탄원서가 윗분의 마음을 움직였다.','写着二十个名字的陈情书，打动了上头。']},
+   {t:['문을 열지 않고 냉궁에서 조용히 산다','不再推门，在冷宫里安静度日'],fx:{life:1,wit:1},set:['coldstay'],r:['당신은 더 이상 문 쪽을 보지 않았다. 대신 마당에 매화 한 그루를 심었다.','你不再望向那扇门，而是在院子里种了一株梅。']}]})),
+ FEV('fall_oc','palace',436,452,'outcourt','ocstay',s=>({kl:['宫外 · 다시 부르는 목소리','宫外 · 다시 부르는 목소리'],t:['다시 부르는 교지','再召的旨意'],
+  h:['북위 조정은 쓸 만한 사람이라면 한번 내보낸 이도 다시 불러들이곤 했다.','北魏朝廷对有用之人，即便曾经放出宫去，也时常重新召回。'],
+  x:[['궁에서 사람이 찾아왔다. "다시 들어와 일해 달라는 분부요." 담장 밖 생활에 익숙해질 무렵이었다.','宫里来人了：“上头吩咐，请你回去当差。”那时你刚刚习惯宫墙外的日子。']],
+  c:[{t:['다시 궁으로 들어간다','重新入宫'],fx:{favor:1,power:1,life:-1},run:unfall('outcourt','escape'),r:['궁문이 다시 열렸다. 이번에는 들어가는 길을 알고 있었다.','宫门又开了。这一回，你认得进去的路。']},
+   {t:['정중히 사양하고 궁 밖에 남는다','婉言谢绝，留在宫外'],fx:{life:1},set:['ocstay'],r:['사신이 돌아간 뒤, 당신은 오래 하늘을 보았다.','使者走后，你望了很久的天。']}]})),
+ FEV('fall_ex','tang',725,756,'exiled','lingnan',s=>({kl:['大赦 · 대사면','大赦 · 대사면'],t:['대사면의 소식','大赦的消息'],
+  h:['당나라에서는 황제의 즉위·개원·경사 때마다 대사면(大赦)이 내려져, 좌천되거나 유배된 관원이 장안으로 돌아오는 일이 잦았다.','唐朝每逢改元、庆典，常颁大赦，被贬谪流放的官员往往借此重回长安。'],
+  x:[['대사면의 조서가 영남에 닿았다. 유배된 이들도 돌아갈 수 있다고 한다. 서당의 아이들이 당신 얼굴만 쳐다본다.','大赦的诏书传到了岭南，说流放的人也可以回去了。学堂里的孩子们都盯着你的脸。']],
+  c:[{t:['장안으로 돌아간다','回长安去'],fx:{favor:1,life:-1},run:unfall('exiled'),r:['북쪽으로 가는 배에 올랐다. 아이들이 강가에서 오래 손을 흔들었다.','你登上了北去的船。孩子们在江边挥了很久的手。']},
+   ...(romTarget(s)?[{t:['그 사람이 기다리는 장안으로 서둘러 간다','赶回那个人等着的长安'],fx:{life:-1},run:x=>{unfall('exiled')(x);addRelPts(x,romTarget(x),8)},r:['장안의 성문 앞, 그 사람이 낯익은 웃음으로 서 있었다.','长安城门前，那个人带着熟悉的笑站着。']}]:[]),
+   {t:['영남에 남아 서당을 지킨다','留在岭南，守着学堂'],fx:{power:1,wit:1},set:['lingnan'],r:['돌아가지 않기로 했다. 이곳에도 당신을 기다리는 사람들이 있었다.','你决定不回去了。这里也有等着你的人。']}]})),
+ FEV('fall_oy','tang',725,756,'outcity','ocstay2',s=>({kl:['归来 · 돌아갈 길','归来 · 돌아갈 길'],t:['다른 이름으로','换个名字'],
+  h:['당나라 문인 가운데에는 필화로 장안을 떠났다가, 세월이 흘러 다른 이름이나 다른 자리로 다시 돌아온 이들이 있었다.','唐代文人中，有人因文字之祸离开长安，多年之后又换了名号、换了身份重新回来。'],
+  x:[['떠돌던 몇 해 사이, 장안에서 당신의 시를 찾는 사람이 생겼다. 돌아갈 수 있을지도 모른다.','漂泊的几年里，长安开始有人打听你的诗。或许，可以回去了。']],
+  c:[{t:['새 이름으로 장안에 돌아간다','用新名字回长安'],fx:{wit:1,life:-1},run:unfall('outcity','flee'),r:['성문지기는 당신을 알아보지 못했다. 그래도 서시의 왕 할머니는 알아보았다.','守城门的人没认出你，西市的王婆却一眼认出来了。']},
+   {t:['떠도는 삶을 이어 간다','继续漂泊'],fx:{life:1},set:['ocstay2'],r:['길은 끝나지 않았고, 당신도 멈추지 않았다.','路没有尽头，你也没有停下。']}]}))];
+[G.hist,G.palace,G.tang].forEach(D=>{if(!D)return;D.inter=D.inter||[];const key=D===G.hist?null:(D===G.palace?'palace':'tang');D.inter.unshift(...FALL_EV.filter(e=>!key||e.g===key))});
+Object.assign(LOC_FLAG,{coldpalace:['냉궁','冷宫'],outcourt:['궁 밖','宫外'],exiled:['영남 유배지','岭南贬所'],outcity:['장안 밖','长安城外']});
+{const _pe=PALACE.end,_te=TANG.end,_he=HIST.end;
+ const ENDF={coldpalace:[['냉궁의 겨울','冷宫之冬'],['끝내 냉궁 담장 안에서 남은 날을 보냈다. 찾아오는 이는 없었지만, 당신은 그곳에서 보고 들은 것을 한 글자도 잊지 않았다. 훗날 그 기록이 한 가문의 누명을 벗겼다.','你终究在冷宫高墙里度过了余生。无人来访，可你在那里看见、听见的一切，一个字也没有忘。后来，那些记录洗清了一个家族的冤屈。']],
+  exiled:[['영남의 달','岭南之月'],['장안으로 돌아가지 않았다. 영남의 아이들이 당신에게 글을 배웠고, 훗날 그 마을에는 당신 이름을 딴 서당이 섰다. 장안의 달보다 둥근 달이었다.','你没有回长安。岭南的孩子们跟你读书识字，后来那个村子里立起了一座以你命名的学堂。那里的月亮，比长安的还圆。']]};
+ PALACE.end=function(s){if(s.v.life>0&&!s.f.has('stay_zong')&&s.f.has('coldpalace'))return ENDF.coldpalace;return _pe.call(this,s)};
+ TANG.end=function(s){if(s.v.life>0&&s.f.has('exiled'))return ENDF.exiled;return _te.call(this,s)};
+ HIST.end=function(s){if(s.part2&&s.v.life>0&&s.f.has('exiled')&&![...s.f].some(k=>k.startsWith('over_')))return ENDF.exiled;return _he.call(this,s)};}
+
 pick();
 }
 </script>
