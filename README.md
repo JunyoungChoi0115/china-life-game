@@ -9,11 +9,20 @@
 | 3 · 장안(长安 唐 宫廷·市井) | 당나라 장안 | 726~756 |
 | 4 · 교정(校园 青春 2000s) | 청두 | 2003~2010 |
 
+## 사이트
+
+GitHub Pages 주소: https://junyoungchoi0115.github.io/china-life-game/
+
+- 첫 화면에서 실사판(`real/`)과 2D판(`2d/`)을 고릅니다.
+- 게임을 고치면 `real/index.html`, `2d/index.html`을 바꾸고, 그림은 `real/img/`, `2d/img2d/`에 jpg로 넣습니다. 올리면 1~2분 뒤 사이트에 반영됩니다.
+
 ## 폴더 구조
 
 ```
-assets/characters/2d/    2D판 인물 그림 (600×1000 PNG)
-assets/characters/real/  실사판 인물 그림 (600×1000 PNG)
+index.html               첫 화면 (판 고르기)
+real/                    실사판 게임 (index.html + img/)
+2d/                      2D판 게임 (index.html + img2d/)
+assets/characters/       오늘 만든 그림의 전신 원본 (600×1000 PNG)
 docs/                    설계 문서
 ```
 

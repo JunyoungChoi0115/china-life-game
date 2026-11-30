@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中国人生游戏 · 중국 인생 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0d1416);--card:light-dark(#fff,#162024);--ink:light-dark(#152125,#e9efee);--mute:light-dark(#5a6b6f,#9fb1b4);--line:light-dark(#d9e1e0,#2a3a3f);--main:#12424a;--hi:light-dark(#12424a,#7fd0c4);--acc:#ff6f59;--soft:light-dark(#e6f1ef,#1b2d31)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',sans-serif}
+main{max-width:880px;margin:0 auto;padding:56px 20px 40px}
+h1{font:900 clamp(40px,8vw,72px)/1.1 'Noto Serif SC',serif;margin:0;color:var(--hi);letter-spacing:.04em}
+.sub{margin:10px 0 36px;color:var(--mute);font-size:18px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.pick a{display:flex;gap:16px;align-items:center;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+.pick a:hover,.pick a:focus-visible{transform:translateY(-2px);border-color:var(--acc);outline:none}
+.pick img{width:84px;height:112px;object-fit:cover;border-radius:10px;flex:none;background:var(--soft)}
+.pick b{display:block;font-size:20px}
+.pick span{color:var(--mute);font-size:14px}
+h2{font-size:15px;color:var(--mute);margin:44px 0 12px;font-weight:700}
+.vers{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.vers li{padding:14px;border-radius:12px;background:var(--soft)}
+.vers b{font:700 20px 'Noto Serif SC',serif;display:block}
+.vers span{color:var(--mute);font-size:14px}
+footer{margin-top:44px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>中国人生游戏</h1>
+  <p class="sub">선택 하나하나가 인생을 바꾸는 중국 배경 인생 게임</p>
+
+  <div class="pick">
+    <a href="real/"><img src="real/img/me_palace_f.jpg" alt=""><div><b>실사판</b><span>드라마 스틸 같은 실사 인물</span></div></a>
+    <a href="2d/"><img src="2d/img2d/me_palace_f.jpg" alt=""><div><b>2D판</b><span>먹선과 수채로 그린 인물</span></div></a>
+  </div>
+
+  <h2>네 가지 인생</h2>
+  <ul class="vers">
+    <li><b>北漂</b><span>북표 · 베이징 2005–2019</span></li>
+    <li><b>平城宫秘史</b><span>평성궁 비사 · 북위 436–452</span></li>
+    <li><b>长安</b><span>장안 · 당 726–756</span></li>
+    <li><b>校园青春</b><span>교정 · 청두 2003–2010</span></li>
+  </ul>
+
+  <footer>마지막 업데이트 2026-11-30</footer>
+</main>
+</body>
+</html>
