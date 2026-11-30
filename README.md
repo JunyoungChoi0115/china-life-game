@@ -11,18 +11,21 @@
 
 ## 사이트
 
-GitHub Pages 주소: https://junyoungchoi0115.github.io/china-life-game/
+errornote처럼 Next.js 프로젝트로 만들어 Vercel에 배포합니다.
 
-- 첫 화면에서 실사판(`real/`)과 2D판(`2d/`)을 고릅니다.
-- 게임을 고치면 `real/index.html`, `2d/index.html`을 바꾸고, 그림은 `real/img/`, `2d/img2d/`에 jpg로 넣습니다. 올리면 1~2분 뒤 사이트에 반영됩니다.
+- 첫 화면(`app/page.jsx`)에서 실사판·2D판을 고르면 `/game/index.html?style=real` 또는 `?style=2d`로 들어갑니다. 고른 화풍은 브라우저에 기억됩니다.
+- 게임은 하나(`public/game/index.html`)이고, 화풍에 따라 그림 폴더만 바뀝니다. 그림이 없는 인물은 이름 글자로 표시됩니다.
+- 그림 추가: `public/game/img/real/` 또는 `public/game/img/2d/`에 같은 이름의 jpg를 넣고, 게임 코드 맨 앞 `IMGS` 목록에 이름을 추가합니다. 인물 그림은 200×200, 주인공 그림은 300×400입니다.
+- 저장소에 올리면 Vercel이 자동으로 다시 배포합니다.
 
 ## 폴더 구조
 
 ```
-index.html               첫 화면 (판 고르기)
-real/                    실사판 게임 (index.html + img/)
-2d/                      2D판 게임 (index.html + img2d/)
-assets/characters/       오늘 만든 그림의 전신 원본 (600×1000 PNG)
+app/                     첫 화면 (Next.js)
+public/game/index.html   게임 본체
+public/game/img/real/    실사판 그림 (jpg)
+public/game/img/2d/      2D판 그림 (jpg)
+assets/characters/       새로 만든 그림의 전신 원본 (600×1000 PNG)
 docs/                    설계 문서
 ```
 

@@ -255,24 +255,24 @@ const MODERN={
   {id:'guyan',img:s=>s.p.g==='f'?'guyan_m':'guyan_f',n:s=>s.p.g==='f'?['구옌','顾言']:['장녠','江念'],g:'opp',role:['옆집 소꿉친구이자 고교 짝꿍, 의대생','隔壁的青梅竹马兼高中同桌，医学生'],v:1,met:1,love:'tog_gu'},
   {id:'wang',img:s=>s.p.g==='f'?'wang_f':'wang_m',n:s=>s.p.g==='f'?['왕솽','王爽']:['류이밍','刘一鸣'],g:'same',role:['고교 동창, 공장으로 간 친구','高中同学，进厂打工'],v:1,met:1},
   {id:'rm',img:s=>s.p.g==='f'?'rm_f':'rm_m',n:s=>s.p.g==='f'?['쑤칭','苏晴']:['우하오','吴昊'],g:'same',role:['대학 룸메이트','大学室友']},
-  {id:'xiabei',img:s=>s.p.g==='f'?'xiabei_m':'xiabei_f',n:s=>s.p.g==='f'?['샤베이','夏北']:['허샤오만','何小满'],g:'opp',role:['춘절 귀성 열차에서 만난 사람','春运列车上认识的人'],love:'tog_xb'},
+  {id:'xiabei',img:s=>s.p.g==='f'?'xb_m':'xb_f',n:s=>s.p.g==='f'?['샤베이','夏北']:['허샤오만','何小满'],g:'opp',role:['춘절 귀성 열차에서 만난 사람','春运列车上认识的人'],love:'tog_xb'},
   {id:'boss',img:s=>s.p.g==='f'?'boss_m':'boss_f',n:s=>s.p.g==='f'?['지예','季野']:['차오안','乔安'],g:'opp',role:['광고회사의 독설가 크리에이티브 디렉터','广告公司毒舌的创意总监'],love:'tog_boss'},
   {id:'mentor',img:'mentor',n:['예란','叶澜'],g:'f',role:['광고회사 사수(带教老师)','广告公司的带教老师']},
-  {id:'ma',img:'mashifu',n:['마 사부','马师傅'],g:'m',role:['후퉁 어귀의 젠빙궈즈 노점 주인','胡同口卖煎饼果子的摊主']},
-  {id:'lu',img:'luyuan',n:['천모','陈默'],g:'m',role:['구러우의 인디 뮤지션, 옥탑방 이웃','鼓楼的独立音乐人，天台上的邻居']},
-  {id:'chen',img:'chenjing',n:['린즈','林知'],g:'f',role:['중관춘 IT기업 PM, 직속 선배','中关村互联网公司项目经理，直属前辈']},
-  {id:'gul',img:'gulnar',n:['굴나라','古丽娜拉'],g:'f',role:['우루무치 출신 다큐멘터리 감독','来自乌鲁木齐的纪录片导演']},
-  {id:'tang',img:'',n:['탕위','唐屿'],g:'m',role:['옆 팀의 과묵한 백엔드 개발자','隔壁组话不多的后端程序员']},
+  {id:'ma',img:'ma',n:['마 사부','马师傅'],g:'m',role:['후퉁 어귀의 젠빙궈즈 노점 주인','胡同口卖煎饼果子的摊主']},
+  {id:'lu',img:'chenmo',n:['천모','陈默'],g:'m',role:['구러우의 인디 뮤지션, 옥탑방 이웃','鼓楼的独立音乐人，天台上的邻居']},
+  {id:'chen',img:'linzhi',n:['린즈','林知'],g:'f',role:['중관춘 IT기업 PM, 직속 선배','中关村互联网公司项目经理，直属前辈']},
+  {id:'gul',img:'gulnara',n:['굴나라','古丽娜拉'],g:'f',role:['우루무치 출신 다큐멘터리 감독','来自乌鲁木齐的纪录片导演']},
+  {id:'tang',img:'tangyu',n:['탕위','唐屿'],g:'m',role:['옆 팀의 과묵한 백엔드 개발자','隔壁组话不多的后端程序员']},
   {id:'blind',img:'',n:s=>{const t=s.f.has('bd_hi')?0:s.f.has('bd_mid')?1:2,f=s.p.g==='f';return [f?['원위바이','温予白']:['선녠추','沈念初'],f?['천원','陈稳']:['리안란','李安然'],f?['자하오','贾豪']:['바이자오자오','白娇娇']][t]},g:'opp',
    role:s=>{const t=s.f.has('bd_hi')?0:s.f.has('bd_mid')?1:2,f=s.p.g==='f';return [f?['맞선 상대 · 고향 병원 소아과 의사','相亲对象 · 家乡医院的儿科医生']:['맞선 상대 · 초등학교 미술 교사','相亲对象 · 小学美术老师'],f?['맞선 상대 · 성실한 은행원','相亲对象 · 踏实的银行职员']:['맞선 상대 · 국영기업 회계 담당','相亲对象 · 国企会计'],f?['맞선 상대 · 조건부터 묻는 부잣집 아들','相亲对象 · 先问条件的富二代']:['맞선 상대 · 집·차 조건 목록을 든 사람','相亲对象 · 带着房车清单的人']][t]}},
-  {id:'zhou',img:'',n:['저우린','周琳'],g:'f',role:['같은 고향 출신 사범대 후배','同乡的师范大学学妹']},
-  {id:'gao2',img:'',n:['가오원','高远'],g:'m',role:['대학 인문학부 교수','大学人文学院教授']},
-  {id:'xuan',img:'',n:['쉬안','许安'],g:'f',role:['중앙미술학원 일러스트레이터','中央美院的插画师']},
-  {id:'sui',img:'',n:['수이추','隋秋'],g:'f',role:['사합원·지하 셋방 집주인','四合院和地下室的房东']},
-  {id:'liu',img:'',n:['류 할아버지','刘大爷'],g:'m',role:['새장을 들고 산책하는 후퉁 어르신','提着鸟笼遛弯的胡同老人']},
-  {id:'zheng',img:'',n:['정카이','郑凯'],g:'m',role:['베이징 골목을 누비는 택배 기사','跑遍北京胡同的快递员']},
-  {id:'shen',img:'',n:['선하오','沈浩'],g:'m',role:['궈마오 CBD의 법무·재무 자문','国贸CBD的法律财务顾问']},
-  {id:'han',img:'',n:['한빙','韩冰'],g:'f',role:['벤처캐피털 심사역','风投机构的投资经理']},
+  {id:'zhou',img:'zhoulin',n:['저우린','周琳'],g:'f',role:['같은 고향 출신 사범대 후배','同乡的师范大学学妹']},
+  {id:'gao2',img:'gaoyuan',n:['가오원','高远'],g:'m',role:['대학 인문학부 교수','大学人文学院教授']},
+  {id:'xuan',img:'xuan',n:['쉬안','许安'],g:'f',role:['중앙미술학원 일러스트레이터','中央美院的插画师']},
+  {id:'sui',img:'suiqiu',n:['수이추','隋秋'],g:'f',role:['사합원·지하 셋방 집주인','四合院和地下室的房东']},
+  {id:'liu',img:'liu',n:['류 할아버지','刘大爷'],g:'m',role:['새장을 들고 산책하는 후퉁 어르신','提着鸟笼遛弯的胡同老人']},
+  {id:'zheng',img:'zhengkai',n:['정카이','郑凯'],g:'m',role:['베이징 골목을 누비는 택배 기사','跑遍北京胡同的快递员']},
+  {id:'shen',img:'shenhao',n:['선하오','沈浩'],g:'m',role:['궈마오 CBD의 법무·재무 자문','国贸CBD的法律财务顾问']},
+  {id:'han',img:'hanbing',n:['한빙','韩冰'],g:'f',role:['벤처캐피털 심사역','风投机构的投资经理']},
   {id:'zhao',img:'zhao',n:['자오레이','赵磊'],g:'m',role:['창업을 제안한 옛 동료','邀你创业的老同事']},
   {id:'fang',img:'fang',n:['팡야오','方瑶'],g:'f',role:['벤처 투자자','风险投资人']}],
  intro:[['2005년 가을, {home}. 고등학교 2학년 교실에 문과·이과 선택 신청서가 돌았다.','2005年秋天，{home}。高二教室里，文理分科的申请表正一张张往后传。'],
@@ -566,18 +566,18 @@ const PALACE={
   {id:'alan',img:'alan',n:['아란','阿兰'],g:'f',role:['함께 입궁한 궁녀','一同入宫的宫女'],v:1},
   {id:'gao',img:s=>s.p.g==='f'?'gao_m':'gao_f',n:s=>s.p.g==='m'?['진소','秦素']:['고연','高衍'],g:'opp',role:s=>s.p.g==='m'?['쫓기던 의녀','被追捕的医女']:['정체를 숨긴 젊은 장수','隐瞒身份的年轻将军'],love:'promise'},
   {id:'juqu',img:'juqu',n:['저거소연','沮渠昭妍'],g:'f',role:['북량에서 온 인질 공주','来自北凉的质子公主']},
-  {id:'kang',img:'kangxue',n:['강거','康居'],g:'m',role:['서시의 소그드 대상인','西市的粟特大商人']},
-  {id:'cui',img:'cuixuan',n:['최호','崔浩'],g:'m',role:['국사 편찬을 이끈 한족 중신 · 실존 인물','主持修撰国史的汉族重臣 · 真实人物']},
-  {id:'tan',img:'tanhai',n:['담요','昙曜'],g:'m',role:['석굴에 불경을 숨긴 고승 · 실존 인물','把佛经藏进石窟的高僧 · 真实人物']},
-  {id:'helian',img:'',n:['혁련 황후','赫连皇后'],g:'f',role:['태무제의 황후 · 실존 인물','太武帝的皇后 · 真实人物']},
-  {id:'suyue',img:'',n:['소월','素月'],g:'f',role:['교방의 비파 악사','教坊的琵琶乐师']},
-  {id:'xianyu',img:'',n:['선우 의녀','鲜于医女'],g:'f',role:['태의원의 의녀','太医院的医女']},
-  {id:'yuan',img:'',n:['원씨','源氏'],g:'f',role:['선비족 무장 가문의 여궁수','鲜卑武将世家的女弓手']},
-  {id:'mrj',img:'',n:['모용준','慕容俊'],g:'m',role:['모용 귀비의 조카, 외척 귀족','慕容贵妃的侄子，外戚贵族']},
-  {id:'anu',img:'',n:['아노','阿奴'],g:'m',role:['황실 마구간의 소년 잡역','皇家马厩的小杂役']},
-  {id:'dugu',img:'',n:['독고혼','独孤浑'],g:'m',role:['북방 변경의 진수 대장군','镇守北疆的大将军']},
-  {id:'zhun',img:'',n:['황손 탁발준','皇孙拓跋濬'],g:'m',role:['태자의 아들, 훗날 문성제 · 실존 인물','太子之子，后来的文成帝 · 真实人物']},
-  {id:'luli',img:'',n:['육려','陆丽'],g:'m',role:['금위군 장교 · 실존 인물','禁卫军将领 · 真实人物']},
+  {id:'kang',img:'kangju',n:['강거','康居'],g:'m',role:['서시의 소그드 대상인','西市的粟特大商人']},
+  {id:'cui',img:'cuihao',n:['최호','崔浩'],g:'m',role:['국사 편찬을 이끈 한족 중신 · 실존 인물','主持修撰国史的汉族重臣 · 真实人物']},
+  {id:'tan',img:'tanyao',n:['담요','昙曜'],g:'m',role:['석굴에 불경을 숨긴 고승 · 실존 인물','把佛经藏进石窟的高僧 · 真实人物']},
+  {id:'helian',img:'helian',n:['혁련 황후','赫连皇后'],g:'f',role:['태무제의 황후 · 실존 인물','太武帝的皇后 · 真实人物']},
+  {id:'suyue',img:'suyue',n:['소월','素月'],g:'f',role:['교방의 비파 악사','教坊的琵琶乐师']},
+  {id:'xianyu',img:'xianyu',n:['선우 의녀','鲜于医女'],g:'f',role:['태의원의 의녀','太医院的医女']},
+  {id:'yuan',img:'yuan',n:['원씨','源氏'],g:'f',role:['선비족 무장 가문의 여궁수','鲜卑武将世家的女弓手']},
+  {id:'mrj',img:'murongjun',n:['모용준','慕容俊'],g:'m',role:['모용 귀비의 조카, 외척 귀족','慕容贵妃的侄子，外戚贵族']},
+  {id:'anu',img:'anu',n:['아노','阿奴'],g:'m',role:['황실 마구간의 소년 잡역','皇家马厩的小杂役']},
+  {id:'dugu',img:'dugu',n:['독고혼','独孤浑'],g:'m',role:['북방 변경의 진수 대장군','镇守北疆的大将军']},
+  {id:'zhun',img:'zhun',n:['황손 탁발준','皇孙拓跋濬'],g:'m',role:['태자의 아들, 훗날 문성제 · 실존 인물','太子之子，后来的文成帝 · 真实人物']},
+  {id:'luli',img:'luli',n:['육려','陆丽'],g:'m',role:['금위군 장교 · 실존 인물','禁卫军将领 · 真实人物']},
   {id:'emperor',img:'emperor',n:['태무제 탁발도','太武帝拓跋焘'],g:'m',role:['황제 · 실존 인물','皇帝 · 真实人物']},
   {id:'kou',img:'kou',n:['천사 구겸지','天师寇谦之'],g:'m',role:['황제가 받든 도사 · 실존 인물','皇帝尊崇的道士 · 真实人物']},
   {id:'prince',img:'prince',n:['태자 탁발황','太子拓跋晃'],g:'m',role:['불교를 믿는 태자 · 실존 인물','信佛的太子 · 真实人物']},
@@ -1748,6 +1748,9 @@ function relApply(c,o,k,d){const R=S.rel[k];
   R.pt=Math.max(-30,Math.min(39,R.pt+g));R.v=lvOf(R.pt);S.touch[k]=S.anc;return g}
 const progTxt=id=>{const R=S.rel[id];if(R.v>=3)return['가장 깊은 단계','已是最深的缘分'];const need=(R.v+1)*10-R.pt;return[`다음 단계까지 ${need}점`,`距离下一阶段还差${need}点`]};
 function neglect(){for(const id of cands(S)){const R=S.rel[id];if(R.v>=1&&S.anc-(S.touch[id]??0)>=4){syncOne(R);R.pt-=2;R.v=lvOf(R.pt);S.touch[id]=S.anc}}}
+const STYLE=(()=>{let s=new URLSearchParams(location.search).get('style');try{if(s)localStorage.setItem('cnlife_style',s);else s=localStorage.getItem('cnlife_style')}catch(e){}return s==='real'?'real':'2d'})();
+const IMGS={"real":["alan","boss_f","boss_m","chang","chenmo","cuihao","emperor","family","fang","gao_f","gao_m","gulnara","guyan_f","guyan_m","juqu","kangju","kou","linzhi","ma","me_modern_f","me_modern_f_y","me_modern_m","me_palace_f","me_palace_han_f","me_palace_han_m","me_palace_m","me_palace_xb_f","me_palace_xb_m","mentor","murong","prince","rm_f","rm_m","tanyao","wang_f","wang_m","xb_f","xb_m","zhao","zong"],"2d":["alan","anu","boss_f","boss_m","chang","chenmo","cuihao","dugu","emperor","family","fang","gao_f","gao_m","gaoyuan","gulnara","guyan_f","guyan_m","hanbing","helian","juqu","kangju","kou","linzhi","liu","luli","ma","me_modern_ne_f","me_modern_ne_m","me_modern_sh_f","me_modern_sh_m","me_modern_west_f","me_modern_west_m","me_modern_zj_f","me_modern_zj_m","me_palace_f","me_palace_han_f","me_palace_han_m","me_palace_m","me_palace_mer_f","me_palace_mer_m","me_palace_tu_f","me_palace_tu_m","me_palace_xb_f","me_palace_xb_m","mentor","murong","murongjun","prince","rm_f","rm_m","shenhao","suiqiu","suyue","tangyu","tanyao","wang_f","wang_m","xb_f","xb_m","xianyu","xuan","yuan","zhao","zhengkai","zhoulin","zhun","zong"]};
+const IMGDIR='img/'+STYLE,HAS=new Set(IMGS[STYLE]),ME_OK=HAS,imgOk=im=>im&&HAS.has(im)?im:'';
 const SEEN=(()=>{try{return JSON.parse(localStorage.getItem('cnlife_seen')||'{}')}catch(e){return{}}})();
 const saveSeen=()=>{try{localStorage.setItem('cnlife_seen',JSON.stringify(SEEN))}catch(e){}};
 const skey=(c,j)=>S.g+':'+(c.id||c.t[0])+'#'+j;
@@ -1767,7 +1770,7 @@ const segOf=y=>{const i=(S.D.segs||[]).findIndex(([a,b])=>y>=a&&y<=b);return i<0
 function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
   if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));const pool=[...el].sort((a,b)=>(seen(a)-seen(b))||Math.random()-.5).slice(0,3);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}}
   const cards=S.plan.ids.map(id=>el.find(e=>e.id===id)).filter(Boolean);
-  const who=e=>val(e.who,S).filter(id=>S.rel[id]).map(id=>{const p=S.D.people.find(x=>x.id===id),n=val(p.n,S),im=val(p.img,S);return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('');
+  const who=e=>val(e.who,S).filter(id=>S.rel[id]).map(id=>{const p=S.D.people.find(x=>x.id===id),n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('');
   layout(`${statsHTML()}${head({y:sc.y,t:['이번 시기, 무엇을 할까?','这段日子，做点什么？']})}
    <div class="hist"><b>日程 · 일정</b>${L([`다음 역사 사건 「${sc.t[0]}」까지, 이 시기에 남은 행동력은 ${ap}/${AP_MAX}. 일을 하나 고르면 1이 줄어요. 고르지 않은 일은 다른 회차에서 만날 수 있어요.`,`在下一个历史事件“${sc.t[1]}”之前，这个时期还剩${ap}/${AP_MAX}点行动力。做一件事减1；没选的事，换一局还能遇到。`])}</div>
    <div class="choices">${cards.map(e=>`<button class="choice plan" data-id="${e.id}" type="button">${L(e.tz)}${val(e.who,S).length?`<span class="chips"><span class="who">${who(e)}</span></span>`:''}</button>`).join('')}
@@ -1801,7 +1804,7 @@ try{if(localStorage.getItem('ko')==='0')setKo(false)}catch(e){}
 const setTitle=p=>{htitle.innerHTML=L(p)};
 
 function pick(){
-  app.classList.remove('wide');S=null;document.body.classList.remove('palace','tang','campus');setTitle(['중국 인생 게임','中国人生游戏']);home.hidden=true;
+  app.classList.remove('wide');S=null;document.body.classList.remove('palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
   app.innerHTML=`<p class="lead">${L(['네 개의 시대, 네 개의 인생. 선택에 따라 결말이 달라지고, 마지막에는 당신이 걸어온 길이 연표로 정리됩니다.','四个时代，四种人生。结局随选择而变，最后会以年表回顾你走过的路。'])}</p>
   <div class="pick">
    <button class="ver m" data-g="modern" type="button"><em>版本一 · 现代青春 <span class="ko i">버전 1 · 현대 청춘</span></em><strong>北漂 2005—2019</strong>${L(['문과·이과 선택과 쪽지, 귀성 열차, 지하 셋방, 독설가 상사, 창업과 투자. 꿈과 사랑 사이를 건너는 14년.','从文理分科和小纸条，到春运列车、地下室、毒舌上司、创业与融资——在梦想与爱情之间走过的十四年。'])}<span class="ref">参考：《早春晴朗》《最好的我们》《你好，旧时光》《致我们单纯的小美好》《欢乐颂》《北京女子图鉴》《后来的我们》</span></button>
@@ -1809,7 +1812,7 @@ function pick(){
    <button class="ver t" data-g="tang" type="button"><em>版本三 · 盛唐长安 <span class="ko i">버전 3 · 성당 장안</span></em><strong>长安盛世 725—756</strong>${L(['교방의 비파와 과거 시험장, 서시의 호선무, 이백의 술잔, 귀비의 연회, 그리고 안사의 난. 성세의 절정과 붕괴를 지켜보는 30년.','教坊的琵琶与考场、西市的胡旋舞、李白的酒杯、贵妃的盛宴，然后是安史之乱。见证盛世巅峰与崩塌的三十年。'])}<span class="ref">参考：《星汉灿烂》《锦绣未央》《逐玉》风 · 真实人物：唐玄宗、杨贵妃、李白、杜甫、念奴</span></button>
    <button class="ver c" data-g="campus" type="button"><em>版本四 · 校园青春 <span class="ko i">버전 4 · 교정 청춘</span></em><strong>校园青春 2003—2010</strong>${L(['사스 속 중학교 졸업, 짝꿍과 라이벌, 슈퍼걸 투표, 백일 서약과 고고, 그리고 졸업. 교정에서 보낸 7년.','非典里的初中毕业、同桌与对手、超女投票、百日誓师与高考，然后是毕业。在校园里度过的七年。'])}<span class="ref">参考：《致我们单纯的小美好》《最好的我们》《早春晴朗》《那些年，我们一起追的女孩》</span></button>
   </div>
-  <p class="note">${L(['실사판입니다. 2D판과 인물·선택지가 같고, 실사 이미지가 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本，人物与选项和2D版相同；暂时没有实拍图的角色以名字代替。'])}</p><p class="note">${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자의 역사와 \'실존 인물\'로 표시된 인물만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；只有“历史事件”栏中的史实与标注为“真实人物”的角色依据真实记载。'])}</p>`;
+  <p class="note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="/">${L(['화풍 바꾸기','切换画风'])}</a></p><p class="note">${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자의 역사와 \'실존 인물\'로 표시된 인물만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；只有“历史事件”栏中的史实与标注为“真实人物”的角色依据真实记载。'])}</p>`;
   app.querySelectorAll('.ver').forEach(b=>b.onclick=()=>setup(b.dataset.g));
   scrollTo(0,0);
 }
@@ -1883,9 +1886,9 @@ const relLabel=(p,r)=>{
   if(v===0)return['','一般','보통'];if(v===1)return['pos','好感','호감'];
   if(v===2)return['pos','亲近','가까운 사이'];return['pos','知己','깊은 인연'];
 };
-const avHTML=(p,size)=>{const im=val(p.img,S),n=val(p.n,S),r=S.rel[p.id],tone=r.v<=-2?'neg2':r.v<0?'neg':r.v>=2?'pos2':r.v>0?'pos':'mid';
+const avHTML=(p,size)=>{const im=imgOk(val(p.img,S)),n=val(p.n,S),r=S.rel[p.id],tone=r.v<=-2?'neg2':r.v<0?'neg':r.v>=2?'pos2':r.v>0?'pos':'mid';
   const d=S.lastRel[p.id];
-  return `<span class="avw ${tone}${r.gone?' gone':''}" style="--s:${size}px">${im?`<img class="av" src="img/${im}.jpg" alt="${n[1]}" loading="lazy">`:`<span class="av ph" aria-hidden="true">${n[1].slice(-2,-1)||n[1][0]}</span>`}<span class="lv">${r.v>0?'+':''}${r.v}</span>${d?`<span class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:''}</span>`};
+  return `<span class="avw ${tone}${r.gone?' gone':''}" style="--s:${size}px">${im?`<img class="av" src="${IMGDIR}/${im}.jpg" alt="${n[1]}" loading="lazy">`:`<span class="av ph" aria-hidden="true">${n[1].slice(-2,-1)||n[1][0]}</span>`}<span class="lv">${r.v>0?'+':''}${r.v}</span>${d?`<span class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:''}</span>`};
 function relList(){
   const F=S.focus||new Set(),hot=id=>F.has(id)||S.lastRel[id]?1:0;
   return `<ul class="rel">${S.D.people.filter(p=>S.rel[p.id].met).sort((a,b)=>hot(b.id)-hot(a.id)).map(p=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
@@ -1897,7 +1900,6 @@ function linksHTML(){
   return `<div class="links"><b>人物之间<span class="ko i">인물끼리의 관계</span></b>${S.links.map(([a,b,t])=>{const A=NM(S,a),B=NM(S,b);return `<div class="lk">${A[1]} ↔ ${B[1]} · ${t[1]}<span class="ko">${A[0]} ↔ ${B[0]} · ${t[0]}</span></div>`}).join('')}</div>`;
 }
 const inPalace=()=>S.g==='palace'&&S.log.some(l=>l.t&&l.t[0]==='평성궁으로');
-const IMGDIR='img',ME_OK=new Set(["me_modern_f", "me_modern_f_y", "me_modern_m", "me_palace_f", "me_palace_m", "me_palace_han_f", "me_palace_han_m", "me_palace_xb_f", "me_palace_xb_m"]);
 function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=S.g,gd=S.p.g,c=[];
   if(g==='palace'&&!inPalace())c.push(`me_palace_${S.p.o}_${gd}`);
   c.push(`me_${g}_${S.p.o}_${gd}`);
@@ -2221,7 +2223,7 @@ function show(c){
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
   const chips=o=>{const ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));
     const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇警告 · 연인 ${V[1]}<span class="ko i" style="color:inherit">${V[0]}가 있어요 · 바람</span></span>`)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
-    if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=val(p.img,S);return `<span class="mini">${im?`<img src="img/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
+    if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
     return a.length?`<span class="chips">${a.join('')}</span>`:''};
   layout(`${statsHTML()}${head(c)}
    <div class="hist"><b>${c.kl?c.kl[0]+'<span class="ko i">'+c.kl[1]+'</span>':c.k==='culture'?'文化点滴 · 중국 문화':c.k==='event'?'人际事件 · 관계 사건':'历史事件 · 실제 사건'}</b>${L(c.h)}</div>
