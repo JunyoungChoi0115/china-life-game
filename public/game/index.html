@@ -2277,7 +2277,7 @@ function showIntro(){const D=S.D;
 const STC={money:'#c98a12',dream:'#7b5cd6',bond:'#d4507a',hp:'#2f9e63',favor:'#c8423b',wit:'#2f73c9',power:'#d9772b',life:'#2f9e63'};
 function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']:v<=6?['보통','一般']:v<=8?['높음','较高']:['매우 높음','很高']}
 function statsHTML(){
-  return `${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?`<em class="pk">巅峰 ${S.maxRun[k]}/${PEAK_N}<span class="ko i">정점 유지</span></em>`:''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
+  return `${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
 }
 const sexOf=p=>{const g=p.g==='opp'?(S.p.g==='f'?'m':'f'):p.g==='same'?S.p.g:p.g;
   return g==='m'?['m','男','남']:g==='f'?['f','女','여']:g==='eu'?['m','男 · 宦官','남 · 환관']:['','父 · 母','부 · 모']};
@@ -2600,6 +2600,7 @@ function next(){
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   if(!dead()&&j<sc.length){const y=+sc[j].y,e=(S.D.inter||[]).find(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e));
     if(S.evAt!==j){S.evAt=j;S.evN=0}
+    {const pk=(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
     if(e&&S.evN<2){S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
     if(dailyNext(j))return;}
   S.i=j;
@@ -2645,7 +2646,7 @@ function choose(c,o){
   const t=ctext(o),r=val(o.r,S),fx=[],cards=[];
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
   for(const k in (o.fx||{})){const d=val(o.fx[k],S);if(!d||!(k in S.v))continue;S.v[k]=clamp(S.v[k]+d);const st=S.D.stats.find(x=>x[0]===k);fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}
-  S.maxRun=S.maxRun||{};for(const[k]of S.D.stats)S.maxRun[k]=S.v[k]>=10?(S.maxRun[k]||0)+1:0;
+  S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};for(const[k]of S.D.stats){if(S.v[k]>=10)S.maxRun[k]=(S.maxRun[k]||0)+1;else{S.maxRun[k]=0;S.peakTier[k]=0}}
   {const j=c.c.indexOf(o);if(j>=0){SEEN[skey(c,j)]=2;saveSeen()}}
   if(o.cul&&S.D.slow){S.cul=Math.min(10,(S.cul||0)+o.cul);fx.push(`<span class="up">文化理解 +${o.cul}<span class="ko i">문화 이해</span></span>`)}
   let noteH='';if(o.note){S.notes.push({t:c.t,n:o.note,ok:!!o.cul});noteH=`<div class="cnote ${o.cul?'ok':'ng'}"><b>${o.cul?'文化笔记':'文化提示'}<span class="ko i">${o.cul?'문화 노트 · 도감에 기록':'알아 두면 좋은 풍습'}</span></b>${L(o.note)}</div>`}
@@ -3308,10 +3309,18 @@ const PEAK={
    {t:['계속 웃는다','继续笑着'],fx:{mood:-4},r:['웃는 얼굴이 조금씩 무거워졌다.','笑脸一点点变得沉重。']},
    {t:['상담 선생님을 찾아간다','去找心理老师'],fx:{mood:-1,dream:1},r:['"괜찮지 않아도 괜찮아." 그 말을 오래 기억했다.','“不好也没关系。”你把这句话记了很久。']}]}]
 };
-const PEAKEV=(st,w,g)=>{const pf=g==='tang'?'peak_t_':'peak_';return{id:`${pf}${st}_${w}`,y0:0,y1:9999,k:'stat',cond:s=>(!g||GK(s)===g)&&st in s.v&&(s.maxRun||{})[st]>=PEAK_N&&!(w===2&&!s.fired.has(`${pf}${st}_1`)),make:s=>{s.maxRun[st]=0;const good=Math.random()<.5,src=((PEAK_BIG_V[GK(s)==='modern'?mStage(s):GK(s)]||{})[st])||PEAK_BIG[st],e=src?src[good?0:1]:null,n=STL(s,st);
-  if(!e){const f=PEAK[st][good?0:1];return{kl:good?['巅峰事件 · 吉','정점 사건 · 행운']:['巅峰事件 · 凶','정점 사건 · 불운'],t:f.t,h:[`${n[0]} 수치가 최대(10)로 오래 이어졌다.`,`${n[1]}长时间保持在最高值（10）。`],x:[f.x],c:f.c}}
-  return{kl:good?['命运转折 · 吉','운명의 분기점 · 행운']:['命运转折 · 凶','운명의 분기점 · 불운'],pool:0,t:e.t,h:[`${n[0]} 수치가 최대(10)로 오래 이어졌다. ${e.h[0]}`,`${n[1]}长时间保持在最高值（10）。${e.h[1]}`],x:[val(e.x,s)],c:val(e.c,s)}}}};
-Object.values(G).forEach(D=>{const g=D===PALACE?'palace':D===TANG?'tang':null;D.inter=D.inter||[];D.inter.unshift(...D.stats.flatMap(([st])=>PEAK[st]?[PEAKEV(st,1,g),PEAKEV(st,2,g)]:[]))});
+const PEAKEV=(st,g)=>{const id=`${g==='tang'?'peak_t_':'peak_'}${st}`;return{id,y0:0,y1:9999,k:'stat',
+ cond:s=>(!g||GK(s)===g)&&st in s.v&&((s.maxRun||{})[st]||0)>=PEAK_N*(((s.peakTier||{})[st]||0)+1),
+ make:s=>{s.fired.delete(id);s.peakTier=s.peakTier||{};const t=(s.peakTier[st]||0)+1;s.peakTier[st]=t;
+  const pBad=[.5,.7,.9][Math.min(t,3)-1],good=Math.random()>=pBad,src=((PEAK_BIG_V[GK(s)==='modern'?mStage(s):GK(s)]||{})[st])||PEAK_BIG[st],e=src?src[good?0:1]:null,n=STL(s,st),run=PEAK_N*t;
+  const adj=c=>t<2?c:c.map(o=>{const f={...(o.fx||{})},cur=val(f[st],s)||0;f[st]=Math.min(cur,0)-(t-1);return{...o,fx:f}});
+  const lead=t<2?[`${n[0]} 수치가 최대(10)로 오래 이어졌다.`,`${n[1]}长时间保持在最高值（10）。`]
+   :t<3?[`${n[0]} 수치가 ${run}번 연속 최대(10)였다. 정점에 오래 머물수록 무너질 때의 대가도 커진다.`,`${n[1]}已连续${run}次保持最高值（10）。在巅峰停留越久，跌落的代价越大。`]
+   :[`${n[0]} 수치가 ${run}번 연속 최대(10)였다. 이제 무엇을 골라도 그 정점에서 내려오게 된다.`,`${n[1]}已连续${run}次保持最高值（10）。如今无论怎么选，都要从巅峰走下来了。`];
+  const tk=t<2?['','']:[` · ${run}회 유지`,` · 第${t}次`];
+  if(!e){const f=PEAK[st][good?0:1];return{kl:good?['巅峰事件 · 吉'+tk[1],'정점 사건 · 행운'+tk[0]]:['巅峰事件 · 凶'+tk[1],'정점 사건 · 불운'+tk[0]],t:f.t,h:lead,x:[f.x],c:adj(f.c)}}
+  return{kl:good?['命运转折 · 吉'+tk[1],'운명의 분기점 · 행운'+tk[0]]:['命运转折 · 凶'+tk[1],'운명의 분기점 · 불운'+tk[0]],pool:0,t:e.t,h:[`${lead[0]} ${e.h[0]}`,`${lead[1]}${e.h[1]}`],x:[val(e.x,s)],c:adj(val(e.c,s))}}}};
+Object.values(G).forEach(D=>{const g=D===PALACE?'palace':D===TANG?'tang':null;D.inter=D.inter||[];D.inter.unshift(...D.stats.flatMap(([st])=>PEAK[st]?[PEAKEV(st,g)]:[]))});
 
 home.onclick=pick;
 /* ════════════ 时代剧：盛世宫阙与长安（平城宫 1부 → 长安 2부, 가문 2대） ════════════ */
@@ -3320,7 +3329,7 @@ const HINH={gao:'tli',cui:'tcui',kang:'kzhe',suyue:'niannu',yuan:'guoying',princ
 function toPart2(s){
   if(s.f.has('stay_zong')){s.f.add('over_zong');return}
   const pe=PALACE.end(s);s.p1end=pe;s.part2=true;s.p.o2=HMAP[s.p.o]||'hm';
-  const old=s.partner;dropAll(s);s.jeal=0;s.cheat=0;s.maxRun={};
+  const old=s.partner;dropAll(s);s.jeal=0;s.cheat=0;s.maxRun={};s.peakTier={};
   PALACE.people.forEach(p=>{const R=s.rel[p.id];if(R){R.gone=true;R.met=false}});
   if(old&&HINH[old]&&s.rel[HINH[old]]){s.rel[HINH[old]].v=1;s.rel[HINH[old]].pt=10}
   if(s.rel.family){s.rel.family.met=true}
