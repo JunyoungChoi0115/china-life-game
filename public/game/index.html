@@ -313,6 +313,9 @@ body:has(#app.mid) header .wrap{max-width:1040px}
 .cont{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px solid var(--acc);border-radius:16px;padding:14px 18px;margin:0 0 18px}
 .cont b{font-size:17px}.cont-m{font-size:14px;color:var(--mute)}.cont-b{display:flex;gap:8px;flex-wrap:wrap}.cont .btn{margin:0}
 .hist.fallnote{background:light-dark(#f3e9e4,#2a1c18);border-left:4px solid var(--mute);border-radius:4px 12px 12px 4px}
+
+.chip.sus{background:light-dark(#fff1e6,#3a2416);color:light-dark(#b4520e,#f5b27a);border:1px solid light-dark(#f2c7a5,#6b3d1f)}
+.susln{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--mute);margin:2px 0 4px}.susln b{color:light-dark(#b4520e,#f5b27a)}.susln .cw{color:#c0392b;font-weight:600}
 </style>
 </head>
 <body>
@@ -567,8 +570,9 @@ const MODERN={
  {y:'2013',t:['설날의 맞선','春节相亲'],h:['2013년 6월 알리페이가 출시한 \'위에바오(余额宝)\'는 18일 만에 이용자 약 250만 명을 모았다.','2013年6月，支付宝推出“余额宝”，上线18天用户就达到约250万。'],
   x:[GV(['설날 귀향. 친척들의 질문은 정해져 있다. "월급은 얼마니? 결혼은 언제? 여자는 서른 넘으면 늦어." 엄마는 맞선 상대의 사진을 준비해 두었다.','春节回家，亲戚们的问题千篇一律：“工资多少？什么时候结婚？女孩子过了三十就晚了。”妈妈早就准备好了相亲对象的照片。'],
         ['설날 귀향. 친척들의 질문은 정해져 있다. "월급은 얼마니? 결혼은 언제? 요즘은 집 없으면 장가도 못 간다." 엄마는 맞선 상대의 사진을 준비해 두었다.','春节回家，亲戚们的问题千篇一律：“工资多少？什么时候结婚？现在没房子可娶不上媳妇。”妈妈早就准备好了相亲对象的照片。'])],
-  c:[{t:['엄마 뜻대로 맞선에 나간다','听妈妈的话去相亲'],fx:{dream:-1},rel:{family:1},run:s=>{const b=s.v.bond;s.f.add(b>=7?'bd_hi':b>=4?'bd_mid':'bd_lo');s.rel.blind.met=true;s.rel.blind.v=b>=7?2:b>=4?1:0},
+  c:[{t:['엄마 뜻대로 맞선에 나간다','听妈妈的话去相亲'],sus:s=>curP(s)?3:0,fx:{dream:-1},rel:{family:1},run:s=>{const b=s.v.bond;s.f.add(b>=7?'bd_hi':b>=4?'bd_mid':'bd_lo');s.rel.blind.met=true;s.rel.blind.v=b>=7?2:b>=4?1:0},
        r:s=>{const b=s.v.bond;return b>=7?['인맥 넓은 이모가 고르고 고른 사람이었다. 첫 만남인데 이상하게 대화가 끊기지 않았다. 헤어질 때 상대가 먼저 물었다. "다음 주에도 시간 있어요?"','人脉广的小姨精挑细选的人。第一次见面，话却怎么也聊不完。分别时对方先开口：“下周还有空吗？”']:b>=4?['착하고 성실한 사람이었다. 대화는 공손했고, 조금 지루했다. 그래도 연락처는 주고받았다.','对方是个踏实的好人。谈话客客气气，有点无聊，不过还是留了联系方式。']:['상대는 앉자마자 물었다. "집은 있어요? 차는요? 연봉은요?" 엄마가 겨우 찾은 자리라 박차고 나갈 수도 없었다.','对方一坐下就问：“有房吗？有车吗？年薪多少？”这是妈妈好不容易找来的，你也不好拍桌就走。']}},
+     {t:'',tt:s=>{const N=NM(s,curP(s));return[`"만나는 사람 있어요." ${N[0]} 이야기를 꺼낸다`,`“我有对象了。”说起${N[1]}`]},if:s=>!!curP(s)&&!['guyan','xiabei','boss'].includes(curP(s)),trust:1,rel:{family:1},r:['엄마가 맞선 사진을 서랍에 넣었다. "그럼 설에 데려와."','妈妈把相亲照片收进抽屉：“那过年带回来。”']},
      {t:['"만나는 사람 있어요." {gu} 이야기를 꺼낸다','“我有对象了。”说起{gu}'],if:has('tog_gu'),rel:{family:2},r:['엄마가 박수를 쳤다. "옆집 그 애? 진작 그럴 줄 알았다!"','妈妈一拍手：“隔壁那孩子？我早就看出来了！”']},
      {t:['"만나는 사람 있어요." {xb} 이야기를 꺼낸다','“我有对象了。”说起{xb}'],if:has('tog_xb'),rel:{family:1,xiabei:1},r:['아빠는 한참 담배만 피우다 말했다. "다음엔 데려와라."','爸爸抽了半天烟，才开口：“下次带回来吧。”']},
      {t:['"회사 상사랑 사귀어요." {boss} 이야기를 꺼낸다','“我在和上司谈恋爱。”说起{boss}'],if:has('tog_boss'),rel:{family:-1,boss:1},r:['엄마가 젓가락을 내려놓았다. "상사? 너 괜찮은 거니?" 대답 대신 사진을 보여 주었다.','妈妈放下筷子：“上司？你没事吧？”你没回答，只把照片递了过去。']},
@@ -2300,7 +2304,7 @@ function relList(){
   const F=S.focus||new Set(),hot=id=>F.has(id)||S.lastRel[id]?1:0;
   return `<ul class="rel">${S.D.people.filter(p=>S.rel[p.id].met).sort((a,b)=>hot(b.id)-hot(a.id)).map(p=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
     return `<li class="${r.gone?'gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm">${n[1]}<span class="sex ${sc}" title="${sk}">${sz}</span><span class="ko i">${n[0]}</span></span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span></div>
-    <div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></li>`}).join('')}</ul>`;
+    ${susLine(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></li>`}).join('')}</ul>`;
 }
 function linksHTML(){
   if(!S.links.length)return '';
@@ -2628,12 +2632,12 @@ function show(c){
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
   (c.meet||[]).forEach(id=>S.rel[id].met=true);
   for(const k in S.rel)syncOne(S.rel[k]);
-  if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect()}
+  if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect();if(S.coldWar&&curP(S))addRelPts(S,curP(S),-3)}
   const opts=poolPick(c,c.c.map((o,j)=>[o,j]).filter(([o])=>ok(o,S)));
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
   const chips=o=>{const ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));
-    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇警告 · 연인 ${V[1]}<span class="ko i" style="color:inherit">${V[0]}가 있어요 · 바람</span></span>`)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
+    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇警告 · 연인 ${V[1]}<span class="ko i" style="color:inherit">${V[0]}가 있어요 · 바람</span></span>`)}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
     if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
     return a.length?`<span class="chips">${a.join('')}</span>`:''};
   layout(`${statsHTML()}${head(c)}
@@ -2660,13 +2664,14 @@ function choose(c,o){
     {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&cands(S).includes(k)&&cands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
   if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
+  const susH=susApply(o,c).join('');
   S.log.push({y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc});
   moveLoc(c,o);
   const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${S.D.slow?(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 8점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`:`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
   layout(`${statsHTML()}${head(c)}
    <div class="picked">选择 · 선택：${L(t)}</div>
    <div class="result">${L(r)}${fx.length?`<div class="fx">${fx.join('')}</div>`:''}</div>${noteH}
-   ${cards.length?`<div class="rcs">${cards.map(card).join('')}</div>`:''}
+   ${cards.length||susH?`<div class="rcs">${cards.map(card).join('')}${susH}</div>`:''}
    <button class="btn" id="nx" type="button">${dead()?'走向结局 · 운명의 끝으로':'下一幕 · 다음 장면'}</button>`);
   document.getElementById('nx').onclick=next;saveGame();
 }
@@ -3653,6 +3658,143 @@ const TOP_EV=[];
   const id=p.id;TOP_EV.push({id:`top_${g}_${id}`,y0:0,y1:9999,k:'event',g,cond:s=>GK(s)===g&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone&&s.rel[id].v>=3&&!s.f.has('top_'+id),
    make:s=>{const sp=TOP_SPEC[g][id],e=sp?sp(s):TOP_GEN[g](s,id);if(typeof e.x[0]==='string')e.x=[e.x];return{kl:['缘分 · 最深之时','인연 · 최고 단계'],meet:[id],...e,c:e.c.map(o=>o.rel?o:{...o,rel:{[id]:0}})}}})}));
 [G.modern,G.palace,G.tang,G.hist].forEach(D=>{if(!D)return;D.inter=D.inter||[];const k=D===G.modern?['modern']:D===G.palace?['palace']:D===G.tang?['tang']:['palace','tang'];D.inter.push(...TOP_EV.filter(e=>k.includes(e.g)))});
+
+/* ───────── 연인 사이의 의심 ───────── */
+// S.susT: 연인이 나를 의심하는 정도, S.susM: 내가 연인을 의심하는 정도 (0~10)
+const susSync=s=>{const P=curP(s);if(s.susP!==P){s.susP=P;s.susT=0;s.susM=0;s.coldWar=false;s.susDone={}}return P};
+const clampS=v=>Math.max(0,Math.min(10,v));
+const susOf=(o,s)=>{const P=curP(s);if(!P||o.nosus)return 0;if(o.sus!=null)return val(o.sus,s)||0;
+  const others=Object.keys(o.rel||{}).filter(k=>k!==P&&(ROM[GK(s)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],s)>0);
+  return others.length&&!o.rom&&!o.flirt?1:0};
+function susApply(o,c){const P=susSync(S);if(!P)return[];const out=[],N=NM(S,P),t0=S.susT,m0=S.susM;
+  let dT=susOf(o,S)+(cheatWarn(o,S)?2:0),dM=0;
+  if(o.rel&&val(o.rel[P],S)>0){dT-=1;dM-=1}
+  if(o.trust){dT-=o.trust;dM-=o.trust}
+  if(o.susM)dM+=val(o.susM,S);
+  S.susT=clampS(S.susT+dT);S.susM=clampS(S.susM+dM);
+  if(S.coldWar&&S.susT<=4)S.coldWar=false;
+  if(S.susT>t0)out.push(`<div class="rc down"><div><b>疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`])}</div></div></div>`);
+  else if(S.susT<t0)out.push(`<div class="rc up"><div><b>疑心 −${t0-S.susT}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L(['함께한 시간만큼 믿음이 쌓였다.','一起度过的时间，换来了信任。'])}</div></div></div>`);
+  return out}
+const susChip=o=>{const P=curP(S);if(!P||cheatWarn(o,S))return'';const n=susOf(o,S);if(!n)return'';const N=NM(S,P);
+  return `<span class="chip sus">⚠ 容易误会<span class="ko i" style="color:inherit">오해 소지 · ${N[0]}가 알면 서운해할 수 있어요</span></span>`};
+const susLine=id=>{const P=curP(S);if(!P||id!==P)return'';susSync(S);
+  return `<div class="susln"><span>${L(['그 사람의 의심','对方的疑心'])} <b>${S.susT}</b>/10</span><span>${L(['나의 의심','我的疑心'])} <b>${S.susM}</b>/10</span>${S.coldWar?`<span class="cw">冷战中<span class="ko i">냉전 중</span></span>`:''}</div>`};
+
+/* ② 상대가 수상해 보이는 사건: 진실은 대부분 오해, 호감이 낮을수록 진짜일 확률↑ */
+const realP=s=>{const P=curP(s),v=s.rel[P]?s.rel[P].v:0;return v>=3?.1:v>=2?.25:.45};
+const SUSEV=(id,g,y0,y1,d)=>({id,y0,y1,k:'event',g,cond:s=>GK(s)===g&&!!curP(s)&&s.rel[curP(s)].met&&!s.rel[curP(s)].gone&&s.anc>=(s.susLast||0)+2&&Math.random()<.5,
+ make:s=>{const P=susSync(s),N=NM(s,P);s.susLast=s.anc;s.susReal=Math.random()<realP(s);s.susCaught=Math.random()<.4;const R=()=>s.susReal;
+  const T=(a,b)=>x=>R()?b(N):a(N);
+  return{kl:['疑心 · 可疑的迹象','의심 · 수상한 기색'],meet:[P],t:d.t,h:d.h,x:[d.x(N)],c:[
+   {t:['믿기로 한다','选择相信'],nosus:1,run:x=>{if(R()){x.susM=clampS(x.susM+1);addRelPts(x,P,-4)}else{x.susM=clampS(x.susM-1);addRelPts(x,P,4)}},r:T(d.fake,d.realLate)},
+   {t:['직접 물어본다','直接问'],nosus:1,run:x=>{if(R()){x.susM=clampS(x.susM+2)}else{x.susM=clampS(x.susM-2);x.susT=clampS(x.susT+1)}},r:T(d.fakeAsk,d.realAsk)},
+   {t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R())x.susM=clampS(x.susM+3);else x.susM=clampS(x.susM-3);if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4)}},
+    r:x=>{const a=R()?d.realSpy(N):d.fake(N);return x.susCaught?[a[0]+' 그리고 그날 밤, 당신이 뒤져 본 것을 그 사람도 알아챘다.',a[1]+'可那天晚上，对方也发现你偷偷查过了。']:a}}]}}});
+const SUS_EV=[
+ SUSEV('sus_m_moments','modern',2014,2019,{t:['나만 못 보는 모멘트','只对我不可见的朋友圈'],
+  h:['위챗 모멘트(朋友圈)는 게시물마다 "누구에게 보일지(分组可见)"를 정할 수 있다. 연인이 자기만 못 보게 설정한 게시물을 발견하는 일은 2010년대 중국 연애 갈등의 단골 소재였다.','微信朋友圈可以设置“分组可见”。发现恋人有条动态唯独对自己不可见，是2010年代中国情侣吵架的经典桥段。'],
+  x:N=>[`친구 휴대폰으로 우연히 본 ${N[0]}의 모멘트. 어젯밤 올린 사진이 있다. 그런데 당신 휴대폰에서는 보이지 않는다.`,`用朋友手机偶然刷到${N[1]}的朋友圈，昨晚发了一张照片。可在你的手机上，这条看不见。`],
+  fake:N=>[`일주일 뒤 기념일, ${N[0]}가 그 사진 속 가게에서 산 선물을 내밀었다. "너만 못 보게 한 거야. 들키면 안 되잖아."`,`一周后的纪念日，${N[1]}拿出了在照片里那家店买的礼物：“故意只屏蔽了你，怕露馅嘛。”`],
+  realLate:N=>[`몇 주 뒤에야 알았다. 그 사진 속에는 ${N[0]}의 옛 연인이 함께 있었다.`,`几周后你才知道，那张照片里还有${N[1]}的前任。`],
+  fakeAsk:N=>[`${N[0]}가 당황하다 웃음을 터뜨렸다. "서프라이즈 망했네." 그리고 조금 서운한 얼굴로 덧붙였다. "근데 그걸 남의 폰으로 봤어?"`,`${N[1]}愣了一下，笑出了声：“惊喜泡汤了。”又有点委屈地补了一句：“不过你拿别人手机看的？”`],
+  realAsk:N=>[`${N[0]}가 한참 말이 없다가 털어놓았다. 옛 연인과 다시 연락하고 있었다고. "끊을게. 미안해."`,`${N[1]}沉默了很久，才承认在和前任联系：“我会断掉的。对不起。”`],
+  realSpy:N=>[`화면 속 대화방에는 옛 연인의 이름이 맨 위에 고정되어 있었다.`,`聊天列表里，前任的名字被置顶在最上面。`]}),
+ SUSEV('sus_m_phone','modern',2008,2019,{t:['엎어 놓은 휴대폰','扣在桌上的手机'],
+  h:['스마트폰과 메신저가 퍼진 뒤 중국 커플 사이에서는 "휴대폰 검사(查手机)"가 신뢰를 시험하는 상징처럼 이야기되었다.','智能手机和聊天软件普及后，“查手机”在中国情侣之间成了考验信任的象征。'],
+  x:N=>[`요즘 ${N[0]}는 휴대폰을 늘 화면이 아래로 가게 엎어 둔다. 밤 11시, 진동이 울리자 화장실로 들고 들어갔다.`,`最近${N[1]}总把手机扣在桌上。晚上十一点手机一震，就拿进了洗手间。`],
+  fake:N=>[`며칠 뒤 알게 되었다. ${N[0]}의 아버지가 입원해 있었고, 걱정 끼치기 싫어 숨긴 것이었다.`,`几天后你才知道，${N[1]}的父亲住院了，怕你担心才一直瞒着。`],
+  realLate:N=>[`한 달 뒤, 잠금이 풀린 화면에 낯선 이름이 떴다. "어젯밤 즐거웠어."`,`一个月后，没锁屏的手机上弹出一个陌生名字：“昨晚很开心。”`],
+  fakeAsk:N=>[`${N[0]}가 휴대폰을 내밀었다. 병원 문자들이었다. "말 못 해서 미안해." 당신이 먼저 손을 잡았다.`,`${N[1]}把手机递过来，全是医院的短信：“没跟你说，对不起。”你先握住了对方的手。`],
+  realAsk:N=>[`${N[0]}가 휴대폰을 꽉 쥐었다. "…요즘 마음이 좀 흔들렸어. 정리할게."`,`${N[1]}攥紧了手机：“……最近心里有点乱。我会处理好。”`],
+  realSpy:N=>[`비밀번호는 바뀌어 있었다. 바뀐 날짜는 당신 생일 바로 다음 날이었다.`,`密码换了。换密码的那天，正好是你生日的第二天。`]}),
+ SUSEV('sus_m_friend','modern',2009,2019,{t:['"그냥 친구야"','“只是朋友而已”'],
+  h:['"그냥 친구일 뿐(只是朋友)"이라는 이성 친구, 이른바 "남사친·여사친(男闺蜜·女闺蜜)"을 둘러싼 갈등은 2010년대 중국 연애 문화의 흔한 화제였다.','所谓的“男闺蜜”“女闺蜜”——那个“只是朋友”的异性好友，是2010年代中国恋爱话题里的常客。'],
+  x:N=>[`${N[0]}의 입에서 같은 이름이 요즘 부쩍 자주 나온다. 주말 약속도 두 번 연달아 그 사람 때문에 미뤄졌다. "그냥 친구야."`,`最近${N[1]}嘴里总出现同一个名字。周末的约会，也因为那个人连着推了两次。“只是朋友而已。”`],
+  fake:N=>[`그 친구가 이직 문제로 힘들어해 ${N[0]}가 밤마다 이력서를 봐 주고 있었다. 합격 소식이 온 날, 셋이 같이 훠궈를 먹었다.`,`那位朋友因为跳槽的事很难熬，${N[1]}每晚都在帮忙改简历。拿到offer那天，三个人一起吃了火锅。`],
+  realLate:N=>[`어느 날 그 "친구"의 모멘트에 ${N[0]}의 손목시계가 찍혀 있었다.`,`有一天，那位“朋友”的朋友圈里，拍到了${N[1]}的手表。`],
+  fakeAsk:N=>[`${N[0]}가 웃으며 그 친구를 다음 모임에 데려왔다. 그 친구는 당신에게 먼저 인사했다. "말 많이 들었어요."`,`${N[1]}笑着把那位朋友带来聚会，对方先跟你打招呼：“久仰大名。”`],
+  realAsk:N=>[`${N[0]}가 시선을 피했다. "…거리를 둘게."`,`${N[1]}移开了视线：“……我会保持距离的。”`],
+  realSpy:N=>[`둘의 대화는 새벽 세 시까지 이어져 있었다.`,`两人的聊天记录，一直持续到凌晨三点。`]}),
+ SUSEV('sus_m_wedding','modern',2012,2019,{t:['전 연인의 청첩장','前任的请柬'],
+  h:['중국에서는 결혼식에 옛 연인을 초대하는 것을 두고 "가야 하나 말아야 하나"가 오래된 논쟁거리였다. 축의금(份子钱)을 얼마나 할지까지 화제가 되었다.','在中国，要不要去前任的婚礼一直是个争论不休的话题，连份子钱该随多少都能吵上半天。'],
+  x:N=>[`${N[0]}의 책상 위에 빨간 청첩장이 있다. 신랑·신부 이름 중 하나는 당신도 들어 본 이름, ${N[0]}의 옛 연인이다. "갈까 말까 고민 중이야."`,`${N[1]}桌上放着一张红色请柬，新人里有一个名字你听过——${N[1]}的前任。“我在想要不要去。”`],
+  fake:N=>[`${N[0]}는 결국 축의금만 보냈다. "이제 다 지난 일이야. 지금은 너야."`,`${N[1]}最后只随了份子钱：“都过去了。现在是你。”`],
+  realLate:N=>[`결혼식 날 ${N[0]}는 밤늦게 돌아왔다. 눈가가 붉었다.`,`婚礼那天，${N[1]}很晚才回来，眼圈是红的。`],
+  fakeAsk:N=>[`"같이 갈래?" ${N[0]}가 먼저 물었다. 식장에서 ${N[0]}는 내내 당신 손을 놓지 않았다.`,`“一起去吗？”${N[1]}先开口问。婚礼上，${N[1]}一直没松开你的手。`],
+  realAsk:N=>[`${N[0]}가 청첩장을 오래 만지작거렸다. "…아직 조금은 마음이 남아 있었나 봐. 정리할 시간을 줘."`,`${N[1]}摩挲着请柬很久：“……也许心里还有一点没放下。给我点时间。”`],
+  realSpy:N=>[`청첩장 봉투 안에 손편지가 한 장 더 있었다. "네가 와 주면 좋겠어."`,`请柬信封里，还夹着一封手写信：“希望你能来。”`]}),
+ SUSEV('sus_p_sachet','palace',438,452,{t:['낯선 향낭의 냄새','陌生香囊的气味'],
+  h:['남북조 시대 궁중에서는 향을 넣은 향낭(香囊)을 정표로 주고받았다. 몸에 밴 향기는 누구를 만났는지 말해 주는 단서가 되기도 했다.','南北朝宫廷里，装着香料的香囊常被当作信物相赠。身上沾的香气，有时就是见过谁的线索。'],
+  x:N=>[`${N[0]}의 소매에서 처음 맡는 향이 났다. 궁에서 이 향을 쓰는 사람은 몇 되지 않는다.`,`${N[1]}的袖口有一股你从没闻过的香气。宫里用这种香的人，屈指可数。`],
+  fake:N=>[`며칠 뒤 ${N[0]}가 같은 향을 넣은 향낭을 당신 허리에 매어 주었다. "향 장인에게 배우느라 몇 번 들렀어."`,`几天后，${N[1]}把装着同样香料的香囊系在你腰间：“为了跟香师学配方，去了好几趟。”`],
+  realLate:N=>[`한 달 뒤, 그 향을 쓰는 궁인이 ${N[0]}와 나란히 걷는 모습을 보았다.`,`一个月后，你看见用那种香的宫人和${N[1]}并肩走着。`],
+  fakeAsk:N=>[`${N[0]}가 웃으며 소매에서 향낭을 꺼냈다. "들켰네. 다음 달 네 생일 선물이었는데."`,`${N[1]}笑着从袖中掏出香囊：“被你发现了。本来是下个月给你的生辰礼。”`],
+  realAsk:N=>[`${N[0]}가 고개를 숙였다. "그분이 먼저 다가왔어. …다시는 만나지 않을게."`,`${N[1]}低下头：“是那人先靠过来的……我不会再见了。”`],
+  realSpy:N=>[`처소 상자 안에 같은 향을 넣은 향낭이 하나 더 있었다. 수놓은 글자는 당신 이름이 아니었다.`,`住处的匣子里还有一只同样香料的香囊，绣的字不是你的名字。`]}),
+ SUSEV('sus_p_night','palace',440,452,{t:['밤중의 밀회 소문','夜半私会的传言'],
+  h:['궁중에서는 사사로운 만남 자체가 죄가 될 수 있어, 밤중의 밀회 소문은 그 진위와 상관없이 목숨을 위협하는 일이었다.','宫中私会本身就可能是罪，夜半私会的传言无论真假，都足以要人性命。'],
+  x:N=>[`"어젯밤 ${N[0]}가 서쪽 회랑에서 누군가를 만났대." 아란이 낮게 속삭였다.`,`“听说昨夜${N[1]}在西边回廊见了什么人。”阿兰压低声音说。`],
+  fake:N=>[`그 "누군가"는 ${N[0]}의 고향에서 소식을 들고 온 노복이었다. 어머니의 병환 소식이었다.`,`那个“什么人”，是从${N[1]}老家捎信来的老仆，带来的是母亲病重的消息。`],
+  realLate:N=>[`소문은 사실이었다. 그 사람은 귀비 쪽 사람이었다.`,`传言是真的。那人是贵妃那边的。`],
+  fakeAsk:N=>[`${N[0]}가 품에서 집에서 온 편지를 꺼내 보였다. "너한테까지 걱정 끼치기 싫었어."`,`${N[1]}从怀里取出家书：“不想连你也跟着担心。”`],
+  realAsk:N=>[`${N[0]}가 무릎을 꿇었다. "살아남으려면 어쩔 수 없었어. 하지만 마음은 아니야."`,`${N[1]}跪了下来：“为了活下去，没有办法。可心不是。”`],
+  realSpy:N=>[`회랑 기둥 뒤에서 본 두 사람은 오래도록 손을 놓지 않았다.`,`躲在回廊柱子后面，你看见两人的手久久没有松开。`]}),
+ SUSEV('sus_t_pingkang','tang',727,756,{t:['평강방의 소문','平康坊的传言'],
+  h:['당 장안의 평강방(平康坊)은 기루와 문인의 연회가 모인 곳이었다. 과거에 붙은 이들이 그곳에서 축하연을 여는 일이 흔해, 출입 자체가 소문거리가 되었다.','唐长安的平康坊是青楼与文人宴饮聚集之地。新科进士常在那里摆宴庆贺，出入本身就是谈资。'],
+  x:N=>[`서시의 왕 할머니가 호떡을 건네며 말했다. "어젯밤 평강방 앞에서 ${N[0]}를 봤다는 사람이 있더라."`,`西市的王婆递来胡饼：“有人说昨晚在平康坊门口看见${N[1]}了。”`],
+  fake:N=>[`${N[0]}는 동료의 급제 축하연에 억지로 끌려갔던 것이었다. 술 한 잔 마시고 먼저 나와 당신 집 앞까지 걸어왔다고 했다.`,`${N[1]}是被同僚硬拉去参加及第宴的。只喝了一杯就先出来，一路走到了你家门口。`],
+  realLate:N=>[`몇 주 뒤, ${N[0]}의 소매에서 기녀의 이름이 적힌 시첩이 떨어졌다.`,`几周后，${N[1]}袖中掉出一张写着歌伎名字的诗笺。`],
+  fakeAsk:N=>[`${N[0]}가 웃었다. "축하연에서 너 이야기만 했다고 동료들이 놀렸어."`,`${N[1]}笑了：“同僚们笑我，说我在宴上只顾着说你。”`],
+  realAsk:N=>[`${N[0]}가 잔을 내려놓았다. "…재주 있는 사람이라 이야기가 잘 통했어. 그 이상은 아니게 할게."`,`${N[1]}放下酒杯：“……是个有才情的人，谈得来。不会再多了。”`],
+  realSpy:N=>[`평강방 앞에서 기다린 밤, ${N[0]}는 새벽 북소리가 울릴 때에야 나왔다.`,`你在平康坊外等了一夜，${N[1]}直到晨鼓响起才出来。`]}),
+ SUSEV('sus_t_letter','tang',727,756,{t:['낯선 필체의 연서','陌生笔迹的情书'],
+  h:['당나라 사람들은 시를 적은 시첩(诗笺)을 주고받으며 마음을 전했다. 설도(薛涛)가 만든 붉은 시전지 "설도전"이 유행한 것도 당나라 때다.','唐人以诗笺传情，薛涛制作的红色小笺“薛涛笺”也在唐代流行起来。'],
+  x:N=>[`${N[0]}의 책 사이에서 붉은 시전지 한 장이 떨어졌다. 낯선 필체로 그리움을 노래한 시가 적혀 있다.`,`${N[1]}的书里掉出一张红色诗笺，上面是陌生笔迹写的相思诗。`],
+  fake:N=>[`그 시는 ${N[0]}가 필체를 바꿔 연습한 것이었다. "네게 줄 시를 내 글씨로는 못 쓰겠더라."`,`那首诗是${N[1]}换了笔体练习写的：“写给你的诗，用自己的字总觉得不够好。”`],
+  realLate:N=>[`같은 필체의 편지가 그 뒤로도 세 통 더 왔다.`,`之后，又来了三封同样笔迹的信。`],
+  fakeAsk:N=>[`${N[0]}가 얼굴을 붉히며 시전지를 빼앗았다. "다 쓰고 주려 했는데."`,`${N[1]}红着脸把诗笺抢了回去：“本来写好了才给你的。”`],
+  realAsk:N=>[`${N[0]}가 한숨을 쉬었다. "답장은 하지 않았어. 앞으로도 안 할게."`,`${N[1]}叹了口气：“我没回过。以后也不会。”`],
+  realSpy:N=>[`서랍 깊은 곳에 답장 초고가 있었다.`,`抽屉深处，藏着一份回信的草稿。`]})];
+
+/* ③ 의심이 쌓이면 터지는 사건 */
+const SUSTH=(id,g,lvl,who,make)=>({id,y0:0,y1:9999,k:'event',g,cond:s=>{const P=curP(s);if(!P||GK(s)!==g||s.rel[P].gone)return false;susSync(s);return (who==='T'?s.susT:s.susM)>=lvl&&!(s.susDone||{})[id]},
+ make:s=>{s.fired.delete(id);s.susDone=s.susDone||{};s.susDone[id]=1;const P=curP(s),N=NM(s,P);return{kl:['疑心 · 爆发','의심 · 터진 순간'],meet:[P],...make(s,P,N)}}});
+const breakUp=(s,P)=>{dropAll(s);s.rel[P].v=Math.min(s.rel[P].v,0);s.rel[P].pt=Math.min(s.rel[P].pt||0,0);s.f.add('sus_break');s.coldWar=false};
+const TH_TXT={
+ modern:{check:['"휴대폰 좀 보여 줘"','“手机给我看看”'],checkH:['중국 연애 문화에서 "휴대폰 검사(查手机)"는 신뢰를 확인하는 방법이자, 그 자체로 신뢰가 무너졌다는 신호로 여겨진다.','在中国的恋爱文化里，“查手机”既是确认信任的方式，本身也被看作信任出问题的信号。'],
+  cold:['냉전','冷战'],coldH:['말을 하지 않고 서로를 피하는 "냉전(冷战)"은 중국 커플 싸움을 가리키는 흔한 말이다.','不说话、互相回避的“冷战”，是中国情侣吵架最常见的说法。']},
+ palace:{check:['"네 처소를 보여 줘"','“让我看看你的住处”'],checkH:['궁 안에서는 사사로운 물건 하나가 목숨을 좌우할 수 있었다. 연인이 처소의 상자를 열어 보자는 것은 그만큼 큰 의심이었다.','宫里一件私物就能决定生死。恋人要看你的箱匣，是很重的疑心。'],
+  cold:['말 없는 회랑','无言的回廊'],coldH:['궁중에서 연인은 남의 눈 때문에 쉽게 다툴 수조차 없었다. 침묵이 곧 싸움이었다.','宫中恋人碍于人眼，连吵架都不能。沉默就是争吵。']},
+ tang:{check:['"서신을 보여 줘"','“把书信给我看看”'],checkH:['당나라 사람들은 시첩과 서신으로 마음을 주고받았기에, 서신을 보여 달라는 것은 마음을 보여 달라는 말이었다.','唐人以诗笺书信传情，要看你的书信，就是要看你的心。'],
+  cold:['닫힌 대문','紧闭的坊门'],coldH:['장안의 방(坊)은 밤이면 문이 닫혔다. 연인의 대문이 낮에도 열리지 않는 것은 마음이 닫혔다는 뜻이었다.','长安各坊入夜闭门。恋人的门白天也不开，便是心门关了。']}};
+const SUS_TH=['modern','palace','tang'].flatMap(g=>{const X=TH_TXT[g];return[
+ SUSTH(`sus4_${g}`,g,4,'T',(s,P,N)=>({t:X.check,h:X.checkH,x:[[`${N[0]}가 굳은 얼굴로 말했다. "요즘 네가 뭘 하는지 모르겠어. 보여 줄 수 있어?"`,`${N[1]}板着脸说：“最近不知道你在忙什么。能给我看看吗？”`]],
+  c:[{t:['아무 말 없이 다 보여 준다','二话不说，全都给对方看'],nosus:1,trust:3,r:[`${N[0]}가 한참 들여다보다 내려놓았다. "…미안. 내가 너무 불안했나 봐."`,`${N[1]}看了很久，放了下来：“……对不起，是我太不安了。”`]},
+   {t:['"우리 사이에 그런 건 필요 없잖아" 하고 거절한다','拒绝：“我们之间不需要这个”'],nosus:1,run:x=>{x.susT=clampS(x.susT+2);addRelPts(x,P,-4)},r:[`${N[0]}가 입술을 깨물었다. "그러니까 더 불안해."`,`${N[1]}咬着嘴唇：“你这样，我更不安了。”`]},
+   {t:['보여 주고, 서운했던 일들을 함께 이야기한다','给对方看，然后把心里的委屈都摊开说'],nosus:1,trust:2,run:x=>{x.susM=clampS(x.susM-2)},rel:{[P]:1},r:['그날 밤 처음으로, 서로가 무엇이 불안했는지 끝까지 들었다.','那晚，你们第一次把彼此的不安听到了最后。']}]})),
+ SUSTH(`sus7_${g}`,g,7,'T',(s,P,N)=>{s.coldWar=true;return{t:X.cold,h:X.coldH,x:[[`${N[0]}가 연락을 끊었다. 메시지는 읽기만 하고 답이 없다. 냉전이 시작되었다. 냉전 동안에는 시기마다 그 사람과의 정이 조금씩 식는다.`,`${N[1]}不理你了，消息已读不回。冷战开始了。冷战期间，每过一段时间，感情就会冷一点。`]],
+  c:[{t:['직접 찾아가 오해를 하나하나 푼다','亲自上门，把误会一件件说开'],nosus:1,trust:3,fx:{},rel:{[P]:1},r:[`문을 두드린 지 한 시간 만에 문이 열렸다. ${N[0]}의 눈이 부어 있었다.`,`敲了一个钟头的门，门终于开了。${N[1]}的眼睛是肿的。`]},
+   {t:['시간을 두고 기다린다','给彼此一点时间'],nosus:1,r:['하루, 이틀, 일주일. 휴대폰은 조용했다.','一天，两天，一周。手机一直很安静。']},
+   {t:['"그렇게 못 믿을 거면 그만하자" 하고 맞선다','顶回去：“这么不信我，那就算了”'],nosus:1,run:x=>{x.susT=clampS(x.susT+2);addRelPts(x,P,-6)},r:['그날 이후 두 사람의 대화방은 가장 아래로 내려갔다.','那天以后，两人的对话框沉到了最底下。']}]}}),
+ SUSTH(`sus10_${g}`,g,10,'T',(s,P,N)=>({t:['이별 통보','分手通知'],h:['의심이 끝까지 쌓이면, 사랑하는 마음만으로는 관계를 지킬 수 없다.','疑心积到了顶点，光靠喜欢已经守不住这段关系。'],
+  x:[[`${N[0]}가 마지막으로 말했다. "더는 못 하겠어. 너를 믿고 싶은데, 믿어지지가 않아."`,`${N[1]}最后说：“我撑不下去了。我想相信你，可就是信不了。”`]],
+  c:[{t:['함께 쌓아 온 시간을 하나하나 꺼내 해명한다','把一起走过的日子一件件摆出来解释'],nosus:1,req:{rel:{[P]:3}},trust:6,r:[`${N[0]}가 울면서 웃었다. "…그래, 그 시간들은 거짓말이 아니었지." 둘은 처음부터 다시 시작하기로 했다.`,`${N[1]}哭着笑了：“……是啊，那些日子不是假的。”你们决定从头再来。`]},
+   {t:['오해를 풀 증거를 모두 내놓는다','把能解开误会的证据全部拿出来'],nosus:1,req:{st:{[s.D.stats[1][0]]:6}},trust:5,r:['증거 앞에서 의심은 무너졌다. 다만 서로의 눈을 마주 보는 데는 시간이 조금 걸렸다.','证据面前，疑心崩塌了。只是重新对视，还需要一点时间。']},
+   {t:['붙잡지 않고 보내 준다','不再挽留，放手'],nosus:1,run:x=>breakUp(x,P),r:[`${N[0]}의 뒷모습이 멀어졌다. 사랑했지만, 서로를 끝내 믿지 못했다.`,`${N[1]}的背影越走越远。爱过，却终究没能相信彼此。`]}]})),
+ SUSTH(`susM10_${g}`,g,10,'M',(s,P,N)=>({t:['내가 고하는 이별','由我说出口的分手'],h:['의심은 상대만 하는 것이 아니다. 내 안에 쌓인 의심도 관계를 무너뜨린다.','疑心不只来自对方。积在自己心里的疑心，同样会让关系崩塌。'],
+  x:[[`더는 ${N[0]}의 말을 믿을 수 없었다. 마지막으로 마주 앉았다.`,`你再也没法相信${N[1]}的话了。两人最后一次面对面坐下。`]],
+  c:[{t:['모든 의심을 털어놓고 다시 믿어 보기로 한다','把所有怀疑都说出来，再试着相信一次'],nosus:1,req:{rel:{[P]:2}},run:x=>{x.susM=4},rel:{[P]:1},r:[`${N[0]}가 하나하나 대답했다. 다 믿어지지는 않았다. 그래도 한 번 더 걸어 보기로 했다.`,`${N[1]}一条条回答了。你没法全信，可还是决定再试一次。`]},
+   {t:['이별을 고한다','提出分手'],nosus:1,run:x=>breakUp(x,P),r:['문을 닫고 나서야 숨을 쉴 수 있었다.','关上门之后，你才终于喘过气来。']},
+   {t:['아무 말도 못 하고 일어선다','什么也说不出，起身离开'],nosus:1,run:x=>{x.susM=8;addRelPts(x,P,-6)},r:['결론 없는 밤이 이어졌다.','没有结论的夜晚，一个接一个。']}]}))]});
+[G.modern,G.palace,G.tang,G.hist].forEach(D=>{if(!D)return;D.inter=D.inter||[];const k=D===G.modern?['modern']:D===G.palace?['palace']:D===G.tang?['tang']:['palace','tang'];
+ D.inter.unshift(...SUS_TH.filter(e=>k.includes(e.g)));D.inter.push(...SUS_EV.filter(e=>k.includes(e.g)))});
+/* ④ 결말 */
+{const wrapEnd=D=>{const _e=D.end;D.end=function(s){const r=_e.call(this,s),P=curP(s);if(!P||!r||[...s.f].some(k=>k.startsWith('over_')))return r;susSync(s);
+  if(s.susT>=7||s.susM>=7)return[['믿지 못한 사랑','信不过的爱'],[`${r[1][0]} 다만 둘 사이에는 끝내 풀리지 않은 의심이 남았다. 사랑했지만, 서로를 온전히 믿지는 못했다.`,`${r[1][1]}只是两人之间，始终留着解不开的疑心。爱过，却没能全然相信彼此。`]];
+  if(s.susT<=1&&s.susM<=1&&s.rel[P].v>=3)return[r[0],[`${r[1][0]} 그리고 둘은 끝까지 서로를 믿었다.`,`${r[1][1]}而你们，始终相信着彼此。`]];return r}};
+ [MODERN,HIST].forEach(wrapEnd);
+ if(HIST.kinds)HIST.kinds.mid.push('믿지 못한 사랑');if(MODERN.kinds&&MODERN.kinds.mid)MODERN.kinds.mid.push('믿지 못한 사랑');}
 
 pick();
 }
