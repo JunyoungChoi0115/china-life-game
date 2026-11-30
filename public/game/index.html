@@ -321,7 +321,9 @@ body:has(#app.mid) header .wrap{max-width:1040px}
 <script>
 {
 /* ───────── 工具 ───────── */
-const AGI=(s,sch,adl)=>{const st=!s.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장')&&+((s.D.scenes[s.i]||{}).y||0)<2011;return st?(HAS.has(sch)?sch:adl):(HAS.has(adl)?adl:sch)};
+// 현대극 나이 단계: hs 고교(고3의 여름 전) → uni 대학·20대 초반(첫 직장 전) → ad 성인
+const STAGE=s=>{const L=s.log||[],y=+((s.D.scenes[s.i]||{}).y||0),did=t=>L.some(l=>l.t&&l.t[0]===t);if(did('졸업, 그리고 첫 직장')||y>=2011)return 'ad';if(did('고3의 여름')||y>2007)return 'uni';return 'hs'};
+const AGI=(s,sch,adl,uni)=>{uni=uni||adl+'_uni';const st=STAGE(s),o=st==='hs'?[sch,uni,adl]:st==='uni'?[uni,adl,sch]:[adl,uni,sch];return o.find(n=>n&&HAS.has(n))||(st==='ad'?adl:sch)};
 const GV=(f,m)=>s=>s.p.g==='m'?m:f;          // 按主角性别取文本
 const has=k=>s=>s.f.has(k);
 const R=(id,n)=>s=>s.rel[id]&&s.rel[id].met&&s.rel[id].v>=n;  // 关系达到某值
@@ -348,7 +350,7 @@ const MODERN={
   {id:'family',img:'family',n:['부모님','父母'],g:'mf',role:['고향의 가족','家乡的家人'],v:2,met:1},
   {id:'guyan',img:s=>{const g=s.p.g==='f'?'m':'f';return AGI(s,'cp_desk_'+g,'guyan_'+g)},n:s=>s.p.g==='f'?['구옌','顾言']:['장녠','江念'],g:'opp',role:['옆집 소꿉친구이자 고교 짝꿍, 의대생','隔壁的青梅竹马兼高中同桌，医学生'],v:1,met:1,love:'tog_gu'},
   {id:'wang',img:s=>AGI(s,'wang_'+s.p.g+'_y','wang_'+s.p.g),n:s=>s.p.g==='f'?['왕솽','王爽']:['류이밍','刘一鸣'],g:'same',role:['고교 동창, 공장으로 간 친구','高中同学，进厂打工'],v:1,met:1},
-  {id:'rm',img:s=>s.p.g==='f'?'rm_f':'rm_m',n:s=>s.p.g==='f'?['쑤칭','苏晴']:['우하오','吴昊'],g:'same',role:['대학 룸메이트','大学室友']},
+  {id:'rm',img:s=>AGI(s,'rm_'+s.p.g,'rm_'+s.p.g+'_ad','rm_'+s.p.g),n:s=>s.p.g==='f'?['쑤칭','苏晴']:['우하오','吴昊'],g:'same',role:['대학 룸메이트','大学室友']},
   {id:'xiabei',img:s=>s.p.g==='f'?'xb_m':'xb_f',n:s=>s.p.g==='f'?['샤베이','夏北']:['허샤오만','何小满'],g:'opp',role:['춘절 귀성 열차에서 만난 사람','春运列车上认识的人'],love:'tog_xb'},
   {id:'boss',img:s=>s.p.g==='f'?'boss_m':'boss_f',n:s=>s.p.g==='f'?['지예','季野']:['차오안','乔安'],g:'opp',role:['광고회사의 독설가 크리에이티브 디렉터','广告公司毒舌的创意总监'],love:'tog_boss'},
   {id:'mentor',img:'mentor',n:['예란','叶澜'],g:'f',role:['광고회사 사수(带教老师)','广告公司的带教老师']},
@@ -372,9 +374,9 @@ const MODERN={
   {id:'rival',img:s=>{const g=s.p.g==='f'?'m':'f';return AGI(s,'cp_rival_'+g,'rival_'+g)},n:s=>s.p.g==='f'?['청처','程澈']:['바이루','白露'],g:'opp',role:['전교 1등 반장, 라이벌','全校第一的班长，对手'],love:'tog_rival'},
   {id:'best',img:s=>AGI(s,'cp_best_'+s.p.g,'best_'+s.p.g),n:s=>s.p.g==='f'?['위톈톈','于甜甜']:['장펑','张鹏'],g:'same',role:['고교 단짝','高中死党']},
   {id:'sujin',img:'cp_sujin',n:['쓰진 선생님','苏瑾老师'],g:'f',role:['연애 단속에 엄한 고교 담임','严抓早恋的高中班主任']},
-  {id:'wenyan',img:'cp_wenyan',n:['원옌','温言'],g:'f',role:['방송부 선배, 훗날 베이징 출판사 편집자','广播站学姐，后来的北京出版社编辑']},
-  {id:'chuhang',img:'cp_chuhang',n:['추항','楚航'],g:'m',role:['대학 밴드 보컬 선배','大学乐队主唱学长'],love:'tog_ch'},
-  {id:'anxi',img:'cp_anxi',n:['안시','安溪'],g:'f',role:['대학 사진 동아리 선배','大学摄影社学姐'],love:'tog_ax'}],
+  {id:'wenyan',img:s=>AGI(s,'cp_wenyan','wenyan'),n:['원옌','温言'],g:'f',role:['방송부 선배, 훗날 베이징 출판사 편집자','广播站学姐，后来的北京出版社编辑']},
+  {id:'chuhang',img:s=>AGI(s,'cp_chuhang','chuhang','cp_chuhang'),n:['추항','楚航'],g:'m',role:['대학 밴드 보컬 선배','大学乐队主唱学长'],love:'tog_ch'},
+  {id:'anxi',img:s=>AGI(s,'cp_anxi','anxi','cp_anxi'),n:['안시','安溪'],g:'f',role:['대학 사진 동아리 선배','大学摄影社学姐'],love:'tog_ax'}],
  intro:[['2005년 가을, {home}. 고등학교 2학년 교실에 문과·이과 선택 신청서가 돌았다.','2005年秋天，{home}。高二教室里，文理分科的申请表正一张张往后传。'],
   ['{od}','{od}'],
   ['옆집 {gu}는 같이 자란 소꿉친구이자 짝꿍이다. 공부도 운동도 늘 한발 앞서 얄밉지만, 시험 전날 밤이면 꼭 정리 노트를 창문 너머로 던져 준다.','隔壁的{gu}是和你一起长大的青梅竹马，也是你的同桌。学习、运动样样比你强，让人又气又羡。可每次考试前一晚，{ta}总会把整理好的笔记从窗口扔过来。'],
@@ -2138,6 +2140,7 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   if(g==='palace'&&!inPalace())c.push(`me_palace_${S.p.o}_${gd}`);
   const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
   // 학생 시절: 고향별 학생(_y) → 공통 학생 → 고향별 성인 → 공통 성인 / 그 뒤: 고향별 성인 → 공통 성인 → 학생 그림
+  if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`,`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
   else c.push(`me_${g}_${o}_${gd}`,`me_${g}_${gd}`,`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`);
   const k=c.find(k=>ME_OK.has(k));return k?`${IMGDIR}/${k}.jpg`:''}
