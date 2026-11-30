@@ -316,6 +316,14 @@ body:has(#app.mid) header .wrap{max-width:1040px}
 
 .chip.sus{background:light-dark(#fff1e6,#3a2416);color:light-dark(#b4520e,#f5b27a);border:1px solid light-dark(#f2c7a5,#6b3d1f)}
 .susln{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--mute);margin:2px 0 4px}.susln b{color:light-dark(#b4520e,#f5b27a)}.susln .cw{color:#c0392b;font-weight:600}
+
+.lsum{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:10px 0 16px}
+.lsd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.lsd .lsh{display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}.lsd .lsh b{font-size:20px;color:var(--main)}.lsd .lsh span{font-size:13px;color:var(--mute)}
+.lsd ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.lsd li{display:grid;grid-template-columns:44px 1fr;gap:8px}.lsd .ly{font-weight:700;color:var(--mute);font-size:13px;padding-top:2px}
+.lsd li b{display:block;font-size:15px}.lsd li small{display:block;font-size:13px;color:var(--mute);line-height:1.5;margin-top:2px}.lsn{display:block;font-size:12px;color:var(--mute);font-style:normal;margin-top:8px}
+.lsp{margin:14px 0 2px;font-size:16px}
+details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--main)}
 </style>
 </head>
 <body>
@@ -2665,7 +2673,7 @@ function choose(c,o){
   if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
   const susH=susApply(o,c).join('');
-  S.log.push({y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc});
+  S.log.push({y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''});
   moveLoc(c,o);
   const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${S.D.slow?(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 8점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`:`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
   layout(`${statsHTML()}${head(c)}
@@ -2746,9 +2754,9 @@ function ending(){clearSave();
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
    ${S.D.slow&&S.notes.length?`<h3>${L(['배운 중국 문화','学到的中国文化'],1)}</h3><ul class="notes">${[...new Map(S.notes.map(n=>[n.n[0],n])).values()].map(n=>`<li class="${n.ok?'ok':'ng'}"><b>${n.t[1]}<span class="ko i">${n.t[0]}</span></b>${L(n.n)}</li>`).join('')}</ul>`:''}
    <h3>${L(['최종 관계도','最终关系图'],1)}</h3>${mindMap()}<details class="relbox" style="order:0"><summary><span>关系表详情 <span class="ko i">관계표 자세히</span></span></summary>${relList()}${linksHTML()}</details>
-   <h3>${S.nm[1]}的人生年表<span class="ko i">${S.nm[0]}의 인생 연표</span></h3>${routeHTML()}
-   <div class="tlwrap"><ol class="tl">${S.log.map(l=>`<li><div class="y">${l.y}${l.loc?`<span class="locc">📍 ${l.loc[1]}<span class="ko i">${l.loc[0]}</span></span>`:''}</div><div class="t">${L(l.t)}</div><div class="h">${L(l.h)}</div><div class="c"><b>选择 · 선택</b> ${L(l.c)}${L(l.r)}</div></li>`).join('')}
-    <li><div class="y">终 · 끝</div><div class="t">${L(t)}</div></li></ol><aside class="tlmap">${mapHTML()}</aside></div>
+   <h3>${S.nm[1]}的人生年表<span class="ko i">${S.nm[0]}의 인생 연표</span></h3>${routeHTML()}${lifeSum(t)}
+   <details class="tlall"><summary>${L(['전체 연표 펼치기','展开完整年表'],1)}</summary><div class="tlwrap"><ol class="tl">${S.log.map(l=>`<li><div class="y">${l.y}${l.loc?`<span class="locc">📍 ${l.loc[1]}<span class="ko i">${l.loc[0]}</span></span>`:''}</div><div class="t">${L(l.t)}</div><div class="h">${L(l.h)}</div><div class="c"><b>选择 · 선택</b> ${L(l.c)}${L(l.r)}</div></li>`).join('')}
+    <li><div class="y">终 · 끝</div><div class="t">${L(t)}</div></li></ol><aside class="tlmap">${mapHTML()}</aside></div></details>
    <button class="btn" id="re" type="button">同一人物重来 · 다시 하기</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>`;
   bindMap();
   const k={g:S.g,gd:S.p.g,oi:S.D.origins.indexOf(O),nm:S.typed};
@@ -3795,6 +3803,20 @@ const SUS_TH=['modern','palace','tang'].flatMap(g=>{const X=TH_TXT[g];return[
   if(s.susT<=1&&s.susM<=1&&s.rel[P].v>=3)return[r[0],[`${r[1][0]} 그리고 둘은 끝까지 서로를 믿었다.`,`${r[1][1]}而你们，始终相信着彼此。`]];return r}};
  [MODERN,HIST].forEach(wrapEnd);
  if(HIST.kinds)HIST.kinds.mid.push('믿지 못한 사랑');if(MODERN.kinds&&MODERN.kinds.mid)MODERN.kinds.mid.push('믿지 못한 사랑');}
+
+
+/* ───────── 인생 요약: 나이대별 주요 사건 ───────── */
+const BORN={modern:1989,palace:420,tang:710};
+const ageOf=y=>{y=+y;if(S.g==='hist')return y<600?y-BORN.palace:y-BORN.tang;return y-(BORN[S.g]??BORN.modern)};
+const ZHDEC={1:'十几岁',2:'二十多岁',3:'三十多岁',4:'四十多岁',5:'五十多岁',6:'六十多岁'};
+const SC={stat:3,'':4,event:2,fall:3,culture:1,daily:0};
+function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)return'';
+  const parts=S.g==='hist'?[[['1부 · 평성궁의 선대','第一部 · 平城宫的先祖'],L0.filter(l=>+l.y<600)],[['2부 · 장안의 후손','第二部 · 长安的后人'],L0.filter(l=>+l.y>=600)]]:[[null,L0]];
+  const block=([ttl,arr])=>{if(!arr.length)return'';const g={};arr.forEach((l,i)=>{const d=Math.max(1,Math.floor(ageOf(l.y)/10));(g[d]=g[d]||[]).push({...l,i})});
+   return `${ttl?`<h4 class="lsp">${L(ttl,1)}</h4>`:''}<div class="lsum">${Object.keys(g).sort((a,b)=>a-b).map(d=>{const a=g[d],ys=a.map(l=>+l.y);
+    const seenT=new Set();let pick=a.filter(l=>{const k=l.t[0];if(seenT.has(k))return false;seenT.add(k);return(SC[l.k]??1)>0});if(!pick.length)pick=a;pick=[...pick].sort((x,y)=>(SC[y.k]??1)-(SC[x.k]??1)||x.i-y.i).slice(0,4).sort((x,y)=>x.i-y.i);
+    return `<section class="lsd"><div class="lsh"><b>${d}0대</b><span>${ZHDEC[d]||d*10+'多岁'} · ${Math.min(...ys)}${Math.max(...ys)>Math.min(...ys)?'–'+Math.max(...ys):''}</span></div><ul>${pick.map(l=>`<li><span class="ly">${l.y}</span><div><b>${l.t[1]}<span class="ko i">${l.t[0]}</span></b><small>${L(l.c)}</small></div></li>`).join('')}</ul><em class="lsn">${L([`이 시기 ${a.length}개 장면 중 ${pick.length}개`,`此时期共${a.length}幕，摘录${pick.length}幕`])}</em></section>`}).join('')}</div>`};
+  return parts.map(block).join('')}
 
 pick();
 }
