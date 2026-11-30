@@ -306,8 +306,8 @@ body:has(#app.mid) header .wrap{max-width:1040px}
 /* 버전 선택: 좌우 카드 + 주인공 사진 */
 .ver .vimg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-6px -6px 14px}
 .ver{display:flex;flex-direction:column;justify-content:flex-start}
-.ver .vimg img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 14%;border-radius:12px;border:2px solid rgba(255,255,255,.35)}
-@media(min-width:760px){.pick{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.ver{padding:16px 18px 20px}.ver strong{font-size:23px}.ver span{font-size:14px}.ver .ko{font-size:13px}.ver .vimg img{aspect-ratio:4/5}}
+.ver .vimg img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.35)}
+@media(min-width:760px){.pick{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.ver{padding:16px 18px 20px}.ver strong{font-size:23px}.ver span{font-size:14px}.ver .ko{font-size:13px}.ver .vimg img{aspect-ratio:1}}
 @media(min-width:760px) and (max-height:820px){.ver .vimg img{aspect-ratio:1}}
 </style>
 </head>
@@ -2026,13 +2026,13 @@ kobtn.onclick=()=>setKo(kobtn.getAttribute('aria-pressed')!=='true');
 try{if(localStorage.getItem('ko')==='0')setKo(false)}catch(e){}
 const setTitle=p=>{htitle.innerHTML=L(p)};
 
-const vimg=(...k)=>{const a=k.filter(x=>HAS.has(x));return a.length?`<span class="vimg">${a.map(x=>`<img src="${IMGDIR}/${x}.jpg" alt="" loading="lazy">`).join('')}</span>`:''};
+const vimg=v=>`<span class="vimg">${['f','m'].map(g=>`<img src="img/thumb/${STYLE}_${v}_${g}.jpg" alt="" loading="lazy">`).join('')}</span>`;
 function pick(){
   app.classList.remove('wide');app.classList.add('mid');S=null;document.body.classList.remove('palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
   app.innerHTML=`<p class="lead">${L(['시대마다 다른 인생. 선택에 따라 결말이 달라지고, 마지막에는 당신이 걸어온 길이 연표로 정리됩니다.','不同的时代，不同的人生。结局随选择而变，最后会以年表回顾你走过的路。'])}</p>
   <div class="pick">
-   <button class="ver m" data-g="modern" type="button">${vimg('me_modern_f_y','me_modern_m_y')}<em>现代剧 · 青春与北漂 <span class="ko i">현대극 · 청춘과 북표</span></em><strong>青春与北漂 2005—2019</strong>${L(['책상 위 38선과 옥상 단속, 고고와 타임캡슐, 귀성 열차와 반지하 셋방, 응급실 재회와 집값. 교복에서 베이징 정착까지 15년.','从课桌三八线、天台查早恋、高考和时间胶囊，到春运列车、地下室、急诊室重逢和房价——从校服到在北京扎根的十五年。'])}<span class="ref">出身八种 · 参考：《最好的我们》《致我们单纯的小美好》《欢乐颂》《北京女子图鉴》《后来的我们》</span></button>
-   <button class="ver p" data-g="hist" type="button">${vimg('me_palace_han_f','me_palace_han_m')}<em>时代剧 · 盛世宫阙与长安 <span class="ko i">시대극 · 성세의 궁궐과 장안</span></em><strong>平城宫 436—452 · 长安 725—756</strong>${L(['1부: 북위 평성궁에서 죄인의 자식으로 살아남기. 2부: 몇 대 뒤 후손이 선대의 유품을 안고 당 장안에 들어간다. 금비녀 누명, 국사지옥, 이백의 술잔, 마외역까지.','第一部：在北魏平城宫以罪臣之后求生。第二部：数代之后，后人带着先祖遗物走进唐长安。金簪冤案、国史之狱、李白的酒杯，直到马嵬坡。'])}<span class="ref">家世八种 · 参考：《锦绣未央》《星汉灿烂》《长安十二时辰》《逐玉》</span></button>
+   <button class="ver m" data-g="modern" type="button">${vimg('modern')}<em>现代剧 · 青春与北漂 <span class="ko i">현대극 · 청춘과 북표</span></em><strong>青春与北漂 2005—2019</strong>${L(['책상 위 38선과 옥상 단속, 고고와 타임캡슐, 귀성 열차와 반지하 셋방, 응급실 재회와 집값. 교복에서 베이징 정착까지 15년.','从课桌三八线、天台查早恋、高考和时间胶囊，到春运列车、地下室、急诊室重逢和房价——从校服到在北京扎根的十五年。'])}<span class="ref">出身八种 · 参考：《最好的我们》《致我们单纯的小美好》《欢乐颂》《北京女子图鉴》《后来的我们》</span></button>
+   <button class="ver p" data-g="hist" type="button">${vimg('hist')}<em>时代剧 · 盛世宫阙与长安 <span class="ko i">시대극 · 성세의 궁궐과 장안</span></em><strong>平城宫 436—452 · 长安 725—756</strong>${L(['1부: 북위 평성궁에서 죄인의 자식으로 살아남기. 2부: 몇 대 뒤 후손이 선대의 유품을 안고 당 장안에 들어간다. 금비녀 누명, 국사지옥, 이백의 술잔, 마외역까지.','第一部：在北魏平城宫以罪臣之后求生。第二部：数代之后，后人带着先祖遗物走进唐长安。金簪冤案、国史之狱、李白的酒杯，直到马嵬坡。'])}<span class="ref">家世八种 · 参考：《锦绣未央》《星汉灿烂》《长安十二时辰》《逐玉》</span></button>
   </div>
   <p class="note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="/">${L(['화풍 바꾸기','切换画风'])}</a></p><p class="note">${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자의 역사와 \'실존 인물\'로 표시된 인물만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；只有“历史事件”栏中的史实与标注为“真实人物”的角色依据真实记载。'])}</p>`;
   app.querySelectorAll('.ver').forEach(b=>b.onclick=()=>setup(b.dataset.g));
