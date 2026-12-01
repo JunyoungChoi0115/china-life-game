@@ -3147,7 +3147,7 @@ function choose(c,o){
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
     {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&cands(S).includes(k)&&cands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
-  if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
+  if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
   const susH=susApply(o,c).join('');
   S.log.push({y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''});
@@ -3973,7 +3973,7 @@ function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.
   return `<div class="cont"><div><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
 function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
   S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
-  ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.lastRel={};S.focus=new Set();
+  ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.D.people.forEach(p=>{if(!S.rel[p.id])S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});S.lastRel={};S.focus=new Set();
   document.body.classList.remove('palace','tang','campus');document.body.classList.add(S.part2?'tang':(D.theme||(S.g==='palace'?'palace':'modern')));
   setTitle(S.part2&&D.title2?D.title2:D.title);home.hidden=false;
   if(S.i<0&&!S.log.length)return showIntro();
@@ -4380,6 +4380,61 @@ const INTRIGUE_T=[
    {t:['이 일을 고력사에게 은밀히 알린다','悄悄告诉高力士'],fx:{favor:1,life:-1},rel:{gaolishi:2},r:['고력사가 한숨을 쉬었다. "폐하께서는 아직 듣고 싶어 하지 않으시오." 그래도 그는 당신 이름을 기억했다.','高力士叹了口气：“陛下还不想听这些。”可他记住了你的名字。']}]})];
 [G.palace,G.hist].forEach(D=>{if(D&&D.inter)D.inter.push(...INTRIGUE_P)});
 [G.tang,G.hist].forEach(D=>{if(D&&D.inter)D.inter.push(...INTRIGUE_T)});
+/* ───────── 바람을 자주 피우면 나타나는 호색한(风流之人)과 더 큰 화 ───────── */
+const RAKE={
+ modern:{id:'rake_m',n:s=>s.p.g==='f'?['루샤오','陆骁']:['린메이','林媚'],role:s=>s.p.g==='f'?['밤마다 다른 사람을 만나는 투자사 이사','夜夜换人约会的投资公司总监']:['사진마다 옆 사람이 바뀌는 왕훙(网红)','每张照片身边都换人的网红'],charm:['위험한 바람둥이','危险的情场高手']},
+ palace:{id:'rake_p',n:s=>s.p.g==='f'?['허란숴','贺兰朔']:['쑤메이냥','苏媚娘'],role:s=>s.p.g==='f'?['궁인 희롱으로 이름난 선비족 귀족 자제','以调戏宫人出名的鲜卑贵胄子弟']:['궁인들을 홀리기로 이름난 교방 무희','以迷惑宫人出名的教坊舞姬'],charm:['궁중의 호색한','宫中的风流客']},
+ tang:{id:'rake_t',n:s=>s.p.g==='f'?['페이사오유','裴少游']:['류루옌','柳如烟'],role:s=>s.p.g==='f'?['평강방 기루의 단골 풍류랑','平康坊青楼的常客风流郎']:['평강방 북리의 이름난 기녀','平康坊北里的名妓'],charm:['장안의 풍류객','长安的风流客']}};
+Object.entries(RAKE).forEach(([g,R])=>{const P={id:R.id,img:'',n:R.n,g:'opp',role:R.role};
+  (g==='modern'?[MODERN.people]:g==='palace'?[PALACE.people,HIST.people]:[TANG.people,HIST.people]).forEach(L=>{if(!L.some(p=>p.id===R.id))L.push(P)});
+  ROM[g]=ROM[g]||[];if(!ROM[g].includes(R.id))ROM[g].push(R.id);AGEGAP[R.id]=1;CHARM[R.id]=R.charm});
+const rakeOn=(s,g)=>GK(s)===g&&(s.cheatTot||0)>=2;
+/* 1) 만남: 같은 부류는 서로를 알아본다 */
+const RAKE_MEET=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('meet_'+id,y0,y1,s=>rakeOn(s,g)&&s.rel[id]&&!s.rel[id].met,s=>{const N=NM(s,id),P=curP(s),PN=P?NM(s,P):null;return{k:'event',kl:['风流 · 同类','바람 · 같은 부류'],meet:[id],t:T.t,h:T.h,x:[T.x(N,PN)],c:[
+  {t:T.go(N),rom:1,rel:{[id]:2},set:['rake_in'],r:T.goR(N)},
+  {t:T.play(N),rom:1,rel:{[id]:1},r:T.playR(N)},
+  {t:T.no(N),norom:1,nosus:1,trust:1,rel:{[id]:-2},set:['rake_no'],r:T.noR(N,PN)}]}})};
+/* 2) 큰 화: 바람이 바람을 만나면 */
+const ruin=(s,id,deg)=>{const P=curP(s);if(P){s.exKind=P===id?'theirs':'mine';dropAll(s)}s.cheat=0;s.f.add('cheater');s.f.add('rake_ruin');
+  (s.green=s.green||{})[id]=1;cands(s).forEach(k=>{if(k!==id&&s.rel[k].v>0)addRelPts(s,k,-6*deg)});addRelPts(s,id,-30)};
+const RAKE_FALL=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('ruin_'+id,y0,y1,s=>GK(s)===g&&s.f.has('rake_in')&&!s.f.has('rake_ruin')&&s.rel[id]&&s.rel[id].met&&((s.cheatTot||0)>=3||s.rel[id].v>=2)&&s.anc>=(s.rakeAt||0),s=>{const N=NM(s,id),P=curP(s),PN=P?NM(s,P):null;return{k:'event',kl:['大祸 · 风流债','큰 화 · 바람의 빚'],meet:[id],t:T.t,h:T.h,x:[T.x(N,PN)],c:T.c(N,PN).map(o=>({...o,nosus:1,norom:1,run:x=>{ruin(x,id,o.deg||1);if(o.run2)o.run2(x)}}))}})};
+const RAKE_EV=[
+ RAKE_MEET('modern',2010,2019,{t:['같은 부류','同道中人'],h:['2010년대 중국 인터넷에서는 연애 상대를 여러 명 두고 "양어(养鱼, 물고기 기르기)"를 하는 사람을 \'해왕(海王)\'이라 불렀다.','2010年代的中国网络上，把同时吊着好几个人、“养鱼”的人叫作“海王”。'],
+  x:(N,PN)=>[`싼리툰의 한 파티. ${N[0]+josa(N[0],'가')} 잔을 들고 다가와 웃었다. "소문 들었어. 너도 '물고기 기르는' 사람이라며? 우리 같은 사람끼리는 서로 알아보지."${PN?` 휴대폰에는 ${PN[0]}의 메시지가 와 있었다.`:''}`,`三里屯的一场派对。${N[1]}端着酒杯走过来笑：“听说了，你也是个养鱼的？咱们这种人，一眼就认得出彼此。”${PN?`手机上，${PN[1]}的消息刚刚弹出来。`:''}`],
+  go:N=>[`${N[0]}의 차를 타고 2차를 간다`,`上了${N[1]}的车，去下一场`],goR:N=>['새벽 네 시, 창밖으로 궈마오(国贸)의 불빛이 흘렀다. 그 사람은 휴대폰을 세 대 가지고 있었다.','凌晨四点，国贸的灯光从车窗外流过。那个人有三部手机。'],
+  play:N=>['위챗만 교환하고 웃어넘긴다','只加了个微信，笑着带过'],playR:N=>['그날 밤부터 "자?"라는 메시지가 매일 새벽에 왔다.','从那晚起，每天凌晨都会收到一句“睡了吗？”']
+  ,no:N=>['"난 이제 그만할 거야." 잔을 내려놓는다','放下酒杯：“我不想再这样了。”'],noR:(N,PN)=>[`${N[0]+josa(N[0],'가')} 어깨를 으쓱했다. "후회할걸." 돌아오는 길에 ${PN?PN[0]+'에게 먼저 전화했다':'오래된 메시지들을 하나씩 지웠다'}.`,`${N[1]}耸耸肩：“你会后悔的。”回去的路上，你${PN?'先给'+PN[1]+'打了电话':'把那些旧消息一条条删掉了'}。`]}),
+ RAKE_FALL('modern',2011,2019,{t:['인육수색','人肉搜索'],h:['\'인육수색(人肉搜索)\'은 네티즌들이 힘을 모아 한 사람의 실명·직장·주소를 캐내 공개하는 일로, 2010년대 중국에서 불륜 폭로 사건마다 큰 사회 문제가 되었다.','“人肉搜索”指网民合力挖出一个人的真名、单位和住址并公开，2010年代每逢出轨曝光事件都会引发轩然大波。'],
+  x:(N,PN)=>[`${N[0]}의 또 다른 연인이 웨이보에 장문을 올렸다. "이 사람이 나만 만나는 줄 알았다." 첨부된 캡처 속에는 당신의 얼굴과 대화가 있었다. 하룻밤 만에 실시간 검색어 3위. 회사 이름과 집 주소까지 퍼졌다.${PN?` ${PN[0]}도 그 글을 보았다.`:''}`,`${N[1]}的另一个恋人在微博发了长文：“我以为他只和我一个人在一起。”附图的截图里，有你的脸和聊天记录。一夜之间冲上热搜第三，你的公司名和住址都被扒了出来。${PN?`${PN[1]}也看到了。`:''}`],
+  c:(N,PN)=>[
+   {t:['웨이보에 실명으로 공개 사과문을 올린다','在微博实名发公开道歉信'],deg:1,fx:{money:-2,dream:-2,bond:-3},r:['댓글 12만 개. "사과문도 복사해 왔네." 회사는 일주일 뒤 권고사직을 통보했다. 그래도 사람들은 서서히 다음 사건으로 옮겨 갔다.','十二万条评论。“道歉信都是抄的吧。”一周后公司劝退了你。好在人们慢慢转去追下一个热搜了。']},
+   {t:['휴대폰을 끄고 도시를 떠난다','关掉手机，离开这座城市'],deg:1,fx:{money:-2,hp:-2,bond:-3},r:['고향 역 앞에서 휴대폰을 켜자 부재중 전화가 300통이었다. 엄마는 아무것도 묻지 않고 밥을 차렸다.','在老家车站开机，三百个未接来电。妈妈什么也没问，只给你端上了饭。']},
+   {t:[`"${N[0]}도 해왕이었다" 맞폭로로 반격한다`,`反手爆料：“${N[1]}才是真海王”`],deg:2,fx:{money:-4,bond:-4,hp:-1},r:[`진흙탕 싸움은 두 사람 모두를 삼켰다. ${N[0]+josa(N[0],'는')} 명예훼손 소송장을 보냈고, 당신의 이름은 1년 내내 검색어에 붙어 다녔다.`,`这场泥潭战把两个人一起吞了。${N[1]}寄来了名誉侵权的起诉书，你的名字在热搜词条上挂了整整一年。`]}]}),
+ RAKE_MEET('palace',439,451,{t:['어화원의 호색한','御花园里的风流客'],h:['북위 궁정에는 궁인과 사통하다 발각되면 장형이나 사사(赐死)에 처하는 엄한 법이 있었지만, 권세가 자제들의 추문은 끊이지 않았다.','北魏宫中私通一经发现，轻则杖责、重则赐死，可权贵子弟的丑闻从未断过。'],
+  x:(N,PN)=>[`어화원 연못가. ${N[0]+josa(N[0],'가')} 당신 앞을 막아섰다. "소문이 자자하던데. 이 궁에서 마음을 여러 곳에 두는 사람이 나 말고도 있었구나."${PN?` 멀리 회랑 끝에 ${PN[0]}의 그림자가 보였다.`:''}`,`御花园的池边，${N[1]}拦在你面前：“早听说了。这宫里心思放在好几处的，原来不止我一个。”${PN?`远处回廊尽头，隐约是${PN[1]}的身影。`:''}`],
+  go:N=>['밤에 비어 있는 누각에서 만나기로 한다','约好夜里在空着的楼阁相见'],goR:N=>['등불 하나 없는 누각에서 그 사람이 웃었다. "들키면 둘 다 죽는 거야. 그래서 재미있지."','没点一盏灯的楼阁里，那人笑了：“被发现了，我们俩都得死。所以才有意思。”'],
+  play:N=>['향낭 하나만 받아 소매에 넣는다','只收下一个香囊，揣进袖中'],playR:N=>['향낭에서는 궁 안 누구에게서도 맡아 본 적 없는 향이 났다.','香囊里的香气，宫里谁身上都没有。'],
+  no:N=>['"이 궁에서 그런 장난은 목숨값이에요." 돌아선다','“在这宫里，这种玩笑是要拿命抵的。”转身就走'],noR:(N,PN)=>[`${N[0]+josa(N[0],'가')} 낮게 웃었다. "언젠가 다시 찾아올 거야."${PN?` 그날 밤 ${PN[0]}에게 먼저 서신을 보냈다.`:''}`,`${N[1]}低声笑了：“你迟早会回来找我的。”${PN?`那晚，你先给${PN[1]}写了信。`:''}`]}),
+ RAKE_FALL('palace',440,452,{t:['예란궁위','秽乱宫闱'],h:['궁 안의 사통은 \'궁을 더럽힌 죄(秽乱宫闱)\'로 다스렸다. 증거 하나면 매질과 냉궁, 심하면 일족의 화로 번졌다.','宫中私通，以“秽乱宫闱”论罪。一件证物，便是杖责、冷宫，重则祸及家族。'],
+  x:(N,PN)=>[`새벽, 내관들이 처소 문을 걷어찼다. ${N[0]}의 처소에서 당신의 이름이 적힌 서신 묶음이 나왔다. 그 묶음에는 다른 궁인 세 명의 서신도 함께 있었다. ${N[0]+josa(N[0],'는')} 이미 모든 것을 당신 탓으로 돌렸다.${PN?` 무릎 꿇은 당신을 ${PN[0]+josa(PN[0],'가')} 멀리서 보고 있었다.`:''}`,`天刚亮，内官一脚踹开了你的房门。从${N[1]}的住处搜出一叠写着你名字的书信——那叠信里，还有另外三个宫人的。${N[1]}早把一切都推到了你身上。${PN?`你跪在地上时，${PN[1]}在远处看着。`:''}`],
+  c:(N,PN)=>[
+   {t:['죄를 인정하고 매를 맞는다','认罪受杖'],deg:1,set:['coldpalace'],fx:{life:-3,favor:-3},r:['스무 대의 장형 뒤, 당신은 들것에 실려 궁의 가장 먼 곳으로 옮겨졌다.','二十杖之后，你被抬着送去了宫里最偏远的地方。']},
+   {t:[`${N[0]}의 다른 서신들을 내밀며 맞선다`,`拿出${N[1]}写给别人的信反咬一口`],deg:2,set:['outcourt'],fx:{life:-2,power:-3,favor:-2},r:[`둘 다 궁에서 쫓겨났다. 궁문 밖에서 ${N[0]+josa(N[0],'가')} 웃었다. "나는 갈 데가 많아. 너는?"`,`两个人都被逐出了宫。宫门外，${N[1]}笑了：“我去处多得是。你呢？”`]},
+   {t:['모용 귀비에게 매달려 일을 덮는다','求慕容贵妃把事情压下来'],deg:1,fx:{power:-3,favor:-2,life:-1},rel:{murong:1},set:['leash'],r:['귀비가 서신 묶음을 품에 넣었다. "태우지는 않으마. 필요할 때 꺼낼 테니." 그날부터 당신은 귀비의 개가 되었다.','贵妃把那叠信收进怀里：“我不烧。等用得着的时候再拿出来。”从那天起，你成了贵妃的一条狗。']}]}),
+ RAKE_MEET('tang',728,755,{t:['평강방의 밤','平康坊的夜'],h:['장안 평강방(平康坊)의 북리(北里)는 기루가 모인 곳으로, 과거 급제자와 귀공자들이 밤마다 풍류를 즐겼다. 당나라 사람들은 이를 \'풍류(风流)\'라 부르며 부끄러워하지 않았다.','长安平康坊北里青楼林立，新科进士和贵公子夜夜在此冶游。唐人称之为“风流”，并不以为耻。'],
+  x:(N,PN)=>[`평강방의 술자리. ${N[0]+josa(N[0],'가')} 술잔을 건넸다. "장안에 당신 이야기가 돌던데. 한 사람으로는 부족한 사람. 나랑 똑같네."${PN?` 품속에는 ${PN[0]}의 편지가 들어 있었다.`:''}`,`平康坊的酒席上，${N[1]}递来一杯酒：“长安城里都在传你的事。一个人满足不了的人——和我一样。”${PN?`你怀里还揣着${PN[1]}的信。`:''}`],
+  go:N=>['밤새 함께 곡강 뱃놀이를 간다','一同去曲江夜游，彻夜不归'],goR:N=>['배 위에서 그 사람은 다른 이름으로 불렸다. 장안에는 그 사람을 부르는 이름이 여럿이었다.','船上，那人被人叫着另一个名字。在长安，叫那人的名字有好几个。'],
+  play:N=>['시 한 수만 주고받는다','只互赠了一首诗'],playR:N=>['그 시는 다음 날 평강방 벽에 적혀 있었다. 당신 이름과 함께.','第二天，那首诗被题在了平康坊的墙上，连同你的名字。'],
+  no:N=>['술잔을 엎고 자리에서 일어난다','扣下酒杯，起身离席'],noR:(N,PN)=>[`"장안은 좁아요. 또 보게 될 거예요." ${N[0]}의 목소리가 등 뒤에 남았다.`,`“长安小得很，我们还会再见的。”${N[1]}的声音留在你身后。`]}),
+ RAKE_FALL('tang',729,756,{t:['어사의 탄핵','御史弹劾'],h:['당나라 어사대(御史台)는 관리와 그 주변의 추문을 탄핵했다. 풍류는 용납되어도, 정적에게 약점이 잡히면 유배의 구실이 되었다.','唐代御史台专司弹劾官员及其身边人的丑行。风流可以被容忍，可一旦成了政敌的把柄，就是贬谪的理由。'],
+  x:(N,PN)=>[`어사대가 탄핵문을 올렸다. ${N[0]}와 얽힌 당신의 추문, 그리고 ${N[0]+josa(N[0],'가')} 동시에 만나던 권신 집안 사람의 이름까지. 이임보 일파가 이 일을 놓칠 리 없었다.${PN?` ${PN[0]+josa(PN[0],'는')} 그 탄핵문을 끝까지 읽었다.`:''}`,`御史台递上了弹劾奏章：你和${N[1]}的丑闻，还有${N[1]}同时交往的权臣家人的名字。李林甫一党绝不会放过这件事。${PN?`${PN[1]}把那道奏章从头读到了尾。`:''}`],
+  c:(N,PN)=>[
+   {t:['죄를 인정하고 처분을 받는다','认罪领罚'],deg:1,set:['exiled'],fx:{favor:-3,life:-1},r:['영남으로 가는 배에 올랐다. 평강방의 노랫소리가 아주 멀리서 들리는 것 같았다.','你登上了去岭南的船。平康坊的歌声，仿佛从很远的地方传来。']},
+   {t:['가진 재물을 털어 일을 무마한다','倾尽家财把事情压下来'],deg:1,fx:{power:-3,favor:-2,wit:-1},r:['탄핵문은 사라졌다. 대신 장안의 모든 문이 당신에게 값을 매기기 시작했다.','弹劾奏章不见了。可从此，长安的每一扇门都开始给你标价。']},
+   {t:[`${N[0]}의 다른 정인들을 폭로해 물귀신 작전을 쓴다`,`把${N[1]}的其他情人全抖出来，拉人下水`],deg:2,set:['outcity'],fx:{favor:-3,power:-2,life:-2},r:['추문은 권신 집안까지 번졌고, 그 분노는 고스란히 당신에게 돌아왔다. 한밤중에 장안 성문을 빠져나왔다.','丑闻烧到了权臣家里，那份怒火原封不动地落回你身上。你连夜逃出了长安城门。']}]})];
+[G.modern].forEach(D=>D.inter.push(...RAKE_EV.slice(0,2)));
+[G.palace,G.hist].forEach(D=>D.inter.push(...RAKE_EV.slice(2,4)));
+[G.tang,G.hist].forEach(D=>D.inter.push(...RAKE_EV.slice(4,6)));
 
 /* ───────── 연인 사이의 의심 ───────── */
 // S.susT: 연인이 나를 의심하는 정도, S.susM: 내가 연인을 의심하는 정도 (0~10)
