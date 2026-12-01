@@ -167,6 +167,7 @@ input[type=text]:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .tl .c b{color:var(--hi)}
 h3{font-size:20px;margin:32px 0 8px}
 .note{font-size:13px;color:var(--mute);margin-top:28px}
+.stsw{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.stsw a{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-size:14px;font-weight:700}.stsw a img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:top}.stsw a.on{background:#fff;color:#8f1d1d;border-color:#fff}.stsw a.on .ko{color:#8f1d1d;opacity:.8}.stsw .ko{color:#fff;opacity:.8}
 .game{display:grid;gap:20px}
 .relbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px 8px;order:-1}
 .relbox summary{cursor:pointer;font-weight:900;font-size:17px;padding:12px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -2669,6 +2670,7 @@ function pick(){
   app.innerHTML=`${contHTML()}<section class="hero0">
    <p class="q">如果你生在中国，你会活成什么样？<span class="ko">중국에서 태어났다면, 당신은 어떤 인생을 살았을까?</span></p>
    <p class="sub">${L(['북위의 궁궐에서, 당나라 장안에서, 2000년대 베이징에서. 한 번의 선택이 연인과 원수, 결말을 바꿉니다.','在北魏的宫墙里，在唐朝的长安，在2000年代的北京。一次选择，就会改变恋人、仇人和结局。'])}</p>
+   <div class="stsw" role="group" aria-label="화풍">${[['real','실사판','实拍版'],['2d','2D판','插画版']].map(([k,ko,zh])=>`<a href="?style=${k}" class="${STYLE===k?'on':''}"${STYLE===k?' aria-current="true"':''}><img src="img/thumb/${k}_hist_f.jpg" alt="">${zh}<span class="ko i">${ko}</span></a>`).join('')}</div>
    <button class="cta" id="cta" type="button">开始我的人生 <span class="ko">내 인생 시작하기 →</span></button>
    <div class="tick" aria-hidden="true"><ul>${HERO_TICK.concat([HERO_TICK[0]]).map(([tag,ko,zh])=>`<li><i>${tag}</i><span>${zh}<span class="ko">${ko}</span></span></li>`).join('')}</ul></div>
    <div class="nums">${NUM.map(([n,zh,ko])=>`<div><b>${n}</b>${zh} · ${ko}</div>`).join('')}</div>
@@ -2678,7 +2680,7 @@ function pick(){
    <button class="ver m" data-g="modern" type="button">${vimg('modern')}<em>现代剧 · 青春与北漂 <span class="ko i">현대극 · 청춘과 북표</span></em><strong>青春与北漂 2005—2019</strong><span class="teaser">“2008年春运，挤满人的绿皮火车上，坐在你旁边的那个人。”<span class="ko">2008년 춘운, 사람으로 꽉 찬 녹색 열차. 당신 옆자리에 앉은 그 사람.</span></span>${L(['책상 위 38선과 옥상 단속, 고고와 타임캡슐, 귀성 열차와 반지하 셋방, 응급실 재회와 집값. 교복에서 베이징 정착까지 15년.','从课桌三八线、天台查早恋、高考和时间胶囊，到春运列车、地下室、急诊室重逢和房价——从校服到在北京扎根的十五年。'])}<span class="ref">出身八种 · 参考：《最好的我们》《致我们单纯的小美好》《欢乐颂》《北京女子图鉴》《后来的我们》</span></button>
    <button class="ver p" data-g="hist" type="button">${vimg('hist')}<em>时代剧 · 盛世宫阙与长安 <span class="ko i">시대극 · 성세의 궁궐과 장안</span></em><strong>平城宫 436—452 · 长安 725—756</strong><span class="teaser">“公元450年，崔浩的文书在你手里。烧掉，还是送出城？”<span class="ko">450년, 최호의 문서가 당신 손에 있다. 태울 것인가, 성 밖으로 빼돌릴 것인가.</span></span>${L(['1부: 북위 평성궁에서 죄인의 자식으로 살아남기. 2부: 몇 대 뒤 후손이 선대의 유품을 안고 당 장안에 들어간다. 금비녀 누명, 국사지옥, 이백의 술잔, 마외역까지.','第一部：在北魏平城宫以罪臣之后求生。第二部：数代之后，后人带着先祖遗物走进唐长安。金簪冤案、国史之狱、李白的酒杯，直到马嵬坡。'])}<span class="ref">家世八种 · 参考：《锦绣未央》《星汉灿烂》《长安十二时辰》《逐玉》</span></button>
   </div>
-  <p class="note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="/">${L(['화풍 바꾸기','切换画风'])}</a></p><p class="note">${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자의 역사와 \'실존 인물\'로 표시된 인물만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；只有“历史事件”栏中的史实与标注为“真实人物”的角色依据真实记载。'])}</p>`;
+  <p class="note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="?style=${STYLE==='real'?'2d':'real'}">${L(STYLE==='real'?['2D판으로 바꾸기','切换到插画版']:['실사판으로 바꾸기','切换到实拍版'])}</a></p><p class="note">${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자의 역사와 \'실존 인물\'로 표시된 인물만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；只有“历史事件”栏中的史实与标注为“真实人物”的角色依据真实记载。'])}</p>`;
   app.querySelectorAll('.ver').forEach(b=>b.onclick=()=>setup(b.dataset.g));
   document.getElementById('cta').onclick=()=>{const h=document.getElementById('pickh');h.scrollIntoView({behavior:'smooth',block:'start'});const v=app.querySelector('.ver');if(v)v.focus({preventScroll:true})};
   const cb=document.getElementById('cont');if(cb)cb.onclick=loadGame;const db=document.getElementById('contdel');if(db)db.onclick=()=>{clearSave();pick()};
