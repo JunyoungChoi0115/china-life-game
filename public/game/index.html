@@ -33,6 +33,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 var(--zhf);ove
 .ko{display:block;font-family:var(--kof);color:var(--mute);font-size:.84em;line-height:1.65;margin-top:3px}
 .ko.i,.zh.i{display:inline}.ko.i{margin:0 0 0 6px}
 body.noko .ko{display:none}
+.relrow,.relcard{min-width:0}.relrow *,.relcard *{overflow-wrap:anywhere}
 /* 한국어판: 본문은 한국어, 제목·역사 설명·문화 노트에만 중국어를 작게 곁들임. 스탯·인물 이름 같은 핵심 한자 라벨은 그대로 */
 body.komode .zh.pr{display:none}
 body.komode .ko.pr{display:block;font-family:inherit;font-size:1em;color:inherit;opacity:1;margin:0;font-weight:inherit;line-height:inherit}
@@ -243,6 +244,7 @@ h3{font-size:20px;margin:32px 0 8px}
 .rel li.hot{background:var(--soft);border-radius:12px;padding-inline:8px}
 .rcs{display:grid;gap:10px;margin-top:14px}
 .rc{display:flex;gap:16px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.rc>div:last-child{min-width:0;flex:1}.rc *{overflow-wrap:anywhere}
 .rc.up{border-color:light-dark(#7fcfac,#3f8f6c)}.rc.down{border-color:light-dark(#f0a093,#9a4a3c)}
 .rc b{font-size:18px}
 .chg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}
@@ -1545,9 +1547,10 @@ const ctxOpts=(s,t)=>{const T=t,out=[],P=curP(s),M=s.g==='modern';
    else if(st==='uni')out.push({t:['기숙사 룸메이트들과 고향마다 다른 풍습을 비교한다','和室友们比一比各自家乡的习俗'],cul:1,note:['중국은 지역마다 같은 명절·풍습도 방식이 크게 달라, 대학 기숙사는 \'남북 풍습 비교\'가 자주 벌어지는 곳이었다.','中国各地同一个节日习俗也大不相同，大学宿舍里常上演“南北习俗大比拼”。'],fx:{bond:1},rel:{rm:1},r:['네 명의 고향이 네 가지 방식이었다. 결론은 "다음엔 다 해 보자."','四个人四个家乡，四种过法。结论是：“下次全都试一遍。”']});
    else out.push({t:['회사 단톡방에 오늘 일을 올리고 동료들 반응을 본다','把今天的事发到公司群里，看同事们怎么说'],fx:{bond:1,dream:-1},r:['과장님이 엄지 이모티콘을 보냈다. 퇴근 전 커피 한 잔 사겠다는 메시지도 왔다.','科长发了个点赞表情，下班前还说要请你喝杯咖啡。']});
    if(s.v.money!=null&&s.v.money<=2)out.push({t:['주머니가 가벼우니 이번엔 마음만 챙긴다','手头紧，这回心意到了就行'],fx:{money:1,bond:-1},r:['영상 통화로 대신했다. 화면 너머 엄마가 "돈 아끼는 것도 효도"라고 했다.','用视频通话代替了。屏幕那头妈妈说：“省钱也是孝顺。”']});
-   out.push({t:['고향 식대로 해 보자고 한다','提议按老家的规矩来'],fx:{bond:1},rel:{family:1},r:['엄마에게 전화로 방법을 물었다. 통화는 한 시간이 넘게 이어졌다.','打电话问妈妈怎么弄，一聊就是一个多小时。']})}
+   out.push({t:['고향 식대로 해 보자고 한다','提议按老家的规矩来'],fx:{},rel:{family:2},r:['엄마에게 전화로 방법을 물었다. 통화는 한 시간이 넘게 이어졌다.','打电话问妈妈怎么弄，一聊就是一个多小时。']})}
   return out};
-const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>({id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,x:val(o.x,s),c:o.q?[...val(o.c,s),...ctxOpts(s,o.t)]:val(o.c,s)})});
+const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>({id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,x:val(o.x,s),c:o.q&&CTX_RE.test((o.t||[''])[0]+(o.tz?o.tz[0]:''))?[...val(o.c,s),...ctxOpts(s,o.t)]:val(o.c,s)})});
+const CTX_RE=/설|명절|추석|중추|단오|풍습|만두|월병|세배|홍바오|훙바오|청명|동지|정월|보름|칠석|중양|한식|섣달|제사|차례|혼례|결혼식|생일/;
 const KL=['日常','일상'];
 const isM=(s,id)=>s.rel[id]&&s.rel[id].met&&!s.rel[id].gone;
 const uni=s=>!s.f.has('nouni');
@@ -2613,6 +2616,7 @@ const AP_MAX=6;
 const lvOf=pt=>pt>=0?Math.min(3,Math.floor(pt/10)):Math.max(-3,-Math.ceil(-pt/10));
 const syncOne=R=>{if(R.pt==null||lvOf(R.pt)!==R.v)R.pt=R.v*10};
 function addRelPts(s,id,g){const R=s.rel[id];if(!R||!g)return;if(!s.D.slow){R.v=Math.max(-3,Math.min(3,R.v+Math.sign(g)));R.met=true;return}
+  if(s._chg){const u=s._chg[id]||0,nu=Math.max(-20,Math.min(12,u+g));g=nu-u;if(!g)return;s._chg[id]=nu}
   syncOne(R);R.pt=Math.max(-30,Math.min(39,R.pt+g));R.v=lvOf(R.pt);R.met=true;s.touch[id]=s.anc;s.lastRel[id]=(s.lastRel[id]||0)+g;s.peak[id]=Math.max(s.peak[id]||0,R.v)}
 function relApply(c,o,k,d){const R=S.rel[k];
   if(!S.D.slow){R.v=Math.max(-3,Math.min(3,R.v+d));return d}
@@ -2625,7 +2629,7 @@ function relApply(c,o,k,d){const R=S.rel[k];
   if(o.tag)S.lastTag[k]=o.tag;
   if(d>0&&S.p.o==='sc'&&S.g==='modern'&&(ROM.modern||[]).includes(k))g+=2;
   R.pt=Math.max(-30,Math.min(39,R.pt+g));R.v=lvOf(R.pt);S.touch[k]=S.anc;return g}
-const progTxt=id=>{const R=S.rel[id];if(R.v>=3)return['가장 깊은 단계','已是最深的缘分'];const need=(R.v+1)*10-R.pt;return[`다음 단계까지 ${need}점`,`距离下一阶段还差${need}点`]};
+const progTxt=id=>{const R=S.rel[id];if(S.ex&&S.ex[id])return['헤어진 사이','已经分开了'];if(R.v>=3)return['가장 깊은 단계','已是最深的缘分'];const need=(R.v+1)*10-R.pt;return[`다음 단계까지 ${need}점`,`距离下一阶段还差${need}点`]};
 function neglect(){for(const id of cands(S)){const R=S.rel[id];if(R.v>=1&&S.anc-(S.touch[id]??0)>=(isHistG(S)?6:4)){syncOne(R);R.pt-=2;R.v=lvOf(R.pt);S.touch[id]=S.anc}}}
 const STYLE=(()=>{let s=new URLSearchParams(location.search).get('style');try{if(s)localStorage.setItem('cnlife_style',s);else s=localStorage.getItem('cnlife_style')}catch(e){}return s==='2d'?'2d':'real'})();
 const IMGS={"real": ["alan", "anu", "best_f", "best_f_uni", "blind_hi_f", "blind_hi_m", "blind_lo_f", "blind_lo_m", "blind_mid_f", "blind_mid_m", "boss_f", "boss_m", "chang", "chenmo", "cp_anxi", "cp_best_f", "cp_best_m", "cp_chuhang", "cp_rival_f", "cp_rival_m", "cp_sujin", "cp_wenyan", "cuihao", "dugu", "emperor", "family", "fang", "gao_f", "gao_m", "gaoyuan", "gulnara", "guyan_f", "guyan_m", "hanbing", "helian", "juqu", "kangju", "kou", "linzhi", "liu", "luli", "ma", "me_modern_bj_f", "me_modern_bj_m", "me_modern_f", "me_modern_f_hs", "me_modern_f_uni", "me_modern_f_y", "me_modern_gd_f", "me_modern_gd_m", "me_modern_m", "me_modern_m_y", "me_modern_ne_f", "me_modern_ne_m", "me_modern_sc_f", "me_modern_sc_m", "me_modern_sd_f", "me_modern_sh_f", "me_modern_sh_m", "me_modern_west_f", "me_modern_west_m", "me_modern_zj_f", "me_modern_zj_m", "me_palace_f", "me_palace_f_basic", "me_palace_f_chief", "me_palace_f_cold", "me_palace_f_kitchen", "me_palace_f_raised", "me_palace_f_scribe", "me_palace_han_f", "me_palace_han_m", "me_palace_m", "me_palace_xb_f", "me_palace_xb_m", "mentor", "murong", "murongjun", "prince", "rake_modern_f", "rake_modern_m", "rake_palace_f", "rake_palace_m", "rake_tang_f", "rake_tang_m", "rival_f", "rival_f_uni", "rival_m_uni", "rm_f", "rm_m", "shenhao", "suiqiu", "suyue", "tangyu", "tanyao", "wang_f", "wang_m", "wenyan", "wenyan_uni", "xb_f", "xb_m", "xianyu", "xuan", "yuan", "zhao", "zhengkai", "zhoulin", "zhun", "zong"], "2d": ["alan", "anu", "anxi", "best_f", "best_f_uni", "best_m", "best_m_uni", "blind_hi_f", "blind_hi_m", "blind_lo_f", "blind_lo_m", "blind_mid_f", "blind_mid_m", "boss_f", "boss_m", "chang", "chenmo", "chuhang", "cp_anxi", "cp_best_f", "cp_best_m", "cp_chuhang", "cp_desk_f", "cp_desk_m", "cp_rival_f", "cp_rival_m", "cp_sujin", "cp_wenyan", "cuihao", "dufu", "dugu", "emperor", "family", "family_tang", "fang", "gao_f", "gao_m", "gaolishi", "gaoyuan", "gulnara", "guoying", "guyan_f", "guyan_m", "hanbing", "helian", "juqu", "kangju", "kou", "kzhe", "libai", "linfu", "linzhi", "liu", "luli", "ma", "manto", "me_campus_f", "me_campus_m", "me_modern_f", "me_modern_f_hs", "me_modern_f_uni", "me_modern_f_y", "me_modern_m", "me_modern_m_hs", "me_modern_m_uni", "me_modern_m_y", "me_modern_ne_f_y", "me_modern_ne_m_y", "me_modern_sh_f_y", "me_modern_sh_m_y", "me_modern_west_f_y", "me_modern_west_m_y", "me_modern_zj_f_y", "me_modern_zj_m_y", "me_palace_f", "me_palace_han_f", "me_palace_han_m", "me_palace_m", "me_palace_mer_f", "me_palace_mer_m", "me_palace_tu_f", "me_palace_tu_m", "me_palace_xb_f", "me_palace_xb_m", "me_tang_f", "me_tang_m", "mentor", "murong", "murongjun", "niannu", "prince", "rake_modern_f", "rake_modern_f_in", "rake_modern_m", "rake_modern_m_in", "rake_palace_f", "rake_palace_f_in", "rake_palace_m", "rake_palace_m_in", "rake_tang_f", "rake_tang_f_in", "rake_tang_m", "rake_tang_m_in", "rival_f", "rival_m", "rm_f", "rm_m", "shangguan", "shenhao", "suiqiu", "suyue", "tangyu", "tanyao", "tcui_f", "tcui_m", "tli_f", "tli_m", "wang_f", "wang_m", "wangpo", "wenyan", "wenyan_uni", "wuhui", "xb_f", "xb_m", "xianyu", "xuan", "xuanzong", "yang", "yuan", "zhao", "zhengkai", "zhoulin", "zhun", "zong"]};
@@ -3275,20 +3279,20 @@ function show(c){
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
   const chips=o=>{const ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));
-    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇警告 · 연인 ${V[1]}<span class="ko i" style="color:inherit">${V[0]}가 있어요 · 바람</span></span>`)}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
+    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`)}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
     if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
     return a.length?`<span class="chips">${a.join('')}</span>`:''};
   layout(`${statsHTML()}${head(c)}
    <div class="hist"><b>${c.kl?c.kl[0]+'<span class="ko i">'+c.kl[1]+'</span>':c.k==='culture'?'文化点滴 · 중국 문화':c.k==='event'?'人际事件 · 관계 사건':'历史事件 · 실제 사건'}</b>${L(c.h)}</div>
    ${c.fallN?`<div class="hist fallnote"><b>${FL(c.fallN,'loc')[1]}<span class="ko i">${FL(c.fallN,'loc')[0]}에서</span></b>${L(FL(c.fallN,'line'))}</div>`:''}
    <div class="story">${c.x.map(P).join('')}</div>
-   <div class="choices">${opts.map(([o,j])=>{const lk=reqFail(o),sk=SEEN[skey(c,j)];return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}${L(ctext(o))}${o.obg?obgCard(o):''}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk===2&&!lk?'<span class="seen">✓ 以前选过<span class="ko i">예전에 고른 선택지</span></span>':''}</button>`}).join('')}</div>`);
+   <div class="choices">${opts.map(([o,j])=>{const lk=reqFail(o),sk=SEEN[skey(c,j)];return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}${L(ctext(o))}${o.obg?obgCard(o):''}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk===2&&!lk?'<span class="seen">✓ 上一局选过<span class="ko i">지난 판에 고름</span></span>':''}</button>`}).join('')}</div>`);
   app.querySelectorAll('.choice:not(.locked)').forEach(b=>b.onclick=()=>choose(c,c.c[+b.dataset.j]));
   scrollTo(0,0);
 }
 function dead(){return S.v[S.D.death]<=0||[...S.f].some(k=>k.startsWith('over_'))}
 
-function choose(c,o){
+function choose(c,o){S._chg={};
   const t=ctext(o),r=val(o.r,S),fx=[],cards=[];
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
   for(const k in (o.fx||{})){let d=val(o.fx[k],S);if(!d||!(k in S.v))continue;
