@@ -751,7 +751,7 @@ const MODERN={
   if(f.has('broke_eng')&&!(s.partner&&r[s.partner].v>=3))return[['서랍 속 청첩장','抽屉里的请柬'],['차이리와 후커우, 집값과 체면. 현실의 벽 앞에서 결혼은 끝내 무산됐다. 인쇄까지 마친 청첩장은 아직 서랍 속에 있다.','彩礼、户口、房价和面子。在现实的墙面前，婚事终究没成。印好的请柬还躺在抽屉里。']];
   if(s.partner==='rival'&&r.rival.v>=2)return[['라이벌에서 동반자로','从对手到伴侣'],['전교 1등을 다투던 반장과, 이제는 같은 식탁에서 서로의 이력서를 고쳐 준다. 평생 지지 않으려던 두 사람이 서로의 편이 되었다.','当年争全校第一的班长，如今和你在同一张餐桌上互相改简历。一辈子不肯认输的两个人，成了彼此的后盾。']];
   if(['lu','chen','chuhang','anxi'].includes(s.partner)&&r[s.partner].v>=2){const n=NM(s,s.partner);return[['798의 두 사람','798的两个人'],[`798 예술구의 작은 작업실. ${n[0]}의 음악과 사진, 당신의 이야기가 한 벽에 걸렸다. 돈은 늘 빠듯해도, 서로의 작업을 가장 먼저 봐 주는 사람이 곁에 있다.`,`798艺术区的小工作室里，${n[1]}的音乐和照片、你的故事挂在同一面墙上。钱总是紧巴巴的，可身边有第一个看彼此作品的人。`]]}
-  if(f.has('tog_gu')&&r.guyan.v>=2)return[['교복에서 웨딩드레스까지','从校服到婚纱'],['쪽지를 주고받던 짝꿍이, 평생 같은 창문을 쓰는 사람이 되었다. 가장 단순한 것이 가장 오래 남았다.','那个和你传纸条的同桌，成了和你共用一扇窗的人。最单纯的美好，往往走得最远。']];
+  if(f.has('tog_gu')&&s.partner==='guyan'&&r.guyan.v>=3)return[['교복에서 웨딩드레스까지','从校服到婚纱'],['쪽지를 주고받던 짝꿍이, 평생 같은 창문을 쓰는 사람이 되었다. 가장 단순한 것이 가장 오래 남았다.','那个和你传纸条的同桌，成了和你共用一扇窗的人。最单纯的美好，往往走得最远。']];
   if(f.has('tog_xb')&&r.xiabei.v>=2)return[['곁에 남은 사람','留在身边的人'],['눈 오던 밤의 컵라면이 한 가정이 되었다. 화려하지 않아도, 서로의 내일을 함께 계산하는 사람이 곁에 있다.','那个雪夜的一桶泡面，变成了一个家。日子不算耀眼，但身边有个和你一起盘算明天的人。']];
   if(f.has('tog_boss')&&r.boss.v>=2)return[['맞수가 된 두 사람','势均力敌'],['첫날 그만두라던 사람과, 이제는 같은 회의실에서 서로의 기획을 깎아내리며 웃는다. 누구도 상대를 올려다보지 않는 사랑.','第一天劝你辞职的人，如今和你在同一间会议室里互相挑刺、相视而笑。谁也不必仰望谁的爱情。']];
   if(s.partner==='blind'&&r.blind.v>=2){const n=NM(s,'blind');return[['맞선이 이어 준 인연','相亲牵来的缘分'],[`엄마가 내민 사진 한 장으로 시작된 인연. ${n[0]}와는 요란한 고백 없이 천천히 서로의 일상이 되었다.`,`从妈妈递来的一张照片开始的缘分。你和${n[1]}没有轰轰烈烈的告白，却慢慢成了彼此的日常。`]]}
@@ -967,7 +967,7 @@ const PALACE={
   c:[{t:['육려의 군사들에게 궁문을 열어 준다','为陆丽的兵马打开宫门'],fx:{power:2,life:-1},set:['restore'],rel:{chang:1,zong:-2},r:['횃불이 밀려들었다. 날이 밝았을 때, 종애의 시대는 끝나 있었다.','火把涌了进来。天亮时，宗爱的时代已经结束。']},
      {t:['원씨의 궁수들과 함께 육려의 군사를 맞아들인다','带着源氏的弓手们，迎陆丽的兵马入宫'],if:s=>s.rel.yuan.met||s.rel.luli.met,fx:{power:2,life:-1},set:['restore'],rel:{yuan:1,luli:2,zong:-2},r:['성벽 위에서 원씨의 화살이 먼저 날았다. 육려가 문 안으로 들어서며 당신에게 고개를 숙였다.','城墙上，源氏的箭先射了出去。陆丽进门时，向你点了点头。']},
      {t:['아노가 알려 준 마구간 샛길로 빠져나간다','从阿奴告诉你的马厩小路溜出宫去'],if:s=>s.rel.anu.met,fx:{life:1},set:['escape'],rel:{anu:1},r:['말 먹이 수레 밑, 아노가 손을 흔들었다. "잘 가요!"','草料车底下，阿奴朝你挥手：“保重啊！”']},
-     {t:['종애 편에 남는다','留在宗爱一边'],fx:{favor:1},set:['zongai','stay_zong'],rel:{zong:1},r:['문은 닫혀 있었다. 그러나 오래 버티지 못했다.','宫门紧闭，却没能撑多久。']},
+     {t:['종애 편에 남는다','留在宗爱一边'],if:s=>s.f.has('signed_zong')||s.rel.zong.v>=2||s.v.power>=8,fx:{favor:1},set:['zongai','stay_zong'],rel:{zong:1},r:['문은 닫혀 있었다. 그러나 오래 버티지 못했다.','宫门紧闭，却没能撑多久。']},
      {t:['혼란을 틈타 궁 밖으로 달아난다','趁乱逃出宫去'],fx:{life:1},set:['escape'],r:['평성의 겨울바람이 얼굴을 때렸다. 15년 만에 맡는 바깥 공기였다.','平城的寒风扑面而来。这是十五年来，你第一次呼吸到宫外的空气。']},
      {t:['아란의 손을 잡고 함께 비밀 통로로 빠져나간다','拉着阿兰的手，一起从密道逃走'],if:R('alan',2),fx:{life:1},set:['escape','alanesc'],rel:{alan:2},r:['"이번엔 내가 너를 구하는 거야." 아란이 웃었다.','“这回换我救你了。”阿兰笑了。']},
      {t:['미리 마련해 둔 서산 석굴로 피신한다','逃往早已备好的西山石窟'],if:has('cave'),fx:{life:1},set:['escape','cavesc'],rel:{tan:1},r:['담요가 등불을 들고 석굴 입구에 서 있었다.','昙曜提着灯，站在石窟口等你。']},
@@ -1540,16 +1540,91 @@ const G={modern:MODERN,palace:PALACE,tang:TANG,campus:CAMPUS};
 /* ───────── 일상 이벤트（역사 사건 사이 · 선택지 후보 풀 · 상태별 말투 · 중국 문화 문항） ───────── */
 const RV=(id,arr)=>s=>{const v=s.rel[id]?s.rel[id].v:0;for(const[m,t]of arr)if(v>=m)return t;return arr[arr.length-1][1]};
 /* 문화 카드: 지금 상황(시기·연인·출신)에 따라 선택지가 더 붙는다 */
-const ctxOpts=(s,t)=>{const T=t,out=[],P=curP(s),M=s.g==='modern';
-  if(P&&s.rel[P]&&!s.rel[P].gone){const N=NM(s,P);out.push({t:[`연인 ${N[0]+josa(N[0],'와')} 이 이야기를 나누며 함께 챙겨 본다`,`和恋人${N[1]}聊起这事，一起过一过`],nosus:1,fx:M?{bond:1}:{favor:1},rel:{[P]:1},r:[`${N[0]+josa(N[0],'가')} "이런 건 둘이 하니까 더 재밌다"며 웃었다. 그날 사진이 휴대폰 배경 화면이 되었다.`,`${N[1]}笑着说：“这种事两个人一起才有意思。”那天的照片成了手机壁纸。`].map((x,i)=>M?x:[`${N[0]+josa(N[0],'가')} 조용히 웃었다. "이런 날은 둘이 보내는 게 좋네요."`,`${N[1]}轻轻笑了：“这样的日子，两个人过才好。”`][i])})}
+/* 문화 카드별 상황 선택지용 낱말: [이름(ko), 이름(zh), 할 일(ko 서술), 할 일(zh), 고향식 가능] */
+const CTXW={
+ c_clock:['은사님 선물','给恩师的礼物','은사님께 드릴 선물을 고른다','挑送恩师的礼物',0],
+ c_kuaizi:['젓가락 예절','筷子礼仪','어른 댁 저녁 밥상 예절을 미리 연습한다','提前练练去长辈家吃饭的规矩',1],
+ c_maidan:['계산 다툼','抢着买单','계산대 앞에서 서로 계산하겠다고 다툰다','在收银台前抢着买单',1],
+ c_seat:['원탁 자리 순서','圆桌座次','원탁의 상석과 말석을 따져 본다','琢磨圆桌的主位和末座',1],
+ c_number:['행운의 번호','吉利号码','8이 많이 들어간 번호를 고른다','挑一个带好多8的号码',0],
+ c_hbopen:['홍바오','红包','받은 홍바오를 그 자리에서 열지 않는다','收了红包不当面拆',1],
+ c_yuanxiao:['등롱 수수께끼','灯谜','등롱에 걸린 수수께끼를 푼다','猜灯笼上的谜语',1],
+ c_qixi:['칠석','七夕','칠석 저녁을 함께 보낸다','一起过七夕晚上',0],
+ c_double11:['솽스이 쇼핑','双十一','솽스이 장바구니를 함께 채운다','一起填满双十一的购物车',0],
+ c_12306:['춘절 기차표','春运车票','춘절 기차표 예매에 함께 매달린다','一起守着抢春运车票',0],
+ c_guangchang:['광장무','广场舞','광장무 대열에 끼어 춤을 춘다','跟着跳一段广场舞',1],
+ c_wxhb:['위챗 홍바오','微信红包','가족 단톡방 홍바오를 누가 빨리 받나 겨룬다','比谁抢家族群红包更快',1],
+ c_xiangqin:['맞선 코너','相亲角','공원 맞선 코너를 구경한다','去公园相亲角转一转',0],
+ c_quanjiu:['권주 예절','劝酒规矩','술잔을 두 손으로 받쳐 드는 예절을 익힌다','学着双手捧杯敬酒',1],
+ c_fenzi:['축의금','份子钱','축의금 액수를 짝수로 맞춘다','把份子钱凑成双数',1],
+ c_gaikou:['개구차','改口茶','개구차 의식을 지켜본다','看敬改口茶的仪式',1],
+ c_laba:['납팔죽','腊八粥','여덟 가지 곡식으로 납팔죽을 끓인다','用八样杂粮熬腊八粥',1],
+ c_daofu:['거꾸로 붙인 福 자','倒贴的福字','福 자를 거꾸로 붙인다','把福字倒着贴',1],
+ c_nianyu:['섣달그믐 생선','年夜饭的鱼','생선을 한 토막 남겨 둔다','把鱼留一截不吃完',1],
+ c_noodle:['장수면','长寿面','장수면을 끊지 않고 먹는다','一口气吃完不断的长寿面',1],
+ c_shifu:['"스푸" 호칭','“师傅”的称呼','택시 기사님을 "스푸"라고 부른다','管出租车司机叫“师傅”',0],
+ c_keqi:['선물 사양','客气推辞','선물을 세 번 사양하고 받는다','推辞三次再收下礼物',1],
+ c_reshui:['"뜨거운 물 마셔"','“多喝热水”','감기에 걸린 서로에게 뜨거운 물을 챙긴다','感冒时互相催着多喝热水',1],
+ c_saodi:['설날 아침 비질','大年初一的扫帚','설날 아침에는 비질을 하지 않는다','大年初一不扫地',1],
+ c_qipao:['치파오 응원','旗袍助考','고고 날 치파오 응원을 한다','高考那天穿旗袍图个“旗开得胜”',1],
+ c_umbrella:['우산 선물','送伞','우산 대신 다른 선물을 고른다','不送伞，换个礼物',0],
+ c_tea7:['차 따르기','倒茶','찻잔을 7부만 채워 따른다','倒茶只倒七分满',1],
+ m_shengxue:['승학연','升学宴','합격 축하 승학연을 준비한다','张罗升学宴',1],
+ m_yuebing:['월병','月饼','월병을 나눠 먹으며 달을 본다','分着月饼赏月',1],
+ m_chuyi:['정월 초하루','大年初一','정월 초하루 금기를 지킨다','守着大年初一的规矩',1],
+ m_hongbao:['홍바오','红包','홍바오 봉투에 덕담을 적는다','在红包上写句吉祥话',1],
+ m_dongzhi:['동지 교자','冬至饺子','동지 교자를 빚는다','包冬至的饺子',1],
+ m_pear:['배','梨','배를 쪼개지 않고 통째로 나눈다','不把梨切开分着吃',1],
+ m_duanwu:['쫑즈','粽子','쫑즈를 빚는다','包粽子',1],
+ m_maopen:['개업 축하','开业道喜','새 가게 개업을 축하하러 간다','去给新店开业道喜',1],
+ m_firstdinner:['회식 예절','饭局规矩','회식 자리 예절을 익힌다','学饭局上的规矩',1],
+ m_benming:['본명년 빨간 끈','本命年红绳','본명년 빨간 끈을 손목에 맨다','在手腕上系本命年红绳',1],
+ m_parents:['상견례 선물','见家长的礼物','상견례 선물을 고른다','挑见家长的礼物',1],
+ m_teatap:['두 손가락 인사','叩指礼','찻잔 옆을 두 손가락으로 두드려 인사한다','在茶杯旁用两指轻叩致谢',1],
+ m_qingming:['청명 성묘','清明扫墓','꽃을 들고 성묘를 간다','带着花去扫墓',1],
+ m_zhongyang:['중양절','重阳节','어르신들과 높은 곳에 오른다','陪长辈登高',1],
+ p_lao:['낙(酪)','酪','선비식 유제품 낙을 맛본다','尝一尝鲜卑的奶酪',0],
+ p_xbyu:['선비어','鲜卑语','선비 말 인사를 익힌다','学几句鲜卑话的问候',0],
+ p_zuoren:['옷깃 방향','衣襟方向','선비식으로 옷깃을 여민다','照鲜卑的样子掩好衣襟',0],
+ p_jiaobai:['초백주','椒柏酒','막내부터 초백주를 돌린다','从年纪最小的开始敬椒柏酒',0],
+ p_duanwu:['오색실','五色丝','손목에 오색실을 맨다','在手腕上系五色丝',0],
+ p_xijiao:['서교 제사','西郊祭天','서교 제사 행렬을 지켜본다','看西郊祭天的队伍',0],
+ p_xingxiang:['불상 행렬','行像','초파일 불상 행렬을 따라 걷는다','跟着四月八日的行像走',0],
+ p_cave:['조상의 동굴','祖先石室','조상의 동굴 이야기를 듣는다','听祖先石室的故事',0],
+ p_chongyang:['수유','茱萸','수유 가지를 머리에 꽂는다','把茱萸插在头上',0],
+ p_chang:['유모 상씨의 이야기','乳母常氏的心事','유모 상씨의 이야기를 끝까지 듣는다','把乳母常氏的心事听完',0],
+ p_newyear:['정월 연회','正月大宴','정월 연회 준비를 돕는다','帮着筹备正月大宴',0],
+ p_mourn:['상복','孝服','동궁의 상복을 함께 꿰맨다','一起缝东宫的孝服',0],
+ t_q_curfew:['야금','夜禁','야금 북소리 전에 방으로 돌아간다','赶在夜禁鼓声前回坊',0],
+ t_q_coin:['개원통보','开元通宝','개원통보 꾸러미를 세어 본다','数一串开元通宝',0],
+ t_q_seat:['좌부기·입부기','坐部伎与立部伎','궁정 악단 공연을 구경한다','看宫廷乐舞',0],
+ t_q_tower:['안탑제명','雁塔题名','대안탑 벽에 새겨진 이름을 찾아본다','去大雁塔找题名',0],
+ t_q_lantern:['정월 대보름 등불','上元灯会','대보름 등불 거리를 걷는다','逛上元灯会',0],
+ t_q_mirror:['천추절 거울','千秋节铜镜','천추절 거울을 주고받는다','互赠千秋节的铜镜',0],
+ t_q_carp:['방생','放生','잡은 잉어를 놓아준다','把鲤鱼放回水里',0],
+ t_q_fire:['한식의 새 불','寒食新火','새 불을 나눠 받는다','分一把清明新火',0],
+ t_q_tea:['당나라 차','唐人茶汤','소금 넣은 당나라 차를 끓인다','煎一碗加盐的唐式茶汤',0],
+ t_q_hufu:['호복','胡服','호복을 입고 말을 탄다','穿胡服骑马',0],
+ t_q_huadian:['화전','花钿','이마에 꽃 장식을 붙인다','在额上贴花钿',0],
+ t_q_huxuan:['호선무','胡旋舞','호선무를 따라 돌아 본다','学着转几圈胡旋舞',0],
+ t_q_silk:['비단 화폐','绢帛','비단으로 값을 치른다','用绢帛付账',0],
+ t_q_dogwood:['수유 가지','茱萸枝','수유 가지를 꽂고 높은 곳에 오른다','插茱萸登高',0],
+ t_q_willow:['파교 버들','灞桥柳','파교에서 버들가지를 꺾는다','在灞桥折柳',0]};
+const COMP_IDS=['xinger','yifu','qinshi','zhengyuan','suqi','anyan','shilang'];
+const ctxOpts=(s,t,id)=>{const W=CTXW[id],out=[],P=curP(s),M=s.g==='modern';if(!W)return out;
+  const [n0,n1,k0,k1,home]=W;
+  if(P&&s.rel[P]&&!s.rel[P].gone){const N=NM(s,P);out.push({t:M?[`연인 ${N[0]+josa(N[0],'와')} 함께 ${k0}`,`和恋人${N[1]}一起${k1}`]:[`${N[0]+josa(N[0],'와')} 함께 ${k0}`,`和${N[1]}一起${k1}`],nosus:1,fx:M?{bond:1}:{favor:1},rel:{[P]:1},
+    r:M?[`${N[0]+josa(N[0],'가')} "이런 건 둘이 해야 제맛이지"라며 웃었다. 그날의 ${n0} 사진이 휴대폰 배경 화면이 되었다.`,`${N[1]}笑着说：“这种事就得两个人一起。”那天的${n1}照片成了手机壁纸。`]
+     :[`${N[0]+josa(N[0],'가')} 조용히 웃었다. "${n0}, 당신과 하니 올해는 다르네요."`,`${N[1]}轻轻笑了：“${n1}，和你一起，今年不一样。”`]})}
   if(M){const st=mStage(s);
-   if(st==='hs')out.push({t:['반 친구들과 이 이야기로 쉬는 시간을 다 보낸다','课间和同学们聊这个，聊了一整个课间'],fx:{bond:1,dream:-1},rel:{best:1},r:['종이 울렸는데도 이야기가 끝나지 않았다. 다음 시간 담임 선생님이 칠판을 두드렸다.','上课铃响了还没聊完，下节课班主任敲了敲黑板。']});
-   else if(st==='uni')out.push({t:['기숙사 룸메이트들과 고향마다 다른 풍습을 비교한다','和室友们比一比各自家乡的习俗'],cul:1,note:['중국은 지역마다 같은 명절·풍습도 방식이 크게 달라, 대학 기숙사는 \'남북 풍습 비교\'가 자주 벌어지는 곳이었다.','中国各地同一个节日习俗也大不相同，大学宿舍里常上演“南北习俗大比拼”。'],fx:{bond:1},rel:{rm:1},r:['네 명의 고향이 네 가지 방식이었다. 결론은 "다음엔 다 해 보자."','四个人四个家乡，四种过法。结论是：“下次全都试一遍。”']});
-   else out.push({t:['회사 단톡방에 오늘 일을 올리고 동료들 반응을 본다','把今天的事发到公司群里，看同事们怎么说'],fx:{bond:1,dream:-1},r:['과장님이 엄지 이모티콘을 보냈다. 퇴근 전 커피 한 잔 사겠다는 메시지도 왔다.','科长发了个点赞表情，下班前还说要请你喝杯咖啡。']});
-   if(s.v.money!=null&&s.v.money<=2)out.push({t:['주머니가 가벼우니 이번엔 마음만 챙긴다','手头紧，这回心意到了就行'],fx:{money:1,bond:-1},r:['영상 통화로 대신했다. 화면 너머 엄마가 "돈 아끼는 것도 효도"라고 했다.','用视频通话代替了。屏幕那头妈妈说：“省钱也是孝顺。”']});
-   out.push({t:['고향 식대로 해 보자고 한다','提议按老家的规矩来'],fx:{},rel:{family:2},r:['엄마에게 전화로 방법을 물었다. 통화는 한 시간이 넘게 이어졌다.','打电话问妈妈怎么弄，一聊就是一个多小时。']})}
+   if(st==='hs')out.push({t:[`반 친구들과 ${n0} 이야기로 쉬는 시간을 다 보낸다`,`课间和同学们聊${n1}，聊了一整个课间`],fx:{bond:1,dream:-1},rel:{best:1},r:[`종이 울렸는데도 ${n0} 이야기는 끝나지 않았다. 다음 시간 담임 선생님이 칠판을 두드렸다.`,`上课铃响了，${n1}的话题还没聊完。下节课班主任敲了敲黑板。`]});
+   else if(st==='uni')out.push({t:[`룸메이트들에게 우리 고향의 ${n0} 이야기를 들려준다`,`跟室友们讲讲老家的${n1}`],cul:1,note:['중국은 지역마다 같은 풍습도 방식이 크게 달라, 대학 기숙사는 \'남북 풍습 비교\'가 자주 벌어지는 곳이었다.','中国各地同一个习俗也大不相同，大学宿舍里常上演“南北习俗大比拼”。'],fx:{bond:1},rel:{rm:1},r:[`"우리 동네는 완전 달라!" ${n0} 이야기가 네 사람의 고향 자랑으로 번져 밤늦게까지 이어졌다.`,`“我们那儿完全不一样！”${n1}的话题变成了四个人的家乡比拼，一直聊到深夜。`]});
+   else out.push({t:[`회사 동료들과 ${n0} 이야기를 나눈다`,`和同事们聊起${n1}`],fx:{bond:1,dream:-1},r:[`과장님까지 끼어들면서 점심시간이 ${n0} 토론회가 되었다.`,`连科长都加入进来，午饭时间成了${n1}讨论会。`]});
+   if(s.v.money!=null&&s.v.money<=2)out.push({t:[`주머니가 가벼우니 ${n0+josa(n0,'은')} 마음만 챙긴다`,`手头紧，${n1}就心意到了就行`],fx:{money:1,bond:-1},r:['영상 통화로 대신했다. 화면 너머 엄마가 "돈 아끼는 것도 효도"라고 했다.','用视频通话代替了。屏幕那头妈妈说：“省钱也是孝顺。”']});
+   if(home)out.push({t:[`고향 식대로 ${k0}`,`按老家的规矩${k1}`],fx:{bond:1},rel:{family:1},r:[`엄마에게 전화로 ${n0} 이야기를 물었다. 통화는 한 시간이 넘게 이어졌다.`,`打电话问妈妈${n1}的讲究，一聊就是一个多小时。`]})}
+  else{const C=COMP_IDS.find(c=>s.rel[c]&&s.rel[c].met&&!s.rel[c].gone);if(C){const N=NM(s,C);out.push({t:[`${N[0]+josa(N[0],'와')} 함께 ${k0}`,`和${N[1]}一起${k1}`],nosus:1,norom:1,fx:{life:1},rel:{[C]:1},r:[`${N[0]+josa(N[0],'가')} "우리 고향에서는 이렇게 했어"라며 다른 방식을 알려 주었다. ${n0} 하나로 이야기가 밤늦게까지 이어졌다.`,`${N[1]}说“我们老家是这样的”，教了你另一种做法。一个${n1}，聊到了深夜。`]})}}
   return out};
-const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>({id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,x:val(o.x,s),c:o.q&&CTX_RE.test((o.t||[''])[0]+(o.tz?o.tz[0]:''))?[...val(o.c,s),...ctxOpts(s,o.t)]:val(o.c,s)})});
+const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>(o.q&&(s.cuA=s.anc),{id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,x:val(o.x,s),c:o.q?[...val(o.c,s),...ctxOpts(s,o.t,id)]:val(o.c,s)})});
 const CTX_RE=/설|명절|추석|중추|단오|풍습|만두|월병|세배|홍바오|훙바오|청명|동지|정월|보름|칠석|중양|한식|섣달|제사|차례|혼례|결혼식|생일/;
 const KL=['日常','일상'];
 const isM=(s,id)=>s.rel[id]&&s.rel[id].met&&!s.rel[id].gone;
@@ -2651,7 +2726,7 @@ function poolPick(c,av){const n=c.pool;if(!n||av.length<=n)return av;
   return out.sort((a,b)=>a[1]-b[1])}
 const segOf=y=>{const i=(S.D.segs||[]).findIndex(([a,b])=>y>=a&&y<=b);return i<0?0:i};
 function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
-  if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));const rnd=a=>a.map(e=>[e,seen(e)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);const cu=rnd(el.filter(e=>e.q)),ot=rnd(el.filter(e=>!e.q));const pool=[...cu.slice(0,1),...ot.slice(0,2)];for(const e of [...cu.slice(1),...ot.slice(2)]){if(pool.length>=3)break;pool.push(e)}pool.sort(()=>Math.random()-.5);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}}
+  if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));const rnd=a=>a.map(e=>[e,seen(e)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);const cu=rnd(el.filter(e=>e.q)),ot=rnd(el.filter(e=>!e.q));const cq=S.g==='modern'&&Math.random()<.5?0:1,pool=[...cu.slice(0,cq),...ot.slice(0,2)];for(const e of S.g==='modern'?[...ot.slice(2),...cu.slice(cq)]:[...cu.slice(1),...ot.slice(2)]){if(pool.length>=3)break;pool.push(e)}pool.sort(()=>Math.random()-.5);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}}
   const cards=S.plan.ids.map(id=>el.find(e=>e.id===id)).filter(Boolean);
   const who=e=>val(e.who,S).filter(id=>S.rel[id]).map(id=>{const p=S.D.people.find(x=>x.id===id),n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('');
   layout(`${statsHTML()}${head({y:sc.y,t:['이번 시기, 무엇을 할까?','这段日子，做点什么？']})}
@@ -2664,7 +2739,7 @@ function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
   scrollTo(0,0)}
 function dailyNext(j){if(!S.D.daily||S.i<0)return false;const sc=S.D.scenes,y=+sc[j].y,si=segOf(y),ap=S.ap[si]??AP_MAX;
   if((S.dN||0)>=2||ap<=0)return false;
-  const el=S.D.daily.filter(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e));
+  const el=S.D.daily.filter(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e)&&!(e.q&&S.g==='modern'&&S.cuA===S.anc));
   if(!el.length)return false;planner(j,el,si);return true}
 
 
@@ -3274,7 +3349,7 @@ function show(c){
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
   (c.meet||[]).forEach(id=>S.rel[id].met=true);
   for(const k in S.rel)syncOne(S.rel[k]);
-  if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<4)S.v[dk]++}if(S.coldWar&&curP(S))addRelPts(S,curP(S),-3)}
+  if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<3)S.v[dk]++}if(S.coldWar&&curP(S))addRelPts(S,curP(S),-3)}
   const opts=poolPick(c,c.c.map((o,j)=>[o,j]).filter(([o])=>ok(o,S)));
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
@@ -3297,7 +3372,6 @@ function choose(c,o){S._chg={};
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
   for(const k in (o.fx||{})){let d=val(o.fx[k],S);if(!d||!(k in S.v))continue;
     /* 균형: 생존 능력치(체력·안위)의 큰 손실은 1 줄이고, 8 이상인 능력치는 오르는 폭을 절반으로 */
-    if(!o.hard&&k===S.D.death&&d<=-3)d+=1;
     if(d>1&&k!==S.D.death&&S.v[k]>=8)d=Math.ceil(d/2);
     else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
     if(!d)continue;
@@ -4673,7 +4747,7 @@ const TEMPT=(g,y0,y1,T)=>EV('sus_tempt_'+g,y0,y1,s=>{const P=curP(s);if(GK(s)!==
  s=>{const P=curP(s),O=cands(s).filter(id=>id!==P&&s.rel[id].v>=1).sort((a,b)=>s.rel[b].v-s.rel[a].v)[0],N=NM(s,P),M=NM(s,O);
   return{k:'event',kl:['恋人 · 诱惑','연인 · 흔들리는 순간'],meet:[O],t:T.t,h:T.h,x:[T.x(M,N)],c:[
    {t:T.yes(M),rom:1,rel:{[O]:2},r:T.yesR(M,N)},
-   {t:['애매하게 웃으며 대답을 피한다','含糊地笑笑，不正面回答'],sus:2,rel:{[O]:1},r:[`${M[0]+josa(M[0],'는')} 그 웃음을 허락으로 읽은 것 같았다. 그날 밤 ${N[0]}에게 온 메시지에 답장이 늦었다.`,`${M[1]}好像把那个笑当成了默许。那晚${N[1]}发来的消息，你回得很迟。`]},
+   {t:['애매하게 웃으며 대답을 피한다','含糊地笑笑，不正面回答'],sus:3,rel:{[O]:1},r:[`${M[0]+josa(M[0],'는')} 그 웃음을 허락으로 읽은 것 같았다. 그날 밤 ${N[0]}에게 온 메시지에 답장이 늦었다.`,`${M[1]}好像把那个笑当成了默许。那晚${N[1]}发来的消息，你回得很迟。`]},
    {t:['"만나는 사람이 있어요." 분명히 선을 긋는다','“我有对象了。”明确划清界限'],nosus:1,trust:1,rel:{[O]:-1},r:[`${M[0]+josa(M[0],'가')} 잠시 멈칫하더니 고개를 끄덕였다. "…그 사람, 부럽네요."`,`${M[1]}愣了一下，点点头：“……真羡慕那个人。”`]},
    {t:[`${N[0]}에게 오늘 있었던 일을 먼저 털어놓는다`,`主动把今天的事告诉${N[1]}`],nosus:1,trust:2,rel:{[P]:1},r:[`${N[0]+josa(N[0],'가')} 한참 듣더니 웃었다. "말해 줘서 고마워. 그럼 다음엔 나도 같이 가."`,`${N[1]}听了好一会儿，笑了：“谢谢你告诉我。那下回我也一起去。”`]}]}});
 const TEMPT_EV=[
