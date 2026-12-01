@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>中国人生游戏</title>
+<title>中国人生游戏 · 중국 인생 게임</title>
+<meta name="description" content="중국에서 태어났다면, 당신은 어떤 인생을 살았을까? 북위 궁궐·당 장안·2000년대 베이징에서 선택이 바꾸는 55가지 결말.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="中国人生游戏">
+<meta property="og:title" content="中国人生游戏 · 중국에서 태어났다면?">
+<meta property="og:description" content="북위 궁궐·당 장안·2000년대 베이징. 한 번의 선택이 연인과 원수, 결말을 바꿉니다.">
+<meta property="og:image" content="https://china-life-game.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://china-life-game.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://china-life-game.vercel.app/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -167,6 +177,18 @@ input[type=text]:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .tl .c b{color:var(--hi)}
 h3{font-size:20px;margin:32px 0 8px}
 .note{font-size:13px;color:var(--mute);margin-top:28px}
+.hero0>*{position:relative;z-index:1}.hero0 .hface{position:absolute;top:0;right:0;left:0;height:min(100%,340px);z-index:0;display:flex;justify-content:flex-end;gap:0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 30%,#000 75%),linear-gradient(180deg,#000 50%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,transparent 30%,#000 75%),linear-gradient(180deg,#000 50%,transparent 100%);mask-composite:intersect;opacity:.38}
+.hero0 .hface img{height:100%;width:22%;object-fit:cover;object-position:top;filter:saturate(.8)}
+@media(max-width:600px){.hero0 .hface{height:250px}.hero0 .hface img{width:40%}.hero0 .hface img:nth-child(n+3){display:none}.hero0 .hface{opacity:.3}}
+.taste{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px 16px;margin:16px 0 6px}
+.taste i{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.04em;background:#fff;color:#8f1d1d;border-radius:999px;padding:2px 10px}.taste i .ko{color:#8f1d1d;opacity:.8}
+.taste p{margin:10px 0;font-size:15px;line-height:1.6}.taste .ko{color:#fff;opacity:.8}
+.taste .tb{display:grid;gap:8px}.taste .tb button{text-align:left;font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.4);border-radius:12px;padding:9px 12px;cursor:pointer}
+.taste .tb button.on{background:#fff;color:#8f1d1d}.taste .tb button.on .ko{color:#8f1d1d}.taste .tb button:disabled:not(.on){opacity:.4}
+.taste .tr{cursor:pointer;margin:12px 0 0;padding-top:10px;border-top:1px dashed rgba(255,255,255,.35)}.taste .tr b{display:block;margin-top:8px;font-size:14px}
+.coll{margin-top:14px;font-size:13px;opacity:.95}.coll b{font-size:16px}.coll .ko{color:#fff;opacity:.8}.cbar{height:6px;border-radius:6px;background:rgba(255,255,255,.2);margin-bottom:6px;overflow:hidden}.cbar span{display:block;height:100%;background:#f0cf5a}
+.cont.big{padding:12px 16px 14px 12px;border-width:2px;background:linear-gradient(90deg,var(--card),light-dark(#fff4e6,#2a1f15))}.cont.big>div:first-of-type{display:flex;gap:14px;align-items:center}
+.cont-i{width:64px;height:84px;border-radius:12px;object-fit:cover;object-position:top;flex:none}.cont.big{flex-wrap:wrap}.cont-k{display:block;font-size:13px;font-weight:800;color:var(--acc);margin-bottom:2px}.cont-t b{font-size:18px}
 .stsw{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.stsw a{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-size:14px;font-weight:700}.stsw a img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:top}.stsw a.on{background:#fff;color:#8f1d1d;border-color:#fff}.stsw a.on .ko{color:#8f1d1d;opacity:.8}.stsw .ko{color:#fff;opacity:.8}
 .game{display:grid;gap:20px}
 .relbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px 8px;order:-1}
@@ -2590,7 +2612,7 @@ function relApply(c,o,k,d){const R=S.rel[k];
   R.pt=Math.max(-30,Math.min(39,R.pt+g));R.v=lvOf(R.pt);S.touch[k]=S.anc;return g}
 const progTxt=id=>{const R=S.rel[id];if(R.v>=3)return['가장 깊은 단계','已是最深的缘分'];const need=(R.v+1)*10-R.pt;return[`다음 단계까지 ${need}점`,`距离下一阶段还差${need}点`]};
 function neglect(){for(const id of cands(S)){const R=S.rel[id];if(R.v>=1&&S.anc-(S.touch[id]??0)>=(isHistG(S)?6:4)){syncOne(R);R.pt-=2;R.v=lvOf(R.pt);S.touch[id]=S.anc}}}
-const STYLE=(()=>{let s=new URLSearchParams(location.search).get('style');try{if(s)localStorage.setItem('cnlife_style',s);else s=localStorage.getItem('cnlife_style')}catch(e){}return s==='real'?'real':'2d'})();
+const STYLE=(()=>{let s=new URLSearchParams(location.search).get('style');try{if(s)localStorage.setItem('cnlife_style',s);else s=localStorage.getItem('cnlife_style')}catch(e){}return s==='2d'?'2d':'real'})();
 const IMGS={"real": ["alan", "anu", "blind_hi_f", "blind_hi_m", "blind_lo_f", "blind_lo_m", "blind_mid_f", "blind_mid_m", "boss_f", "boss_m", "chang", "chenmo", "cp_anxi", "cp_best_f", "cp_best_m", "cp_chuhang", "cp_rival_f", "cp_rival_m", "cp_sujin", "cp_wenyan", "cuihao", "dugu", "emperor", "family", "fang", "gao_f", "gao_m", "gaoyuan", "gulnara", "guyan_f", "guyan_m", "hanbing", "helian", "juqu", "kangju", "kou", "linzhi", "liu", "luli", "ma", "me_modern_bj_f", "me_modern_bj_m", "me_modern_f", "me_modern_f_hs", "me_modern_f_uni", "me_modern_f_y", "me_modern_gd_f", "me_modern_gd_m", "me_modern_m", "me_modern_m_y", "me_modern_ne_f", "me_modern_ne_m", "me_modern_sc_f", "me_modern_sc_m", "me_modern_sd_f", "me_modern_sh_f", "me_modern_sh_m", "me_modern_west_f", "me_modern_west_m", "me_modern_zj_f", "me_modern_zj_m", "me_palace_f", "me_palace_han_f", "me_palace_han_m", "me_palace_m", "me_palace_xb_f", "me_palace_xb_m", "mentor", "murong", "murongjun", "prince", "rm_f", "rm_m", "shenhao", "suiqiu", "suyue", "tangyu", "tanyao", "wang_f", "wang_m", "xb_f", "xb_m", "xianyu", "xuan", "yuan", "zhao", "zhengkai", "zhoulin", "zhun", "zong"], "2d": ["alan", "anu", "blind_hi_f", "blind_hi_m", "blind_lo_f", "blind_lo_m", "blind_mid_f", "blind_mid_m", "boss_f", "boss_m", "chang", "chenmo", "cp_anxi", "cp_best_f", "cp_best_m", "cp_chuhang", "cp_desk_f", "cp_desk_m", "cp_rival_f", "cp_rival_m", "cp_sujin", "cp_wenyan", "cuihao", "dugu", "emperor", "family", "fang", "gao_f", "gao_m", "gaoyuan", "gulnara", "guyan_f", "guyan_m", "hanbing", "helian", "juqu", "kangju", "kou", "linzhi", "liu", "luli", "ma", "me_campus_f", "me_campus_m", "me_modern_f", "me_modern_f_hs", "me_modern_f_uni", "me_modern_f_y", "me_modern_m", "me_modern_m_hs", "me_modern_m_uni", "me_modern_m_y", "me_modern_ne_f_y", "me_modern_ne_m_y", "me_modern_sh_f_y", "me_modern_sh_m_y", "me_modern_west_f_y", "me_modern_west_m_y", "me_modern_zj_f_y", "me_modern_zj_m_y", "me_palace_f", "me_palace_han_f", "me_palace_han_m", "me_palace_m", "me_palace_mer_f", "me_palace_mer_m", "me_palace_tu_f", "me_palace_tu_m", "me_palace_xb_f", "me_palace_xb_m", "mentor", "murong", "murongjun", "prince", "rival_f", "rm_f", "rm_m", "shenhao", "suiqiu", "suyue", "tangyu", "tanyao", "wang_f", "wang_m", "xb_f", "xb_m", "xianyu", "xuan", "yuan", "zhao", "zhengkai", "zhoulin", "zhun", "zong"]};
 const IMGDIR='img/'+STYLE,HAS=new Set(IMGS[STYLE]),ME_OK=HAS,imgOk=im=>im&&HAS.has(im)?im:'';
 const SEEN=(()=>{try{return JSON.parse(localStorage.getItem('cnlife_seen')||'{}')}catch(e){return{}}})();
@@ -2658,8 +2680,22 @@ const HERO_TICK=[
  ['高考','고고 성적표를 받던 날, 옥상에서 고백을 받았다.','拿到高考成绩单那天，在天台被人表白。'],
  ['子贵母死','승은을 입은 친구의 비밀을 끝까지 지켰다.','替承恩的姐妹守住秘密，一直守到了最后。'],
  ['安史之乱','범양에서 온 비단을 받은 대가는 755년 겨울에 찾아왔다.','收下范阳锦缎的代价，在755年冬天找上了门。']];
+const TASTE=[
+ {tag:['시대극','冷宫'],x:['귀비의 다과회. 찻잔을 든 귀비가 웃으며 묻는다. "그 비녀, 어디서 났느냐?" 사실은 죽은 언니의 유품이다.','贵妃的茶会。她端着茶盏笑问：“这支簪子，是从哪儿来的？”其实那是你亡姐的遗物。'],
+  c:[{t:['"하사받은 것입니다." 거짓을 말한다','“是赏赐的。”说个谎'],r:['귀비의 눈이 가늘어졌다. 그날 밤, 당신 처소 앞에 낯선 발자국이 찍혔다.','贵妃眯起了眼。那天夜里，你的住处门前多了一行陌生的脚印。'],g:'hist'},
+     {t:['"죽은 언니의 것입니다." 사실대로 말한다','“是亡姐的遗物。”说实话'],r:['방 안이 조용해졌다. 귀비가 처음으로 당신 이름을 물었다.','屋里静了下来。贵妃第一次问起了你的名字。'],g:'hist'}]},
+ {tag:['시대극','国史之狱'],x:['450년 평성. 최호의 국사 원고가 당신 손에 있다. 내일이면 금위군이 문서고를 뒤진다.','公元450年，平城。崔浩的国史原稿就在你手里。明天禁卫军就要搜查书库。'],
+  c:[{t:['불태운다','烧掉'],r:['불꽃 속에서 글자들이 하나씩 사라졌다. 당신은 살았다. 그런데 정말 살아남은 걸까?','字一个个在火里消失。你活下来了。可这算是活下来吗？'],g:'hist'},
+     {t:['성 밖으로 빼돌린다','偷偷送出城'],r:['원고를 품고 성문을 나서는데, 누군가 당신 이름을 불렀다.','你揣着原稿走出城门，身后有人叫了你的名字。'],g:'hist'}]},
+ {tag:['현대극','春运'],x:['2008년 춘운. 꽉 찬 녹색 열차에서 옆자리 사람이 졸다가 당신 어깨에 기댄다. 그 사람 손에 당신이 떨어뜨린 학생증이 들려 있다.','2008年春运，挤满人的绿皮火车上，邻座的人睡着睡着靠在了你肩上。他手里攥着你掉的学生证。'],
+  c:[{t:['깨우지 않고 어깨를 빌려준다','不叫醒，把肩膀借给他'],r:['종점에서 눈을 뜬 그 사람이 학생증을 내밀며 웃었다. "같은 학교네."','到了终点他醒过来，递还学生证笑着说：“原来是同校的。”'],g:'modern'},
+     {t:['살짝 흔들어 깨운다','轻轻摇醒他'],r:['"아, 미안해요." 그 사람이 얼굴을 붉혔다. 그리고 내릴 때까지 말을 걸어 왔다.','“啊，对不起。”他红了脸，然后一路跟你聊到了下车。'],g:'modern'}]},
+ {tag:['현대극','高考'],x:['고고 성적표가 나온 날 밤, 옥상. 3년 동안 짝꿍이었던 아이가 종이 한 장을 내민다. "너 지원서, 어디 쓸 거야?"','高考出分的那晚，天台上。同桌三年的人递来一张纸：“你的志愿，打算填哪儿？”'],
+  c:[{t:['"베이징."','“北京。”'],r:['"그럼 나도." 그 애가 망설임 없이 같은 학교 이름을 적었다.','“那我也是。”对方毫不犹豫地写下了同一所学校。'],g:'modern'},
+     {t:['"아직 몰라. 너는?"','“还不知道。你呢？”'],r:['그 애는 대답 대신 하늘을 봤다. 그날 밤 별이 유난히 많았다.','对方没回答，抬头看天。那晚的星星特别多。'],g:'modern'}]}];
+function endsSeen(){let E={};try{E=JSON.parse(localStorage.getItem('cnlife_ends')||'{}')}catch(e){}const all=new Set();[MODERN,HIST].forEach(D=>{const K=D.kinds;if(K)[...K.bad,...K.mid,...K.happy].forEach(t=>all.add(t))});const seen=new Set(Object.values(E).flat().filter(t=>all.has(t)));return{n:seen.size,tot:all.size}}
 function heroNums(){
-  const ends=[MODERN,HIST].reduce((n,D)=>n+(D.kinds?D.kinds.bad.length+D.kinds.mid.length+D.kinds.happy.length:0),0);
+  const ends=endsSeen().tot;
   const ppl=[...MODERN.people,...HIST.people],ids=new Set(ppl.map(p=>p.id));
   const real=ppl.filter(p=>{try{return/실존/.test(JSON.stringify(typeof p.role==='function'?'':p.role))}catch(e){return false}}).length;
   const evs=[MODERN,HIST].reduce((n,D)=>n+(D.scenes||[]).length+(D.inter||[]).length+(D.daily||[]).length,0);
@@ -2667,13 +2703,16 @@ function heroNums(){
 function pick(){
   app.classList.remove('wide');app.classList.add('mid');S=null;document.body.classList.remove('palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
   const NUM=heroNums();
-  app.innerHTML=`${contHTML()}<section class="hero0">
+  const TS=TASTE[Math.floor(Math.random()*TASTE.length)],ENDS=endsSeen();
+  app.innerHTML=`${contHTML()}<section class="hero0"><div class="hface" aria-hidden="true">${['hist_f','modern_m','modern_f','hist_m'].map(k=>`<img src="img/thumb/${STYLE}_${k}.jpg" alt="">`).join('')}</div>
    <p class="q">如果你生在中国，你会活成什么样？<span class="ko">중국에서 태어났다면, 당신은 어떤 인생을 살았을까?</span></p>
    <p class="sub">${L(['북위의 궁궐에서, 당나라 장안에서, 2000년대 베이징에서. 한 번의 선택이 연인과 원수, 결말을 바꿉니다.','在北魏的宫墙里，在唐朝的长安，在2000年代的北京。一次选择，就会改变恋人、仇人和结局。'])}</p>
    <div class="stsw" role="group" aria-label="화풍">${[['real','실사판','实拍版'],['2d','2D판','插画版']].map(([k,ko,zh])=>`<a href="?style=${k}" class="${STYLE===k?'on':''}"${STYLE===k?' aria-current="true"':''}><img src="img/thumb/${k}_hist_f.jpg" alt="">${zh}<span class="ko i">${ko}</span></a>`).join('')}</div>
    <button class="cta" id="cta" type="button">开始我的人生 <span class="ko">내 인생 시작하기 →</span></button>
+   <div class="taste" id="taste"><i>${TS.tag[1]}<span class="ko i">10초 맛보기 · ${TS.tag[0]}</span></i><p>${L(TS.x)}</p><div class="tb">${TS.c.map((o,j)=>`<button type="button" data-j="${j}">${L(o.t)}</button>`).join('')}</div><p class="tr" id="tasteR" hidden></p></div>
    <div class="tick" aria-hidden="true"><ul>${HERO_TICK.concat([HERO_TICK[0]]).map(([tag,ko,zh])=>`<li><i>${tag}</i><span>${zh}<span class="ko">${ko}</span></span></li>`).join('')}</ul></div>
    <div class="nums">${NUM.map(([n,zh,ko])=>`<div><b>${n}</b>${zh} · ${ko}</div>`).join('')}</div>
+   <div class="coll"><div class="cbar"><span style="width:${Math.round(ENDS.n/Math.max(1,ENDS.tot)*100)}%"></span></div>${ENDS.n?`已收集结局 <b>${ENDS.n}</b> / ${ENDS.tot}<span class="ko i">모은 결말 ${ENDS.n}개 · 아직 ${ENDS.tot-ENDS.n}개 남음</span>`:`结局收集 0 / ${ENDS.tot}<span class="ko i">아직 본 결말이 없어요. 첫 결말을 모아 보세요</span>`}</div>
   </section>
   <p class="pickh" id="pickh">${L(['어느 시대에서 태어날까요?','你想生在哪个时代？'])}</p>
   <div class="pick">
@@ -2682,6 +2721,7 @@ function pick(){
   </div>
   <p class="note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="?style=${STYLE==='real'?'2d':'real'}">${L(STYLE==='real'?['2D판으로 바꾸기','切换到插画版']:['실사판으로 바꾸기','切换到实拍版'])}</a></p><p class="note">${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자의 역사와 \'실존 인물\'로 표시된 인물만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；只有“历史事件”栏中的史实与标注为“真实人物”的角色依据真实记载。'])}</p>`;
   app.querySelectorAll('.ver').forEach(b=>b.onclick=()=>setup(b.dataset.g));
+  app.querySelectorAll('#taste .tb button').forEach(b=>b.onclick=()=>{const o=TS.c[+b.dataset.j],R=document.getElementById('tasteR');app.querySelectorAll('#taste .tb button').forEach(x=>x.disabled=true);b.classList.add('on');R.innerHTML=L(o.r)+`<b>${L(['이 인생, 이어서 살아 볼까요? →','这段人生，要继续活下去吗？→'],1)}</b>`;R.hidden=false;R.onclick=()=>setup(o.g);setTimeout(()=>{if(document.getElementById('tasteR'))setup(o.g)},2600)});
   document.getElementById('cta').onclick=()=>{const h=document.getElementById('pickh');h.scrollIntoView({behavior:'smooth',block:'start'});const v=app.querySelector('.ver');if(v)v.focus({preventScroll:true})};
   const cb=document.getElementById('cont');if(cb)cb.onclick=loadGame;const db=document.getElementById('contdel');if(db)db.onclick=()=>{clearSave();pick()};
   scrollTo(0,0);
@@ -3226,7 +3266,8 @@ function lastWords(){
 }
 const endKind=k=>{const K=S.D.kinds||{};const n=K.bad&&K.bad.includes(k)?['坏结局','배드 엔딩']:K.mid&&K.mid.includes(k)?['普通结局','중도 엔딩']:K.happy&&K.happy.includes(k)?['好结局','해피 엔딩']:null;const tot=K.bad?K.bad.length+K.mid.length+K.happy.length:0;return n?`结局 · ${n[0]} <span class="ko i">${n[1]} · 전체 ${tot}종</span>`:'结局 · 엔딩'};
 function ending(){clearSave();
-  const [t,d]=S.D.end(S),O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
+  const [t,d]=S.D.end(S);try{const E=JSON.parse(localStorage.getItem('cnlife_ends')||'{}'),k=S.D.key||'x';E[k]=[...new Set([...(E[k]||[]),t[0]])];localStorage.setItem('cnlife_ends',JSON.stringify(E))}catch(e){}
+  const O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
   app.classList.add('wide');
   app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div></div>
    ${lastWords()}
@@ -3972,7 +4013,8 @@ function readSave(){try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null
 function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.scenes[o.i],y=sc?sc.y:(D.scenes[0]||{}).y,ti=o.part2&&D.title2?D.title2:D.title,nm=o.nm||['',''];
   const d=new Date(r.t),ds=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   let pt='';try{const pid=o.partner||((D.people.find(p=>p.love&&(o.f&&o.f.__set||[]).includes(p.love))||{}).id);if(pid){const pp=D.people.find(p=>p.id===pid),n=typeof pp.n==='function'?pp.n({p:o.p,f:new Set((o.f&&o.f.__set)||[])}):pp.n;pt=`<div class="cont-p">♥ 恋人 ${n[1]}<span class="ko i">연인 ${n[0]}</span></div>`}}catch(e){}
-  return `<div class="cont"><div><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
+  const im=`img/thumb/${STYLE}_${o.g==='modern'?'modern':'hist'}_${(o.p&&o.p.g)||'f'}.jpg`;
+  return `<div class="cont big"><div class="cont-l"><img class="cont-i" src="${im}" alt=""><div class="cont-t"><span class="cont-k">${y?`${y}年 · 你的人生停在这里<span class="ko i">${y}년에서 멈춘 당신의 인생</span>`:'未完的人生 · 멈춘 인생'}</span><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
 function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
   S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
   ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.D.people.forEach(p=>{if(!S.rel[p.id])S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});S.lastRel={};S.focus=new Set();
