@@ -142,7 +142,8 @@ input[type=text]:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .dice{flex:none;width:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:24px;cursor:pointer}
 .dice.roll{animation:roll .5s ease}@keyframes roll{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
 .chip.warn{background:light-dark(#fde3df,#4a1d17);color:light-dark(#a3271a,#ffb3a6);font-weight:700}
-.rc.warnc{border-color:#c8402e}
+.rc.down.warnc{border:2px solid light-dark(#d2412f,#e0604d);background:light-dark(#fdecea,#3a1d1a)}.rc.warnc b{color:light-dark(#b3261e,#ff8a7a)}
+.rc.susc{border:2px solid light-dark(#e0a92e,#c99a2e);background:light-dark(#fff7e0,#33290f)}.rc.susc b{color:light-dark(#9a6a00,#f2c75c)}
 .charm{font-size:12px;color:light-dark(#b23a6a,#ff9ac4);font-weight:700;margin-top:2px}.charm .ko{font-size:11px;font-weight:400}
 .tlwrap{display:grid;gap:20px}
 .tlmap{position:sticky;top:8px;z-index:2;order:-1}
@@ -3151,7 +3152,7 @@ function choose(c,o){
   const susH=susApply(o,c).join('');
   S.log.push({y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''});
   moveLoc(c,o);
-  const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 ${isHistG(S)?14:8}점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`:`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
+  const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠️ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 ${isHistG(S)?14:8}점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`:`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
   layout(`${statsHTML()}${head(c)}
    <div class="picked">选择 · 선택：${L(t)}</div>
    <div class="result">${L(r)}${fx.length?`<div class="fx">${fx.join('')}</div>`:''}</div>${noteH}
@@ -4398,7 +4399,7 @@ function susApply(o,c){const P=susSync(S);if(!P)return[];const out=[],N=NM(S,P),
   if(o.susM)dM+=val(o.susM,S);
   S.susT=clampS(S.susT+dT);S.susM=clampS(S.susM+dM);
   if(S.coldWar&&S.susT<=4)S.coldWar=false;
-  if(S.susT>t0)out.push(`<div class="rc down"><div><b>疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`])])}</div></div></div>`);
+  if(S.susT>t0)out.push(`<div class="rc susc"><div><b>🟡 疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`])])}</div></div></div>`);
   else if(S.susT<t0)out.push(`<div class="rc up"><div><b>疑心 −${t0-S.susT}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L(['함께한 시간만큼 믿음이 쌓였다.','一起度过的时间，换来了信任。'])}</div></div></div>`);
   return out}
 const susChip=o=>{const P=curP(S);if(!P||cheatWarn(o,S))return'';const n=susOf(o,S);if(!n)return'';const N=NM(S,P);
