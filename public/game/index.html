@@ -2986,7 +2986,7 @@ function layout(inner){
   const rb=document.getElementById('relbox');rb.ontoggle=()=>{S.relOpen=rb.open};
 }
 
-/* 시대극: 연애 사건과 암투·기타 사건 수를 1:1로 맞추고, 조건이 맞는 사건 중에서 고르게 뽑는다 */
+/* 시대극: 실제로 나오는 사건 비율을 연애 1 : 암투·기타 2로 맞춘다 */
 const isHistG=s=>['palace','tang'].includes(GK(s));
 const ROM_RE=/^(top_|conf_|lk_|tp_|t_lantern|t_qiqiao|qiqiao|txj|jeal|caught|cold|sus)/;
 const isRomEv=e=>ROM_RE.test(e.id);
@@ -2998,8 +2998,11 @@ function next(){
     const e=H?null:(S.D.inter||[]).find(elig);
     {const pk=(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
     if(e&&S.evN<2){S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
-    if(H&&S.evN<2){const L=(S.D.inter||[]).filter(e=>e.k!=='stat'&&elig(e)),f=L.find(e=>e.k==='fall'),e2=f||L[Math.floor(Math.random()*L.length)];
-      if(e2){S.evN++;S.fired.add(e2.id);const ec=e2.make(S);ec.y=sc[j].y;ec.k=e2.k||'culture';return show(ec)}}
+    if(H&&S.evN<2){const L=(S.D.inter||[]).filter(e=>e.k!=='stat'&&elig(e)),f=L.find(e=>e.k==='fall');
+      const R=L.filter(isRomEv),I=L.filter(e=>!isRomEv(e)&&e.k!=='fall'),hR=S.hR||0,hI=S.hI||0,rnd=a=>a[Math.floor(Math.random()*a.length)];
+      /* 실제로 나오는 비율을 연애 1 : 암투·기타 2에 맞춘다: 연애가 모자라면 연애 먼저, 암투가 넘치면 이번 시기는 쉰다 */
+      let e2=f;if(!e2){if(R.length&&hR*2<=hI)e2=rnd(R);else if(I.length&&hI<2*(hR+1))e2=rnd(I);else if(R.length)e2=rnd(R)}
+      if(e2){if(!f){if(isRomEv(e2))S.hR=hR+1;else S.hI=hI+1}S.evN++;S.fired.add(e2.id);const ec=e2.make(S);ec.y=sc[j].y;ec.k=e2.k||'culture';return show(ec)}}
     if(dailyNext(j))return;}
   S.i=j;
   if(S.i>=sc.length||dead())return ending();
