@@ -2673,7 +2673,12 @@ const relLabel=(p,r)=>{
   if(S.ex&&S.ex[p.id])return['ex','前任','전 연인'];
   const v=r.v;
   if(v<=-2)return['neg','仇敌','원수'];if(v===-1)return['neg','提防','경계'];
-  if(v===0)return['','一般','보통'];if(v===1)return['pos','好感','호감'];
+  if(v===0)return['','一般','보통'];
+  /* 연애 상대가 아닌 사람(동성·이성 친구, 동료, 동지)은 우정의 단계로 표시 */
+  if(!['family','emperor','xuanzong'].includes(p.id)&&!cands(S).includes(p.id)){
+    if(v>=2&&S.f.has('top_'+p.id))return['pos','生死之交','생사를 함께할 벗'];
+    if(v===1)return['pos','朋友','친구'];if(v===2)return['pos','好友','친한 친구'];return['pos','挚友','둘도 없는 친구']}
+  if(v===1)return['pos','好感','호감'];
   if(v===2)return['pos','亲近','가까운 사이'];return['pos','知己','깊은 인연'];
 };
 const exNote=id=>{const k=S.ex&&S.ex[id],g=S.green&&S.green[id],P=curP(S);if(!k&&!g)return'';
@@ -3052,9 +3057,10 @@ function choose(c,o){
   {const j=c.c.indexOf(o);if(j>=0){SEEN[skey(c,j)]=2;saveSeen()}}
   if(o.cul&&S.D.slow){S.cul=Math.min(10,(S.cul||0)+o.cul);fx.push(`<span class="up">文化理解 +${o.cul}<span class="ko i">문화 이해</span></span>`)}
   let noteH='';if(o.note){S.notes.push({t:c.t,n:o.note,ok:!!o.cul});noteH=`<div class="cnote ${o.cul?'ok':'ng'}"><b>${o.cul?'文化笔记':'文化提示'}<span class="ko i">${o.cul?'문화 노트 · 도감에 기록':'알아 두면 좋은 풍습'}</span></b>${L(o.note)}</div>`}
+  const preL={};for(const k in (o.rel||{})){const p=S.D.people.find(x=>x.id===k);if(p&&S.rel[k])preL[k]=relLabel(p,S.rel[k])}
   (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;if(o.run)o.run(S);
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
-    const before=relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
+    const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
     {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&cands(S).includes(k)&&cands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
   if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
