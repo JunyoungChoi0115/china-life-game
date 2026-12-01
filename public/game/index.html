@@ -1537,7 +1537,17 @@ const CAMPUS={
 const G={modern:MODERN,palace:PALACE,tang:TANG,campus:CAMPUS};
 /* ───────── 일상 이벤트（역사 사건 사이 · 선택지 후보 풀 · 상태별 말투 · 중국 문화 문항） ───────── */
 const RV=(id,arr)=>s=>{const v=s.rel[id]?s.rel[id].v:0;for(const[m,t]of arr)if(v>=m)return t;return arr[arr.length-1][1]};
-const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>({id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.pool??3,meet:o.meet||[],t:o.t,h:o.h,x:val(o.x,s),c:val(o.c,s)})});
+/* 문화 카드: 지금 상황(시기·연인·출신)에 따라 선택지가 더 붙는다 */
+const ctxOpts=(s,t)=>{const T=t,out=[],P=curP(s),M=s.g==='modern';
+  if(P&&s.rel[P]&&!s.rel[P].gone){const N=NM(s,P);out.push({t:[`연인 ${N[0]+josa(N[0],'와')} 이 이야기를 나누며 함께 챙겨 본다`,`和恋人${N[1]}聊起这事，一起过一过`],nosus:1,fx:M?{bond:1}:{favor:1},rel:{[P]:1},r:[`${N[0]+josa(N[0],'가')} "이런 건 둘이 하니까 더 재밌다"며 웃었다. 그날 사진이 휴대폰 배경 화면이 되었다.`,`${N[1]}笑着说：“这种事两个人一起才有意思。”那天的照片成了手机壁纸。`].map((x,i)=>M?x:[`${N[0]+josa(N[0],'가')} 조용히 웃었다. "이런 날은 둘이 보내는 게 좋네요."`,`${N[1]}轻轻笑了：“这样的日子，两个人过才好。”`][i])})}
+  if(M){const st=mStage(s);
+   if(st==='hs')out.push({t:['반 친구들과 이 이야기로 쉬는 시간을 다 보낸다','课间和同学们聊这个，聊了一整个课间'],fx:{bond:1,dream:-1},rel:{best:1},r:['종이 울렸는데도 이야기가 끝나지 않았다. 다음 시간 담임 선생님이 칠판을 두드렸다.','上课铃响了还没聊完，下节课班主任敲了敲黑板。']});
+   else if(st==='uni')out.push({t:['기숙사 룸메이트들과 고향마다 다른 풍습을 비교한다','和室友们比一比各自家乡的习俗'],cul:1,note:['중국은 지역마다 같은 명절·풍습도 방식이 크게 달라, 대학 기숙사는 \'남북 풍습 비교\'가 자주 벌어지는 곳이었다.','中国各地同一个节日习俗也大不相同，大学宿舍里常上演“南北习俗大比拼”。'],fx:{bond:1},rel:{rm:1},r:['네 명의 고향이 네 가지 방식이었다. 결론은 "다음엔 다 해 보자."','四个人四个家乡，四种过法。结论是：“下次全都试一遍。”']});
+   else out.push({t:['회사 단톡방에 오늘 일을 올리고 동료들 반응을 본다','把今天的事发到公司群里，看同事们怎么说'],fx:{bond:1,dream:-1},r:['과장님이 엄지 이모티콘을 보냈다. 퇴근 전 커피 한 잔 사겠다는 메시지도 왔다.','科长发了个点赞表情，下班前还说要请你喝杯咖啡。']});
+   if(s.v.money!=null&&s.v.money<=2)out.push({t:['주머니가 가벼우니 이번엔 마음만 챙긴다','手头紧，这回心意到了就行'],fx:{money:1,bond:-1},r:['영상 통화로 대신했다. 화면 너머 엄마가 "돈 아끼는 것도 효도"라고 했다.','用视频通话代替了。屏幕那头妈妈说：“省钱也是孝顺。”']});
+   out.push({t:['고향 식대로 해 보자고 한다','提议按老家的规矩来'],fx:{bond:1},rel:{family:1},r:['엄마에게 전화로 방법을 물었다. 통화는 한 시간이 넘게 이어졌다.','打电话问妈妈怎么弄，一聊就是一个多小时。']})}
+  return out};
+const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>({id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,x:val(o.x,s),c:o.q?[...val(o.c,s),...ctxOpts(s,o.t)]:val(o.c,s)})});
 const KL=['日常','일상'];
 const isM=(s,id)=>s.rel[id]&&s.rel[id].met&&!s.rel[id].gone;
 const uni=s=>!s.f.has('nouni');
@@ -2839,6 +2849,9 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   // 학생 시절: 고향별 학생(_y) → 공통 학생 → 고향별 성인 → 공통 성인 / 그 뒤: 고향별 성인 → 공통 성인 → 학생 그림
   if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`,`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
+  else if(g==='modern'&&!['home','kaogong','teacher'].some(f=>S.f.has(f))){
+    /* 졸업 뒤 도시에서 일할 때: 도시 직장인 그림 우선, 서부 산골 고향 그림은 고향으로 돌아갔을 때만 */
+    c.push(`me_${g}_${o}_${gd}_city`,`me_${g}_${gd}_city`);if(o!=='west')c.push(`me_${g}_${o}_${gd}`);c.push(`me_${g}_${gd}`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}_y`)}
   else c.push(`me_${g}_${o}_${gd}`,`me_${g}_${gd}`,`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`);
   const k=c.find(k=>ME_OK.has(k));return k?`${IMGDIR}/${k}.jpg`:''}
 function meHTML(){
@@ -4669,6 +4682,7 @@ function susApply(o,c,pre){const P0=S.susP,P=susSync(S);if(!P)return[];const sam
   S.susT=clampS(S.susT+dT);S.susM=clampS(S.susM+dM);
   if(S.coldWar&&S.susT<=4)S.coldWar=false;
   if(S.susT>t0)out.push(`<div class="rc susc"><div><b>🟡 疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`])])}</div></div></div>`);
+  if(S.susM<m0)out.push(`<div class="rc up"><div><b>我的疑心 −${m0-S.susM}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`${N[0]}에 대한 의심이 풀렸다.`,`你对${N[1]}的疑心解开了。`])}</div></div></div>`);
   if(S.susM>m0)out.push(`<div class="rc susc"><div><b>🟡 我的疑心 +${S.susM-m0}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`나도 ${N[0]}를 온전히 믿지 못하게 되었다. 10이 되면 내가 먼저 끝을 말하게 된다.`,`你也开始没法完全相信${N[1]}了。到了10，就会由你先说出分手。`])}</div></div></div>`);
   {const lv=[4,7,10].find(v=>t0<v&&S.susT>=v);if(lv){const ch=S.cheat>0&&S.cheatWith;const txt=lv===4?[`${N[0]}가 곧 "휴대폰(서신)을 보여 달라"고 할 것이다.`,`${N[1]}很快就会要你“把手机（书信）拿出来看看”。`]:lv===7?(ch?[`이제 숨긴 일이 들통나는 건 시간문제다.`,`瞒着的事败露，只是时间问题了。`]:[`${N[0]}와의 냉전이 시작된다. 그동안 정이 조금씩 식는다.`,`你和${N[1]}的冷战要开始了，感情会一点点变冷。`]):[`${N[0]}가 이별을 꺼낼 것이다.`,`${N[1]}要提分手了。`];
     out.push(`<div class="rc susc"><div><b>⤷ 分岔点<span class="ko i">분기점 · 의심 ${lv} 도달</span></b><div class="chg">${L(txt)}</div></div></div>`)}}
