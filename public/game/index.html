@@ -23,6 +23,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 var(--zhf);ove
 .ko{display:block;font-family:var(--kof);color:var(--mute);font-size:.84em;line-height:1.65;margin-top:3px}
 .ko.i,.zh.i{display:inline}.ko.i{margin:0 0 0 6px}
 body.noko .ko{display:none}
+/* 한국어판: 본문은 한국어, 제목·역사 설명·문화 노트에만 중국어를 작게 곁들임. 스탯·인물 이름 같은 핵심 한자 라벨은 그대로 */
+body.komode .zh.pr{display:none}
+body.komode .ko.pr{display:block;font-family:inherit;font-size:1em;color:inherit;opacity:1;margin:0;font-weight:inherit;line-height:inherit}
+body.komode .ko.pr.i{display:inline}
+body.komode :is(header h1,h2,.hist,.cnote){display:flex;flex-direction:column}
+body.komode :is(header h1,h2,.hist,.cnote) > .ko.pr{order:1}
+body.komode :is(header h1,h2,.hist,.cnote) > .zh.pr{display:block;order:2;font-size:.62em;font-weight:400;opacity:.7;margin-top:4px}
+body.komode :is(.hist,.cnote) > .zh.pr{font-size:.85em}
+body.komode :is(.hist,.cnote) > b{order:0}
+body.komode small:has(+ small.ko){display:none}body.komode small.ko{font-size:inherit;color:inherit;opacity:1}
 header{background:var(--main);color:#fff;padding:18px max(5vw,16px) 20px}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header h1{margin:0;font-size:21px;font-weight:900;flex:1 1 220px;line-height:1.3}
@@ -329,7 +339,7 @@ details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1 id="htitle"></h1><nav><button id="kobtn" type="button" aria-pressed="true">한국어 표시</button><button id="home" type="button" hidden>回到开头</button></nav></div></header>
+<header><div class="wrap"><h1 id="htitle"></h1><nav><button id="kobtn" type="button" aria-pressed="true">中·한 병기</button><button id="home" type="button" hidden>回到开头</button></nav></div></header>
 <main><div class="wrap" id="app"></div></main>
 <script>
 {
@@ -2576,13 +2586,15 @@ const ok=(o,s)=>(!o.if||o.if(s))&&(!o.o||o.o===s.p.o||o.o===s.p.o2);
 const JOS={'이':['이','가'],'가':['이','가'],'은':['은','는'],'는':['은','는'],'을':['을','를'],'를':['을','를'],'과':['과','와'],'와':['과','와'],'으로':['으로','로'],'로':['으로','로'],'이랑':['이랑','랑'],'랑':['이랑','랑'],'아':['아','야'],'야':['아','야'],'였':['이었','였'],'이었':['이었','였'],'라는':['이라는','라는'],'이라는':['이라는','라는']};
 const josa=(w,p)=>{const c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return p;const j=(c-0xAC00)%28;if(p==='으로'||p==='로')return j===0||j===8?'로':'으로';return JOS[p][j?0:1]};
 const tp=(t,l)=>{if(!S)return t;if(l==='ko')t=t.replace(/\{(\w+)\}(이라는|라는|이었|였)|\{(\w+)\}(이랑|으로|이|가|은|는|을|를|과|와|로|랑|아|야)(?![가-힣])/g,(m,k1,p1,k2,p2)=>{const k=k1||k2,p=p1||p2,w=S.tok.ko[k];return w==null?m:'{'+k+'}'+josa(w,p)});return t.replace(/\{(\w+)\}/g,(m,k)=>S.tok[l][k]??m)};
-const L=(p,i)=>{p=val(p,S);return `<span class="zh${i?' i':''}">${tp(p[1],'zh')}</span><span class="ko${i?' i':''}" lang="ko">${tp(p[0],'ko')}</span>`};
+const L=(p,i)=>{p=val(p,S);return `<span class="zh pr${i?' i':''}" lang="zh">${tp(p[1],'zh')}</span><span class="ko pr${i?' i':''}" lang="ko">${tp(p[0],'ko')}</span>`};
 const P=p=>`<p>${L(p)}</p>`;
 const ctext=o=>{if(o.tt)return o.tt(S);if(o.tv&&S){if(o.tv.tired&&S.D.slow&&S.v[S.D.death]<=2)return o.tv.tired;if(o.tv.close){const[id,n,t]=o.tv.close;if(S.rel[id]&&S.rel[id].v>=n)return t}}return val(o.t,S)};
 
-function setKo(on){document.body.classList.toggle('noko',!on);kobtn.setAttribute('aria-pressed',on);try{localStorage.setItem('ko',on?'1':'0')}catch(e){}}
-kobtn.onclick=()=>setKo(kobtn.getAttribute('aria-pressed')!=='true');
-try{if(localStorage.getItem('ko')==='0')setKo(false)}catch(e){}
+const LANGS=['bi','ko','zh'],LANGT={bi:'中·한 병기',ko:'한국어판',zh:'中文版'};
+function setLang(m){document.body.classList.toggle('noko',m==='zh');document.body.classList.toggle('komode',m==='ko');kobtn.dataset.m=m;kobtn.textContent=LANGT[m];kobtn.setAttribute('aria-pressed',m!=='zh');kobtn.title='눌러서 바꾸기: 중·한 병기 → 한국어판 → 中文版';try{localStorage.setItem('lang',m)}catch(e){}}
+function setKo(on){setLang(on?'bi':'zh')}
+kobtn.onclick=()=>setLang(LANGS[(LANGS.indexOf(kobtn.dataset.m||'bi')+1)%3]);
+try{const m=localStorage.getItem('lang')||(localStorage.getItem('ko')==='0'?'zh':'bi');setLang(LANGS.includes(m)?m:'bi')}catch(e){setLang('bi')}
 const setTitle=p=>{htitle.innerHTML=L(p)};
 
 const vimg=v=>`<span class="vimg">${['f','m'].map(g=>`<img src="img/thumb/${STYLE}_${v}_${g}.jpg" alt="" loading="lazy">`).join('')}</span>`;
