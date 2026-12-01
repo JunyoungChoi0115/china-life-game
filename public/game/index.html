@@ -2724,7 +2724,7 @@ function pick(){
   app.innerHTML=`${contHTML()}<section class="hero0"><div class="hface" aria-hidden="true">${['hist_f','modern_m','modern_f','hist_m'].map(k=>`<img src="img/thumb/${STYLE}_${k}.jpg" alt="">`).join('')}</div>
    <p class="q">如果你生在中国，你会活成什么样？<span class="ko">중국에서 태어났다면, 당신은 어떤 인생을 살았을까?</span></p>
    <p class="sub">${L(['북위의 궁궐에서, 당나라 장안에서, 2000년대 베이징에서. 한 번의 선택이 연인과 원수, 결말을 바꿉니다.','在北魏的宫墙里，在唐朝的长安，在2000年代的北京。一次选择，就会改变恋人、仇人和结局。'])}</p>
-   <div class="stsw" role="group" aria-label="화풍">${[['real','실사판','实拍版'],['2d','2D판','插画版']].map(([k,ko,zh])=>`<a href="?style=${k}" class="${STYLE===k?'on':''}"${STYLE===k?' aria-current="true"':''}><img src="img/thumb/${k}_hist_f.jpg" alt="">${zh}<span class="ko i">${ko}</span></a>`).join('')}</div>
+   <div class="stsw" role="group" aria-label="화풍">${[['real','실사판','实拍版'],['2d','2D판','插画版']].map(([k,ko,zh])=>`<a href="?style=${k}" class="${STYLE===k?'on':''}"${STYLE===k?' aria-current="true"':''}><img src="img/thumb/style_${k}.jpg" alt="">${zh}<span class="ko i">${ko}</span></a>`).join('')}</div>
    <button class="cta" id="cta" type="button">开始我的人生 <span class="ko">내 인생 시작하기 →</span></button>
    <div class="taste" id="taste"><i>${TS.tag[1]}<span class="ko i">10초 맛보기 · ${TS.tag[0]}</span></i><p>${L(TS.x)}</p><div class="tb">${TS.c.map((o,j)=>`<button type="button" data-j="${j}">${L(o.t)}</button>`).join('')}</div><p class="tr" id="tasteR" hidden></p></div>
    <div class="tick" aria-hidden="true"><ul>${HERO_TICK.concat([HERO_TICK[0]]).map(([tag,ko,zh])=>`<li><i>${tag}</i><span>${zh}<span class="ko">${ko}</span></span></li>`).join('')}</ul></div>
@@ -2847,7 +2847,7 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   if(g==='palace'&&!inPalace())c.push(`me_palace_${S.p.o}_${gd}`);
   const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
   // 학생 시절: 고향별 학생(_y) → 공통 학생 → 고향별 성인 → 공통 성인 / 그 뒤: 고향별 성인 → 공통 성인 → 학생 그림
-  if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`,`me_${g}_${gd}${a}`)}
+  if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
   else if(g==='modern'&&!['home','kaogong','teacher'].some(f=>S.f.has(f))){
     /* 졸업 뒤 도시에서 일할 때: 도시 직장인 그림 우선, 서부 산골 고향 그림은 고향으로 돌아갔을 때만 */

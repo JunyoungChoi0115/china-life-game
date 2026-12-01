@@ -20,7 +20,7 @@ export default function Home() {
       <div className="pick">
         {STYLES.map((s) => (
           <a key={s.id} href={`/game/index.html?style=${s.id}`}>
-            <img src={`/pick/${s.id}.jpg`} alt="" />
+            <img src={`/game/img/thumb/style_${s.id}.jpg`} alt="" />
             <div>
               <b>
                 {s.name} <small>{s.zh}</small>
