@@ -1221,21 +1221,21 @@ const TANG={
    zh:{cui:f?'崔砚':'崔令仪',li:f?'李晏':'韦蘅',ta:f?'他':'她',road:f?'教坊':'考场'}}},
  people:[
   {id:'family',img:'family_tang',n:['부모님','父母'],g:'mf',role:['고향의 가족','家乡的家人'],v:2,met:1},
-  {id:'tcui',img:s=>s.p.g==='f'?'':'',n:s=>s.p.g==='f'?['추이옌','崔砚']:['추이링이','崔令仪'],g:'opp',role:['함께 상경한 동향 친구, 강직한 문인','一同进京的同乡，刚直的读书人'],v:1,met:1,love:'tog_cui'},
-  {id:'tli',img:s=>s.p.g==='f'?'':'',n:s=>s.p.g==='f'?['리옌','李晏']:['웨이헝','韦蘅'],g:'opp',role:s=>s.p.g==='f'?['정체를 숨긴 금오위 장교','隐瞒身份的金吾卫']:['태의서의 의녀','太医署的医女'],love:'tog_li'},
-  {id:'manto',img:'',n:['캉만퉈','康曼陀'],g:'f',role:['서시의 호선무 무희','西市的胡旋舞姬']},
-  {id:'kzhe',img:'',n:['캉저','康遮'],g:'m',role:['소그드 대상의 아들, 환전상','粟特大商之子，兑换商']},
-  {id:'niannu',img:'',n:['녠누','念奴'],g:'f',role:['천보 연간의 이름난 가기 · 실존 인물','天宝年间的名歌伎 · 真实人物']},
-  {id:'guoying',img:'',n:['궈잉','郭影'],g:'m',role:['삭방 출신 젊은 병사','朔方来的年轻士兵']},
-  {id:'shangguan',img:'',n:['상관뤼','上官绿'],g:'f',role:['교방의 엄한 가무 스승','教坊严厉的歌舞教习']},
-  {id:'wangpo',img:'',n:['왕 할머니','王婆'],g:'f',role:['서시 호떡(胡饼) 가게 주인','西市胡饼铺的老板娘']},
-  {id:'xuanzong',img:'',n:['현종 이융기','唐玄宗李隆基'],g:'m',role:['황제 · 실존 인물','皇帝 · 真实人物']},
-  {id:'yang',img:'',n:['양옥환','杨玉环'],g:'f',role:['태진 → 귀비 · 실존 인물','太真→贵妃 · 真实人物']},
-  {id:'gaolishi',img:'',n:['고력사','高力士'],g:'m',role:['현종의 환관 · 실존 인물','玄宗的宦官 · 真实人物']},
-  {id:'wuhui',img:'',n:['무혜비','武惠妃'],g:'f',role:['737년 사건의 배후 · 실존 인물','开元二十五年事变的幕后 · 真实人物']},
-  {id:'linfu',img:'',n:['이임보','李林甫'],g:'m',role:['입에는 꿀, 배에는 칼을 품은 재상 · 실존 인물','口蜜腹剑的宰相 · 真实人物']},
-  {id:'libai',img:'',n:['이백','李白'],g:'m',role:['한림공봉 시인 · 실존 인물','翰林供奉的诗人 · 真实人物']},
-  {id:'dufu',img:'',n:['두보','杜甫'],g:'m',role:['장안에서 낙방한 시인 · 실존 인물','困守长安的诗人 · 真实人物']}],
+  {id:'tcui',img:s=>s.p.g==='f'?'tcui_m':'tcui_f',n:s=>s.p.g==='f'?['추이옌','崔砚']:['추이링이','崔令仪'],g:'opp',role:['함께 상경한 동향 친구, 강직한 문인','一同进京的同乡，刚直的读书人'],v:1,met:1,love:'tog_cui'},
+  {id:'tli',img:s=>s.p.g==='f'?'tli_m':'tli_f',n:s=>s.p.g==='f'?['리옌','李晏']:['웨이헝','韦蘅'],g:'opp',role:s=>s.p.g==='f'?['정체를 숨긴 금오위 장교','隐瞒身份的金吾卫']:['태의서의 의녀','太医署的医女'],love:'tog_li'},
+  {id:'manto',img:'manto',n:['캉만퉈','康曼陀'],g:'f',role:['서시의 호선무 무희','西市的胡旋舞姬']},
+  {id:'kzhe',img:'kzhe',n:['캉저','康遮'],g:'m',role:['소그드 대상의 아들, 환전상','粟特大商之子，兑换商']},
+  {id:'niannu',img:'niannu',n:['녠누','念奴'],g:'f',role:['천보 연간의 이름난 가기 · 실존 인물','天宝年间的名歌伎 · 真实人物']},
+  {id:'guoying',img:'guoying',n:['궈잉','郭影'],g:'m',role:['삭방 출신 젊은 병사','朔方来的年轻士兵']},
+  {id:'shangguan',img:'shangguan',n:['상관뤼','上官绿'],g:'f',role:['교방의 엄한 가무 스승','教坊严厉的歌舞教习']},
+  {id:'wangpo',img:'wangpo',n:['왕 할머니','王婆'],g:'f',role:['서시 호떡(胡饼) 가게 주인','西市胡饼铺的老板娘']},
+  {id:'xuanzong',img:'xuanzong',n:['현종 이융기','唐玄宗李隆基'],g:'m',role:['황제 · 실존 인물','皇帝 · 真实人物']},
+  {id:'yang',img:'yang',n:['양옥환','杨玉环'],g:'f',role:['태진 → 귀비 · 실존 인물','太真→贵妃 · 真实人物']},
+  {id:'gaolishi',img:'gaolishi',n:['고력사','高力士'],g:'m',role:['현종의 환관 · 실존 인물','玄宗的宦官 · 真实人物']},
+  {id:'wuhui',img:'wuhui',n:['무혜비','武惠妃'],g:'f',role:['737년 사건의 배후 · 실존 인물','开元二十五年事变的幕后 · 真实人物']},
+  {id:'linfu',img:'linfu',n:['이임보','李林甫'],g:'m',role:['입에는 꿀, 배에는 칼을 품은 재상 · 실존 인물','口蜜腹剑的宰相 · 真实人物']},
+  {id:'libai',img:'libai',n:['이백','李白'],g:'m',role:['한림공봉 시인 · 실존 인물','翰林供奉的诗人 · 真实人物']},
+  {id:'dufu',img:'dufu',n:['두보','杜甫'],g:'m',role:['장안에서 낙방한 시인 · 실존 인물','困守长安的诗人 · 真实人物']}],
  intro:[['당(唐) 개원(开元) 13년, {home} 출신의 {name}은 장안으로 향한다. 인구 백만, 비단길의 끝, 세상에서 가장 큰 도시.','开元十三年，出身{home}的{name}动身前往长安。百万人口、丝路尽头，天下第一大城。'],
   ['개원의 태평성대에서 천보의 몰락까지 30년. 성세의 절정과 붕괴를 당신은 어디에서 지켜보게 될까.','从开元盛世到天宝之乱，三十年。盛世的巅峰与崩塌，你会在哪里看着它发生？']],
  scenes:[
@@ -4544,10 +4544,10 @@ const INTRIGUE_T=[
 [G.tang,G.hist].forEach(D=>{if(D&&D.inter)D.inter.push(...INTRIGUE_T)});
 /* ───────── 바람을 자주 피우면 나타나는 호색한(风流之人)과 더 큰 화 ───────── */
 const RAKE={
- modern:{id:'rake_m',n:s=>s.p.g==='f'?['루샤오','陆骁']:['린메이','林媚'],role:s=>s.p.g==='f'?['밤마다 다른 사람을 만나는 투자사 이사','夜夜换人约会的投资公司总监']:['사진마다 옆 사람이 바뀌는 왕훙(网红)','每张照片身边都换人的网红'],charm:['위험한 바람둥이','危险的情场高手']},
- palace:{id:'rake_p',n:s=>s.p.g==='f'?['허란숴','贺兰朔']:['쑤메이냥','苏媚娘'],role:s=>s.p.g==='f'?['궁인 희롱으로 이름난 선비족 귀족 자제','以调戏宫人出名的鲜卑贵胄子弟']:['궁인들을 홀리기로 이름난 교방 무희','以迷惑宫人出名的教坊舞姬'],charm:['궁중의 호색한','宫中的风流客']},
- tang:{id:'rake_t',n:s=>s.p.g==='f'?['페이사오유','裴少游']:['류루옌','柳如烟'],role:s=>s.p.g==='f'?['평강방 기루의 단골 풍류랑','平康坊青楼的常客风流郎']:['평강방 북리의 이름난 기녀','平康坊北里的名妓'],charm:['장안의 풍류객','长安的风流客']}};
-Object.entries(RAKE).forEach(([g,R])=>{const P={id:R.id,img:'',n:R.n,g:'opp',role:R.role};
+ modern:{id:'rake_m',img:s=>s.p.g==='f'?'rake_modern_m':'rake_modern_f',n:s=>s.p.g==='f'?['루샤오','陆骁']:['린메이','林媚'],role:s=>s.p.g==='f'?['밤마다 다른 사람을 만나는 투자사 이사','夜夜换人约会的投资公司总监']:['사진마다 옆 사람이 바뀌는 왕훙(网红)','每张照片身边都换人的网红'],charm:['위험한 바람둥이','危险的情场高手']},
+ palace:{id:'rake_p',img:s=>s.p.g==='f'?'rake_palace_m':'rake_palace_f',n:s=>s.p.g==='f'?['허란숴','贺兰朔']:['쑤메이냥','苏媚娘'],role:s=>s.p.g==='f'?['궁인 희롱으로 이름난 선비족 귀족 자제','以调戏宫人出名的鲜卑贵胄子弟']:['궁인들을 홀리기로 이름난 교방 무희','以迷惑宫人出名的教坊舞姬'],charm:['궁중의 호색한','宫中的风流客']},
+ tang:{id:'rake_t',img:s=>s.p.g==='f'?'rake_tang_m':'rake_tang_f',n:s=>s.p.g==='f'?['페이사오유','裴少游']:['류루옌','柳如烟'],role:s=>s.p.g==='f'?['평강방 기루의 단골 풍류랑','平康坊青楼的常客风流郎']:['평강방 북리의 이름난 기녀','平康坊北里的名妓'],charm:['장안의 풍류객','长安的风流客']}};
+Object.entries(RAKE).forEach(([g,R])=>{const P={id:R.id,img:R.img||'',n:R.n,g:'opp',role:R.role};
   (g==='modern'?[MODERN.people]:g==='palace'?[PALACE.people,HIST.people]:[TANG.people,HIST.people]).forEach(L=>{if(!L.some(p=>p.id===R.id))L.push(P)});
   ROM[g]=ROM[g]||[];if(!ROM[g].includes(R.id))ROM[g].push(R.id);AGEGAP[R.id]=1;CHARM[R.id]=R.charm});
 const rakeOn=(s,g)=>GK(s)===g&&(s.cheatTot||0)>=2;
@@ -4599,13 +4599,13 @@ const RAKE_EV=[
 [G.tang,G.hist].forEach(D=>D.inter.push(...RAKE_EV.slice(4,6)));
 /* ───────── 시대극 동료·조력자 인물 (연애 후보 아님) ───────── */
 const COMP_P=[
- {id:'xinger',img:'',n:['싱얼','杏儿'],g:'f',role:['같은 처소의 궁녀, 처음엔 경쟁 상대','同屋的宫女，起初是对手'],th:'palace'},
- {id:'yifu',img:'',n:['을불호','乙弗虎'],g:'m',role:['금위군 하급 병사, 선비족 출신','禁卫军小兵，鲜卑出身'],th:'palace'},
- {id:'qinshi',img:'',n:['진 영감','老秦'],g:'m',role:['상식국의 늙은 요리사, 궁 안 소문의 정보통','尚食局的老厨子，宫中消息灵通'],th:'palace'},
- {id:'zhengyuan',img:'',n:['정위안','郑元'],g:'m',role:['같은 해에 응시한 가난한 수험생','同年应考的寒门举子'],th:'tang'},
- {id:'suqi',img:'',n:['쑤치','苏绮'],g:'f',role:['교방 동기 무희','教坊同期的舞姬'],th:'tang'},
- {id:'anyan',img:'',n:['안옌','安延'],g:'m',role:['서시의 소그드 통역관','西市的粟特译语人'],th:'tang'},
- {id:'shilang',img:'',n:['스아랑','石阿郎'],g:'m',role:['금오위 말단 순찰병, 장안 거리의 정보통','金吾卫的小巡卒，长安街头的消息通'],th:'tang'}];
+ {id:'xinger',img:'xinger',n:['싱얼','杏儿'],g:'f',role:['같은 처소의 궁녀, 처음엔 경쟁 상대','同屋的宫女，起初是对手'],th:'palace'},
+ {id:'yifu',img:'yifu',n:['을불호','乙弗虎'],g:'m',role:['금위군 하급 병사, 선비족 출신','禁卫军小兵，鲜卑出身'],th:'palace'},
+ {id:'qinshi',img:'qinshi',n:['진 영감','老秦'],g:'m',role:['상식국의 늙은 요리사, 궁 안 소문의 정보통','尚食局的老厨子，宫中消息灵通'],th:'palace'},
+ {id:'zhengyuan',img:'zhengyuan',n:['정위안','郑元'],g:'m',role:['같은 해에 응시한 가난한 수험생','同年应考的寒门举子'],th:'tang'},
+ {id:'suqi',img:'suqi',n:['쑤치','苏绮'],g:'f',role:['교방 동기 무희','教坊同期的舞姬'],th:'tang'},
+ {id:'anyan',img:'anyan',n:['안옌','安延'],g:'m',role:['서시의 소그드 통역관','西市的粟特译语人'],th:'tang'},
+ {id:'shilang',img:'shilang',n:['스아랑','石阿郎'],g:'m',role:['금오위 말단 순찰병, 장안 거리의 정보통','金吾卫的小巡卒，长安街头的消息通'],th:'tang'}];
 COMP_P.forEach(P=>{const p={...P};delete p.th;(P.th==='palace'?[PALACE.people,HIST.people]:[TANG.people,HIST.people]).forEach(L=>{if(!L.some(x=>x.id===P.id))L.push(p)})});
 /* 만남 → 도움 → 맹세(生死之交) 세 단계 */
 const CP=(id,g,stage,y0,y1,d)=>EV(`cp_${id}_${stage}`,y0,y1,s=>GK(s)===g&&s.rel[id]&&(!d.if||d.if(s))&&(stage==='a'?!s.rel[id].met:stage==='b'?s.rel[id].met&&s.rel[id].v>=1:s.rel[id].met&&s.rel[id].v>=2&&!s.f.has('top_'+id))&&!s.rel[id].gone,
