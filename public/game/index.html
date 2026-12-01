@@ -2896,6 +2896,61 @@ const ST_LO_STG={
    {t:['룸메이트들에게 야식 한 턱을 낸다','请室友们吃夜宵'],fx:{bond:2,money:-1},r:['꼬치 열 개에 맥주 네 병. 그날부터 기숙사 방 문이 늘 열려 있었다.','十串烤串四瓶啤酒，从那天起，宿舍门总是敞着。']},
    {t:['학생회 행사 자원봉사에 지원한다','报名学生会活动的志愿者'],fx:{bond:2,hp:-1},r:['무대 뒤에서 의자를 나르다 친구가 셋 생겼다.','在后台搬椅子，搬出了三个朋友。']},
    {t:['고향 친구에게 먼저 영상 통화를 건다','主动给老家的朋友打视频电话'],fx:{bond:2},r:['"야, 대학생 됐다고 연락도 없냐!" 화면 너머 웃음소리에 방 안이 따뜻해졌다.','“哟，当了大学生就不联系了！”屏幕那头的笑声，让屋里暖和起来。']}]}}};
+/* 현대극 상태 '매우 높음' 사건: 고교·대학 시기용 [행운, 불운] */
+const ST_HI_STG={
+ hs:{
+  money:[{t:['뜻밖의 상금','意外的奖金'],x:['교내 글짓기 대회 상금에 세뱃돈까지 모이니 지갑이 두둑하다.','校内作文比赛的奖金加上压岁钱，钱包鼓了起来。'],c:[
+    {t:['원하던 참고서와 MP3를 산다','买下一直想要的参考书和MP3'],fx:{money:-1,dream:2},r:['MP3에 영어 듣기 파일과 좋아하는 노래를 반반 넣었다.','MP3里一半英语听力，一半喜欢的歌。']},
+    {t:['반 친구들에게 아이스크림을 돌린다','给全班同学买冰棍'],fx:{money:-2,bond:2},r:['그날 하루, 당신은 반의 스타였다.','那一天，你是全班的明星。']},
+    {t:['저금통에 넣어 둔다','存进存钱罐'],fx:{money:1},r:['저금통이 묵직해질수록 마음도 든든했다.','存钱罐越沉，心里越踏实。']}]},
+   {t:['빌려 달라는 친구들','来借钱的同学'],x:['용돈이 넉넉하다는 소문이 돌자 "다음 주에 갚을게"라는 쪽지가 하나둘 날아온다.','零花钱宽裕的事传开了，“下周就还”的纸条一张张递过来。'],c:[
+    {t:['모두 빌려준다','都借出去'],fx:{money:-2,bond:1},r:['돌아온 건 절반, 그리고 매점 빵 한 개였다.','还回来一半，外加小卖部一个面包。']},
+    {t:['정중히 거절한다','客气地拒绝'],fx:{bond:-1},r:['며칠 서먹했지만 곧 괜찮아졌다.','尴尬了几天，很快就好了。']},
+    {t:['선생님께 상의한다','去跟老师商量'],fx:{dream:1},r:['"돈 거래는 친구 사이를 망친다." 선생님이 조용히 정리해 주셨다.','“钱会伤感情。”老师悄悄帮你处理好了。']}]}],
+  dream:[{t:['경시대회 추천','竞赛推荐'],x:['꾸준한 노력이 눈에 띄었다. 담임이 성(省) 경시대회 대표로 추천하겠다고 한다.','你的努力被看到了。班主任要推荐你参加省里的竞赛。'],c:[
+    {t:['도전한다','去挑战'],fx:{dream:1,hp:-1},r:['상장은 2등이었지만, 시험장을 나오며 처음으로 내가 자랑스러웠다.','只拿了二等奖，可走出考场时，你第一次为自己骄傲。']},
+    {t:['고고 준비에 집중하겠다며 사양한다','说要专心备考，婉拒'],fx:{dream:1,money:1},r:['담임이 고개를 끄덕였다. "자기 길을 아는구나."','班主任点点头：“你知道自己要走哪条路。”']}]},
+   {t:['밤샘의 대가','熬夜的代价'],x:['새벽 두 시까지 문제집을 붙잡은 지 한 달. 수업 중에 자꾸 졸고 코피가 난다.','连着一个月刷题到凌晨两点。上课老打瞌睡，还流了鼻血。'],c:[
+    {t:['일주일만 일찍 잔다','先早睡一周'],fx:{dream:-1,hp:2},r:['머리가 맑아지자 오답이 줄었다.','脑子清醒了，错题反而少了。']},
+    {t:['그래도 밀어붙인다','还是硬撑'],fx:{dream:1,hp:-2},r:['점수는 올랐다. 보건실 침대는 익숙해졌다.','分数涨了，医务室的床也睡熟了。']}]}],
+  bond:[{t:['반의 중심','班级的中心'],x:['어느새 반 친구들이 고민 상담을 하러 당신 자리로 온다. 학급 문화제 진행을 맡아 달라는 부탁이 왔다.','不知不觉，同学们都来找你倾诉烦恼。班级文艺汇演想请你当主持。'],c:[
+    {t:['사회를 맡는다','接下主持'],fx:{bond:1,dream:1,hp:-1},r:['무대 조명 아래 반 전체가 한목소리로 노래했다.','聚光灯下，全班齐声合唱。']},
+    {t:['조용히 무대 뒤를 돕는다','在后台默默帮忙'],fx:{bond:1},r:['무대 뒤에서 함께 웃은 친구들이 평생 친구가 되었다.','后台一起笑过的人，成了一辈子的朋友。']}]},
+   {t:['소문의 주인공','流言的主角'],x:['친구가 많아지자 "누구랑 사귄대" 같은 소문이 교실에 돈다. 담임 쓰진 선생님이 부른다.','朋友多了，“听说你和谁在一起”的传言在教室里传开。苏瑾老师叫你过去。'],c:[
+    {t:['솔직하게 해명한다','坦白解释'],fx:{bond:-1,dream:1},r:['선생님은 고개를 끄덕였다. "공부만 잘하면 돼."','老师点点头：“成绩别落下就行。”']},
+    {t:['소문을 낸 친구를 찾아간다','去找传话的人'],fx:{bond:-1,hp:-1},r:['다툼은 짧았고, 오해는 길게 남았다.','争吵很短，误会却留了很久。']}]}],
+  hp:[{t:['체육 특기 제안','体育特长的邀请'],x:['체육 시간 기록을 본 체육 선생님이 학교 육상부에 들어오라고 한다.','体育老师看了你的成绩，叫你加入学校田径队。'],c:[
+    {t:['육상부에 들어간다','加入田径队'],fx:{hp:1,dream:1,bond:1},r:['운동장 트랙에서 처음으로 1등 테이프를 끊었다.','你在操场跑道上第一次冲过了终点线。']},
+    {t:['공부가 먼저라며 사양한다','说学习要紧，婉拒'],fx:{dream:1},r:['대신 아침마다 혼자 운동장을 뛰었다.','你改成每天早上自己去操场跑步。']}]},
+   {t:['무리한 운동','练过了头'],x:['체력만 믿고 체육 시험 연습을 무리했다. 발목이 시큰하다.','仗着身体好，体育考试练过了头，脚踝一阵阵发酸。'],c:[
+    {t:['보건실에 가서 쉰다','去医务室休息'],fx:{hp:-1,dream:1},r:['사흘 쉬니 괜찮아졌다.','歇了三天就好了。']},
+    {t:['참고 계속한다','忍着继续练'],fx:{hp:-2,bond:1},r:['기록은 나왔다. 발목은 겨울 내내 시큰거렸다.','成绩出来了，脚踝却酸了整个冬天。']}]}]},
+ uni:{
+  money:[{t:['장학금과 과외비','奖学金和家教费'],x:['국가 장학금에 과외비까지 들어와 통장이 처음으로 넉넉하다.','国家奖学金加上家教费，存折上头一回有了余钱。'],c:[
+    {t:['노트북을 새로 산다','买台新笔记本电脑'],fx:{money:-2,dream:2},r:['새 노트북으로 쓴 첫 리포트가 A를 받았다.','用新电脑写的第一篇论文拿了A。']},
+    {t:['부모님께 일부를 보내 드린다','给爸妈寄一部分'],fx:{money:-1,bond:2},r:['엄마가 그 돈으로 당신 겨울옷을 사서 다시 부쳤다.','妈妈拿那笔钱给你买了冬衣，又寄了回来。']},
+    {t:['방학 배낭여행 자금으로 모은다','攒着当假期背包旅行的钱'],fx:{money:1,dream:1},r:['지도에 가 보고 싶은 도시를 동그라미 쳤다.','你在地图上圈出了想去的城市。']}]},
+   {t:['캠퍼스 대출의 유혹','校园贷的诱惑'],x:['돈이 도는 걸 본 선배가 ‘캠퍼스 대출(校园贷)’로 투자해 보자고 한다. "한 달이면 두 배야."','看你手头宽裕，学长劝你用“校园贷”投资：“一个月翻一倍。”'],c:[
+    {t:['거절한다','拒绝'],fx:{bond:-1},cul:1,note:['2010년대 중반 중국에서는 대학생 대상 고금리 ‘캠퍼스 대출(校园贷)’이 사회 문제가 되어 2017년 규제되었다.','2010年代中期，面向大学生的高利“校园贷”成了社会问题，2017年被整顿。'],r:['한 달 뒤 그 선배가 휴학했다는 소식을 들었다.','一个月后，听说那个学长休学了。']},
+    {t:['조금만 넣어 본다','试着投一点'],fx:{money:-3},r:['원금은 돌아오지 않았다. 독촉 문자만 쌓였다.','本金没回来，催款短信倒越来越多。']}]}],
+  dream:[{t:['학회 발표 기회','学术会议的机会'],x:['리포트를 본 교수님이 전국 학생 학회에서 발표해 보라고 한다.','教授看了你的论文，让你去全国学生学术会议上发表。'],c:[
+    {t:['발표에 나선다','去发表'],fx:{dream:1,hp:-1},r:['질문 세례 끝에 교수님이 엄지를 들었다.','一轮提问下来，教授竖起了大拇指。']},
+    {t:['동기와 공동 발표로 나간다','和同学一起联名发表'],fx:{dream:1,bond:1},r:['둘이 나눈 무대는 덜 떨렸다.','两个人分担的舞台，没那么紧张。']}]},
+   {t:['동아리와 학점 사이','社团和绩点之间'],x:['동아리 회장까지 맡자 시험 기간에도 밤마다 회의다. 학점 경고 메일이 왔다.','当上社团社长后，考试周每晚也在开会。学业预警邮件来了。'],c:[
+    {t:['회장을 내려놓는다','卸任社长'],fx:{dream:-1,hp:1},r:['학점은 회복했다. 동아리방 앞을 지날 때마다 조금 아쉬웠다.','绩点救回来了，路过社团活动室时还是有点舍不得。']},
+    {t:['둘 다 붙잡는다','两头都不放'],fx:{hp:-2,dream:1},r:['둘 다 해냈다. 대신 한 학기 내내 잠이 모자랐다.','两边都撑下来了，代价是一整个学期都缺觉。']}]}],
+  bond:[{t:['기숙사 축제의 주인공','宿舍节的主角'],x:['기숙사 사람들이 모두 당신을 안다. 기숙사 축제 공연을 함께 하자는 제안이 쏟아진다.','整栋宿舍楼都认识你，宿舍节演出的邀请接二连三。'],c:[
+    {t:['룸메이트들과 합창 무대에 선다','和室友们上台合唱'],fx:{bond:1,hp:-1},r:['음정은 엉망이었지만 박수는 가장 컸다.','调跑得一塌糊涂，掌声却最响。']},
+    {t:['사진 담당을 자청한다','主动当摄影'],fx:{bond:1,dream:1},r:['그날 찍은 사진이 졸업 앨범 표지가 되었다.','那天拍的照片成了毕业纪念册的封面。']}]},
+   {t:['너무 많은 약속','太多的约'],x:['동아리, 과, 동향회, 룸메이트… 주말마다 약속이 세 개씩 겹친다.','社团、班级、老乡会、室友……每个周末都撞上三个约。'],c:[
+    {t:['하나씩 정리하고 쉬는 날을 만든다','理一理，留出一天休息'],fx:{bond:-1,hp:1},r:['혼자 보낸 일요일이 생각보다 좋았다.','一个人过的周日，比想象中好。']},
+    {t:['모두 간다','全都去'],fx:{bond:1,hp:-2,money:-1},r:['월요일 1교시에 또 늦었다.','周一第一节课又迟到了。']}]}],
+  hp:[{t:['교내 체육대회','校运会'],x:['꾸준히 운동한 덕에 과 대표로 교내 체육대회 계주에 뽑혔다.','因为坚持锻炼，你被选为院系代表参加校运会接力。'],c:[
+    {t:['마지막 주자로 뛴다','跑最后一棒'],fx:{hp:1,bond:1},r:['결승선 앞에서 한 명을 제쳤다. 과 단톡방이 폭발했다.','终点前超了一个人，院系群炸开了锅。']},
+    {t:['응원단으로 빠진다','改去当啦啦队'],fx:{bond:1},r:['목이 쉬도록 소리를 질렀다.','喊得嗓子都哑了。']}]},
+   {t:['무리한 다이어트·운동','过度节食加锻炼'],x:['체력을 믿고 운동량을 두 배로 늘리고 저녁을 굶었다. 계단에서 어지럽다.','仗着身体好，运动量翻倍还不吃晚饭。下楼梯时一阵头晕。'],c:[
+    {t:['식당 세 끼부터 다시 챙긴다','先把三顿饭吃回来'],fx:{hp:-1,money:-1},r:['몸은 금방 돌아왔다. 식당 아주머니가 또 국자를 더 떠 주었다.','身体很快缓过来了，食堂阿姨又多给你打了一勺。']},
+    {t:['조금만 더 버틴다','再撑一撑'],fx:{hp:-2},r:['결국 교내 병원 신세를 졌다.','最后还是进了校医院。']}]}]}};
 const ST_LO={
  money:{t:['바닥난 통장','见底的余额'],x:['월세 날짜는 다가오는데 잔고는 세 자리다. 편의점 도시락에 할인 스티커가 붙기를 기다리는 날이 늘었다.','房租日就要到了，余额只剩三位数。你越来越常守在便利店，等盒饭贴上打折标签。'],c:[
   {t:['주말마다 배달 아르바이트를 뛴다','周末去跑外卖兼职'],fx:{money:3,hp:-1},r:['전동 스쿠터로 골목골목을 누비다 보니 베이징 지도가 통째로 머리에 들어왔다.','骑着电动车穿街走巷，整张北京地图都记进了脑子里。']},
@@ -3036,7 +3091,7 @@ const ST_HI_V={campus:{
 const STL=(s,st)=>{const x=s.D.stats.find(z=>z[0]===st);return x?[x[1],x[2]]:STN[st]};
 const STEV=(st,w,y0,y1)=>{const hi=(st==='hp'||st==='life'||st==='mood')?9:8;return[
  {id:`lo_${st}_${w}`,y0,y1,k:'stat',cond:s=>st in s.v&&s.v[st]<=2&&!(w===2&&s.fired.has(`lo_${st}_1`)),make:s=>{const sg=s.g==='modern'?mStage(s):null,e=(sg&&ST_LO_STG[sg]&&ST_LO_STG[sg][st])||(ST_LO_V[s.g]||{})[st]||ST_LO[st],n=STL(s,st);return{kl:['状态危机','상태 위기'],t:e.t,h:[`${n[0]} 수치가 '매우 낮음'이다. 이 고비를 넘길 방법을 골라야 한다.`,`${n[1]}已经“很低”了。得想办法渡过这一关。`],x:[e.x],c:e.c}}},
- {id:`hi_${st}_${w}`,y0,y1,k:'stat',cond:s=>st in s.v&&s.v[st]>=hi&&((s.stHi||{})[st]||[]).length<2,make:s=>{s.stHi=s.stHi||{};const sh=s.stHi[st]=s.stHi[st]||[];let good=Math.random()<.5;if(sh.includes(good?0:1))good=!good;sh.push(good?0:1);const e=((ST_HI_V[s.g]||{})[st]||ST_HI[st])[good?0:1],n=STL(s,st);return{kl:good?['状态事件 · 吉','상태 사건 · 행운']:['状态事件 · 凶','상태 사건 · 불운'],t:e.t,h:good?[`${n[0]} 수치가 높다. 운이 따랐다.`,`${n[1]}很高，好运找上了门。`]:[`${n[0]} 수치가 높다. 그러나 높이 오른 만큼 그림자도 짙다.`,`${n[1]}很高。可站得越高，影子也越长。`],x:[e.x],c:e.c}}}]};
+ {id:`hi_${st}_${w}`,y0,y1,k:'stat',cond:s=>st in s.v&&s.v[st]>=hi&&((s.stHi||{})[st]||[]).length<2,make:s=>{s.stHi=s.stHi||{};const sh=s.stHi[st]=s.stHi[st]||[];let good=Math.random()<.5;if(sh.includes(good?0:1))good=!good;sh.push(good?0:1);const sg=s.g==='modern'?mStage(s):null,e=((sg&&ST_HI_STG[sg]&&ST_HI_STG[sg][st])||(ST_HI_V[s.g]||{})[st]||ST_HI[st])[good?0:1],n=STL(s,st);return{kl:good?['状态事件 · 吉','상태 사건 · 행운']:['状态事件 · 凶','상태 사건 · 불운'],t:e.t,h:good?[`${n[0]} 수치가 높다. 운이 따랐다.`,`${n[1]}很高，好运找上了门。`]:[`${n[0]} 수치가 높다. 그러나 높이 오른 만큼 그림자도 짙다.`,`${n[1]}很高。可站得越高，影子也越长。`],x:[e.x],c:e.c}}}]};
 MODERN.inter.unshift(...['money','dream','bond','hp'].flatMap(st=>[...STEV(st,1,2006,2012),...STEV(st,2,2013,2019)]));
 PALACE.inter.unshift(...['favor','wit','power','life'].flatMap(st=>[...STEV(st,1,437,444),...STEV(st,2,445,452)]));
 
@@ -3184,7 +3239,7 @@ function next(){
   if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S),elig=e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const e=H?null:(S.D.inter||[]).find(elig);
-    {const pk=(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
+    {const pk=S.pkAt===j?null:(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.pkAt=j;S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
     if(e&&S.evN<2){S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
     if(H&&S.evN<2){const L=(S.D.inter||[]).filter(e=>e.k!=='stat'&&elig(e)),f=L.find(e=>e.k==='fall');
       const R=L.filter(isRomEv),I=L.filter(e=>!isRomEv(e)&&e.k!=='fall'),hR=S.hR||0,hI=S.hI||0,rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -3214,7 +3269,7 @@ function show(c){
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
   (c.meet||[]).forEach(id=>S.rel[id].met=true);
   for(const k in S.rel)syncOne(S.rel[k]);
-  if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect();if(S.coldWar&&curP(S))addRelPts(S,curP(S),-3)}
+  if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<4)S.v[dk]++}if(S.coldWar&&curP(S))addRelPts(S,curP(S),-3)}
   const opts=poolPick(c,c.c.map((o,j)=>[o,j]).filter(([o])=>ok(o,S)));
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
@@ -3235,8 +3290,19 @@ function dead(){return S.v[S.D.death]<=0||[...S.f].some(k=>k.startsWith('over_')
 function choose(c,o){
   const t=ctext(o),r=val(o.r,S),fx=[],cards=[];
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
-  for(const k in (o.fx||{})){const d=val(o.fx[k],S);if(!d||!(k in S.v))continue;S.v[k]=clamp(S.v[k]+d);const st=S.D.stats.find(x=>x[0]===k);fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}
-  S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};for(const[k]of S.D.stats){if(S.v[k]>=10)S.maxRun[k]=(S.maxRun[k]||0)+1;else{S.maxRun[k]=0;S.peakTier[k]=0}}
+  for(const k in (o.fx||{})){let d=val(o.fx[k],S);if(!d||!(k in S.v))continue;
+    /* 균형: 생존 능력치(체력·안위)의 큰 손실은 1 줄이고, 8 이상인 능력치는 오르는 폭을 절반으로 */
+    if(!o.hard&&k===S.D.death&&d<=-3)d+=1;
+    if(d>1&&k!==S.D.death&&S.v[k]>=8)d=Math.ceil(d/2);
+    else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
+    if(!d)continue;
+    S.v[k]=clamp(S.v[k]+d);const st=S.D.stats.find(x=>x[0]===k);fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}
+  S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};S.runAnc=S.runAnc||{};for(const[k]of S.D.stats){if(S.v[k]>=10){if(S.runAnc[k]!==S.anc){S.runAnc[k]=S.anc;S.maxRun[k]=(S.maxRun[k]||0)+1}}else{S.maxRun[k]=0;S.peakTier[k]=0}}
+  {const dk=S.D.death,part=S.g==='modern'?'m':GK(S);S.rescued=S.rescued||{};
+   if(dk in S.v&&S.v[dk]<=0&&!S.rescued[part]&&![...S.f].some(f=>f.startsWith('over_'))){S.rescued[part]=1;S.v[dk]=3;S.D.stats.forEach(([k])=>{if(k!==dk&&S.v[k]>1)S.v[k]--});
+    const M=S.g==='modern',st=M?mStage(S):null;
+    const txt=M?(st==='hs'||st==='uni'?['쓰러져 응급실에 실려 갔다. 의사의 말에 한 학기를 쉬기로 했다. 몸을 되찾았지만, 그동안 쌓아 둔 것들이 조금씩 흩어졌다.','你晕倒被送进了急诊。听了医生的话，休学了一学期。身体养回来了，攒下的东西却散了一些。']:['회의실에서 쓰러져 응급실에 실려 갔다. "한 달은 무조건 쉬세요." 일도 사람도 한동안 손을 놓아야 했다.','你在会议室晕倒，被送进急诊。“必须休息一个月。”工作和人情，都只能放一阵了。']):['숨이 끊어지기 직전, 누군가 몰래 약을 먹이고 이불을 덮어 주었다. 깨어나 보니 열흘이 지나 있었다. 목숨은 건졌지만, 그사이 많은 것이 바뀌어 있었다.','就在快断气时，有人偷偷给你喂了药、盖上了被子。醒来已过了十天。命是捡回来了，可这些日子里，很多事都变了。'];
+    fx.push(`<span class="down">九死一生<span class="ko i">구사일생 · 한 번뿐인 기회</span></span>`);S.rescueTxt=txt}}
   {const j=c.c.indexOf(o);if(j>=0){SEEN[skey(c,j)]=2;saveSeen()}}
   if(o.cul&&S.D.slow){S.cul=Math.min(10,(S.cul||0)+o.cul);fx.push(`<span class="up">文化理解 +${o.cul}<span class="ko i">문화 이해</span></span>`)}
   const obgH=o.obg?`<div class="cnote obg"><b>地域背景<span class="ko i">출신 배경 · ${(oName(o.o)||['',''])[0]}</span></b>${L(o.obg)}</div>`:'';
@@ -3259,7 +3325,7 @@ function choose(c,o){
   const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠️ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 ${isHistG(S)?14:8}점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`:`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
   layout(`${statsHTML()}${head(c)}
    <div class="picked">选择 · 선택：${L(t)}</div>
-   <div class="result">${L(r)}${fx.length?`<div class="fx">${fx.join('')}</div>`:''}</div>${obgH}${noteH}
+   <div class="result">${L(r)}${fx.length?`<div class="fx">${fx.join('')}</div>`:''}</div>${S.rescueTxt?(()=>{const t=S.rescueTxt;S.rescueTxt=null;return `<div class="rc susc"><div><b>九死一生<span class="ko i">구사일생 · 이번 한 번만 살아남았다</span></b><div class="chg">${L(t)}</div></div></div>`})():''}${obgH}${noteH}
    ${cards.length||susH?`<div class="rcs">${cards.map(card).join('')}${susH}</div>`:''}
    <button class="btn" id="nx" type="button">${dead()?'走向结局 · 운명의 끝으로':'下一幕 · 다음 장면'}</button>`);
   document.getElementById('nx').onclick=next;saveGame();
@@ -3830,7 +3896,7 @@ PEAK_BIG_V.worker={bond:PEAK_BIG.bond,
     {t:['자기 계발 책과 야간 대학 학비로 모아 둔다','攒下来买书、交夜大学费'],fx:{money:-1,dream:2},r:['통장 첫 장에 "내 미래"라고 적었다.','你在存折第一页写下“我的将来”。']},
     {t:['동료들과 첫 월급 기념으로 크게 한턱낸다','和工友们大吃一顿庆祝第一份工资'],fx:{money:-2,bond:2},r:['훠궈 냄새가 기숙사 복도 끝까지 퍼졌다.','火锅味飘到了宿舍走廊的尽头。']}])]};
 
-const PEAK_N=4;
+const PEAK_N=3; /* 최대(10)인 상태로 지나간 '시기' 수 기준 */
 const PEAK={
  money:[{t:['넘치는 통장','满溢的存折'],x:['몇 년째 통장 잔고가 줄지 않는다. 은행 지점장이 직접 전화해 VIP 상담실로 모시겠다고 한다.','好几年存款只增不减。银行行长亲自打来电话，请你去VIP室坐坐。'],c:[
    {t:['고향 학교에 장학금을 만든다','在老家学校设一笔奖学金'],fx:{money:-3,bond:2,dream:1},r:['장학금 증서에 당신 이름이 적혔다. 엄마가 그 사진을 액자에 넣었다.','奖学金证书上写着你的名字。妈妈把照片装进了相框。']},
@@ -4597,6 +4663,27 @@ const RAKE_EV=[
 [G.modern].forEach(D=>D.inter.push(...RAKE_EV.slice(0,2)));
 [G.palace,G.hist].forEach(D=>D.inter.push(...RAKE_EV.slice(2,4)));
 [G.tang,G.hist].forEach(D=>D.inter.push(...RAKE_EV.slice(4,6)));
+/* 연인이 생긴 뒤 한 번은 꼭 오는 유혹: 바람·의심 시스템이 실제로 드러나도록 */
+const TEMPT=(g,y0,y1,T)=>EV('sus_tempt_'+g,y0,y1,s=>{const P=curP(s);if(GK(s)!==g||!P||!s.rel[P]||s.rel[P].gone)return false;susSync(s);return cands(s).some(id=>id!==P&&s.rel[id].v>=1)&&s.anc>=(s.tmA||(s.tmA=s.anc+2))},
+ s=>{const P=curP(s),O=cands(s).filter(id=>id!==P&&s.rel[id].v>=1).sort((a,b)=>s.rel[b].v-s.rel[a].v)[0],N=NM(s,P),M=NM(s,O);
+  return{k:'event',kl:['恋人 · 诱惑','연인 · 흔들리는 순간'],meet:[O],t:T.t,h:T.h,x:[T.x(M,N)],c:[
+   {t:T.yes(M),rom:1,rel:{[O]:2},r:T.yesR(M,N)},
+   {t:['애매하게 웃으며 대답을 피한다','含糊地笑笑，不正面回答'],sus:2,rel:{[O]:1},r:[`${M[0]+josa(M[0],'는')} 그 웃음을 허락으로 읽은 것 같았다. 그날 밤 ${N[0]}에게 온 메시지에 답장이 늦었다.`,`${M[1]}好像把那个笑当成了默许。那晚${N[1]}发来的消息，你回得很迟。`]},
+   {t:['"만나는 사람이 있어요." 분명히 선을 긋는다','“我有对象了。”明确划清界限'],nosus:1,trust:1,rel:{[O]:-1},r:[`${M[0]+josa(M[0],'가')} 잠시 멈칫하더니 고개를 끄덕였다. "…그 사람, 부럽네요."`,`${M[1]}愣了一下，点点头：“……真羡慕那个人。”`]},
+   {t:[`${N[0]}에게 오늘 있었던 일을 먼저 털어놓는다`,`主动把今天的事告诉${N[1]}`],nosus:1,trust:2,rel:{[P]:1},r:[`${N[0]+josa(N[0],'가')} 한참 듣더니 웃었다. "말해 줘서 고마워. 그럼 다음엔 나도 같이 가."`,`${N[1]}听了好一会儿，笑了：“谢谢你告诉我。那下回我也一起去。”`]}]}});
+const TEMPT_EV=[
+ TEMPT('modern',2009,2019,{t:['회식이 끝난 밤','聚餐散场的夜晚'],h:['2010년대 중국 직장에서는 회식 뒤 2차(KTV·꼬치)가 흔했고, 그 자리에서 생기는 \'애매한 관계(暧昧)\'가 드라마 단골 소재였다.','2010年代中国职场聚餐后常有第二场（KTV、撸串），那里生出的“暧昧”关系是电视剧的常见桥段。'],
+  x:(M,N)=>[`회식이 끝나고 택시를 기다리는데 ${M[0]+josa(M[0],'가')} 옆에 섰다. "요즘 너랑 얘기하는 게 제일 편해. …한 잔만 더 할래?" 휴대폰에는 ${N[0]}의 "언제 와?"가 떠 있다.`,`聚餐散了，你在路边等车，${M[1]}站到你身边：“最近跟你聊天最舒服。……再喝一杯？”手机上，${N[1]}发来一句“什么时候回？”`],
+  yes:M=>[`${M[0]}와 한 잔 더 하러 간다`,`跟${M[1]}再去喝一杯`],yesR:(M,N)=>[`새벽 두 시, 집 앞에서 휴대폰을 켰다. ${N[0]}의 부재중 전화가 세 통이었다.`,`凌晨两点，你在楼下开了机。${N[1]}的未接来电有三个。`]}),
+ TEMPT('palace',439,452,{t:['연회 뒤의 회랑','宴后的回廊'],h:['궁중 연회가 끝난 밤은 사람들의 눈이 느슨해지는 때였고, 그만큼 사통의 소문도 많았다.','宫宴散后的夜里，耳目松懈，私通的流言也最多。'],
+  x:(M,N)=>[`연회가 끝난 밤, 등불이 꺼진 회랑에서 ${M[0]+josa(M[0],'가')} 당신 소매를 붙잡았다. "오늘 밤만큼은 당신 곁에 있고 싶어요." 멀리서 ${N[0]}의 처소 불빛이 보였다.`,`宫宴散后，熄了灯的回廊里，${M[1]}拉住了你的衣袖：“今晚，我只想待在你身边。”远处，${N[1]}的住处还亮着灯。`],
+  yes:M=>[`${M[0]}의 손을 뿌리치지 않는다`,`没有甩开${M[1]}的手`],yesR:(M,N)=>[`새벽이 되어서야 처소로 돌아왔다. ${N[0]}의 처소 불은 밤새 꺼지지 않았다고 했다.`,`天快亮才回到住处。听说${N[1]}那边的灯，亮了一整夜。`]}),
+ TEMPT('tang',730,756,{t:['곡강의 밤 연회','曲江夜宴'],h:['당나라 곡강(曲江) 연회는 신분을 넘어 사람들이 어울리던 자리로, 시 한 수에 마음이 오가는 일이 많았다.','唐代曲江宴是不同身份的人相聚之处，一首诗便能传情。'],
+  x:(M,N)=>[`곡강의 뱃놀이. ${M[0]+josa(M[0],'가')} 당신에게 시 한 수를 건넸다. 마지막 구절이 노골적이다. "답시를 기다릴게요." 품속에는 ${N[0]}의 편지가 들어 있다.`,`曲江泛舟，${M[1]}递给你一首诗，末句写得直白：“等你的和诗。”你怀里还揣着${N[1]}的信。`],
+  yes:M=>[`${M[0]}에게 답시를 써 준다`,`给${M[1]}写一首和诗`],yesR:(M,N)=>[`답시는 다음 날 평강방에서 읊어졌다. 그 소문이 ${N[0]}의 귀에 닿는 데는 사흘이면 충분했다.`,`那首和诗第二天就在平康坊传开了。传到${N[1]}耳朵里，三天就够了。`]})];
+[G.modern].forEach(D=>D.inter.push(TEMPT_EV[0]));
+[G.palace,G.hist].forEach(D=>D.inter.push(TEMPT_EV[1]));
+[G.tang,G.hist].forEach(D=>D.inter.push(TEMPT_EV[2]));
 /* ───────── 시대극 동료·조력자 인물 (연애 후보 아님) ───────── */
 const COMP_P=[
  {id:'xinger',img:'xinger',n:['싱얼','杏儿'],g:'f',role:['같은 처소의 궁녀, 처음엔 경쟁 상대','同屋的宫女，起初是对手'],th:'palace'},
