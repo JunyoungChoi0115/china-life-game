@@ -3229,13 +3229,18 @@ function choose(c,o){
   const obgH=o.obg?`<div class="cnote obg"><b>地域背景<span class="ko i">출신 배경 · ${(oName(o.o)||['',''])[0]}</span></b>${L(o.obg)}</div>`:'';
   let noteH='';if(o.note){S.notes.push({t:c.t,n:o.note,ok:!!o.cul});noteH=`<div class="cnote ${o.cul?'ok':'ng'}"><b>${o.cul?'文化笔记':'文化提示'}<span class="ko i">${o.cul?'문화 노트 · 도감에 기록':'알아 두면 좋은 풍습'}</span></b>${L(o.note)}</div>`}
   const preL={};for(const k in (o.rel||{})){const p=S.D.people.find(x=>x.id===k);if(p&&S.rel[k])preL[k]=relLabel(p,S.rel[k])}
+  const ptOf=R=>S.D.slow?(R.pt??R.v*10):R.v,prePt={},preSus=curP(S)?(susSync(S),{t:S.susT||0,m:S.susM||0}):null;
+  S.D.people.forEach(p=>{const R=S.rel[p.id];if(R&&R.met&&!(o.rel&&p.id in o.rel))prePt[p.id]={pt:ptOf(R),l:relLabel(p,R)}});
   (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;if(o.run)o.run(S);
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
     {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&cands(S).includes(k)&&cands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
   if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
+  /* run 안에서 바뀐 관계(호감·연인 해제 등)도 카드로 보여 준다 */
+  for(const id in prePt){const R=S.rel[id],p=S.D.people.find(x=>x.id===id),pre=prePt[id];if(!R||R.gone)continue;const diff=ptOf(R)-pre.pt,l=relLabel(p,R);
+    if(diff||l[1]!==pre.l[1]){S.lastRel[id]=(S.lastRel[id]||0)+diff;cards.push([p,diff,pre.l,l,Math.sign(diff)])}}
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
-  const susH=susApply(o,c).join('');
+  const susH=susApply(o,c,preSus).join('');
   S.log.push({y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''});
   moveLoc(c,o);
   const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠️ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 ${isHistG(S)?14:8}점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`:`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
@@ -4656,7 +4661,7 @@ const susOf=(o,s)=>{const P=curP(s);if(!P||o.nosus)return 0;if(o.sus!=null)retur
 function susAvoid(list){const P=curP(S);if(!P)return list;const av=list.filter(o=>ok(o,S)&&!reqFail(o));if(!av.length||!av.every(o=>susOf(o,S)>0))return list;
   const other=Object.keys(av[0].rel||{}).find(k=>k!==P&&val(av[0].rel[k],S)>0),N=NM(S,P);
   return list.concat([{t:['정중히 선을 긋고 거리를 둔다','礼貌地划清界限，保持距离'],nosus:1,trust:1,rel:other?{[other]:-1}:{},r:[`"나 만나는 사람 있어." 짧게 말하고 돌아섰다. 그날 밤 ${N[0]}에게 먼저 연락했다.`,`“我有对象了。”你简短地说完就转身走了。那天晚上，你先给${N[1]}打了电话。`]}])}
-function susApply(o,c){const P=susSync(S);if(!P)return[];const out=[],N=NM(S,P),t0=S.susT,m0=S.susM;
+function susApply(o,c,pre){const P0=S.susP,P=susSync(S);if(!P)return[];const same=pre&&P0===P,out=[],N=NM(S,P),t0=same?pre.t:S.susT,m0=same?pre.m:S.susM;
   let dT=susOf(o,S)+(cheatWarn(o,S)?4:0),dM=0;
   if(o.rel&&val(o.rel[P],S)>0){dT-=1;dM-=1}
   if(o.trust){dT-=o.trust;dM-=o.trust}
@@ -4664,7 +4669,10 @@ function susApply(o,c){const P=susSync(S);if(!P)return[];const out=[],N=NM(S,P),
   S.susT=clampS(S.susT+dT);S.susM=clampS(S.susM+dM);
   if(S.coldWar&&S.susT<=4)S.coldWar=false;
   if(S.susT>t0)out.push(`<div class="rc susc"><div><b>🟡 疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`])])}</div></div></div>`);
-  else if(S.susT<t0)out.push(`<div class="rc up"><div><b>疑心 −${t0-S.susT}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L(['함께한 시간만큼 믿음이 쌓였다.','一起度过的时间，换来了信任。'])}</div></div></div>`);
+  if(S.susM>m0)out.push(`<div class="rc susc"><div><b>🟡 我的疑心 +${S.susM-m0}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`나도 ${N[0]}를 온전히 믿지 못하게 되었다. 10이 되면 내가 먼저 끝을 말하게 된다.`,`你也开始没法完全相信${N[1]}了。到了10，就会由你先说出分手。`])}</div></div></div>`);
+  {const lv=[4,7,10].find(v=>t0<v&&S.susT>=v);if(lv){const ch=S.cheat>0&&S.cheatWith;const txt=lv===4?[`${N[0]}가 곧 "휴대폰(서신)을 보여 달라"고 할 것이다.`,`${N[1]}很快就会要你“把手机（书信）拿出来看看”。`]:lv===7?(ch?[`이제 숨긴 일이 들통나는 건 시간문제다.`,`瞒着的事败露，只是时间问题了。`]:[`${N[0]}와의 냉전이 시작된다. 그동안 정이 조금씩 식는다.`,`你和${N[1]}的冷战要开始了，感情会一点点变冷。`]):[`${N[0]}가 이별을 꺼낼 것이다.`,`${N[1]}要提分手了。`];
+    out.push(`<div class="rc susc"><div><b>⤷ 分岔点<span class="ko i">분기점 · 의심 ${lv} 도달</span></b><div class="chg">${L(txt)}</div></div></div>`)}}
+  if(S.susT>t0){}else if(S.susT<t0)out.push(`<div class="rc up"><div><b>疑心 −${t0-S.susT}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L(['함께한 시간만큼 믿음이 쌓였다.','一起度过的时间，换来了信任。'])}</div></div></div>`);
   return out}
 const susChip=o=>{const P=curP(S);if(!P||cheatWarn(o,S))return'';const n=susOf(o,S);if(!n)return'';const N=NM(S,P);
   return `<span class="chip sus">⚠ 容易误会<span class="ko i" style="color:inherit">오해 소지 · ${N[0]}가 알면 서운해할 수 있어요</span></span>`};
@@ -4765,7 +4773,7 @@ const SUS_TH=['modern','palace','tang'].flatMap(g=>{const X=TH_TXT[g];return[
    {t:[M?`${O[0]}${josa(O[0],'와')}의 대화만 몰래 지우고 보여 준다`:`${O[0]}의 서신만 몰래 태우고 보여 준다`,M?`偷偷删掉和${O[1]}的聊天记录，再给对方看`:`偷偷烧掉${O[1]}的书信，再给对方看`],nosus:1,run:x=>{x.susT=clampS(x.susT-1);x.f.add('sus_hid')},r:[`${N[0]}가 고개를 끄덕였다. 하지만 지운 흔적까지 지울 수는 없었다. 의심은 잠시 가라앉았을 뿐이다.`,`${N[1]}点了点头。可删掉的痕迹是删不掉的，疑心只是暂时沉了下去。`]},
    {t:[`${O[0]}${josa(O[0],'와')} 조용히 정리하고, 그다음에 보여 준다`,`先悄悄和${O[1]}断干净，再给对方看`],nosus:1,rel:{[o]:-3},run:x=>{x.cheat=0;x.cheatWith=null;x.susT=clampS(x.susT-2)},r:[`그날 밤 ${O[0]}에게 마지막 메시지를 보냈다. 다음 날 ${N[0]}에게 휴대폰을 건넸다. 손이 조금 떨렸다.`,`那天晚上，你给${O[1]}发了最后一条消息。第二天，你把手机递给了${N[1]}，手有点抖。`]},
    {t:['먼저 다 털어놓는다','抢先全部坦白'],nosus:1,rel:{[o]:-2,[P]:-1},run:x=>{x.cheat=0;x.cheatWith=null;x.susT=5;x.susM=Math.max(x.susM,1)},r:[`${N[0]}가 한참 말이 없었다. "…말해 줘서, 그나마 다행이야. 그래도 당분간은 못 믿어."`,`${N[1]}沉默了很久：“……你肯说出来，还算好。可这段时间，我没法信你。”`]},
-   {t:['"우리 사이에 그런 건 필요 없잖아" 하고 거절한다','拒绝：“我们之间不需要这个”'],nosus:1,run:x=>{x.susT=clampS(x.susT+3);addRelPts(x,P,-4)},r:[`${N[0]}가 입술을 깨물었다. "숨기는 게 있구나."`,`${N[1]}咬着嘴唇：“你果然有事瞒着我。”`]}]})():[{t:['아무 말 없이 다 보여 준다','二话不说，全都给对方看'],nosus:1,trust:3,r:[`${N[0]}가 한참 들여다보다 내려놓았다. "…미안. 내가 너무 불안했나 봐."`,`${N[1]}看了很久，放了下来：“……对不起，是我太不安了。”`]},
+   {t:['"우리 사이에 그런 건 필요 없잖아" 하고 거절한다','拒绝：“我们之间不需要这个”'],nosus:1,run:x=>{x.susT=clampS(x.susT+3)},rel:{[P]:-1},r:[`${N[0]}가 입술을 깨물었다. "숨기는 게 있구나." 그날 밤 ${N[0]}는 휴대폰을 엎어 놓고 한참 천장만 보았다. 메시지 끝에 붙던 이모티콘이 사라졌다.`,`${N[1]}咬着嘴唇：“你果然有事瞒着我。”那晚，${N[1]}把手机扣在桌上，盯着天花板看了很久。从那以后，消息末尾再没有表情了。`]}]})():[{t:['아무 말 없이 다 보여 준다','二话不说，全都给对方看'],nosus:1,trust:3,r:[`${N[0]}가 한참 들여다보다 내려놓았다. "…미안. 내가 너무 불안했나 봐."`,`${N[1]}看了很久，放了下来：“……对不起，是我太不安了。”`]},
    {t:['"우리 사이에 그런 건 필요 없잖아" 하고 거절한다','拒绝：“我们之间不需要这个”'],nosus:1,run:x=>{x.susT=clampS(x.susT+2);addRelPts(x,P,-4)},r:[`${N[0]}가 입술을 깨물었다. "그러니까 더 불안해."`,`${N[1]}咬着嘴唇：“你这样，我更不安了。”`]},
    {t:['보여 주고, 서운했던 일들을 함께 이야기한다','给对方看，然后把心里的委屈都摊开说'],nosus:1,trust:2,run:x=>{x.susM=clampS(x.susM-2)},rel:{[P]:1},r:['그날 밤 처음으로, 서로가 무엇이 불안했는지 끝까지 들었다.','那晚，你们第一次把彼此的不安听到了最后。']}]})),
  SUSTH(`sus7_${g}`,g,7,'T',(s,P,N)=>{s.coldWar=true;return{t:X.cold,h:X.coldH,x:[[`${N[0]}가 연락을 끊었다. 메시지는 읽기만 하고 답이 없다. 냉전이 시작되었다. 냉전 동안에는 시기마다 그 사람과의 정이 조금씩 식는다.`,`${N[1]}不理你了，消息已读不回。冷战开始了。冷战期间，每过一段时间，感情就会冷一点。`]],
