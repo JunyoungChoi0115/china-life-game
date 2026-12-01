@@ -2418,15 +2418,16 @@ function addRelPts(s,id,g){const R=s.rel[id];if(!R||!g)return;if(!s.D.slow){R.v=
 function relApply(c,o,k,d){const R=S.rel[k];
   if(!S.D.slow){R.v=Math.max(-3,Math.min(3,R.v+d));return d}
   syncOne(R);let g;
-  if(d<0)g=d*8;
-  else{const big=!!(o.run||o.rom);g=d*(big?10:c.k?3:5);
-    if(c.k&&!big){const used=S.gain[k]||0;g=Math.max(0,Math.min(g,8-used));S.gain[k]=used+g}
+  const HG=isHistG(S);
+  if(d<0)g=d*(HG?6:8);
+  else{const big=!!(o.run||o.rom);g=d*(big?10:c.k?(HG?4:3):(HG?6:5));
+    if(c.k&&!big){const used=S.gain[k]||0,cap=HG?14:8;g=Math.max(0,Math.min(g,cap-used));S.gain[k]=used+g}
     if(o.tag&&S.lastTag[k]===o.tag)g=Math.ceil(g/2)}
   if(o.tag)S.lastTag[k]=o.tag;
   if(d>0&&S.p.o==='sc'&&S.g==='modern'&&(ROM.modern||[]).includes(k))g+=2;
   R.pt=Math.max(-30,Math.min(39,R.pt+g));R.v=lvOf(R.pt);S.touch[k]=S.anc;return g}
 const progTxt=id=>{const R=S.rel[id];if(R.v>=3)return['가장 깊은 단계','已是最深的缘分'];const need=(R.v+1)*10-R.pt;return[`다음 단계까지 ${need}점`,`距离下一阶段还差${need}点`]};
-function neglect(){for(const id of cands(S)){const R=S.rel[id];if(R.v>=1&&S.anc-(S.touch[id]??0)>=4){syncOne(R);R.pt-=2;R.v=lvOf(R.pt);S.touch[id]=S.anc}}}
+function neglect(){for(const id of cands(S)){const R=S.rel[id];if(R.v>=1&&S.anc-(S.touch[id]??0)>=(isHistG(S)?6:4)){syncOne(R);R.pt-=2;R.v=lvOf(R.pt);S.touch[id]=S.anc}}}
 const STYLE=(()=>{let s=new URLSearchParams(location.search).get('style');try{if(s)localStorage.setItem('cnlife_style',s);else s=localStorage.getItem('cnlife_style')}catch(e){}return s==='real'?'real':'2d'})();
 const IMGS={"real": ["alan", "anu", "blind_hi_f", "blind_hi_m", "blind_lo_f", "blind_lo_m", "blind_mid_f", "blind_mid_m", "boss_f", "boss_m", "chang", "chenmo", "cp_anxi", "cp_best_f", "cp_best_m", "cp_chuhang", "cp_rival_f", "cp_rival_m", "cp_sujin", "cp_wenyan", "cuihao", "dugu", "emperor", "family", "fang", "gao_f", "gao_m", "gaoyuan", "gulnara", "guyan_f", "guyan_m", "hanbing", "helian", "juqu", "kangju", "kou", "linzhi", "liu", "luli", "ma", "me_modern_bj_f", "me_modern_bj_m", "me_modern_f", "me_modern_f_hs", "me_modern_f_y", "me_modern_gd_f", "me_modern_gd_m", "me_modern_m", "me_modern_m_y", "me_modern_ne_f", "me_modern_ne_m", "me_modern_sc_f", "me_modern_sc_m", "me_modern_sd_f", "me_modern_sh_f", "me_modern_sh_m", "me_modern_west_f", "me_modern_west_m", "me_modern_zj_f", "me_modern_zj_m", "me_palace_f", "me_palace_han_f", "me_palace_han_m", "me_palace_m", "me_palace_xb_f", "me_palace_xb_m", "mentor", "murong", "murongjun", "prince", "rm_f", "rm_m", "shenhao", "suiqiu", "suyue", "tangyu", "tanyao", "wang_f", "wang_m", "xb_f", "xb_m", "xianyu", "xuan", "yuan", "zhao", "zhengkai", "zhoulin", "zhun", "zong"], "2d": ["alan", "anu", "blind_hi_f", "blind_hi_m", "blind_lo_f", "blind_lo_m", "blind_mid_f", "blind_mid_m", "boss_f", "boss_m", "chang", "chenmo", "cp_anxi", "cp_best_f", "cp_best_m", "cp_chuhang", "cp_desk_f", "cp_desk_m", "cp_rival_f", "cp_rival_m", "cp_sujin", "cp_wenyan", "cuihao", "dugu", "emperor", "family", "fang", "gao_f", "gao_m", "gaoyuan", "gulnara", "guyan_f", "guyan_m", "hanbing", "helian", "juqu", "kangju", "kou", "linzhi", "liu", "luli", "ma", "me_campus_f", "me_campus_m", "me_modern_f", "me_modern_f_hs", "me_modern_f_uni", "me_modern_f_y", "me_modern_m", "me_modern_m_y", "me_modern_ne_f_y", "me_modern_ne_m_y", "me_modern_sh_f_y", "me_modern_sh_m_y", "me_modern_west_f_y", "me_modern_west_m_y", "me_modern_zj_f_y", "me_modern_zj_m_y", "me_palace_f", "me_palace_han_f", "me_palace_han_m", "me_palace_m", "me_palace_mer_f", "me_palace_mer_m", "me_palace_tu_f", "me_palace_tu_m", "me_palace_xb_f", "me_palace_xb_m", "mentor", "murong", "murongjun", "prince", "rival_f", "rm_f", "rm_m", "shenhao", "suiqiu", "suyue", "tangyu", "tanyao", "wang_f", "wang_m", "xb_f", "xb_m", "xianyu", "xuan", "yuan", "zhao", "zhengkai", "zhoulin", "zhun", "zong"]};
 const IMGDIR='img/'+STYLE,HAS=new Set(IMGS[STYLE]),ME_OK=HAS,imgOk=im=>im&&HAS.has(im)?im:'';
@@ -2884,13 +2885,22 @@ function layout(inner){
   const rb=document.getElementById('relbox');rb.ontoggle=()=>{S.relOpen=rb.open};
 }
 
+/* 시대극: 사건 슬롯을 암투·기타 1 : 연애 1로 나누고, 연애 슬롯은 시기마다 0.8 확률로 열린다 */
+const ROM_SLOT=.8,isHistG=s=>['palace','tang'].includes(GK(s));
+const ROM_RE=/^(top_|conf_|lk_|tp_|t_lantern|t_qiqiao|qiqiao|txj|jeal|caught|cold|sus)/;
+const isRomEv=e=>ROM_RE.test(e.id);
 function next(){
   const sc=S.D.scenes;
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
-  if(!dead()&&j<sc.length){const y=+sc[j].y,e=(S.D.inter||[]).find(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e));
-    if(S.evAt!==j){S.evAt=j;S.evN=0}
+  if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S),elig=e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
+    if(S.evAt!==j){S.evAt=j;S.evN=0;S.evR=0;S.evI=0;S.evRoll=Math.random()<ROM_SLOT}
+    const e=H?null:(S.D.inter||[]).find(elig);
     {const pk=(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
     if(e&&S.evN<2){S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
+    if(H){const L=(S.D.inter||[]).filter(e=>e.k!=='stat');
+      const fire=e=>{S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec)};
+      if(!S.evI){const eI=L.find(e=>!isRomEv(e)&&elig(e));if(eI){S.evI=1;return fire(eI)}}
+      if(!S.evR&&S.evRoll){const eR=L.find(e=>isRomEv(e)&&elig(e));if(eR){S.evR=1;return fire(eR)}}}
     if(dailyNext(j))return;}
   S.i=j;
   if(S.i>=sc.length||dead())return ending();
@@ -2949,7 +2959,7 @@ function choose(c,o){
   const susH=susApply(o,c).join('');
   S.log.push({y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''});
   moveLoc(c,o);
-  const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 8점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`:`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
+  const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 ${isHistG(S)?14:8}점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`:`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
   layout(`${statsHTML()}${head(c)}
    <div class="picked">选择 · 선택：${L(t)}</div>
    <div class="result">${L(r)}${fx.length?`<div class="fx">${fx.join('')}</div>`:''}</div>${noteH}
@@ -3958,6 +3968,70 @@ const TOP_EV=[];
   const id=p.id;TOP_EV.push({id:`top_${g}_${id}`,y0:0,y1:9999,k:'event',g,cond:s=>GK(s)===g&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone&&s.rel[id].v>=3&&!s.f.has('top_'+id),
    make:s=>{const sp=TOP_SPEC[g][id],e=sp?sp(s):TOP_GEN[g](s,id);if(typeof e.x[0]==='string')e.x=[e.x];return{kl:['缘分 · 最深之时','인연 · 최고 단계'],meet:[id],...e,c:e.c.map(o=>o.rel?o:{...o,rel:{[id]:0}})}}})}));
 [G.modern,G.palace,G.tang,G.hist].forEach(D=>{if(!D)return;D.inter=D.inter||[];const k=D===G.modern?['modern']:D===G.palace?['palace']:D===G.tang?['tang']:['palace','tang'];D.inter.push(...TOP_EV.filter(e=>k.includes(e.g)))});
+/* ───────── 궁의 후보별 고백·연인 확정 장면 ───────── */
+const CONF=(id,y0,y1,d)=>EV('conf_'+id,y0,y1,s=>GK(s)==='palace'&&cands(s).includes(id)&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone&&s.rel[id].v>=2&&!curP(s),
+ s=>{const N=NM(s,id);return{k:'event',kl:['恋人 · 告白','연인 · 고백'],meet:[id],t:d.t,h:d.h,x:[d.x],c:[
+  {t:d.yes,rom:1,rel:{[id]:1},run:choosePartner(id),r:d.yesR},
+  {t:['"조금만 더 시간을 줘요." 대답을 미룬다','“再给我一点时间。”先不答复'],rom:1,r:d.waitR},
+  {t:['"이 궁에서 그런 마음은 위험해요." 정중히 거절한다','“在这宫里，这样的心思太危险了。”婉言拒绝'],norom:1,nosus:1,rel:{[id]:-1},r:d.noR}]}});
+const CONF_EV=[
+ CONF('juqu',440,452,{t:['서량의 노래','西凉的歌'],
+  h:['439년 북위가 북량을 멸하자, 양주(凉州)의 음악 \'서량악(西凉乐)\'과 악공들이 평성으로 옮겨졌다. 망국의 노래가 정복자의 궁에서 울려 퍼진 것이다.','439年北魏灭北凉，凉州的“西凉乐”和乐工被迁到平城。亡国的歌，在征服者的宫里响了起来。'],
+  x:['달 밝은 밤, 저거소연이 낮은 목소리로 서량의 노래를 불렀다. 노래가 끝나자 그녀가 당신을 보았다. "이 노래를 끝까지 들어 준 사람은 당신이 처음이에요. 나라를 잃은 사람에게도… 마음 둘 곳이 있어도 될까요?"','月色很亮。沮渠昭妍低声唱着西凉的歌。一曲唱完，她看着你：“能把这首歌听完的，你是第一个。亡了国的人……也可以有一个放心的地方吗？”'],
+  yes:['"여기 있어요. 내가 그 자리가 될게요."','“在这儿。我来做那个地方。”'],
+  yesR:['그녀가 처음으로 고향 말로 당신 이름을 불렀다. 그날부터 서량의 노래는 둘만의 암호가 되었다.','她第一次用家乡话叫了你的名字。从那天起，西凉的歌成了你们俩的暗号。'],
+  waitR:['"기다릴게요. 기다리는 건 익숙하니까요." 그녀가 쓸쓸하게 웃었다.','“我等。等，我早就习惯了。”她笑得有些落寞。'],
+  noR:['그녀가 고개를 숙였다. "…그래요. 인질에게는 과분한 꿈이었네요."','她低下头：“……也是。对一个质子来说，这梦太奢侈了。”']}),
+ CONF('suyue',438,452,{t:['끊어진 비파 줄','断了的琵琶弦'],
+  h:['비파는 서역에서 들어와 북조 궁중에서 크게 유행했다. 백아(伯牙)가 자신의 음악을 알아준 종자기(钟子期)가 죽자 거문고 줄을 끊었다는 고사에서 \'지음(知音)\'이라는 말이 나왔다.','琵琶从西域传入，在北朝宫廷盛行。伯牙因懂他琴声的钟子期去世而断弦，留下了“知音”一词。'],
+  x:['교방의 연습이 끝난 뒤, 소월의 비파 줄 하나가 툭 끊어졌다. 그녀가 끊어진 줄을 손가락에 감으며 말했다. "백아는 종자기가 죽자 줄을 끊었대요. 저는… 줄이 끊어지기 전에 말하고 싶어요. 당신이 제 지음이에요."','教坊散了，素月的一根琵琶弦“嘣”地断了。她把断弦绕在指尖：“伯牙在钟子期死后断了弦。我……想在弦断之前说出来。你就是我的知音。”'],
+  yes:['끊어진 줄을 받아 내 손가락에도 감는다','接过断弦，也绕在自己指上'],
+  yesR:['소월이 새 줄을 매고 한 곡을 더 탔다. 그 곡에는 제목이 없었다. "이름은 우리 둘만 알면 돼요."','素月换上新弦，又弹了一曲。那支曲子没有名字。“名字，我们俩知道就好。”'],
+  waitR:['"그럼 이 곡이 끝날 때까지만 생각해 줘요." 비파 소리가 길게 이어졌다.','“那就想到这一曲弹完吧。”琵琶声拉得很长。'],
+  noR:['소월은 대답 대신 줄을 새로 맸다. 그날 교방의 음악은 유난히 차가웠다.','素月没回答，只是换上了新弦。那天教坊的曲子格外冷。']}),
+ CONF('xianyu',438,452,{t:['약봉지 속 당귀','药包里的当归'],
+  h:['중국에서는 약재 이름에 마음을 담기도 했다. 당귀(当归)는 \'마땅히 돌아오라\'는 뜻이어서, 떠나는 사람에게 돌아오기를 바라는 마음으로 건넸다.','中国人也会借药名传情。“当归”意为“应当归来”，常送给远行的人，盼他回来。'],
+  x:['선우 의녀가 늘 그렇듯 무뚝뚝하게 약봉지를 내밀었다. 봉지 안에는 처방에 없는 당귀 한 조각이 들어 있었다. "…약재 이름, 봤죠? 어디를 가든 돌아오라는 뜻이에요. 다른 사람한테는 안 넣어요."','鲜于医女照例板着脸递来药包。包里多了一片药方上没有的当归。“……药名你看到了吧？走到哪儿都要回来。别人的药包里，我不放。”'],
+  yes:['"돌아올게. 매번, 너한테로."','“我会回来。每一次，都回到你这儿。”'],
+  yesR:['그녀가 귀까지 빨개져서 고개를 돌렸다. "…약은 제때 먹어요." 그날 이후 약봉지에는 늘 당귀가 들어 있었다.','她红到了耳根，扭过头：“……药按时吃。”从那以后，药包里总有一片当归。'],
+  waitR:['"대답은 약 다 먹고 해요." 그녀가 약봉지를 꼭 쥐여 주었다.','“答复等药吃完再说。”她把药包塞进你手里。'],
+  noR:['그녀가 당귀를 꺼내 약장에 도로 넣었다. "처방 실수예요." 목소리가 조금 떨렸다.','她把当归拿出来放回药柜：“抓错药了。”声音有点抖。']}),
+ CONF('yuan',438,452,{t:['녹원의 활쏘기 내기','鹿苑射箭的赌约'],
+  h:['북조의 선비족 여성들은 말을 타고 활을 쏘는 데 거리낌이 없었다. 북위 민가 「이파소매가(李波小妹歌)」는 치마를 걷고 말을 달리는 여인을 노래한다.','北朝鲜卑女子骑马射箭毫不逊色。北魏民歌《李波小妹歌》就唱一个提起裙子纵马奔驰的姑娘。'],
+  x:['녹원(鹿苑) 사냥터. 원씨가 활을 당기며 말했다. "내기하자. 저 과녁 한가운데, 내가 맞히면 너는 내 사람이야." 화살이 정확히 한가운데 꽂혔다. 그녀가 돌아보았다. "선비족은 빙빙 돌려 말 안 해. 대답해."','鹿苑猎场。源氏拉开弓：“打个赌。那靶心，我射中了，你就是我的人。”箭正中靶心。她回过头：“鲜卑人说话不绕弯子。你答。”'],
+  yes:['"졌어. 네 사람 할게."','“我输了。做你的人。”'],
+  yesR:['원씨가 활을 내던지고 말 위에서 당신을 끌어올렸다. 둘은 사냥터 끝까지 말을 달렸다.','源氏扔下弓，把你拉上了马。两人一路奔到猎场尽头。'],
+  waitR:['"그럼 다음 내기 때 다시 묻는다. 그땐 도망 못 가." 그녀가 화살을 하나 더 뽑았다.','“那下回打赌再问。到时候别想跑。”她又抽出一支箭。'],
+  noR:['그녀가 한참 과녁만 보았다. "…그래. 화살은 빗나가도 다시 쏘면 되지만, 사람 마음은 아니네."','她盯着靶心看了很久：“……好。箭射偏了还能再射，人心不行。”']}),
+ CONF('mrj',440,452,{t:['악삭 판 위의 내기','握槊局上的赌注'],
+  h:['악삭(握槊)은 서역에서 들어온 주사위 놀이로, 북위 귀족들이 즐겨 하다 황제까지 빠졌다고 한다. 외척 모용 가문은 궁 안 권력 다툼의 한복판에 있었다.','握槊是从西域传来的博戏，北魏贵族都爱玩，据说连皇帝也着迷。外戚慕容氏正处在宫中权斗的中心。'],
+  x:['모용준이 악삭 판에 주사위를 굴렸다. "이번 판에 거는 건 마음이오. 내가 이기면 그대는 나를 택하고, 그대가 이기면… 그래도 나를 택하시오." 그가 웃었다. "고모님이 알면 우리 둘 다 무사하지 못할 거요. 그래서 더 하고 싶은 거고."','慕容俊掷出骰子：“这一局，赌的是心。我赢了，你选我；你赢了……也选我。”他笑了：“姑母知道了，我们俩都别想好过。所以才更想赌。”'],
+  yes:['"그럼 이 판은 내가 져 주지."','“那这一局，我让你赢。”'],
+  yesR:['그가 주사위를 손에 쥐고 낮게 말했다. "이제 그대 등은 내가 지키오. 고모님한테서도." 판 위에 위험한 약속이 놓였다.','他握紧骰子，低声说：“从今往后，你的背我来守。连姑母那边也是。”棋盘上落下了一个危险的约定。'],
+  waitR:['"좋소, 기다리지. 내가 원래 오래 노리는 편이라." 그가 주사위를 소매에 넣었다.','“好，我等。我向来擅长等。”他把骰子收进袖中。'],
+  noR:['그가 판을 엎었다. 주사위가 바닥을 굴렀다. "…그대가 처음이오. 나를 이긴 사람은."','他掀了棋盘，骰子滚了一地：“……你是第一个赢了我的人。”']}),
+ CONF('luli',438,452,{t:['문지기의 등불','守门人的灯'],
+  h:['북위 평성궁은 밤이면 궁문을 닫고 금위군이 순찰을 돌았다. 육려(陆丽)는 훗날 문성제를 옹립하는 데 공을 세운 실존 무장이다.','北魏平城宫入夜闭门，禁卫军巡夜。陆丽是真实人物，后来在拥立文成帝时立下大功。'],
+  x:['궁문이 닫히기 직전, 육려가 순찰을 돌다 당신 앞에 섰다. 말없이 자기 등불을 건네더니 한참 뒤에야 입을 열었다. "…내가 지키는 문 안쪽에, 그대가 있소. 그래서 이 문을 지키오."','宫门快关时，巡夜的陆丽停在你面前。他一言不发地把灯递给你，过了很久才开口：“……我守的这道门里面，有你。所以我守着这道门。”'],
+  yes:['등불을 받고, 그의 손도 함께 잡는다','接过灯，也握住了他的手'],
+  yesR:['그가 처음으로 웃었다. 그 뒤로 밤마다 당신 처소 앞 등불은 꺼지지 않았다.','他第一次笑了。从那以后，你住处前的灯每晚都亮着。'],
+  waitR:['"대답은 급하지 않소. 나는 매일 밤 이 문에 있으니." 그가 다시 순찰을 돌았다.','“不急着答。我每晚都在这道门。”他又去巡夜了。'],
+  noR:['그가 고개만 끄덕이고 등불을 거두었다. 다음 날부터 그는 다른 문을 지켰다.','他只点了点头，收回了灯。第二天起，他换去守别的门了。']}),
+ CONF('kang',438,452,{t:['평성에서 구운 유리잔','平城烧制的琉璃杯'],
+  h:['『위서(魏书)』에 따르면 태무제 때 대월지(大月氏) 상인이 평성에 와서 유리를 구웠는데, 그 빛이 서역 것보다 나았다고 한다. 소그드 상인들은 비단길을 따라 평성 서시를 오갔다.','据《魏书》记载，太武帝时有大月氏商人来平城烧制琉璃，光泽胜过西域。粟特商人沿丝路往来平城西市。'],
+  x:['강거가 비단 보자기를 풀었다. 안에는 푸른빛이 도는 유리잔 하나. "평성에서 처음 구운 잔이에요. 깨지기 쉬운 걸 맡긴다는 건, 믿는다는 뜻이죠." 늘 농담만 하던 그가 처음으로 진지했다. "장사꾼이 밑지는 거래를 하는 건 처음이에요. 받아 줄래요?"','康居解开锦帕，里面是一只泛着蓝光的琉璃杯。“平城烧出的第一只杯子。把易碎的东西交给一个人，就是信他。”总爱开玩笑的他，第一次这么认真：“生意人做赔本买卖，这还是头一回。你收下吗？”'],
+  yes:['"이 거래, 내가 남는 장사네." 잔을 받는다','“这笔买卖，是我赚了。”收下杯子'],
+  yesR:['그가 소리 내 웃고는 잔에 서역 포도주를 따랐다. "그럼 이건 계약금." 잔 너머로 그의 눈이 반짝였다.','他大笑着往杯里斟上西域葡萄酒：“那这就是定金。”杯子那头，他的眼睛亮亮的。'],
+  waitR:['"좋아요, 외상으로 해 두죠. 대신 이자는 붙어요." 그가 윙크했다.','“行，先记账上。不过要算利息。”他眨了眨眼。'],
+  noR:['그가 잔을 다시 보자기에 쌌다. "…이건 안 팔 거예요." 웃었지만 눈은 웃지 않았다.','他把杯子重新包好：“……这个不卖了。”他在笑，眼睛却没笑。']}),
+ CONF('dugu',438,452,{t:['출정 전의 버드나무 가지','出征前的柳枝'],
+  h:['북위는 북쪽 유연(柔然)을 막기 위해 변경에 군진을 두었다. 중국에서는 떠나는 사람에게 버드나무 가지를 꺾어 주는 \'절류(折柳)\' 풍습이 있었는데, 버들 류(柳)가 머물 류(留)와 소리가 같기 때문이다.','北魏在北方边境设军镇抵御柔然。中国有“折柳送别”的习俗，因为“柳”与“留”同音。'],
+  x:['북쪽 변경으로 떠나기 전날, 독고혼이 버드나무 가지 하나를 꺾어 당신에게 내밀었다. "보내는 사람이 꺾어 주는 법인데, 거꾸로 됐소. 머물러 달라는 말은 내가 하고 싶어서." 그가 무겁게 말을 이었다. "돌아오면, 그대 곁에 있고 싶소."','北上戍边的前一天，独孤浑折了一枝柳递给你：“本该是送行的人折柳，倒过来了。可‘留’这个字，我想自己说。”他沉声道：“等我回来，想留在你身边。”'],
+  yes:['버들가지를 받아 그의 갑옷 끈에 묶어 준다','接过柳枝，系在他的甲带上'],
+  yesR:['"살아 돌아올 이유가 생겼군." 그가 투구를 썼다. 석 달 뒤, 변경에서 온 서신에는 마른 버들잎 한 장이 들어 있었다.','“这下有了活着回来的理由。”他戴上头盔。三个月后，北疆来的信里夹着一片干柳叶。'],
+  waitR:['"대답은 돌아와서 듣겠소. 그래야 꼭 돌아오지." 그가 말에 올랐다.','“答复等我回来再听。这样我一定会回来。”他翻身上马。'],
+  noR:['그가 버들가지를 자기 갑옷에 꽂았다. "그럼 이건 내가 가지고 가겠소." 뒤돌아보지 않았다.','他把柳枝插在自己甲上：“那这枝，我自己带走。”没有回头。']})];
+[G.palace,G.hist].forEach(D=>{if(D&&D.inter&&!D.inter.includes(CONF_EV[0]))D.inter.push(...CONF_EV)});
 
 /* ───────── 연인 사이의 의심 ───────── */
 // S.susT: 연인이 나를 의심하는 정도, S.susM: 내가 연인을 의심하는 정도 (0~10)
