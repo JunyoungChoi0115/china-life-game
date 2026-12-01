@@ -74,6 +74,27 @@ h2 .ko{font-size:.55em;margin-top:6px}
 .btn{display:inline-block;margin:18px 6px 0 0;background:var(--main);color:#fff;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-weight:700;font-size:16px;min-height:48px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn:focus-visible,header button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero0{position:relative;border-radius:22px;padding:30px 26px 24px;margin:0 0 18px;color:#fff;overflow:hidden;background:linear-gradient(135deg,#12414b 0%,#1d5a63 48%,#8e1f1f 100%)}
+.hero0 .q{font-size:clamp(24px,4.2vw,36px);font-weight:800;line-height:1.3;margin:0}
+.hero0 .q .ko{display:block;font-size:clamp(15px,2.2vw,19px);font-weight:500;opacity:.85;margin-top:6px;color:#fff}
+.hero0 .sub{font-size:14.5px;opacity:.85;margin:12px 0 18px;line-height:1.6}
+.hero0 .sub .ko{color:#fff;opacity:.8}
+.hero0 .cta{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:14px 26px;font:inherit;font-size:18px;font-weight:700;background:#fff;color:#8e1f1f;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .15s}
+.hero0 .cta:hover{transform:translateY(-2px)}.hero0 .cta .ko{color:#8e1f1f;opacity:.75;font-size:14px;font-weight:500}
+.nums{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.22)}
+.nums div{font-size:12.5px;opacity:.9;line-height:1.3}.nums b{display:block;font-size:24px;font-weight:800}
+.tick{--th:46px;margin:18px 0 0;height:var(--th);overflow:hidden;position:relative;font-size:14px;line-height:1.5}
+.tick ul{list-style:none;margin:0;padding:0;animation:tk 32s infinite}
+.tick li{height:var(--th);display:flex;align-items:center;gap:10px}
+.tick li i{font-style:normal;flex:none;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.18)}
+.tick li span{opacity:.95;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:600px){.tick{--th:100px}.tick li{align-items:flex-start}}.tick .ko{color:#fff;opacity:.7;font-size:12.5px;display:block}
+@keyframes tk{0%,10%{transform:translateY(0)}12.5%,22.5%{transform:translateY(calc(var(--th)*-1))}25%,35%{transform:translateY(calc(var(--th)*-2))}37.5%,47.5%{transform:translateY(calc(var(--th)*-3))}50%,60%{transform:translateY(calc(var(--th)*-4))}62.5%,72.5%{transform:translateY(calc(var(--th)*-5))}75%,85%{transform:translateY(calc(var(--th)*-6))}87.5%,97.5%{transform:translateY(calc(var(--th)*-7))}100%{transform:translateY(calc(var(--th)*-8))}}
+@media (prefers-reduced-motion:reduce){.tick ul{animation:none}}
+.ver .teaser{display:block;margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);font-size:15px;font-style:italic;line-height:1.55}
+.ver .teaser .ko{display:block;font-style:normal}
+.pickh{font-size:15px;font-weight:700;margin:4px 0 10px;color:var(--mute)}
+.cont .cont-p{font-size:13px;margin-top:3px;color:var(--acc)}
 .pick{display:grid;gap:14px;margin-top:8px}
 .ver{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:22px 22px 24px;color:#fff;font:inherit;cursor:pointer}
 .ver.t{background:#1f5c55;font-family:'Noto Serif SC',serif}.ver.c{background:#2a5ea8}
@@ -2598,16 +2619,39 @@ try{const m=localStorage.getItem('lang')||(localStorage.getItem('ko')==='0'?'zh'
 const setTitle=p=>{htitle.innerHTML=L(p)};
 
 const vimg=v=>`<span class="vimg">${['f','m'].map(g=>`<img src="img/thumb/${STYLE}_${v}_${g}.jpg" alt="" loading="lazy">`).join('')}</span>`;
+const HERO_TICK=[
+ ['冷宫','냉궁의 겨울로 끝난 궁녀. 귀비의 다과회에서 한마디를 잘못했다.','冷宫里过冬的宫女。只因在贵妃的茶会上说错一句话。'],
+ ['北漂','베이징 반지하에서 7년, 798 작업실에서 연인과 이름을 걸었다.','北京地下室七年，最后和恋人在798挂上了自己的名字。'],
+ ['生死之交','아란과 금란의 맹세를 한 궁녀. 궁을 나가는 날 둘은 같이 나갔다.','和阿兰结下金兰之誓的宫女。出宫那天，两人一起走了出去。'],
+ ['绿帽','단톡방에 캡처가 돌았다. 보증서를 쓰고도 끝내 前任이 되었다.','截图在群里传开了。写了保证书，最后还是成了前任。'],
+ ['长安','이백과 술잔을 나눈 교방 무희. 마외역에서 운명이 갈렸다.','和李白对饮过的教坊舞姬。命运在马嵬驿分了岔。'],
+ ['高考','고고 성적표를 받던 날, 옥상에서 고백을 받았다.','拿到高考成绩单那天，在天台被人表白。'],
+ ['子贵母死','승은을 입은 친구의 비밀을 끝까지 지켰다.','替承恩的姐妹守住秘密，一直守到了最后。'],
+ ['安史之乱','범양에서 온 비단을 받은 대가는 755년 겨울에 찾아왔다.','收下范阳锦缎的代价，在755年冬天找上了门。']];
+function heroNums(){
+  const ends=[MODERN,HIST].reduce((n,D)=>n+(D.kinds?D.kinds.bad.length+D.kinds.mid.length+D.kinds.happy.length:0),0);
+  const ppl=[...MODERN.people,...HIST.people],ids=new Set(ppl.map(p=>p.id));
+  const real=ppl.filter(p=>{try{return/실존/.test(JSON.stringify(typeof p.role==='function'?'':p.role))}catch(e){return false}}).length;
+  const evs=[MODERN,HIST].reduce((n,D)=>n+(D.scenes||[]).length+(D.inter||[]).length+(D.daily||[]).length,0);
+  return[[ends,'种结局','결말'],[ids.size,'个人物','인물'],[real,'位真实人物','실존 인물'],[evs+'+','个事件','사건·장면']]}
 function pick(){
   app.classList.remove('wide');app.classList.add('mid');S=null;document.body.classList.remove('palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
-  app.innerHTML=`<p class="lead">${L(['시대마다 다른 인생. 선택에 따라 결말이 달라지고, 마지막에는 당신이 걸어온 길이 연표로 정리됩니다.','不同的时代，不同的人生。结局随选择而变，最后会以年表回顾你走过的路。'])}</p>
-  ${contHTML()}
+  const NUM=heroNums();
+  app.innerHTML=`${contHTML()}<section class="hero0">
+   <p class="q">如果你生在中国，你会活成什么样？<span class="ko">중국에서 태어났다면, 당신은 어떤 인생을 살았을까?</span></p>
+   <p class="sub">${L(['북위의 궁궐에서, 당나라 장안에서, 2000년대 베이징에서. 한 번의 선택이 연인과 원수, 결말을 바꿉니다.','在北魏的宫墙里，在唐朝的长安，在2000年代的北京。一次选择，就会改变恋人、仇人和结局。'])}</p>
+   <button class="cta" id="cta" type="button">开始我的人生 <span class="ko">내 인생 시작하기 →</span></button>
+   <div class="tick" aria-hidden="true"><ul>${HERO_TICK.concat([HERO_TICK[0]]).map(([tag,ko,zh])=>`<li><i>${tag}</i><span>${zh}<span class="ko">${ko}</span></span></li>`).join('')}</ul></div>
+   <div class="nums">${NUM.map(([n,zh,ko])=>`<div><b>${n}</b>${zh} · ${ko}</div>`).join('')}</div>
+  </section>
+  <p class="pickh" id="pickh">${L(['어느 시대에서 태어날까요?','你想生在哪个时代？'])}</p>
   <div class="pick">
-   <button class="ver m" data-g="modern" type="button">${vimg('modern')}<em>现代剧 · 青春与北漂 <span class="ko i">현대극 · 청춘과 북표</span></em><strong>青春与北漂 2005—2019</strong>${L(['책상 위 38선과 옥상 단속, 고고와 타임캡슐, 귀성 열차와 반지하 셋방, 응급실 재회와 집값. 교복에서 베이징 정착까지 15년.','从课桌三八线、天台查早恋、高考和时间胶囊，到春运列车、地下室、急诊室重逢和房价——从校服到在北京扎根的十五年。'])}<span class="ref">出身八种 · 参考：《最好的我们》《致我们单纯的小美好》《欢乐颂》《北京女子图鉴》《后来的我们》</span></button>
-   <button class="ver p" data-g="hist" type="button">${vimg('hist')}<em>时代剧 · 盛世宫阙与长安 <span class="ko i">시대극 · 성세의 궁궐과 장안</span></em><strong>平城宫 436—452 · 长安 725—756</strong>${L(['1부: 북위 평성궁에서 죄인의 자식으로 살아남기. 2부: 몇 대 뒤 후손이 선대의 유품을 안고 당 장안에 들어간다. 금비녀 누명, 국사지옥, 이백의 술잔, 마외역까지.','第一部：在北魏平城宫以罪臣之后求生。第二部：数代之后，后人带着先祖遗物走进唐长安。金簪冤案、国史之狱、李白的酒杯，直到马嵬坡。'])}<span class="ref">家世八种 · 参考：《锦绣未央》《星汉灿烂》《长安十二时辰》《逐玉》</span></button>
+   <button class="ver m" data-g="modern" type="button">${vimg('modern')}<em>现代剧 · 青春与北漂 <span class="ko i">현대극 · 청춘과 북표</span></em><strong>青春与北漂 2005—2019</strong><span class="teaser">“2008年春运，挤满人的绿皮火车上，坐在你旁边的那个人。”<span class="ko">2008년 춘운, 사람으로 꽉 찬 녹색 열차. 당신 옆자리에 앉은 그 사람.</span></span>${L(['책상 위 38선과 옥상 단속, 고고와 타임캡슐, 귀성 열차와 반지하 셋방, 응급실 재회와 집값. 교복에서 베이징 정착까지 15년.','从课桌三八线、天台查早恋、高考和时间胶囊，到春运列车、地下室、急诊室重逢和房价——从校服到在北京扎根的十五年。'])}<span class="ref">出身八种 · 参考：《最好的我们》《致我们单纯的小美好》《欢乐颂》《北京女子图鉴》《后来的我们》</span></button>
+   <button class="ver p" data-g="hist" type="button">${vimg('hist')}<em>时代剧 · 盛世宫阙与长安 <span class="ko i">시대극 · 성세의 궁궐과 장안</span></em><strong>平城宫 436—452 · 长安 725—756</strong><span class="teaser">“公元450年，崔浩的文书在你手里。烧掉，还是送出城？”<span class="ko">450년, 최호의 문서가 당신 손에 있다. 태울 것인가, 성 밖으로 빼돌릴 것인가.</span></span>${L(['1부: 북위 평성궁에서 죄인의 자식으로 살아남기. 2부: 몇 대 뒤 후손이 선대의 유품을 안고 당 장안에 들어간다. 금비녀 누명, 국사지옥, 이백의 술잔, 마외역까지.','第一部：在北魏平城宫以罪臣之后求生。第二部：数代之后，后人带着先祖遗物走进唐长安。金簪冤案、国史之狱、李白的酒杯，直到马嵬坡。'])}<span class="ref">家世八种 · 参考：《锦绣未央》《星汉灿烂》《长安十二时辰》《逐玉》</span></button>
   </div>
   <p class="note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="/">${L(['화풍 바꾸기','切换画风'])}</a></p><p class="note">${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자의 역사와 \'실존 인물\'로 표시된 인물만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；只有“历史事件”栏中的史实与标注为“真实人物”的角色依据真实记载。'])}</p>`;
   app.querySelectorAll('.ver').forEach(b=>b.onclick=()=>setup(b.dataset.g));
+  document.getElementById('cta').onclick=()=>{const h=document.getElementById('pickh');h.scrollIntoView({behavior:'smooth',block:'start'});const v=app.querySelector('.ver');if(v)v.focus({preventScroll:true})};
   const cb=document.getElementById('cont');if(cb)cb.onclick=loadGame;const db=document.getElementById('contdel');if(db)db.onclick=()=>{clearSave();pick()};
   scrollTo(0,0);
 }
@@ -3896,7 +3940,8 @@ function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function readSave(){try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return r&&r.s&&G[r.s.g]?r:null}catch(e){return null}}
 function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.scenes[o.i],y=sc?sc.y:(D.scenes[0]||{}).y,ti=o.part2&&D.title2?D.title2:D.title,nm=o.nm||['',''];
   const d=new Date(r.t),ds=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-  return `<div class="cont"><div><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
+  let pt='';try{const pid=o.partner||((D.people.find(p=>p.love&&(o.f&&o.f.__set||[]).includes(p.love))||{}).id);if(pid){const pp=D.people.find(p=>p.id===pid),n=typeof pp.n==='function'?pp.n({p:o.p,f:new Set((o.f&&o.f.__set)||[])}):pp.n;pt=`<div class="cont-p">♥ 恋人 ${n[1]}<span class="ko i">연인 ${n[0]}</span></div>`}}catch(e){}
+  return `<div class="cont"><div><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
 function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
   S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
   ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.lastRel={};S.focus=new Set();
