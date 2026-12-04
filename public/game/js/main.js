@@ -20,4 +20,5 @@ window.IMG_PH=PH;
 })();
 if(window.DEX)DEX.bind();
 if(window.STUDY)STUDY.bind();
+LIVES.bind();
 pick();

@@ -417,6 +417,7 @@ function choose(c,o){S._chg={};
   const ptOf=R=>S.D.slow?(R.pt??R.v*10):R.v,prePt={},preSus=curP(S)?(susSync(S),{t:S.susT||0,m:S.susM||0}):null;
   S.D.people.forEach(p=>{const R=S.rel[p.id];if(R&&R.met&&!(o.rel&&p.id in o.rel))prePt[p.id]={pt:ptOf(R),l:relLabel(p,R)}});
   const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
+  const preP=curP(S);
   (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;if(o.run)o.run(S);
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
@@ -429,7 +430,10 @@ function choose(c,o){S._chg={};
   RELUI.mark(S,[...cards.filter(x=>typeof x[0]==='object').map(x=>x[0].id),...(o.run===toPart2?[]:Object.keys(S.rel).filter(k=>S.rel[k].met&&!preMet.has(k)))]);
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
   const susH=susApply(o,c,preSus).join('');
-  S.log.push({y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''});
+  const le={y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''};
+  /* 인생 기록용: 관계 단계 변화(rc)와 연인 변화(pc). 옛 저장의 기록에는 없다 */
+  {const rc=cards.filter(x=>typeof x[0]==='object'&&x[2][1]!==x[3][1]).map(x=>[x[0].id,x[2],x[3]]);if(rc.length)le.rc=rc;if(curP(S)!==preP)le.pc=curP(S)}
+  S.log.push(le);
   moveLoc(c,o);
   const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠️ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 ${isHistG(S)?14:8}점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`:`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
   layout(`${statsHTML()}${head(c)}
@@ -501,6 +505,7 @@ function lastWords(){
 const endKind=k=>{const K=S.D.kinds||{};const n=K.bad&&K.bad.includes(k)?['坏结局','배드 엔딩']:K.mid&&K.mid.includes(k)?['普通结局','중도 엔딩']:K.happy&&K.happy.includes(k)?['好结局','해피 엔딩']:null;const tot=K.bad?K.bad.length+K.mid.length+K.happy.length:0;return n?`结局 · ${n[0]} <span class="ko i">${n[1]} · 전체 ${tot}종</span>`:'结局 · 엔딩'};
 function ending(){clearSave();
   const [t,d]=S.D.end(S);try{const E=JSON.parse(localStorage.getItem('cnlife_ends')||'{}'),k=S.D.key||'x';E[k]=[...new Set([...(E[k]||[]),t[0]])];localStorage.setItem('cnlife_ends',JSON.stringify(E))}catch(e){}
+  let lifeId=null;try{lifeId=LIVES.record(t)}catch(e){console.warn(e)}
   const O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
   app.classList.add('wide');
   app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div></div>
@@ -511,7 +516,8 @@ function ending(){clearSave();
    <h3>${S.nm[1]}的人生年表<span class="ko i">${S.nm[0]}의 인생 연표</span></h3>${routeHTML()}${lifeSum(t)}
    <details class="tlall"><summary>${L(['전체 연표 펼치기','展开完整年表'],1)}</summary><div class="tlwrap"><ol class="tl">${S.log.map(l=>`<li><div class="y">${l.y}${l.loc?`<span class="locc">📍 ${l.loc[1]}<span class="ko i">${l.loc[0]}</span></span>`:''}</div><div class="t">${L(l.t)}</div><div class="h">${L(l.h)}</div><div class="c"><b>选择 · 선택</b> ${L(l.c)}${L(l.r)}</div></li>`).join('')}
     <li><div class="y">终 · 끝</div><div class="t">${L(t)}</div></li></ol><aside class="tlmap">${mapHTML()}</aside></div></details>
-   <button class="btn" id="re" type="button">同一人物重来 · 다시 하기</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>`;
+   <button class="btn" id="re" type="button">同一人物重来 · 다시 하기</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>${lifeId?'<button class="btn ghost" id="lvopen" type="button">人生档案 · 이 인생 기록 보기</button>':''}`;
+  if(lifeId)document.getElementById('lvopen').onclick=()=>LIVES.open(lifeId);
   bindMap();
   const k={g:S.g,gd:S.p.g,oi:S.D.origins.indexOf(O),nm:S.typed};
   document.getElementById('re').onclick=()=>start(k.g,k.gd,k.oi,k.nm);
