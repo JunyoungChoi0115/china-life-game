@@ -1,0 +1,120 @@
+diff --git a/public/game/index.html b/public/game/index.html
+index 8409c5b..2b81da0 100644
+--- a/public/game/index.html
++++ b/public/game/index.html
+@@ -135,6 +135,8 @@ input[type=text]:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+ .ending em{font-style:normal;font-size:13px;opacity:.8}
+ .ending h2{color:#fff;margin:4px 0 10px}
+ .ending .ko{color:#fff;opacity:.75}
++.ending.semi.happy{background:linear-gradient(135deg,var(--main),var(--acc))}.ending.semi.bad{background:var(--mute)}
++.semibox{background:var(--card);border:1.5px solid var(--acc);border-radius:14px;padding:14px 16px;margin:8px 0 12px}.semibox p{margin:0 0 8px}.semib{font-weight:700}
+ .ending p{margin:0}
+ .who{margin-top:14px;font-size:14px;opacity:.85}
+ .mm{position:relative;aspect-ratio:1000/960;margin:8px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+diff --git a/public/game/js/engine.js b/public/game/js/engine.js
+index 34ce715..901b5f4 100644
+--- a/public/game/js/engine.js
++++ b/public/game/js/engine.js
+@@ -324,6 +324,7 @@ const isRomEv=e=>ROM_RE.test(baseId(e.id));
+ function next(){
+   const sc=S.D.scenes;
+   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
++  if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
+   if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S),elig=e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
+     if(S.evAt!==j){S.evAt=j;S.evN=0}
+     const e=H?null:(S.D.inter||[]).find(elig);
+@@ -378,7 +379,7 @@ function choose(c,o){S._chg={};
+   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
+   for(const k in (o.fx||{})){let d=val(o.fx[k],S);if(!d||!(k in S.v))continue;
+     /* 균형: 생존 능력치(체력·안위)의 큰 손실은 1 줄이고, 8 이상인 능력치는 오르는 폭을 절반으로 */
+-    if(d>1&&k!==S.D.death&&S.v[k]>=8)d=Math.ceil(d/2);
++    if(d>1&&k!==S.D.death&&S.v[k]>=(typeof S.D.soft==='function'?S.D.soft(S):S.D.soft||8))d=Math.ceil(d/2);
+     else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
+     if(!d)continue;
+     S.v[k]=clamp(S.v[k]+d);const st=S.D.stats.find(x=>x[0]===k);fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}
+@@ -495,6 +496,38 @@ function ending(){clearSave();
+   document.getElementById('ot').onclick=pick;
+   scrollTo(0,0);
+ }
++/* ───────── 전반부 세미 엔딩 → 후반부 이어가기 (시대 데이터의 semi 가 있을 때만) ───────── */
++function semiEnd(){
++  const M=S.D.semi,R=S.semiR=M.judge(S),{type,gr}=R,b=M.bonus[type][gr]||{},bad=gr==='bad';
++  const nm=Object.fromEntries(S.D.stats.map(([k,a,z])=>[k,[a,z]]));
++  S.focus=new Set();S.lastRel={};app.classList.add('wide');if(bad)clearSave();else saveGame();
++  const bon=Object.entries(b).map(([k,v])=>`${nm[k][1]} +${v}<span class="ko i">${nm[k][0]}</span>`).join(' · ');
++  const P=curP(S),kp=M.keepP[type].filter(id=>S.rel[id]&&S.rel[id].met&&!S.rel[id].gone&&id!==P).concat(P?[P]:[]);
++  const who=kp.map(id=>{const n=val(S.D.people.find(x=>x.id===id).n,S);return `${n[1]}<span class="ko i">${n[0]}</span>`}).join(' · ');
++  app.innerHTML=`<div class="ending semi ${gr}"><em>前半生结局 · ${M.name[type][1]} · ${M.grade[gr][1]}<span class="ko i">전반부 세미 엔딩 · ${M.name[type][0]} · ${M.grade[gr][0]}</span></em><h2>${L(M.name[type])} — ${L(M.grade[gr])}</h2><p>${L(M.txt[type][gr])}</p></div>
++   <h3>${L(['전반부 최종 능력치','前半生最终属性'],1)}</h3>${statsHTML()}
++   ${bad?`<div class="semibox"><p>${L(['여기서 전반부가 끝났습니다. 이번 인생은 2011년으로 넘어가지 않습니다.','前半生到此结束，这一次的人生不会走进2011年。'])}</p><p>${L(['다시 도전하려면 체력을 지키면서(3 이상) 돈·꿈·연애 중 한두 가지를 키워 합계 26 이상을 노려 보세요.','想再挑战的话，保住体力（3以上），再把金钱、梦想、心动里的一两项养起来，总和争取到26以上。'])}</p></div>
++   <button class="btn" id="re" type="button">同一人物重来 · 다시 도전</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>`
++   :`<div class="semibox"><p>${L(M.bridge)}</p><p>${L(['전반부 능력치는 넘어가지 않습니다. 후반부는 기본 능력치에 고향 보정과 아래 보너스를 더해 시작합니다.','前半生的属性不会带过去。后半生从基础属性开始，加上家乡加成和下面的奖励。'])}</p>
++    <p class="semib">🎁 ${bon}<span class="ko i"> ${M.name[type][0]} 보너스</span></p>${who?`<p class="semib">🤝 ${who}<span class="ko i"> 인연이 이어지는 사람(호감 일부)</span></p>`:''}</div>
++   <button class="btn" id="go2" type="button">继续 · 이어가기 (2011 →)</button>`}`;
++  const O=S.D.origins.find(o=>o.id===S.p.o),k=[S.g,S.p.g,S.D.origins.indexOf(O),S.typed];
++  if(bad){document.getElementById('re').onclick=()=>start(...k);document.getElementById('ns').onclick=()=>setup(k[0]);document.getElementById('ot').onclick=pick}
++  else document.getElementById('go2').onclick=toMain;
++  scrollTo(0,0);
++}
++function toMain(){
++  const M=S.D.semi,{type,gr}=S.semiR,O=S.D.origins.find(o=>o.id===S.p.o),b=M.bonus[type][gr]||{},P=curP(S),K=gr==='happy'?.6:.4;
++  S.D.stats.forEach(([k,,,n])=>S.v[k]=n);for(const k in O.fx)S.v[k]=clamp(S.v[k]+O.fx[k]);for(const k in b)S.v[k]=clamp(S.v[k]+b[k]);
++  const kf=new Set([...M.pathF,...M.keepF[type]]),kp=new Set(M.keepP[type]);
++  S.f=new Set([...S.f].filter(f=>kf.has(f)));S.f.add(NS.beijing+'semi_'+type);S.f.add(NS.beijing+'semi_'+gr);
++  S.D.people.forEach(p=>{const R=S.rel[p.id];if(!R)return;
++    const v=p.id===P?Math.max(1,Math.min(M.relMax,Math.round(R.v*K))):kp.has(p.id)?Math.max(-M.relMax,Math.min(M.relMax,Math.round(R.v*K))):(p.v||0);R.v=v;R.pt=v*10});
++  if(P)choosePartner(P)(S);
++  S.rescued={};S.peak={};S.maxRun={};S.peakTier={};S.semiDone=1;
++  S.log.push({y:'2010',t:['전반부 결산','前半生结算'],h:M.bridge,c:[`${M.name[type][0]} · ${M.grade[gr][0]}`,`${M.name[type][1]} · ${M.grade[gr][1]}`],r:M.txt[type][gr],loc:S.loc,k:''});
++  saveGame();next();
++}
+ const PD=(id,y0,y1,ex,o)=>DE(id,y0,y1,s=>hasP(s)&&ex(s),{...o,who:s=>[romTarget(s)]});
+ const PE=(id,y0,y1,ex,o)=>EV(id,y0,y1,s=>hasP(s)&&ex(s),s=>({k:'event',kl:o.q?['恋人 · 文化','연인 · 중국 문화']:['恋人','연인과의 시간'],pool:3,t:o.t,h:o.h,x:val(o.x,s),c:val(o.c,s)}));
+ /* ───────── 평성궁 추가: 마음에 둔 사람 이벤트 · 궁중 암투 ───────── */
+diff --git a/public/game/js/eras/beijing.js b/public/game/js/eras/beijing.js
+index a8fcb13..f4077ec 100644
+--- a/public/game/js/eras/beijing.js
++++ b/public/game/js/eras/beijing.js
+@@ -960,6 +960,42 @@ CQ('c_tea7',2005,2019,['손님에게 차를 따르는 법','给客人倒茶'],['
+   {t:['페트병 생수를 꺼내 드린다','拿出一瓶矿泉水递过去'],r:['손님은 웃으며 받았다. 아빠는 말없이 다시 찻주전자를 들었다.','客人笑着接了。爸爸默默又拿起了茶壶。']}],['family'])
+ ];
+ MODERN.slow=true;
++/* ── 전반부 세미 엔딩: 2010 「엑스포의 여름」 다음, 2011 「졸업, 그리고 첫 직장」 앞 (engine.js semiEnd·toMain) ──
++ * 등급(조정안): 합계 = 돈+꿈+연애+min(체력,8) (최대 38). 체력 2 이하 또는 합계 26 미만 → bad, 31 이상 → happy, 그 사이 mid
++ *   (장면만 랜덤으로 고른 시뮬레이션 기준 bad 약 15% · happy 약 30%)
++ * 유형: 연애형·우정형·커리어형 점수(0–10) 중 1위가 2위보다 1.5 이상 높으면 그 유형, 아니면 균형형
++ * 이어가기: 기본 스탯(money3·dream3·bond4·hp8) + 출신 fx + 유형×등급 보너스. 플래그는 경로(서사 연속) + 유형 핵심만, 호감도는 유형 인물만 mid 40%·happy 60% */
++MODERN.soft=s=>s.semiDone?8:7; // 전반부는 7 이상에서 오르는 폭 절반(꿈·연애 조기 포화 완화), 후반부는 엔진 기본 8
++MODERN.semi={at:'졸업, 그리고 첫 직장',relMax:3,
++  pathF:['beijing','local','nouni','factory','retake','trade'],
++  keepF:{love:['tog_gu','tog_xb','tog_rival','tog_ch','tog_ax','xiabei','xb_meet','xb_close','xb_job','xb_debt','desk_warm','night'],
++    friend:['capsule','rival_bond'],career:['sci','arts','kaoyan','contest','tech','shop','loan'],balance:['capsule','sci','arts']},
++  keepP:{love:['guyan','xiabei','rival','chuhang','anxi','wenyan'],friend:['wang','rm','best','family','zhou'],career:['gao2','rival','xuan'],balance:['family','best']},
++  bonus:{love:{mid:{bond:1},happy:{bond:2,hp:1}},friend:{mid:{hp:1},happy:{hp:1,money:1,bond:1}},
++    career:{mid:{dream:1},happy:{dream:2,money:1}},balance:{mid:{money:1},happy:{money:1,dream:1,hp:1}}},
++  judge(s){const v=s.v,r=id=>s.rel[id]&&s.rel[id].met&&!s.rel[id].gone?s.rel[id].v:0,P=curP(s);
++    const fr=['wang','rm','best','family','zhou'].map(r).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+Math.max(0,b),0);
++    const cf=['sci','arts','kaoyan','contest','tech','shop','loan'].filter(f=>s.f.has(f)).length;
++    const sc={love:Math.min(10,v.bond*.7+(P?3:0)),friend:Math.min(10,fr*1.2),career:Math.min(10,v.dream*.5+v.money*.2+cf*.8)};
++    const o=Object.entries(sc).sort((a,b)=>b[1]-a[1]),type=o[0][1]-o[1][1]>=1.5?o[0][0]:'balance';
++    const t=v.money+v.dream+v.bond+Math.min(v.hp,8),gr=v.hp<=2||t<26?'bad':t>=31?'happy':'mid';
++    return{type,gr,t}},
++  name:{love:['연애형','恋爱型'],friend:['우정형','友情型'],career:['커리어형','事业型'],balance:['균형형','平衡型']},
++  grade:{bad:['배드','坏'],mid:['중도','普通'],happy:['해피','好']},
++  txt:{
++   love:{bad:['마음은 늘 누군가에게 가 있었지만, 정작 나 자신은 텅 비어 버렸다. 졸업 사진 속 웃음이 어색하다.','心总是放在某个人身上，自己却被掏空了。毕业照里的笑有点僵。'],
++    mid:['설렘과 서툰 이별을 몇 번 지나 어른이 되었다. 아직 마음 한쪽에 남은 이름이 있다.','经过几次心动和笨拙的告别，你长大了。心里某个角落，还留着一个名字。'],
++    happy:['교복 시절부터 이어진 마음이 있다. 베이징으로 가는 길에도 그 손을 놓지 않기로 했다.','有一份从校服时代延续下来的心意。去北京的路上，你也决定不松开那只手。']},
++   friend:{bad:['친구들 일을 챙기느라 내 일은 늘 뒤로 밀렸다. 다들 떠난 기숙사에서 혼자 짐을 쌌다.','忙着照顾朋友，自己的事总往后推。大家都走了，你一个人在宿舍收拾行李。'],
++    mid:['흩어지는 날, 단톡방 이름을 "평생 친구"로 바꿨다. 서로의 첫 월급날을 기억하기로 했다.','散伙那天，群名改成了“一辈子的朋友”。约好了要记住彼此第一次发工资的日子。'],
++    happy:['어디로 가든 전화 한 통이면 달려올 사람들이 있다. 그것만으로 베이징이 덜 무섭다.','不管去哪儿，一个电话就会赶来的人有好几个。光这一点，北京就没那么可怕了。']},
++   career:{bad:['밤새 쌓은 스펙은 원서 한 장에 담기지 않았다. 불합격 메일함을 닫고 숨을 골랐다.','熬夜攒下的履历，装不进一张申请表。你关掉满是拒信的邮箱，喘了口气。'],
++    mid:['포트폴리오는 아직 얇지만 방향은 정했다. 첫 직장이 어디든, 거기서부터 쌓아 갈 것이다.','作品集还很薄，但方向定了。第一份工作不管在哪，都从那里开始攒。'],
++    happy:['공모전 상장과 추천서를 들고 졸업한다. 베이징의 회사들이 먼저 연락해 왔다.','你带着比赛奖状和推荐信毕业。北京的公司先打来了电话。']},
++   balance:{bad:['이것저것 다 해 봤지만 어느 것도 내 것이 되지 않았다. 졸업식 날, 무엇을 잘하는지 아직 모른다.','什么都试过，可没有一样真正属于自己。毕业典礼那天，你还不知道自己擅长什么。'],
++    mid:['공부도 사람도 연애도 조금씩. 크게 빛나진 않았지만 크게 무너지지도 않았다.','学业、朋友、恋爱，都沾了一点。没有特别耀眼，也没有垮掉。'],
++    happy:['성적표도, 친구도, 설렘도 고르게 챙긴 4년. 어떤 길을 골라도 버틸 힘이 있다.','成绩、朋友、心动，四年里都照顾到了。不管选哪条路，你都撑得住。']}},
++  bridge:['2011년 여름, 졸업장을 받아 들었다. 교복과 기숙사의 시간은 여기까지. 이제 통장 잔고와 출근 시간으로 버티는 인생이 시작된다.','2011年夏天，你拿到了毕业证。校服和宿舍的日子到此为止。接下来，是靠存款余额和打卡时间撑下去的人生。']};
+ MODERN.segs=[[2005,2007],[2008,2008],[2009,2010],[2011,2012],[2013,2015],[2016,2024]];
+ MODERN.daily=[...MODERN_DAILY,...MODERN_CULTURE];
+ MODERN.daily.push(

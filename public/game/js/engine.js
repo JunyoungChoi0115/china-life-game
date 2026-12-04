@@ -324,6 +324,7 @@ const isRomEv=e=>ROM_RE.test(baseId(e.id));
 function next(){
   const sc=S.D.scenes;
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
+  if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
   if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S),elig=e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const e=H?null:(S.D.inter||[]).find(elig);
@@ -378,7 +379,7 @@ function choose(c,o){S._chg={};
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
   for(const k in (o.fx||{})){let d=val(o.fx[k],S);if(!d||!(k in S.v))continue;
     /* 균형: 생존 능력치(체력·안위)의 큰 손실은 1 줄이고, 8 이상인 능력치는 오르는 폭을 절반으로 */
-    if(d>1&&k!==S.D.death&&S.v[k]>=8)d=Math.ceil(d/2);
+    if(d>1&&k!==S.D.death&&S.v[k]>=(typeof S.D.soft==='function'?S.D.soft(S):S.D.soft||8))d=Math.ceil(d/2);
     else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
     if(!d)continue;
     S.v[k]=clamp(S.v[k]+d);const st=S.D.stats.find(x=>x[0]===k);fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}
@@ -494,6 +495,38 @@ function ending(){clearSave();
   document.getElementById('ns').onclick=()=>setup(k.g);
   document.getElementById('ot').onclick=pick;
   scrollTo(0,0);
+}
+/* ───────── 전반부 세미 엔딩 → 후반부 이어가기 (시대 데이터의 semi 가 있을 때만) ───────── */
+function semiEnd(){
+  const M=S.D.semi,R=S.semiR=M.judge(S),{type,gr}=R,b=M.bonus[type][gr]||{},bad=gr==='bad';
+  const nm=Object.fromEntries(S.D.stats.map(([k,a,z])=>[k,[a,z]]));
+  S.focus=new Set();S.lastRel={};app.classList.add('wide');if(bad)clearSave();else saveGame();
+  const bon=Object.entries(b).map(([k,v])=>`${nm[k][1]} +${v}<span class="ko i">${nm[k][0]}</span>`).join(' · ');
+  const P=curP(S),kp=M.keepP[type].filter(id=>S.rel[id]&&S.rel[id].met&&!S.rel[id].gone&&id!==P).concat(P?[P]:[]);
+  const who=kp.map(id=>{const n=val(S.D.people.find(x=>x.id===id).n,S);return `${n[1]}<span class="ko i">${n[0]}</span>`}).join(' · ');
+  app.innerHTML=`<div class="ending semi ${gr}"><em>前半生结局 · ${M.name[type][1]} · ${M.grade[gr][1]}<span class="ko i">전반부 세미 엔딩 · ${M.name[type][0]} · ${M.grade[gr][0]}</span></em><h2>${L(M.name[type])} — ${L(M.grade[gr])}</h2><p>${L(M.txt[type][gr])}</p></div>
+   <h3>${L(['전반부 최종 능력치','前半生最终属性'],1)}</h3>${statsHTML()}
+   ${bad?`<div class="semibox"><p>${L(['여기서 전반부가 끝났습니다. 이번 인생은 2011년으로 넘어가지 않습니다.','前半生到此结束，这一次的人生不会走进2011年。'])}</p><p>${L(['다시 도전하려면 체력을 지키면서(3 이상) 돈·꿈·연애 중 한두 가지를 키워 합계 26 이상을 노려 보세요.','想再挑战的话，保住体力（3以上），再把金钱、梦想、心动里的一两项养起来，总和争取到26以上。'])}</p></div>
+   <button class="btn" id="re" type="button">同一人物重来 · 다시 도전</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>`
+   :`<div class="semibox"><p>${L(M.bridge)}</p><p>${L(['전반부 능력치는 넘어가지 않습니다. 후반부는 기본 능력치에 고향 보정과 아래 보너스를 더해 시작합니다.','前半生的属性不会带过去。后半生从基础属性开始，加上家乡加成和下面的奖励。'])}</p>
+    <p class="semib">🎁 ${bon}<span class="ko i"> ${M.name[type][0]} 보너스</span></p>${who?`<p class="semib">🤝 ${who}<span class="ko i"> 인연이 이어지는 사람(호감 일부)</span></p>`:''}</div>
+   <button class="btn" id="go2" type="button">继续 · 이어가기 (2011 →)</button>`}`;
+  const O=S.D.origins.find(o=>o.id===S.p.o),k=[S.g,S.p.g,S.D.origins.indexOf(O),S.typed];
+  if(bad){document.getElementById('re').onclick=()=>start(...k);document.getElementById('ns').onclick=()=>setup(k[0]);document.getElementById('ot').onclick=pick}
+  else document.getElementById('go2').onclick=toMain;
+  scrollTo(0,0);
+}
+function toMain(){
+  const M=S.D.semi,{type,gr}=S.semiR,O=S.D.origins.find(o=>o.id===S.p.o),b=M.bonus[type][gr]||{},P=curP(S),K=gr==='happy'?.6:.4;
+  S.D.stats.forEach(([k,,,n])=>S.v[k]=n);for(const k in O.fx)S.v[k]=clamp(S.v[k]+O.fx[k]);for(const k in b)S.v[k]=clamp(S.v[k]+b[k]);
+  const kf=new Set([...M.pathF,...M.keepF[type]]),kp=new Set(M.keepP[type]);
+  S.f=new Set([...S.f].filter(f=>kf.has(f)));S.f.add(NS.beijing+'semi_'+type);S.f.add(NS.beijing+'semi_'+gr);
+  S.D.people.forEach(p=>{const R=S.rel[p.id];if(!R)return;
+    const v=p.id===P?Math.max(1,Math.min(M.relMax,Math.round(R.v*K))):kp.has(p.id)?Math.max(-M.relMax,Math.min(M.relMax,Math.round(R.v*K))):(p.v||0);R.v=v;R.pt=v*10});
+  if(P)choosePartner(P)(S);
+  S.rescued={};S.peak={};S.maxRun={};S.peakTier={};S.semiDone=1;
+  S.log.push({y:'2010',t:['전반부 결산','前半生结算'],h:M.bridge,c:[`${M.name[type][0]} · ${M.grade[gr][0]}`,`${M.name[type][1]} · ${M.grade[gr][1]}`],r:M.txt[type][gr],loc:S.loc,k:''});
+  saveGame();next();
 }
 const PD=(id,y0,y1,ex,o)=>DE(id,y0,y1,s=>hasP(s)&&ex(s),{...o,who:s=>[romTarget(s)]});
 const PE=(id,y0,y1,ex,o)=>EV(id,y0,y1,s=>hasP(s)&&ex(s),s=>({k:'event',kl:o.q?['恋人 · 文化','연인 · 중국 문화']:['恋人','연인과의 시간'],pool:3,t:o.t,h:o.h,x:val(o.x,s),c:val(o.c,s)}));

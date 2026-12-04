@@ -960,6 +960,42 @@ CQ('c_tea7',2005,2019,['손님에게 차를 따르는 법','给客人倒茶'],['
   {t:['페트병 생수를 꺼내 드린다','拿出一瓶矿泉水递过去'],r:['손님은 웃으며 받았다. 아빠는 말없이 다시 찻주전자를 들었다.','客人笑着接了。爸爸默默又拿起了茶壶。']}],['family'])
 ];
 MODERN.slow=true;
+/* ── 전반부 세미 엔딩: 2010 「엑스포의 여름」 다음, 2011 「졸업, 그리고 첫 직장」 앞 (engine.js semiEnd·toMain) ──
+ * 등급(조정안): 합계 = 돈+꿈+연애+min(체력,8) (최대 38). 체력 2 이하 또는 합계 26 미만 → bad, 31 이상 → happy, 그 사이 mid
+ *   (장면만 랜덤으로 고른 시뮬레이션 기준 bad 약 15% · happy 약 30%)
+ * 유형: 연애형·우정형·커리어형 점수(0–10) 중 1위가 2위보다 1.5 이상 높으면 그 유형, 아니면 균형형
+ * 이어가기: 기본 스탯(money3·dream3·bond4·hp8) + 출신 fx + 유형×등급 보너스. 플래그는 경로(서사 연속) + 유형 핵심만, 호감도는 유형 인물만 mid 40%·happy 60% */
+MODERN.soft=s=>s.semiDone?8:7; // 전반부는 7 이상에서 오르는 폭 절반(꿈·연애 조기 포화 완화), 후반부는 엔진 기본 8
+MODERN.semi={at:'졸업, 그리고 첫 직장',relMax:3,
+  pathF:['beijing','local','nouni','factory','retake','trade'],
+  keepF:{love:['tog_gu','tog_xb','tog_rival','tog_ch','tog_ax','xiabei','xb_meet','xb_close','xb_job','xb_debt','desk_warm','night'],
+    friend:['capsule','rival_bond'],career:['sci','arts','kaoyan','contest','tech','shop','loan'],balance:['capsule','sci','arts']},
+  keepP:{love:['guyan','xiabei','rival','chuhang','anxi','wenyan'],friend:['wang','rm','best','family','zhou'],career:['gao2','rival','xuan'],balance:['family','best']},
+  bonus:{love:{mid:{bond:1},happy:{bond:2,hp:1}},friend:{mid:{hp:1},happy:{hp:1,money:1,bond:1}},
+    career:{mid:{dream:1},happy:{dream:2,money:1}},balance:{mid:{money:1},happy:{money:1,dream:1,hp:1}}},
+  judge(s){const v=s.v,r=id=>s.rel[id]&&s.rel[id].met&&!s.rel[id].gone?s.rel[id].v:0,P=curP(s);
+    const fr=['wang','rm','best','family','zhou'].map(r).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+Math.max(0,b),0);
+    const cf=['sci','arts','kaoyan','contest','tech','shop','loan'].filter(f=>s.f.has(f)).length;
+    const sc={love:Math.min(10,v.bond*.7+(P?3:0)),friend:Math.min(10,fr*1.2),career:Math.min(10,v.dream*.5+v.money*.2+cf*.8)};
+    const o=Object.entries(sc).sort((a,b)=>b[1]-a[1]),type=o[0][1]-o[1][1]>=1.5?o[0][0]:'balance';
+    const t=v.money+v.dream+v.bond+Math.min(v.hp,8),gr=v.hp<=2||t<26?'bad':t>=31?'happy':'mid';
+    return{type,gr,t}},
+  name:{love:['연애형','恋爱型'],friend:['우정형','友情型'],career:['커리어형','事业型'],balance:['균형형','平衡型']},
+  grade:{bad:['배드','坏'],mid:['중도','普通'],happy:['해피','好']},
+  txt:{
+   love:{bad:['마음은 늘 누군가에게 가 있었지만, 정작 나 자신은 텅 비어 버렸다. 졸업 사진 속 웃음이 어색하다.','心总是放在某个人身上，自己却被掏空了。毕业照里的笑有点僵。'],
+    mid:['설렘과 서툰 이별을 몇 번 지나 어른이 되었다. 아직 마음 한쪽에 남은 이름이 있다.','经过几次心动和笨拙的告别，你长大了。心里某个角落，还留着一个名字。'],
+    happy:['교복 시절부터 이어진 마음이 있다. 베이징으로 가는 길에도 그 손을 놓지 않기로 했다.','有一份从校服时代延续下来的心意。去北京的路上，你也决定不松开那只手。']},
+   friend:{bad:['친구들 일을 챙기느라 내 일은 늘 뒤로 밀렸다. 다들 떠난 기숙사에서 혼자 짐을 쌌다.','忙着照顾朋友，自己的事总往后推。大家都走了，你一个人在宿舍收拾行李。'],
+    mid:['흩어지는 날, 단톡방 이름을 "평생 친구"로 바꿨다. 서로의 첫 월급날을 기억하기로 했다.','散伙那天，群名改成了“一辈子的朋友”。约好了要记住彼此第一次发工资的日子。'],
+    happy:['어디로 가든 전화 한 통이면 달려올 사람들이 있다. 그것만으로 베이징이 덜 무섭다.','不管去哪儿，一个电话就会赶来的人有好几个。光这一点，北京就没那么可怕了。']},
+   career:{bad:['밤새 쌓은 스펙은 원서 한 장에 담기지 않았다. 불합격 메일함을 닫고 숨을 골랐다.','熬夜攒下的履历，装不进一张申请表。你关掉满是拒信的邮箱，喘了口气。'],
+    mid:['포트폴리오는 아직 얇지만 방향은 정했다. 첫 직장이 어디든, 거기서부터 쌓아 갈 것이다.','作品集还很薄，但方向定了。第一份工作不管在哪，都从那里开始攒。'],
+    happy:['공모전 상장과 추천서를 들고 졸업한다. 베이징의 회사들이 먼저 연락해 왔다.','你带着比赛奖状和推荐信毕业。北京的公司先打来了电话。']},
+   balance:{bad:['이것저것 다 해 봤지만 어느 것도 내 것이 되지 않았다. 졸업식 날, 무엇을 잘하는지 아직 모른다.','什么都试过，可没有一样真正属于自己。毕业典礼那天，你还不知道自己擅长什么。'],
+    mid:['공부도 사람도 연애도 조금씩. 크게 빛나진 않았지만 크게 무너지지도 않았다.','学业、朋友、恋爱，都沾了一点。没有特别耀眼，也没有垮掉。'],
+    happy:['성적표도, 친구도, 설렘도 고르게 챙긴 4년. 어떤 길을 골라도 버틸 힘이 있다.','成绩、朋友、心动，四年里都照顾到了。不管选哪条路，你都撑得住。']}},
+  bridge:['2011년 여름, 졸업장을 받아 들었다. 교복과 기숙사의 시간은 여기까지. 이제 통장 잔고와 출근 시간으로 버티는 인생이 시작된다.','2011年夏天，你拿到了毕业证。校服和宿舍的日子到此为止。接下来，是靠存款余额和打卡时间撑下去的人生。']};
 MODERN.segs=[[2005,2007],[2008,2008],[2009,2010],[2011,2012],[2013,2015],[2016,2024]];
 MODERN.daily=[...MODERN_DAILY,...MODERN_CULTURE];
 MODERN.daily.push(
