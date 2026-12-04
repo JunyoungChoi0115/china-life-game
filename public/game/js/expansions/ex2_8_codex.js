@@ -14,9 +14,10 @@ const add=o=>{
  if(e.game&&G[e.era]){const L=e.era==='tang'?[G.tang,G.hist]:[G[e.era]];
   L.filter(Boolean).forEach(D=>{if(!D.people.some(p=>p.id===e.id))D.people.push({id:e.id,img:e.img,n:e.n,g:e.g||'opp',role:e.role})})}
  return true};
+const imgOf=v=>{try{const r=typeof v==='function'?v(typeof S!=='undefined'&&S?S:{p:{g:'f'},f:new Set(),v:{},rel:{}}):v;return typeof r==='string'?r:''}catch(e){return''}};
 const derived=()=>{const seen=new Set(custom.map(x=>x.id)),out=[];
  ['modern','palace','tang','campus'].forEach(k=>{const D=G[k];if(!D)return;D.people.forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);
-  out.push({id:p.id,n:nameOf(p.n,p.id),era:k,role:nameOf(p.role,''),from:null,tags:[],img:typeof p.img==='string'?p.img:'',derived:true})})});return out};
+  out.push({id:p.id,n:nameOf(p.n,p.id),era:k,role:nameOf(p.role,''),from:null,tags:[],img:imgOf(p.img),derived:true})})});return out};
 const AK='cnlife_admin';
 const isAdmin=()=>{try{return localStorage.getItem(AK)==='1'}catch(e){return false}};
 const setAdmin=on=>{try{on?localStorage.setItem(AK,'1'):localStorage.removeItem(AK)}catch(e){}const b=document.getElementById('dexbtn');if(b)b.hidden=!isAdmin();if(!isAdmin())close();return isAdmin()};
@@ -27,7 +28,8 @@ const filter=(f={})=>{const q=(f.q||'').trim().toLowerCase();
  return list().filter(x=>(!f.era||x.era===f.era)&&(!f.tag||x.tags.includes(f.tag))&&
   (!q||[...x.n,...x.role,...(x.from||[]),...x.tags].join(' ').toLowerCase().includes(q)))};
 const pr=p=>`<span class="zh pr i" lang="zh">${esc(p[1])}</span><span class="ko pr i" lang="ko">${esc(p[0])}</span>`;
-const row=x=>`<div class="dxr">${x.img&&HAS.has(x.img)?`<img src="${IMGDIR}/${x.img}.jpg" alt="" loading="lazy">`:'<i></i>'}<div><b>${pr(x.n)}</b><small>${ERAS[x.era]?pr(ERAS[x.era]):esc(x.era)}${x.role[0]?' · '+pr(x.role):''}${x.from?' · '+pr(x.from):''}</small></div></div>`;
+const miss=x=>!x.img?'img 없음':!HAS.has(x.img)?`IMGS 미등록: ${x.img}`:'';
+const row=x=>`<div class="dxr">${x.img&&HAS.has(x.img)?`<img src="${IMGDIR}/${x.img}.jpg" alt="${esc(x.n[0])}" loading="lazy">`:`<img class="ph${isAdmin()?' adm':''}" data-ph="1" src="${window.IMG_PH||''}" alt="">`}<div><b>${pr(x.n)}</b><small>${ERAS[x.era]?pr(ERAS[x.era]):esc(x.era)}${x.role[0]?' · '+pr(x.role):''}${x.from?' · '+pr(x.from):''}</small>${isAdmin()&&miss(x)?`<small class="imgwarn">⚠ ${esc(miss(x))}</small>`:''}</div></div>`;
 const $=id=>document.getElementById(id);
 const paint=()=>{const L=filter({era:$('dx_era').value,q:$('dx_q').value});$('dx_list').innerHTML=L.length?L.map(row).join(''):'—'};
 const open=()=>{if(!isAdmin())return;$('dexmask').classList.add('on');paint()},close=()=>$('dexmask').classList.remove('on');
