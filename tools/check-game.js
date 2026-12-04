@@ -1,0 +1,168 @@
+#!/usr/bin/env node
+/* 게임 데이터 참조 검증 — `npm run check` (또는 node tools/check-game.js)
+ *
+ * public/game/index.html 의 <script src> 순서대로 js 파일을 읽어(브라우저 없이) 실제 데이터를 만든 뒤 점검한다.
+ *   [오류]  규격 위반 · 없는 스탯 키 · 없는 인물 ID · 같은 시대 안 이벤트 ID 중복 · 파일 읽기 실패
+ *   [경고]  세워지지 않는 플래그를 읽는 곳 · 접두사 없는 새 ID · 그림 목록에 없는 인물 그림 · 결말 분류 표 이상
+ * 오류가 하나라도 있으면 종료 코드 1.
+ * 옵션: --write-legacy  지금 있는 ID 전부를 tools/legacy-ids.json 에 기록(접두사 규칙 이전 ID 목록)
+ *       --quiet         경고 목록은 개수만 출력
+ * 외부 패키지 없이 Node 18+ 만으로 돈다. 규칙: docs/게임 파일 구조와 데이터 규칙.md */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.join(__dirname, '..'), GAME = path.join(ROOT, 'public/game');
+const LEGACY = path.join(__dirname, 'legacy-ids.json');
+const argv = new Set(process.argv.slice(2));
+const errors = [], warns = [];
+const E = (m) => errors.push(m), W = (m) => warns.push(m);
+
+/* ── 1. 파일 순서 ── */
+const html = fs.readFileSync(path.join(GAME, 'index.html'), 'utf8');
+const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
+if (!files.length) { console.error('index.html 에서 <script src> 를 찾지 못했습니다.'); process.exit(1); }
+const SKIP = new Set(['js/main.js', 'js/settings.js']); // 화면을 그리는 파일은 데이터 점검에 필요 없음
+const SRC = {}; files.forEach((f) => { SRC[f] = fs.readFileSync(path.join(GAME, f), 'utf8'); });
+
+/* ── 2. 브라우저 흉내(최소) ── */
+const stub = () => {
+  const fn = function () { return P; };
+  const P = new Proxy(fn, {
+    get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? function* () {} : k === 'length' ? 0 : P,
+    set: () => true, apply: () => P, construct: () => P, has: () => true,
+  });
+  return P;
+};
+const store = new Map();
+const ctx = {
+  console, Math, JSON, Date, Set, Map, Object, Array, String, Number, RegExp, Promise, URL, URLSearchParams, Symbol, Error,
+  isNaN, parseInt, parseFloat, setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0,
+  document: stub(), navigator: { userAgent: 'node' }, matchMedia: () => ({ matches: false, addEventListener() {} }),
+  location: { search: '', hash: '', href: 'http://localhost/', pathname: '/' }, scrollTo() {}, addEventListener() {},
+  localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
+};
+ctx.window = ctx; vm.createContext(ctx);
+for (const f of files) {
+  if (SKIP.has(f)) continue;
+  try { vm.runInContext(SRC[f], ctx, { filename: f }); }
+  catch (e) { E(`[읽기] ${f}: ${e.message}`); }
+}
+const get = (expr) => { try { return vm.runInContext(expr, ctx); } catch (e) { return undefined; } };
+const G = get('G'), IMGS = get('IMGS') || {}, NS_RE = get('NS_RE') || /^(BJ|PC|CA|CP|CM|EX)_/;
+if (!G) { E('G(시대 목록)를 만들지 못했습니다 — 위 [읽기] 오류부터 확인하세요.'); return report(); }
+
+/* ── 3. 시대 데이터 규격(계약) ── */
+const isPair = (v) => Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'string');
+const isText = (v) => typeof v === 'function' || isPair(v); // [한국어, 中文] 또는 상태에 따라 만드는 함수
+const REQ = ['key', 'title', 'stats', 'death', 'people', 'scenes', 'end', 'inter'];
+const GENDERS = new Set(['m', 'f', 'mf', 'opp', 'same', 'eu']); // eu: 환관
+const allPeople = new Set(), allStats = new Set(), allIds = new Set();
+for (const [gk, D] of Object.entries(G)) {
+  const tag = `[${gk}]`;
+  REQ.forEach((k) => { if (D[k] === undefined) E(`${tag} 필수 항목 없음: ${k}`); });
+  if (!Array.isArray(D.stats)) continue;
+  const stats = new Set();
+  D.stats.forEach((s, i) => {
+    if (!Array.isArray(s) || typeof s[0] !== 'string' || typeof s[1] !== 'string' || typeof s[2] !== 'string') E(`${tag} stats[${i}] 는 [키, 한국어, 中文] 이어야 함`);
+    else { stats.add(s[0]); allStats.add(s[0]); }
+  });
+  if (!stats.has(D.death)) E(`${tag} death(${D.death}) 가 stats 에 없음`);
+  if (D.title !== undefined && !isText(D.title)) E(`${tag} title 은 [한국어, 中文]`);
+  // 인물
+  const pid = new Set();
+  (D.people || []).forEach((p, i) => {
+    const at = `${tag} people[${i}]${p && p.id ? ' ' + p.id : ''}`;
+    if (!p || typeof p.id !== 'string') return E(`${at} id 없음`);
+    if (pid.has(p.id)) E(`${at} 인물 ID 중복`);
+    pid.add(p.id); allPeople.add(p.id);
+    if (!isText(p.n)) E(`${at} n(이름) 은 [한국어, 中文]`);
+    if (p.role !== undefined && !isText(p.role)) E(`${at} role 은 [한국어, 中文]`);
+    if (!GENDERS.has(p.g)) E(`${at} g(성별) 값 이상: ${p.g}`);
+    if (typeof p.img === 'string' && p.img && !(IMGS.real || []).includes(p.img) && !(IMGS['2d'] || []).includes(p.img)) W(`${at} 그림 '${p.img}' 이 실사·2D 그림 목록 어디에도 없음(이름 글자로 표시됨)`);
+  });
+  // 고정 장면의 선택지
+  const chkChoice = (o, at) => {
+    if (!o || typeof o !== 'object') return;
+    if (o.t !== undefined && !isText(o.t) && !(o.t === '' && o.tt)) E(`${at} t(선택지 문구) 는 [한국어, 中文] (상황별 문구면 t:'' + tt)`);
+    if (o.r !== undefined && !isText(o.r)) E(`${at} r(결과 문구) 는 [한국어, 中文]`);
+    for (const k of Object.keys(o.fx || {})) if (!stats.has(k)) E(`${at} fx 에 이 시대에 없는 스탯 '${k}'`);
+    for (const k of Object.keys((o.req && o.req.st) || {})) if (!stats.has(k)) E(`${at} req.st 에 없는 스탯 '${k}'`);
+    for (const k of Object.keys(o.rel || {})) if (!pid.has(k)) E(`${at} rel 에 이 시대에 없는 인물 '${k}'`);
+    for (const k of Object.keys((o.req && o.req.rel) || {})) if (!pid.has(k)) E(`${at} req.rel 에 없는 인물 '${k}'`);
+  };
+  (D.scenes || []).forEach((sc, i) => {
+    const at = `${tag} scenes[${i}] ${sc && sc.y}`;
+    if (!sc || sc.y === undefined) return E(`${at} y(연도) 없음`);
+    if (!isText(sc.t)) E(`${at} t(제목) 은 [한국어, 中文]`);
+    if (Array.isArray(sc.c)) sc.c.forEach((o, j) => chkChoice(o, `${at} c[${j}]`));
+  });
+  // 사건
+  const seen = new Set();
+  (D.inter || []).forEach((e, i) => {
+    const at = `${tag} inter[${i}] ${e && e.id}`;
+    if (!e || typeof e.id !== 'string' || !e.id) return E(`${at} id 없음`);
+    if (seen.has(e.id)) E(`${at} 같은 시대 안에서 사건 ID 중복 — 한쪽이 영영 안 나올 수 있음(접두사로 구분)`);
+    seen.add(e.id); allIds.add(e.id);
+    if (typeof e.cond !== 'function' || typeof e.make !== 'function') E(`${at} cond·make 함수가 필요`);
+    if (typeof e.y0 === 'number' && typeof e.y1 === 'number' && e.y0 > e.y1) E(`${at} y0(${e.y0}) > y1(${e.y1})`);
+  });
+  (D.daily || []).forEach((e) => e && e.id && allIds.add(e.id));
+  // 결말 분류
+  if (D.kinds) {
+    const all = [...(D.kinds.bad || []), ...(D.kinds.mid || []), ...(D.kinds.happy || [])];
+    const dup = all.filter((t, i) => all.indexOf(t) !== i);
+    if (dup.length) W(`${tag} 결말 분류에 같은 제목이 두 번: ${[...new Set(dup)].join(', ')}`);
+    const src = Object.values(SRC).join('\n');
+    all.forEach((t) => { if (!src.includes(`'${t}'`) && !src.includes(`"${t}"`)) W(`${tag} 결말 분류의 '${t}' 와 같은 제목의 결말 문구를 찾지 못함`); });
+  }
+}
+
+/* ── 4. 소스 훑기: 사건 안 선택지(동적으로 만들어지는 것)의 스탯 키·인물 ID·플래그 ── */
+const ERA_STATS = {}; // 파일별 허용 스탯
+for (const f of files) {
+  const m = /eras\/(beijing|pingcheng|changan|campus|hist)\.js$/.exec(f);
+  const key = m && { beijing: 'modern', pingcheng: 'palace', changan: 'tang', campus: 'campus', hist: 'hist' }[m[1]];
+  ERA_STATS[f] = key && G[key] ? new Set(G[key].stats.map((s) => s[0])) : allStats;
+}
+const lineOf = (s, i) => s.slice(0, i).split('\n').length;
+const setFlags = new Set(), readFlags = [];
+for (const f of files) {
+  const s = SRC[f];
+  for (const m of s.matchAll(/\bfx:\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
+    if (!ERA_STATS[f].has(k[1])) E(`[${f}:${lineOf(s, m.index)}] fx 에 없는 스탯 '${k[1]}'${ERA_STATS[f] === allStats ? '' : ' (이 시대 스탯: ' + [...ERA_STATS[f]].join('·') + ')'}`);
+  for (const m of s.matchAll(/\bst:\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
+    if (!ERA_STATS[f].has(k[1])) E(`[${f}:${lineOf(s, m.index)}] req.st 에 없는 스탯 '${k[1]}'`);
+  for (const m of s.matchAll(/\b(?:rel|rl):\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
+    if (!allPeople.has(k[1]) && k[1] !== 'P') E(`[${f}:${lineOf(s, m.index)}] rel 에 없는 인물 ID '${k[1]}'`);
+  for (const m of s.matchAll(/\bset:\[([^\]]*)\]/g)) for (const k of m[1].matchAll(/'([^']+)'/g)) setFlags.add(k[1]);
+  for (const m of s.matchAll(/\.f\.add\(([^()]*)\)/g)) for (const k of m[1].matchAll(/'([^']+)'/g)) setFlags.add(k[1]);
+  for (const m of s.matchAll(/(?:\b[sSx]\.f\.has|(?<![.\w$])has)\('([^']+)'\)/g)) readFlags.push([m[1], f, lineOf(s, m.index)]);
+}
+const dynSet = Object.values(SRC).join('\n'); // 템플릿으로 만들어지는 플래그는 앞부분만 확인
+const reported = new Set();
+for (const [fl, f, ln] of readFlags) {
+  if (setFlags.has(fl) || reported.has(fl)) continue;
+  const stem = fl.replace(/[_\d]+$/, '');
+  if (stem.length > 2 && (dynSet.includes(`'${stem}_'+`) || dynSet.includes('`' + stem + '_${') || dynSet.includes(`'${stem}'+`))) continue;
+  reported.add(fl); W(`[${f}:${ln}] 플래그 '${fl}' 를 읽지만 세우는 곳을 찾지 못함(오타?)`);
+}
+
+/* ── 5. ID 네임스페이스 ── */
+const ids = [...allIds, ...allPeople].sort();
+if (argv.has('--write-legacy')) {
+  fs.writeFileSync(LEGACY, JSON.stringify({ note: '접두사 규칙(BJ_/PC_/CA_/CP_/CM_/EX_) 이전부터 있던 ID. 저장 데이터 호환을 위해 이름을 바꾸지 않는다. 새 ID는 이 목록에 넣지 말고 접두사를 붙일 것.', ids }, null, 1) + '\n');
+  console.log(`legacy-ids.json 에 ${ids.length}개 기록`);
+} else if (fs.existsSync(LEGACY)) {
+  const legacy = new Set(JSON.parse(fs.readFileSync(LEGACY, 'utf8')).ids);
+  ids.filter((id) => !legacy.has(id) && !NS_RE.test(id)).forEach((id) => W(`새 ID '${id}' 에 시대 접두사(BJ_/PC_/CA_/CP_/CM_/EX_)가 없음`));
+}
+
+function report() {
+  const kinds = G ? Object.entries(G).filter(([, D]) => D.kinds).map(([k, D]) => `${k} 나쁨/보통/좋음 ${D.kinds.bad.length}/${D.kinds.mid.length}/${D.kinds.happy.length}`) : [];
+  console.log(`파일 ${files.length}개 · 시대 ${G ? Object.keys(G).length : 0}개 · 인물 ${allPeople.size} · 사건·일상 ID ${allIds.size}`);
+  if (kinds.length) console.log('결말 구성: ' + kinds.join(' · '));
+  if (argv.has('--quiet')) console.log(`경고 ${warns.length}건`); else warns.forEach((w) => console.log('경고 ' + w));
+  errors.forEach((e) => console.log('오류 ' + e));
+  console.log(errors.length ? `\n✗ 오류 ${errors.length}건` : `\n✓ 오류 없음 (경고 ${warns.length}건)`);
+  process.exitCode = errors.length ? 1 : 0;
+}
+report();
