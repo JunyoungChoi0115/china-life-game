@@ -11,8 +11,8 @@ const R=(id,n)=>s=>s.rel[id]&&s.rel[id].met&&s.rel[id].v>=n;  // 关系达到某
 const cands=s=>{const opp=s.p.g==='f'?'m':'f';return (ROM[GK(s)]||[]).filter(id=>{const r=s.rel[id];if(!r||!r.met||r.gone||!ageOK(id)||(s.links||[]).some(l=>l[0]===id||l[1]===id))return false;return sexOf(s.D.people.find(x=>x.id===id))[0]===opp}).sort((a,b)=>s.rel[b].v-s.rel[a].v)};
 const pair=(s,m)=>{const c=cands(s).filter(id=>s.rel[id].v>=m);return c.length>=2?[c[0],c[1]]:null};
 const NM=(s,id)=>val(s.D.people.find(x=>x.id===id).n,s);
-const choosePartner=id=>s=>{const old=curP(s);if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
-const dropAll=s=>{const P=curP(s);s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null};
+const choosePartner=id=>s=>{const old=curP(s);if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
+const dropAll=s=>{const P=curP(s);s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
 const tri=(cond,y0,y1,id,build)=>({id,y0,y1,cond:s=>!!cond(s),make:s=>{const[a,b]=cond(s),A=NM(s,a),B=NM(s,b),r=build(a,b,A,B);r.c.forEach(o=>{if(!o.norom)o.rom=1});return r}});
 const EV=(id,y0,y1,cond,make)=>({id,y0,y1,k:'event',cond:s=>!!cond(s),make});
 const topRel=(s,min,ex=[])=>s.D.people.filter(p=>!ex.includes(p.id)&&s.rel[p.id].met&&!s.rel[p.id].gone&&s.rel[p.id].v>=min).sort((a,b)=>s.rel[b.id].v-s.rel[a.id].v).map(p=>p.id);
@@ -216,7 +216,7 @@ function start(g,gd,oi,typed){
   for(const k in O.fx)S.v[k]=clamp(S.v[k]+O.fx[k]);
   const t=D.tok(S);
   S.tok={ko:{...t.ko,name:nm[0],home:O.n[0],od:O.d[0]},zh:{...t.zh,name:nm[1],home:O.n[1],od:O.d[1]}};
-  S.fired=new Set();S.partner=null;S.jeal=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
+  S.seen={};S.fired=new Set();S.partner=null;S.jeal=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
   S.relOpen=matchMedia('(min-width:900px)').matches;S.lastRel={};
   app.classList.remove('wide');
   showIntro();saveGame();
@@ -257,9 +257,9 @@ const avHTML=(p,size)=>{const im=imgOk(val(p.img,S)),n=val(p.n,S),r=S.rel[p.id],
   return `<span class="avw ${tone}${r.gone?' gone':''}" style="--s:${size}px">${im?`<img class="av" src="${IMGDIR}/${im}.jpg" alt="${n[1]}" loading="lazy">`:`<span class="av ph" aria-hidden="true">${n[1].slice(-2,-1)||n[1][0]}</span>`}<span class="lv">${r.v>0?'+':''}${r.v}</span>${d?`<span class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:''}</span>`};
 function relList(){
   const F=S.focus||new Set(),hot=id=>F.has(id)||S.lastRel[id]?1:0;
-  return `<ul class="rel">${S.D.people.filter(p=>S.rel[p.id].met).sort((a,b)=>hot(b.id)-hot(a.id)).map(p=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
+  return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
     return `<li class="${r.gone?'gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm">${n[1]}<span class="sex ${sc}" title="${sk}">${sz}</span><span class="ko i">${n[0]}</span></span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span></div>
-    ${susLine(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></li>`}).join('')}</ul>`;
+    ${badges}${susLine(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></li>`});
 }
 function linksHTML(){
   if(!S.links.length)return '';
@@ -287,7 +287,7 @@ const STEV=(st,w,y0,y1,ns='')=>{const hi=(st==='hp'||st==='life'||st==='mood')?9
  {id:`${ns}hi_${st}_${w}`,y0,y1,k:'stat',cond:s=>st in s.v&&s.v[st]>=hi&&((s.stHi||{})[st]||[]).length<2,make:s=>{s.stHi=s.stHi||{};const sh=s.stHi[st]=s.stHi[st]||[];let good=Math.random()<.5;if(sh.includes(good?0:1))good=!good;sh.push(good?0:1);const sg=s.g==='modern'?mStage(s):null,e=((sg&&ST_HI_STG[sg]&&ST_HI_STG[sg][st])||(ST_HI_V[s.g]||{})[st]||ST_HI[st])[good?0:1],n=STL(s,st);return{kl:good?['状态事件 · 吉','상태 사건 · 행운']:['状态事件 · 凶','상태 사건 · 불운'],t:e.t,h:good?[`${n[0]} 수치가 높다. 운이 따랐다.`,`${n[1]}很高，好运找上了门。`]:[`${n[0]} 수치가 높다. 그러나 높이 오른 만큼 그림자도 짙다.`,`${n[1]}很高。可站得越高，影子也越长。`],x:[e.x],c:e.c}}}]};
 /* ───────── 연애 취향 태그 · 바람의 인과응보 · 식어 가는 연인 ───────── */
 const curP=s=>s.partner||(s.D.people.find(p=>p.love&&s.f.has(p.love))||{}).id||null;
-const CAUGHT=(y0,y1,ns='')=>EV(ns+'caught',y0,y1,s=>s.cheat>0&&(susSync(s),s.susT>=7||(s.cheat>=2&&s.log.length>=s.cheatAt+2))&&s.betrayed&&s.rel[s.betrayed]&&!s.rel[s.betrayed].gone&&s.cheatWith,s=>{const v=s.betrayed,o=s.cheatWith,V=NM(s,v),O=NM(s,o),M=!s.D.anc,ly=(s.log[s.log.length-1]||{}).y||0,app=ly>=2012?['위챗','微信']:['QQ','QQ'],zha=s.p.g==='f'?'渣女':'渣男',yg=s.p.g==='f'?['아가씨','姑娘']:['젊은이','小伙子'],sp=ly>=2012?['모멘트','朋友圈']:['QQ 공간','QQ空间'],tang=s.D.key==='tang',wh=tang?['장안 거리','长安城']:['궁','宫里'];
+const CAUGHT=(y0,y1,ns='')=>EV(ns+'caught',y0,y1,s=>{const cp=curP(s),o=s.cheatWith;if(!cp||s.betrayed!==cp||!o||o===cp||(s.ex&&s.ex[o])||!s.rel[o]||s.rel[o].gone||!s.rel[cp]||s.rel[cp].gone)return false;susSync(s);return s.cheat>0&&(s.susT>=7||(s.cheat>=2&&s.log.length>=s.cheatAt+2))},s=>{const v=s.betrayed,o=s.cheatWith,V=NM(s,v),O=NM(s,o),M=!s.D.anc,ly=(s.log[s.log.length-1]||{}).y||0,app=ly>=2012?['위챗','微信']:['QQ','QQ'],zha=s.p.g==='f'?'渣女':'渣男',yg=s.p.g==='f'?['아가씨','姑娘']:['젊은이','小伙子'],sp=ly>=2012?['모멘트','朋友圈']:['QQ 공간','QQ空间'],tang=s.D.key==='tang',wh=tang?['장안 거리','长安城']:['궁','宫里'];
   const keep=s=>s.rel[v].v>=(s.f.has('sus_hid')?1:0);
   s.fired.delete(ns+'caught');s.susDone=s.susDone||{};return{k:'event',kl:['因果报应 · 疑心 '+s.susT+'/10','인과응보 · 의심이 터지다'],t:['들통난 마음','败露的心事'],
   h:M?['중국에는 \'뿌린 대로 거둔다(种瓜得瓜，种豆得豆)\'는 말이 있다. 인터넷에서는 바람피운 사람을 \'渣男·渣女(쓰레기 남자·여자)\'라 부르며, 연인 사이 잘못을 빌 때 \'보증서(保证书)\'를 써 주는 일도 흔하다.','俗话说“种瓜得瓜，种豆得豆”。网上把劈腿的人叫“渣男”“渣女”；情侣之间犯了错，写一份“保证书”认错也很常见。']:['중국에는 \'뿌린 대로 거둔다(种瓜得瓜，种豆得豆)\'는 말이 있다. 전국시대 장수 염파(廉颇)는 가시나무를 지고 찾아가 잘못을 빌었는데, 여기서 \'부형청죄(负荆请罪)\'라는 말이 생겼다.','俗话说“种瓜得瓜，种豆得豆”。战国名将廉颇背着荆条登门谢罪，留下了“负荆请罪”的典故。'],
@@ -313,8 +313,8 @@ const COLD=(id,y0,y1)=>EV(id,y0,y1,s=>{const cp=curP(s);return cp&&s.rel[cp]&&s.
 function head(c){return `<div class="hero"><div class="hl"><div class="year">${c.y}</div><h2>${L(c.t)}</h2></div>${meHTML()}</div>`}
 function layout(inner){
   app.classList.remove('mid');app.classList.add('wide');
-  const n=S.D.people.filter(p=>S.rel[p.id].met).length;
-  app.innerHTML=`<div class="game"><aside class="side">${meHTML()}${statsHTML()}</aside><div class="col">${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>关系表 <span class="ko i">관계표</span> <span style="font-weight:400;font-size:14px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
+  const n=RELUI.people(S).length,rt=(RELUI.cfg(S)||{}).title||['관계표','关系表'];
+  app.innerHTML=`<div class="game"><aside class="side">${meHTML()}${statsHTML()}</aside><div class="col">${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:14px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
   const rb=document.getElementById('relbox');rb.ontoggle=()=>{S.relOpen=rb.open};
 }
 /* 시대극: 실제로 나오는 사건 비율을 연애 1 : 암투·기타 2로 맞춘다 */
@@ -354,7 +354,7 @@ function moveLoc(c,o){
 function show(c){
   if(curP(S)&&c.k!=='fall'){const cc=susAvoid(c.c);if(cc!==c.c)c={...c,c:cc}}
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
-  (c.meet||[]).forEach(id=>S.rel[id].met=true);
+  RELUI.mark(S,[...(c.meet||[]),...(val(c.whoF,S)||[])]);
   for(const k in S.rel)syncOne(S.rel[k]);
   if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<3)S.v[dk]++}if(S.coldWar&&curP(S))addRelPts(S,curP(S),-3)}
   const opts=poolPick(c,c.c.map((o,j)=>[o,j]).filter(([o])=>ok(o,S)));
@@ -395,6 +395,7 @@ function choose(c,o){S._chg={};
   const preL={};for(const k in (o.rel||{})){const p=S.D.people.find(x=>x.id===k);if(p&&S.rel[k])preL[k]=relLabel(p,S.rel[k])}
   const ptOf=R=>S.D.slow?(R.pt??R.v*10):R.v,prePt={},preSus=curP(S)?(susSync(S),{t:S.susT||0,m:S.susM||0}):null;
   S.D.people.forEach(p=>{const R=S.rel[p.id];if(R&&R.met&&!(o.rel&&p.id in o.rel))prePt[p.id]={pt:ptOf(R),l:relLabel(p,R)}});
+  const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
   (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;if(o.run)o.run(S);
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
@@ -403,6 +404,8 @@ function choose(c,o){S._chg={};
   /* run 안에서 바뀐 관계(호감·연인 해제 등)도 카드로 보여 준다 */
   for(const id in prePt){const R=S.rel[id],p=S.D.people.find(x=>x.id===id),pre=prePt[id];if(!R||R.gone)continue;const diff=ptOf(R)-pre.pt,l=relLabel(p,R);
     if(diff||l[1]!==pre.l[1]){S.lastRel[id]=(S.lastRel[id]||0)+diff;cards.push([p,diff,pre.l,l,Math.sign(diff)])}}
+  /* 조우 기록: 관계가 실제로 움직였거나 이번 선택으로 새로 알게 된 인물 (2부 전환의 계승 처리는 제외) */
+  RELUI.mark(S,[...cards.filter(x=>typeof x[0]==='object').map(x=>x[0].id),...(o.run===toPart2?[]:Object.keys(S.rel).filter(k=>S.rel[k].met&&!preMet.has(k)))]);
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
   const susH=susApply(o,c,preSus).join('');
   S.log.push({y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''});
@@ -420,7 +423,7 @@ const QUOTE={tang:['…재부팅은 이렇게. 기억하죠?','……重启要�
 Object.assign(QUOTE,{tcui:['우리 둘 다 장안에 이름을 남겼네.','咱们都在长安留下名字了。'],tli:['비밀을 지켜 줘서 고마웠소.','谢谢你替我守住秘密。'],manto:['돌 때는 생각하지 마. 바람이 되는 거야.','转的时候别想，你就是风。'],kzhe:['장부에 적어 둘게. 평생 갚을 빚으로.','我记在账上了，一辈子的账。'],niannu:['그대 노래는 나 다음으로 좋았어요.','你的歌，仅次于我。'],guoying:['동관의 바람, 기억하지?','还记得潼关的风吗？'],shangguan:['무대는 또 있다.','舞台还会有。'],wangpo:['깨는 늘 듬뿍 뿌려 줄게.','芝麻永远给你多撒一把。'],xuanzong:['그 비파 소리, 잊지 못하겠구나.','那琵琶声，朕忘不了。'],yang:['고마웠어요. 이제 가요.','谢谢你。走吧。'],gaolishi:['눈치 있는 사람은 오래 살지.','有眼色的人，活得长。'],wuhui:['…궁에서 살아남는 법을 알았더구나.','……你倒懂得在宫里活下去。'],linfu:['그대는 내 사람이 되었어야 했는데.','你本该做我的人。'],libai:['오늘 술은 그대가 사시오!','今天的酒你请！'],dufu:['그 밤을 시로 남겼소.','那一夜，我写成了诗。'],
  desk:['이어폰 한쪽, 아직 갖고 있어.','那只耳机，我还留着。'],rival:['다음에도 내가 이겨.','下次还是我赢。'],best:['우리 평생 단짝이다!','咱们一辈子死党！'],wenyan:['네 원고, 아직 방송실에 있어.','你的稿子还在广播站。'],chuhang:['결승선은 늘 다음에 있어.','终点线永远在下一个。'],anxi:['너 덕분에 버텼어.','多亏有你，我才撑过来。'],czhou:['네 작문, 아직 갖고 있다.','你的作文，我还留着。'],cliu:['라면 냄새, 다 알고 있었다.','泡面味，阿姨早就闻到了。'],cwang:['고추기름 한 국자 더!','再加一勺红油！'],crm:['우리 방 불, 마지막까지 켜져 있었지.','咱们宿舍的灯，一直亮到最后。'],liang:['다음 곡은 네 얘기야.','下一首歌，写的是你。'],sujin:['이번엔 네가 이겼어.','这次是你赢了。'],gushan:['연구실 열쇠, 돌려주지 마.','实验室钥匙，不用还了。']});
 function mindMap(){
-  const ps=S.D.people.filter(p=>S.rel[p.id].met).sort((a,b)=>(b.id===S.partner)-(a.id===S.partner)||Math.abs(S.rel[b.id].v)-Math.abs(S.rel[a.id].v));
+  const ps=RELUI.people(S).sort((a,b)=>(b.id===S.partner)-(a.id===S.partner)||Math.abs(S.rel[b.id].v)-Math.abs(S.rel[a.id].v));
   const W=1000,H=960,cx=500,cy=470,n=ps.length,two=n>9,inN=two?Math.ceil(n*0.42):n,pos={};
   ps.forEach((p,i)=>{const ring=i<inN?0:1,cnt=ring?n-inN:inN,j=ring?i-inN:i,a=-Math.PI/2+(j+(ring?.5:0))/cnt*2*Math.PI,rx=two?(ring?430:250):390,ry=two?(ring?360:240):320;pos[p.id]=[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
   const col=v=>v>=1?'var(--pos,#1b8a66)':v<=-1?'var(--neg,#c8402e)':'var(--line)';
@@ -469,7 +472,7 @@ function bindMap(){const box=document.querySelector('.cnmap');if(!box)return;con
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const n=+e.target.dataset.n;set(n<0?st.length-1:Math.max(0,idx[n]??st.length-1),n<0?'终':S.log[n].y)}})},{rootMargin:'-45% 0px -50% 0px'});
   lis.forEach((li,n)=>{li.dataset.n=n<S.log.length?n:-1;io.observe(li)})}
 function lastWords(){
-  const ps=S.D.people.filter(p=>S.rel[p.id].met&&!S.rel[p.id].gone&&S.rel[p.id].v>=1).sort((a,b)=>(b.id===S.partner)-(a.id===S.partner)||S.rel[b.id].v-S.rel[a.id].v);
+  const ps=RELUI.people(S).filter(p=>!S.rel[p.id].gone&&S.rel[p.id].v>=1).sort((a,b)=>(b.id===S.partner)-(a.id===S.partner)||S.rel[b.id].v-S.rel[a.id].v);
   if(!ps.length)return `<div class="last"><div>${L(['마지막까지 곁에 남은 사람은 없었다. 그래도 당신은 끝까지 걸어왔다.','走到最后，身边没有谁。可你还是一路走了过来。'])}</div></div>`;
   const p=ps[0],n=val(p.n,S),q=QUOTE[p.id]||['고마웠어. 너를 만나서 다행이야.','谢谢你。能遇见你，真好。'];
   return `<h3>${L(['마지막 한마디','最后一句话'],1)}</h3><div class="last">${avHTML(p,80)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><q class="zh">${q[1]}</q><span class="ko">"${q[0]}"</span></div></div>`;
@@ -511,7 +514,7 @@ function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.
   return `<div class="cont big"><div class="cont-l"><img class="cont-i" src="${im}" alt=""><div class="cont-t"><span class="cont-k">${y?`${y}年 · 你的人生停在这里<span class="ko i">${y}년에서 멈춘 당신의 인생</span>`:'未完的人生 · 멈춘 인생'}</span><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
 function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
   S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
-  ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.D.people.forEach(p=>{if(!S.rel[p.id])S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});S.lastRel={};S.focus=new Set();
+  ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.D.people.forEach(p=>{if(!S.rel[p.id])S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});S.lastRel={};S.focus=new Set();RELUI.ensure(S);
   document.body.classList.remove('palace','tang','campus');document.body.classList.add(S.part2?'tang':(D.theme||(S.g==='palace'?'palace':'modern')));
   setTitle(S.part2&&D.title2?D.title2:D.title);home.hidden=false;
   if(S.i<0&&!S.log.length)return showIntro();

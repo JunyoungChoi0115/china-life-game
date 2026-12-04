@@ -6,6 +6,8 @@ const HINH={gao:'tli',cui:'tcui',kang:'kzhe',suyue:'niannu',yuan:'guoying',princ
 function toPart2(s){
   if(s.f.has('stay_zong')){s.f.add('over_zong');return}
   const pe=PALACE.end(s);s.p1end=pe;s.part2=true;s.p.o2=HMAP[s.p.o]||'hm';
+  /* 1부 관계는 따로 보존한다 */
+  s.p1rel=Object.fromEntries(PALACE.people.filter(p=>s.rel[p.id]&&s.rel[p.id].met).map(p=>[p.id,{...s.rel[p.id]}]));
   const old=s.partner;s.exSkip=1;dropAll(s);s.exSkip=0;s.jeal=0;s.cheat=0;s.maxRun={};s.peakTier={};
   PALACE.people.forEach(p=>{const R=s.rel[p.id];if(R){R.gone=true;R.met=false}});
   const P1_GOOD=['인간 세상의 불빛','다시 연 정육점','궁 안의 연리지','두 사람의 봄','누명을 벗은 가문','궁을 다스리는 여인','황제의 칼'],P1_BAD=['궁중의 이슬','함께 무너진 권세','차가운 비단'],t1=pe[0][0];

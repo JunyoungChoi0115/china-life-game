@@ -2,6 +2,12 @@
  * 내보내는 것: MODERN (시대 데이터 객체, 규격은 docs 규칙 문서) · MODERN_DAILY · MODERN_CULTURE
  * 스탯 키: money · dream · bond · hp (죽음: hp) · ID 접두사(새 항목): BJ_ */
 /* ════════════ 版本一：北漂 ════════════ */
+const bjCanCoupleCulture = s => {
+  const p = curP(s);
+  if (!p || !s.rel[p] || s.rel[p].gone || (s.ex && s.ex[p])) return false;
+  if (typeof susSync === 'function') susSync(s);
+  return !s.coldWar && !(s.cheat > 0) && (s.susT || 0) < 4 && (s.susM || 0) < 4;
+};
 const MODERN={
  key:'modern',meY:2009,title:['청춘과 북표 2005–2024','青春与北漂 2005—2024'],
  defName:{f:['린위','林雨'],m:['린양','林阳']},
@@ -843,6 +849,8 @@ CQ('c_qixi',2011,2019,['음력 7월 7일, 꽃집 앞이 붐빈다','农历七月
  s=>{const QN=['칠석은 견우·직녀 설화에서 온 날로, 오늘날 "중국의 밸런타인데이"다.','七夕源自牛郎织女的传说，如今是“中国情人节”。'],P=curP(s);
   /* 호감이 어느 정도(1단계 이상) 진행된 이성 중에서 누구에게 연락할지 고른다 */
   const who=cands(s).filter(id=>s.rel[id].v>=1).slice(0,3);if(P&&!who.includes(P)&&s.rel[P]&&!s.rel[P].gone)who.unshift(P);
+  /* 외도·냉전·의심 중인 연인과 전 연인은 연애 선택지에서 뺀다 */
+  const ok=bjCanCoupleCulture(s);for(let i=who.length-1;i>=0;i--)if((who[i]===P&&!ok)||(s.ex&&s.ex[who[i]]))who.splice(i,1);
   const msg=who.slice(0,3).map(id=>{const N=NM(s,id),v=s.rel[id].v,me=id===P;
    return{slot:'f',t:me?[`연인 ${N[0]}에게 "오늘 칠석인 거 알지?" 하고 보낸다`,`给恋人${N[1]}发消息：“知道今天是七夕吧？”`]:[`${N[0]}에게 칠석 메시지를 보낸다`,`给${N[1]}发一条七夕消息`],rom:1,cul:1,note:QN,fx:{bond:me?2:1},rel:{[id]:2},
     r:me?[`"오작교는 없지만 지하철은 있어. 지금 갈게." ${N[0]}의 답장이 왔다.`,`${N[1]}回信了：“没有鹊桥，但有地铁。我现在过来。”`]
@@ -966,6 +974,11 @@ CQ('c_tea7',2005,2019,['손님에게 차를 따르는 법','给客人倒茶'],['
   {t:['정성껏 잔이 넘치기 직전까지 가득 채운다','满怀诚意，一直倒到快溢出来'],note:['차를 가득 따르면 "빨리 마시고 가라"는 뜻으로 읽힐 수 있다.','茶倒得太满，可能被理解成“喝完快走”。'],rel:{family:-1},r:['손님이 뜨거운 잔을 들지 못하고 웃기만 했다. 아빠가 헛기침을 했다.','客人端不起滚烫的杯子，只好笑笑。爸爸清了清嗓子。']},
   {t:['페트병 생수를 꺼내 드린다','拿出一瓶矿泉水递过去'],r:['손님은 웃으며 받았다. 아빠는 말없이 다시 찻주전자를 들었다.','客人笑着接了。爸爸默默又拿起了茶壶。']}],['family'])
 ];
+/* 커플 문화 이벤트: 연애 상태가 어긋났으면 인연 보너스를 뺀다 */
+MODERN_CULTURE.filter(e=>['c_reshui','c_umbrella'].includes(e.id)).forEach(e=>{const base=e.c;
+  e.c=s=>{const list=typeof base==='function'?base(s):base;
+    if(bjCanCoupleCulture(s)||(!curP(s)&&!Object.keys(s.ex||{}).length))return list;
+    return list.map(o=>o.fx&&o.fx.bond>0?{...o,fx:{...o.fx,bond:0}}:o)}});
 MODERN.slow=true;
 MODERN.segs=[[2005,2007],[2008,2008],[2009,2010],[2011,2012],[2013,2015],[2016,2024]];
 MODERN.daily=[...MODERN_DAILY,...MODERN_CULTURE];
