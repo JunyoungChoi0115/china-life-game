@@ -147,6 +147,23 @@ for (const [fl, f, ln] of readFlags) {
 }
 
 /* ── 5. ID 네임스페이스 ── */
+/* ── 도감 무결성: 필수 필드 · [한, 中] 형태 · id 중복 ── */
+const DEX = get('window.DEX');
+if (DEX) {
+  const seenDex = new Set();
+  DEX.dups.forEach((d) => E(`[도감] id 중복 또는 id 없음: ${d}`));
+  DEX.custom().forEach((x) => {
+    const t = `[도감 ${x.id}]`;
+    if (seenDex.has(x.id)) E(`${t} id 중복`); seenDex.add(x.id);
+    if (allPeople.has(x.id) && !x.game) E(`${t} 시대 인물 id 와 겹침`);
+    if (!G[x.era]) E(`${t} era '${x.era}' 가 시대 목록에 없음`);
+    if (!isPair(x.n)) E(`${t} n 은 [한국어, 中文]`);
+    if (!isPair(x.role)) E(`${t} role 은 [한국어, 中文]`);
+    if (x.from && !isPair(x.from)) E(`${t} from 은 [한국어, 中文]`);
+    if (!Array.isArray(x.tags)) E(`${t} tags 는 배열`);
+    if (!NS_RE.test(x.id)) W(`${t} 시대 접두사(BJ_/PC_/CA_/CP_/CM_/EX_)가 없음`);
+  });
+}
 const ids = [...allIds, ...allPeople].sort();
 if (argv.has('--write-legacy')) {
   fs.writeFileSync(LEGACY, JSON.stringify({ note: '접두사 규칙(BJ_/PC_/CA_/CP_/CM_/EX_) 이전부터 있던 ID. 저장 데이터 호환을 위해 이름을 바꾸지 않는다. 새 ID는 이 목록에 넣지 말고 접두사를 붙일 것.', ids }, null, 1) + '\n');
