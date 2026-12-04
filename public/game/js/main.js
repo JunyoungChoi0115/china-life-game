@@ -19,4 +19,5 @@ document.addEventListener('error',e=>{const t=e.target;
 window.IMG_PH=PH;
 })();
 if(window.DEX)DEX.bind();
+if(window.STUDY)STUDY.bind();
 pick();

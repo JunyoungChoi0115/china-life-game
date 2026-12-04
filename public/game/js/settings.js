@@ -2,7 +2,7 @@
 /* ===== SETTINGS PANEL ===== */
 (()=>{
 const K='cnlife_prefs',R=document.documentElement;
-let P={fs:'1',theme:'auto',motion:'0'};
+let P={fs:'1',theme:'auto',motion:'0',gloss:'1'};
 try{Object.assign(P,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
 let ms=document.getElementById('cnl_motion');if(!ms){ms=document.createElement('style');ms.id='cnl_motion';document.head.appendChild(ms)}
@@ -13,7 +13,7 @@ function apply(){
 }
 apply();
 const $=id=>document.getElementById(id),mask=$('setmask');
-const open=()=>{$('s_lang').value=kobtn.dataset.m||'bi';$('s_fs').value=P.fs;$('s_theme').value=P.theme;$('s_style').value=STYLE;$('s_motion').value=P.motion;mask.classList.add('on')};
+const open=()=>{$('s_lang').value=kobtn.dataset.m||'bi';$('s_fs').value=P.fs;$('s_theme').value=P.theme;$('s_style').value=STYLE;$('s_motion').value=P.motion;$('s_gloss').value=P.gloss;mask.classList.add('on')};
 const close=()=>mask.classList.remove('on');
 $('setbtn').onclick=open;$('s_close').onclick=close;
 mask.addEventListener('click',e=>{if(e.target===mask)close()});
@@ -21,6 +21,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('s_lang').onchange=e=>setLang(e.target.value);
 $('s_fs').onchange=e=>{P.fs=e.target.value;save();apply()};
 $('s_theme').onchange=e=>{P.theme=e.target.value;save();apply()};
+$('s_gloss').onchange=e=>{P.gloss=e.target.value;save();if(window.STUDY)STUDY.refresh()};
 $('s_motion').onchange=e=>{P.motion=e.target.value;save();apply()};
 $('s_style').onchange=e=>{try{localStorage.setItem('cnlife_style',e.target.value)}catch(_){}const u=new URL(location.href);u.searchParams.set('style',e.target.value);location.href=u.toString()};
 $('s_rs').onclick=()=>{if(confirm('진행 중인 저장을 삭제할까요?')){clearSave();location.reload()}};

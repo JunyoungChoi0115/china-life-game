@@ -390,6 +390,14 @@ details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--
 /* ===== SETTINGS PANEL ===== */
 #setbtn{font-size:16px}
 #dexbtn[hidden]{display:none}
+.gl{border-bottom:1.5px dotted var(--main);cursor:help}body.nogl .gl{border:0;cursor:inherit}
+#glpop{position:fixed;z-index:1001;display:none;max-width:min(320px,calc(100vw - 16px));background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.25)}#glpop.on{display:block}
+#nbmask{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:none;align-items:center;justify-content:center;padding:16px}#nbmask.on{display:flex}
+#nbbox{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:18px 20px;font-size:14px;line-height:1.6}
+#nbbox h3{margin:0 0 8px;font-size:19px}#nbbox h4{margin:12px 0 4px;font-size:14px;color:var(--mute)}#nbbox .nbh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#nbbox .nbs,#nbbox .nbf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}#nbbox .nbs span,#nbbox em{font-style:normal;background:var(--soft);border-radius:8px;padding:2px 8px}
+#nbbox .nbr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}#nbbox .nbr>span{flex:1}#nbbox .nbt{margin:0;padding-left:18px}
+#nbbox button.close{background:var(--main);color:#fff;border:1.5px solid var(--main);border-radius:10px;width:100%;margin-top:12px;min-height:36px;font:inherit;cursor:pointer}
 .avw{width:calc(var(--s)*1.2);height:calc(var(--s)*1.2)}.mm .avw{width:var(--s);height:var(--s)}.avw .av,.dxr img{cursor:zoom-in;object-position:50% 18%}
 .dxr img,.dxr i{width:64px!important;height:64px!important}img.ph{cursor:default!important;background:var(--soft)}img.ph.adm{outline:2px dashed #d33;outline-offset:-2px}.imgwarn{color:#d33!important}.dxr .imgwarn{display:block}
 #imgzoom{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:16px;cursor:zoom-out}
@@ -407,16 +415,19 @@ details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1 id="htitle"></h1><nav><button id="kobtn" type="button" aria-pressed="true">中·한 병기</button><button id="dexbtn" type="button" hidden>图鉴 · 도감</button><button id="setbtn" type="button" aria-label="설정 设置" title="설정 设置">⚙ 设置·설정</button><button id="home" type="button" hidden>回到开头</button></nav></div></header>
+<header><div class="wrap"><h1 id="htitle"></h1><nav><button id="kobtn" type="button" aria-pressed="true">中·한 병기</button><button id="nbbtn" type="button">手帐 · 수첩</button><button id="dexbtn" type="button" hidden>图鉴 · 도감</button><button id="setbtn" type="button" aria-label="설정 设置" title="설정 设置">⚙ 设置·설정</button><button id="home" type="button" hidden>回到开头</button></nav></div></header>
 <main><div class="wrap" id="app"></div></main>
 <div id="dexmask" role="dialog" aria-modal="true" aria-label="도감"><div id="dexbox"><h3>图鉴 · 도감</h3><div class="sr"><select id="dx_era"></select><input id="dx_q" type="search" placeholder="검색 搜索"></div><div id="dx_list"></div><button class="close" id="dx_close" type="button">닫기 关闭</button></div></div>
 <div id="imgzoom" role="dialog" aria-modal="true" aria-label="확대"><img alt=""><small></small></div>
+<div id="glpop" role="tooltip"></div>
+<div id="nbmask" role="dialog" aria-modal="true" aria-label="수첩"><div id="nbbox"><h3>手帐 · 연표/관계 수첩</h3><div id="nb_body"></div><button class="close" id="nb_close" type="button">닫기 关闭</button></div></div>
 <div id="setmask" role="dialog" aria-modal="true" aria-label="설정"><div id="setbox">
 <h3>设置 · 설정</h3>
 <div class="sr"><span>语言 · 언어<small>중·한 병기 / 한국어판 / 中文版</small></span><select id="s_lang"><option value="bi">中·한 병기</option><option value="ko">한국어판</option><option value="zh">中文版</option></select></div>
 <div class="sr"><span>字号 · 글자 크기</span><select id="s_fs"><option value="0.9">작게</option><option value="1">보통</option><option value="1.15">크게</option><option value="1.3">아주 크게</option></select></div>
 <div class="sr"><span>主题 · 화면 테마</span><select id="s_theme"><option value="auto">시스템 따라</option><option value="light">라이트</option><option value="dark">다크</option></select></div>
 <div class="sr"><span>画风 · 그림 스타일<small>바꾸면 새로고침됩니다</small></span><select id="s_style"><option value="real">실사판</option><option value="2d">2D판</option></select></div>
+<div class="sr"><span>术语提示 · 학습 용어 팝업<small>역사 해설의 용어를 누르면 뜻과 中文 표기</small></span><select id="s_gloss"><option value="1">켜기</option><option value="0">끄기</option></select></div>
 <div class="sr"><span>减少动画 · 애니메이션 줄이기</span><select id="s_motion"><option value="0">끄기</option><option value="1">켜기</option></select></div>
 <div class="sr"><span>数据 · 데이터<small>진행 중 저장 / 결말 수집 기록</small></span><span><button id="s_rs" class="danger" type="button">저장 삭제</button> <button id="s_re" class="danger" type="button">결말 초기화</button></span></div>
 <button class="close" id="s_close" type="button">닫기 关闭</button></div></div>
@@ -436,6 +447,7 @@ details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--
 <script src="js/expansions/ux_changan.js"></script>
 <script src="js/expansions/ex2_7_apply.js"></script>
 <script src="js/expansions/ex2_8_codex.js"></script>
+<script src="js/expansions/ex2_9_study.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/main.js"></script>
 </body>
