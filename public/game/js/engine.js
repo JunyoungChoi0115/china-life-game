@@ -530,7 +530,10 @@ function ending(){clearSave();
 function semiEnd(){
   const M=S.D.semi,R=S.semiR=M.judge(S),{type,gr}=R,b=M.bonus[type][gr]||{},bad=gr==='bad';
   const nm=Object.fromEntries(S.D.stats.map(([k,a,z])=>[k,[a,z]]));
-  S.focus=new Set();S.lastRel={};app.classList.add('wide');if(bad)clearSave();else saveGame();
+  S.focus=new Set();S.lastRel={};app.classList.add('wide');if(bad){clearSave();
+    /* 전반부에서 끝난 인생도 인생 기록에 남긴다. 결말 수집(cnlife_ends)에는 넣지 않는다 */
+    try{LIVES.record([`${M.name[type][0]} — ${M.grade[gr][0]}`,`${M.name[type][1]} — ${M.grade[gr][1]}`],'bad')}catch(e){console.warn(e)}}
+  else saveGame();
   const bon=Object.entries(b).map(([k,v])=>`${nm[k][1]} +${v}<span class="ko i">${nm[k][0]}</span>`).join(' · ');
   const P=curP(S),kp=M.keepP[type].filter(id=>S.rel[id]&&S.rel[id].met&&!S.rel[id].gone&&id!==P).concat(P?[P]:[]);
   const who=kp.map(id=>{const n=val(S.D.people.find(x=>x.id===id).n,S);return `${n[1]}<span class="ko i">${n[0]}</span>`}).join(' · ');

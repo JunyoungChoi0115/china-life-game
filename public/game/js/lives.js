@@ -14,9 +14,9 @@ const person=id=>S.D.people.find(p=>p.id===id);
 const nameOf=id=>{const p=person(id);return p?pair(p.n):[id,id]};
 
 /* ── 결말 시점 스냅샷 ── ending() 에서만 부른다 */
-function snapshot(t){
+function snapshot(t,endKind){
   const last=[...S.log].reverse().find(l=>l.y&&!isNaN(+l.y));
-  const K0=S.D.kinds||{},kind=['bad','mid','happy'].find(k=>(K0[k]||[]).includes(t[0]))||null;
+  const K0=S.D.kinds||{},kind=endKind||['bad','mid','happy'].find(k=>(K0[k]||[]).includes(t[0]))||null;
   const O=S.D.origins.find(o=>o.id===S.p.o);
   return{v:1,id:S.lifeId||(S.lifeId=uuid()),t:Date.now(),data:{
     era:S.g,part2:!!S.part2,gameVersion:GAME_VERSION,
@@ -33,8 +33,8 @@ function snapshot(t){
     fired:[...S.fired],flags:[...S.f]
   }};
 }
-function record(t){
-  const r=snapshot(t),a=list();
+function record(t,endKind){
+  const r=snapshot(t,endKind),a=list();
   if(a.some(x=>x.id===r.id))return r.id;
   a.push(r);
   if(!write(K,a)){console.warn('인생 기록 저장 실패(저장 공간)');return null}
