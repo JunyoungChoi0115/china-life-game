@@ -176,14 +176,18 @@ function pick(){
 }
 const NPk=g=>G[g]&&G[g].anc?'palace':'modern';
 const poolName=(g,zh)=>{for(const gd of ['f','m'])for(const e of NAMEPOOL[NPk(g)][gd])if(e[1]===zh)return e;return null};
+/* 출신 카드용 한 줄 요약(화면 표시 전용). 핵심 태그는 설명 맨 앞 [a·b] / 【a·b】 에서 읽는다 */
+const OSUM={modern:{zj:['장사 감각과 초기 자금','生意头脑与启动资金'],ne:['정과 뚝심의 동북 가정','重情义、有韧劲'],west:['공부로 운명을 바꾸기','靠读书改变命运'],sh:['넉넉하게 자란 도시 외동','优渥的都市独生子女'],bj:['후커우와 집 걱정 없는 토박이','户口安居无忧'],gd:['IT에 밝은 실용파','懂科技的务实派'],sc:['감수성 풍부한 로맨티스트','共情力强的文艺派'],sd:['규율 속의 안정된 진로','家教严、路子稳']},hist:{han:['글과 역사로 판을 읽기','以诗文史识破局'],xb:['전란에도 살아남는 무예','乱世求生的武艺'],tu:['눈에 띄지 않는 서민의 삶','不惹眼的市井生活'],mer:['재력과 상단 정보망','财力与商队消息'],med:['약과 독을 아는 의술','识药辨毒的医术'],art:['가무로 얻는 총애','以歌舞得恩宠'],temple:['난세의 은신과 비밀 통로','乱世隐遁与秘道'],palace:['궁중 법도와 파벌에 밝음','熟知宫规与派系']}};
+const OTAG=/^\s*(?:\[([^\]]*)\]|【([^】]*)】)\s*/;
+const oParts=d=>{const m=d.match(OTAG);return{tags:m?(m[1]||m[2]).split('·').map(t=>t.trim()):[],body:d.replace(OTAG,'')}};
 function setup(g){
-  app.classList.remove('wide','mid');const D=G[g];
+  app.classList.remove('wide');app.classList.add('mid');const D=G[g];
   document.body.classList.remove('palace','tang','campus');document.body.classList.add(D.theme||(g==='palace'?'palace':'modern'));setTitle(D.title);home.hidden=false;
   const nm=Object.fromEntries(D.stats.map(([k,a,b])=>[k,b]));
   const eff=fx=>Object.entries(fx).map(([k,d])=>`${nm[k]} ${d>0?'+':''}${d}`).join(' · ')||'属性不变';
   app.innerHTML=`<h2>${L(['인물 설정','人物设定'])}</h2>
-  <form id="f">
-   <fieldset><legend>${L(['이름','姓名'],1)}</legend>
+  <form id="f" class="setupf">
+   <div class="idrow"><fieldset><legend>${L(['이름','姓名'],1)}</legend>
     <div class="namerow"><input type="text" id="name" maxlength="12" autocomplete="off" placeholder="输入名字，或按骰子换一个 · 이름을 쓰거나 주사위로 바꾸기"><button type="button" class="dice" id="dice" title="随机名字 · 이름 주사위">🎲</button></div>
     <p class="hint" id="nmsrc" hidden></p>
     <p class="hint">${L(['중국어와 한국어 설명에 같은 이름이 쓰입니다. 한자로 적으면 가장 자연스러워요.','中韩文里都会用这个名字，建议填写汉字。'])}</p></fieldset>
@@ -192,9 +196,10 @@ function setup(g){
      <label class="opt"><input type="radio" name="g" value="f" checked><b>女</b><small class="ko">여성</small></label>
      <label class="opt"><input type="radio" name="g" value="m"><b>男</b><small class="ko">남성</small></label>
     </div>
-    <p class="hint">${D.hint?L(D.hint):g==='palace'?L(['여성은 궁녀, 남성은 말단 시위로 입궁합니다. 상대 인물도 여성 주인공이면 장수 고연(高衍), 남성 주인공이면 의녀 진소(秦素)로 바뀝니다.','女性以宫女身份入宫，男性则成为低等侍卫；关键角色也会随之变成将军高衍（女主）或医女秦素（男主）。']):L(['성별에 따라 소꿉친구(구옌/장녠), 귀성 열차의 인연(샤베이/허샤오만), 고교 동창(왕솽/류이밍), 룸메이트(쑤칭/우하오), 상사(지예/차오안)가 각각 다른 인물로 바뀝니다.','性别不同，青梅竹马（顾言/江念）、春运偶遇的人（夏北/何小满）、高中同学（王爽/刘一鸣）、室友（苏晴/吴昊）、上司（季野/乔安）都会换成不同的人。'])}</p></fieldset>
+    <p class="hint">${D.hint?L(D.hint):g==='palace'?L(['여성은 궁녀, 남성은 말단 시위로 입궁합니다. 상대 인물도 여성 주인공이면 장수 고연(高衍), 남성 주인공이면 의녀 진소(秦素)로 바뀝니다.','女性以宫女身份入宫，男性则成为低等侍卫；关键角色也会随之变成将军高衍（女主）或医女秦素（男主）。']):L(['성별에 따라 소꿉친구(구옌/장녠), 귀성 열차의 인연(샤베이/허샤오만), 고교 동창(왕솽/류이밍), 룸메이트(쑤칭/우하오), 상사(지예/차오안)가 각각 다른 인물로 바뀝니다.','性别不同，青梅竹马（顾言/江念）、春运偶遇的人（夏北/何小满）、高中同学（王爽/刘一鸣）、室友（苏晴/吴昊）、上司（季野/乔安）都会换成不同的人。'])}</p></fieldset></div>
    <fieldset><legend>${L(D.originLabel||(g==='palace'?['가문','家世']:['고향','家乡']),1)}</legend>
-    <div class="opts">${D.origins.map((o,i)=>`<label class="opt"><input type="radio" name="o" value="${i}" ${i?'':'checked'}><b>${o.n[1]}<span class="ko i">${o.n[0]}</span></b><small>${o.d[1]}</small><small class="ko">${o.d[0]}</small><span class="eff">${eff(o.fx)}</span></label>`).join('')}</div>
+    <div class="opts orig">${D.origins.map((o,i)=>{const ko=oParts(o.d[0]).tags,zh=oParts(o.d[1]).tags,sm=(OSUM[g]||{})[o.id];return `<label class="opt"><input type="radio" name="o" value="${i}" ${i?'':'checked'}><b>${o.n[1]}<span class="ko i">${o.n[0]}</span></b>${sm?`<small>${sm[1]}</small><small class="ko">${sm[0]}</small>`:''}${zh.length?`<span class="otags">${zh.map((t,j)=>`<span class="chip">${t}${ko[j]?`<span class="ko i">${ko[j]}</span>`:''}</span>`).join('')}</span>`:''}</label>`}).join('')}</div>
+    <div class="odetail" id="odetail" aria-live="polite"></div>
     <p class="hint">${L(['출신에 따라 그 출신만의 선택지가 따로 나옵니다.','不同出身会出现专属选项。'])}</p></fieldset>
    <button class="btn" type="submit">以此人物开始 · 이 인물로 시작</button>
   </form>`;
@@ -202,6 +207,9 @@ function setup(g){
     document.getElementById('name').value=e[1];const s=document.getElementById('nmsrc');s.hidden=false;s.innerHTML=`🎲 ${e[1]} <span class="ko i">${e[0]} — ${e[2]}</span>`;
     const b=document.getElementById('dice');b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll')};
   document.getElementById('dice').onclick=dice;dice();
+  const detail=()=>{const o=D.origins[+app.querySelector('input[name=o]:checked').value],ko=oParts(o.d[0]).body,zh=oParts(o.d[1]).body;
+    document.getElementById('odetail').innerHTML=`<b>${o.n[1]}<span class="ko i">${o.n[0]}</span></b><small>${zh}</small><small class="ko">${ko}</small><span class="eff">${eff(o.fx)}</span>`};
+  app.querySelectorAll('input[name=o]').forEach(r=>r.onchange=detail);detail();
   app.querySelectorAll('input[name=g]').forEach(r=>r.onchange=()=>{const v=document.getElementById('name').value;if(poolName(g,v))dice()});
   document.getElementById('f').onsubmit=e=>{e.preventDefault();
     start(g,app.querySelector('input[name=g]:checked').value,+app.querySelector('input[name=o]:checked').value,document.getElementById('name').value.trim());};
@@ -311,10 +319,23 @@ const COLD=(id,y0,y1)=>EV(id,y0,y1,s=>{const cp=curP(s);return cp&&s.rel[cp]&&s.
      {t:['처음 만난 곳을 함께 다시 찾아간다','一起回到初遇的地方'],fx:M?{bond:1}:{life:1},rel:{[cp]:1},r:['그곳은 그대로였다. 변한 건 우리뿐이었고, 그래서 다시 시작할 수 있었다.','那里还是老样子。变的只是我们，所以还能重新开始。']},
      {t:['"우리, 여기까지 하자." 헤어짐을 말한다','“我们，就到这里吧。”提出分手'],fx:M?{bond:-1}:{life:0},rel:{[cp]:-1},set:['brokeup'],run:dropAll,r:['서로를 탓하지 않고 헤어졌다. 그게 마지막 배려였다.','你们没有互相指责，就这样分开了。这是最后的体贴。']}]}});
 function head(c){return `<div class="hero"><div class="hl"><div class="year">${c.y}</div><h2>${L(c.t)}</h2></div>${meHTML()}</div>`}
+/* 진행 트랙: 연도 기준. 범위 = 그 시대·파트 장면의 첫 해~마지막 해, 중간 핀 = 데이터의 segs 시작 해 */
+const PROG={modern:{k:['현대극','现代篇']},campus:{k:['교정','校园']},palace:{k:['1부 · 평성궁','第一部 · 平城宫'],D:()=>PALACE,end:['2부로','转入第二部']},tang:{k:['2부 · 장안','第二部 · 长安'],D:()=>TANG}};
+function progressHTML(year){
+  const c=PROG[GK(S)];if(!c)return'';
+  const D=c.D?c.D():S.D,ys=D.scenes.map(x=>+x.y).filter(Number.isFinite);if(!ys.length)return'';
+  const a=Math.min(...ys),b=Math.max(...ys),y=parseInt(year,10);if(!(b>a))return'';
+  const pct=v=>Math.max(0,Math.min(100,(v-a)/(b-a)*100)),has=Number.isFinite(y),now=has?pct(y):0;
+  const mids=[...new Set((D.segs||[]).map(x=>x[0]))].filter(v=>v>a&&v<b);
+  const pin=(v,cls,t)=>`<span class="pg-pin ${cls}${has&&y>=v?' on':''}" style="left:${pct(v)}%"><i></i>${t||(pct(v)>14&&pct(v)<80)?`<em>${t?L(t,1)+' ':''}${v}</em>`:''}</span>`;
+  return `<div class="prog" role="progressbar" aria-label="진행도 进度" aria-valuemin="${a}" aria-valuemax="${b}"${has?` aria-valuenow="${Math.max(a,Math.min(b,y))}"`:''}><div class="pg-h"><b>${L(c.k,1)}</b><span>${has?Math.max(a,Math.min(b,y)):''}</span></div><div class="pg-t"><div class="pg-f" style="width:${now}%"></div>${pin(a,'pg-first',['시작','开端'])}${mids.map(v=>pin(v,'pg-mid')).join('')}${pin(b,'pg-last',c.end||['종료','终点'])}${has?`<span class="pg-now" style="left:${now}%"></span>`:''}</div></div>`;
+}
 function layout(inner){
   app.classList.remove('mid');app.classList.add('wide');
   const n=RELUI.people(S).length,rt=(RELUI.cfg(S)||{}).title||['관계표','关系表'];
   app.innerHTML=`<div class="game"><aside class="side">${meHTML()}${statsHTML()}</aside><div class="col">${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:14px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
+  const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
+  app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
   const rb=document.getElementById('relbox');rb.ontoggle=()=>{S.relOpen=rb.open};
 }
 /* 시대극: 실제로 나오는 사건 비율을 연애 1 : 암투·기타 2로 맞춘다 */

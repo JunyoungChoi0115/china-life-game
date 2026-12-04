@@ -130,6 +130,26 @@ input[type=text]:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .opt b{display:block}
 .opt small{display:block;font-size:14px}
 .opt .eff{margin-top:4px;font-size:13px;font-weight:700;color:var(--hi)}
+/* 진행 트랙(슬림 트랙 + 마일스톤 핀) — 색은 시대 테마 변수를 따른다 */
+.prog{margin:0 0 12px;padding:0 8px;overflow-x:clip}.pg-h{display:flex;justify-content:space-between;gap:10px;font-size:12px;line-height:1.5;color:var(--mute)}.pg-h .ko,.pg-pin .ko{font-size:11px;margin-left:4px}.pg-h span{font-weight:800;color:var(--ink)}
+.pg-t{position:relative;height:4px;border-radius:4px;background:var(--line);margin:7px 0 24px}.pg-f{height:100%;border-radius:4px;background:var(--main)}
+.pg-pin{position:absolute;top:2px}.pg-pin i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--card);border:2px solid var(--line)}.pg-pin.on i{border-color:var(--main);background:var(--main)}
+.pg-pin em{position:absolute;top:8px;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:1.4;color:var(--mute);white-space:nowrap}.pg-pin.pg-first em{transform:none;left:-4px}.pg-pin.pg-last em{transform:none;right:-4px}
+.pg-now{position:absolute;top:-5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--acc);border:2.5px solid var(--card);box-shadow:0 0 0 1.5px var(--acc)}
+@media(max-width:600px){.pg-pin.pg-mid em{display:none}}
+/* 출신 선택: 모바일 2열, PC 4열 × 2줄 + 선택한 출신의 상세 미리보기 */
+.opts.orig{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+.orig .opt{padding:9px 11px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.orig .opt b{font-size:15px}.orig .opt b .ko.i{display:block;margin:0}.orig .opt small{font-size:13px;margin-top:3px}
+.orig .opt:has(input:checked)::after{content:'✓';position:absolute;top:-7px;right:-5px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center}
+.otags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.otags .chip{font-size:11px;padding:1px 7px}.otags .ko.i{margin-left:3px;font-size:11px}
+.odetail{margin-top:10px;padding:11px 15px;border:1.5px solid var(--acc);border-radius:14px;background:var(--card);line-height:1.6}.odetail b,.odetail small,.odetail .eff{display:block}.odetail small{font-size:14px}.odetail .eff{margin-top:4px;font-size:13px;font-weight:700;color:var(--hi)}
+@media(min-width:900px){.opts.orig{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .setupf .idrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+ .setupf h2,.setupf fieldset{margin-bottom:10px}.setupf legend{font-size:17px;margin-bottom:5px}.setupf .opts.two .opt{padding:6px 12px}.setupf .hint{margin:4px 0 0;font-size:12px;line-height:1.5}.setupf .btn{margin-top:0}
+ h2:has(+ .setupf){display:flex;flex-direction:row;align-items:baseline;gap:10px;font-size:22px;margin:-8px 0 8px}h2:has(+ .setupf) .ko{order:2;margin:0}
+ .setupf input[type=text],.setupf .dice{min-height:42px;padding-top:7px;padding-bottom:7px}
+ .setupf .orig .opt{padding:7px 11px}.setupf .orig .opt small{margin-top:1px;line-height:1.35}.setupf .otags{margin-top:4px}
+ .odetail{margin-top:8px;padding:8px 15px}}
 .hint{font-size:13px;color:var(--mute);margin-top:6px}
 .ending{background:var(--main);color:#fff;border-radius:18px;padding:22px}
 .ending em{font-style:normal;font-size:13px;opacity:.8}
