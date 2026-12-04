@@ -403,7 +403,7 @@ const INTRIGUE_T=[
 [G.tang,G.hist].forEach(D=>{if(D&&D.inter)D.inter.push(...INTRIGUE_T)});
 /* ───────── 바람을 자주 피우면 나타나는 호색한(风流之人)과 더 큰 화 ───────── */
 const RAKE={
- modern:{id:'rake_m',img:s=>{const n=s.p.g==='f'?'rake_modern_m':'rake_modern_f';return s.f.has('rake_in')&&HAS.has(n+'_in')?n+'_in':n},n:s=>s.p.g==='f'?['루샤오','陆骁']:['린메이','林媚'],role:s=>s.p.g==='f'?['밤마다 다른 사람을 만나는 투자사 이사','夜夜换人约会的投资公司总监']:['사진마다 옆 사람이 바뀌는 왕훙(网红)','每张照片身边都换人的网红'],charm:['위험한 바람둥이','危险的情场高手']},
+ modern:{id:'rake_m',img:s=>{const n=s.p.g==='f'?'rake_modern_m':'rake_modern_f';/* 루샤오 전용 그림이 있는 화풍에서는 친하오(rake_modern_m)와 구분 */if(n==='rake_modern_m'&&HAS.has('luxiao'))return 'luxiao';return s.f.has('rake_in')&&HAS.has(n+'_in')?n+'_in':n},n:s=>s.p.g==='f'?['루샤오','陆骁']:['린메이','林媚'],role:s=>s.p.g==='f'?['밤마다 다른 사람을 만나는 투자사 이사','夜夜换人约会的投资公司总监']:['사진마다 옆 사람이 바뀌는 왕훙(网红)','每张照片身边都换人的网红'],charm:['위험한 바람둥이','危险的情场高手']},
  palace:{id:'rake_p',img:s=>{const n=s.p.g==='f'?'rake_palace_m':'rake_palace_f';return s.f.has('rake_in')&&HAS.has(n+'_in')?n+'_in':n},n:s=>s.p.g==='f'?['허란숴','贺兰朔']:['쑤메이냥','苏媚娘'],role:s=>s.p.g==='f'?['궁인 희롱으로 이름난 선비족 귀족 자제','以调戏宫人出名的鲜卑贵胄子弟']:['궁인들을 홀리기로 이름난 교방 무희','以迷惑宫人出名的教坊舞姬'],charm:['궁중의 호색한','宫中的风流客']},
  tang:{id:'rake_t',img:s=>{const n=s.p.g==='f'?'rake_tang_m':'rake_tang_f';return s.f.has('rake_in')&&HAS.has(n+'_in')?n+'_in':n},n:s=>s.p.g==='f'?['페이사오유','裴少游']:['류루옌','柳如烟'],role:s=>s.p.g==='f'?['평강방 기루의 단골 풍류랑','平康坊青楼的常客风流郎']:['평강방 북리의 이름난 기녀','平康坊北里的名妓'],charm:['장안의 풍류객','长安的风流客']}};
 Object.entries(RAKE).forEach(([g,R])=>{const P={id:R.id,img:R.img||'',n:R.n,g:'opp',role:R.role};
