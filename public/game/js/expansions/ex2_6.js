@@ -30,6 +30,7 @@ const cv=(s,o)=>{
  if(steps.length)c.run=x=>steps.forEach(f=>f(x));
  return c};
 const mk=(id,y0,y1,cond,kl,t,h,x,opts)=>({id,y0,y1,k:'event',cond:s=>!!cond(s),make:s=>({k:'event',kl,t,h,x:[x],c:opts(s).filter(o=>!o.show||o.show(s)).map(o=>cv(s,o))})});
+window.XCV=cv;window.XLV=(s,id)=>{const R=s.rel[id];return R&&R.met&&!R.gone?R.v:-9};window.XFR=FRD;
 const MOD=[],HIS=[];
 const LV=(s,id)=>{const R=s.rel[id];return R&&R.met&&!R.gone?R.v:-9};
 
