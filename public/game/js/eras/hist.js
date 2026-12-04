@@ -10,7 +10,7 @@ function toPart2(s){
   PALACE.people.forEach(p=>{const R=s.rel[p.id];if(R){R.gone=true;R.met=false}});
   const P1_GOOD=['인간 세상의 불빛','다시 연 정육점','궁 안의 연리지','두 사람의 봄','누명을 벗은 가문','궁을 다스리는 여인','황제의 칼'],P1_BAD=['궁중의 이슬','함께 무너진 권세','차가운 비단'],t1=pe[0][0];
   const best=old&&HINH[old]?old:Object.keys(HINH).filter(id=>s.rel[id]&&(s.peak[id]||s.rel[id].v)>=1).sort((a,b)=>(s.peak[b]||s.rel[b].v)-(s.peak[a]||s.rel[a].v))[0];
-  if(best&&s.rel[HINH[best]]){const R=s.rel[HINH[best]];R.v=2;R.pt=20;R.met=true;s.p1heir=HINH[best]}
+  if(best&&s.rel[HINH[best]]){const R=s.rel[HINH[best]];R.v=2;R.pt=20;s.p1heir=HINH[best]}
   s.cul=Math.round((s.cul||0)/2);
   if(s.rel.family){s.rel.family.met=true}
   const base={favor:2,wit:3,power:2};for(const k in base)s.v[k]=Math.max(0,Math.min(10,Math.round((s.v[k]+base[k])/2)));s.v.life=8;
@@ -104,7 +104,7 @@ const HIST={...PALACE,key:'hist',anc:1,theme:'palace',
   {id:'palace',n:['대대로 궁을 지킨 내궁 세가','世代宫廷女官世家'],d:["[궁중 암투 특화] 대대로 내명부와 상궁직을 맡아온 궁인 집안. 궁궐의 법도와 파벌 역학을 꿰뚫고 있어 초반 암투에 압도적입니다.", "【深宫权谋专精】世代侍奉内廷的宫官世家，深谙深宫规矩与派系暗流，权谋起步占尽先机。"],fx:{power:2,life:-1}}],
  stats:[['favor','총애·명성','恩宠',2],['wit','지략','智谋',3],['power','권세','权势',2],['life','안위','安危',8]],
  tok(s){return s.part2?TANG.tok(s):PALACE.tok(s)},
- people:[...PALACE.people,...TANG.people.map(p=>p.id==='family'?{...p,met:0}:p)],
+ people:[...PALACE.people,...TANG.people.map(p=>p.id==='family'||p.id==='tcui'?{...p,met:0}:p)],
  scenes:[...PALACE.scenes,BRIDGE,...TANG.scenes],
  inter:[...(PALACE.inter||[]),...(TANG.inter||[])],
  segs:[...PALACE.segs,...TANG_SEGS],
