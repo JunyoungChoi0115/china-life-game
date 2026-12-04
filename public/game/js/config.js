@@ -20,6 +20,10 @@ const STC={money:'#c98a12',dream:'#7b5cd6',bond:'#d4507a',hp:'#2f9e63',favor:'#c
 const STN={money:['돈','金钱'],dream:['꿈','梦想'],bond:['인연','缘分'],hp:['체력','体力'],favor:['총애','恩宠'],wit:['지략','智谋'],power:['세력','势力'],life:['목숨','性命']};
 /* ───────── 이어하기（자동 저장） ───────── */
 const SAVE_KEY='cnlife_save_v1';
+/* ───────── 인생 기록 ───────── */
+const GAME_VERSION='0.1.0';
+/* 온라인 저장: Supabase 프로젝트 URL 과 publishable key(공개용)만 넣는다. 비어 있으면 꺼짐. secret key 는 절대 넣지 않는다 */
+const CLOUD={url:'https://vyiqgjambsvgxjswtamk.supabase.co',key:'sb_publishable_qpbAmAZpjIGm8FU7NnvSrg_KdTpwluJ'};
 /* ───────── 인생 요약: 나이대별 주요 사건 ───────── */
 const BORN={modern:1989,palace:420,tang:710};
 const ZHDEC={1:'十几岁',2:'二十多岁',3:'三十多岁',4:'四十多岁',5:'五十多岁',6:'六十多岁'};
