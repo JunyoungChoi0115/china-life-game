@@ -268,7 +268,7 @@ function linksHTML(){
 const inPalace=()=>GK(S)==='palace'&&S.log.some(l=>l.t&&l.t[0]==='평성궁으로');
 function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   if(g==='palace'){const F=S.f,o=F.has('coldpalace')?'cold':F.has('raised')||S.v.power>=8?(S.v.power>=8?'chief':'raised'):F.has('kitchen')?'kitchen':F.has('scribe')||F.has('archive')?'scribe':inPalace()?'basic':'';if(o){if(o==='chief')c.push(`me_palace_${gd}_chief`,`me_palace_${gd}_raised`);else c.push(`me_palace_${gd}_${o}`)}}
-  if(g==='palace'&&!inPalace())c.push(`me_palace_${S.p.o}_${gd}`);
+  if(g==='palace'&&!inPalace()){c.push(`me_palace_${S.p.o}_${gd}`);const al={med:'han',temple:'han',palace:'art'}[S.p.o];if(al)c.push(`me_palace_${al}_${gd}`)}
   const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
   // 학생 시절: 고향별 학생(_y) → 공통 학생 → 고향별 성인 → 공통 성인 / 그 뒤: 고향별 성인 → 공통 성인 → 학생 그림
   if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}

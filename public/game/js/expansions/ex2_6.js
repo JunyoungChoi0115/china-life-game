@@ -9,8 +9,8 @@ const addSus=(s,n)=>{susSync(s);s.susT=Math.max(0,Math.min(10,(s.susT||0)+n))};
 const has=(s,f)=>s.f.has(f);
 /* 신규 인물 등록 (기존 호색한 RAKE 방식과 동일) */
 const NPC=[
- {g:'modern',lists:[MODERN.people],p:{id:'shenhao',img:'',n:['선하오','沈浩'],g:'opp',role:['싼리툰 재벌 2세 한량','三里屯的富二代浪荡子']},charm:['싼리툰의 한량','三里屯的风流少爷']},
- {g:'tang',lists:[TANG.people,HIST.people],p:{id:'peijun',img:'',n:['배준','裴俊'],g:'opp',role:['장안 명문가의 풍류 한량','长安名门的风流子弟']},charm:['장안의 풍류객','长安的风流客']}
+ {g:'modern',lists:[MODERN.people],p:{id:'shenhao',img:'rake_modern_m',n:['선하오','沈浩'],g:'opp',role:['싼리툰 재벌 2세 한량','三里屯的富二代浪荡子']},charm:['싼리툰의 한량','三里屯的风流少爷']},
+ {g:'tang',lists:[TANG.people,HIST.people],p:{id:'peijun',img:s=>HAS.has('peijun')?'peijun':'rake_tang_m',n:['배준','裴俊'],g:'opp',role:['장안 명문가의 풍류 한량','长安名门的风流子弟']},charm:['장안의 풍류객','长安的风流客']}
 ];
 NPC.forEach(o=>{o.lists.forEach(L=>{if(L&&!L.some(p=>p.id===o.p.id))L.push(o.p)});ROM[o.g]=ROM[o.g]||[];if(!ROM[o.g].includes(o.p.id))ROM[o.g].push(o.p.id);AGEGAP[o.p.id]=1;CHARM[o.p.id]=o.charm});
 /* 헬퍼 */
