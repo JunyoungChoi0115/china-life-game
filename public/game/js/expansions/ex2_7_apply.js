@@ -24,8 +24,8 @@ const apply=(key,Ds)=>{
   evs.forEach(e=>{
    const o=oldById[OLD[e.id]];
    const n={...e};
-   if(o){n.y0=o.y0;n.y1=o.y1}
-   else{n.y1=Math.min(n.y1,mx);n.y0=Math.min(n.y0,n.y1-1)}
+   if(o&&key==='CA'){n.y0=o.y0;n.y1=o.y1}
+   if(n.y0>mx)return;n.y1=Math.min(n.y1,mx);
    D.inter.push(n)})})};
 apply('BJ',[G.modern]);
 apply('CA',[G.hist,G.tang]);
