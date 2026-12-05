@@ -112,7 +112,10 @@ for (const [gk, D] of Object.entries(G)) {
     const dup = all.filter((t, i) => all.indexOf(t) !== i);
     if (dup.length) W(`${tag} 결말 분류에 같은 제목이 두 번: ${[...new Set(dup)].join(', ')}`);
     const src = Object.values(SRC).join('\n');
-    all.forEach((t) => { if (!src.includes(`'${t}'`) && !src.includes(`"${t}"`)) W(`${tag} 결말 분류의 '${t}' 와 같은 제목의 결말 문구를 찾지 못함`); });
+    // 전반부 결산 제목('유형 — 등급')은 실행 중에 조합되므로 소스에 문자열로 없다.
+    const M = D.semi;
+    const composed = new Set(M && M.name && M.grade ? Object.values(M.name).flatMap((n) => Object.values(M.grade).map((g) => `${n[0]} — ${g[0]}`)) : []);
+    all.forEach((t) => { if (!composed.has(t) && !src.includes(`'${t}'`) && !src.includes(`"${t}"`)) W(`${tag} 결말 분류의 '${t}' 와 같은 제목의 결말 문구를 찾지 못함`); });
   }
 }
 
