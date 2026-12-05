@@ -143,6 +143,8 @@ input[type=text]:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .orig .opt:has(input:checked)::after{content:'✓';position:absolute;top:-7px;right:-5px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center}
 .otags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.otags .chip{font-size:11px;padding:1px 7px}.otags .ko.i{margin-left:3px;font-size:11px}
 .odetail{margin-top:10px;padding:11px 15px;border:1.5px solid var(--acc);border-radius:14px;background:var(--card);line-height:1.6}.odetail b,.odetail small,.odetail .eff{display:block}.odetail small{font-size:14px}.odetail .eff{margin-top:4px;font-size:13px;font-weight:700;color:var(--hi)}
+.odetail{display:flex;gap:14px;align-items:flex-start}.odetail .otext{flex:1;min-width:0}
+.opic{flex:0 0 clamp(96px,26%,200px);aspect-ratio:3/4;border-radius:10px;overflow:hidden;display:grid;place-items:center;text-align:center;font-size:12px;border:1px dashed var(--acc)}.opic:has(img){border-style:solid}.opic img{width:100%;height:100%;object-fit:cover;object-position:top}.opic small{display:block}
 @media(min-width:900px){.opts.orig{grid-template-columns:repeat(4,minmax(0,1fr))}
  .setupf .idrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
  .setupf h2,.setupf fieldset{margin-bottom:10px}.setupf legend{font-size:17px;margin-bottom:5px}.setupf .opts.two .opt{padding:6px 12px}.setupf .hint{margin:4px 0 0;font-size:12px;line-height:1.5}.setupf .btn{margin-top:0}
