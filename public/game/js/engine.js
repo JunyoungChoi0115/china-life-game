@@ -183,12 +183,15 @@ const OSUM={modern:{zj:['장사 감각과 초기 자금','生意头脑与启动�
 const OTAG=/^\s*(?:\[([^\]]*)\]|【([^】]*)】)\s*/;
 const oParts=d=>{const m=d.match(OTAG);return{tags:m?(m[1]||m[2]).split('·').map(t=>t.trim()):[],body:d.replace(OTAG,'')}};
 /* 출신 설명 오른쪽의 주인공 그림. img/origin/ 에 파일을 넣으면 바로 보인다(이름 규칙은 그 폴더의 README).
- * 성별 파일 → 공용 파일 → 준비 중 표시 순서 */
+ * 현대극 지역 대표 그림(아래 4곳) → 성별 파일 → 공용 파일 → 준비 중 표시 순서 */
+/* 지역 대표 그림이 등록된 화풍에서만 키를 돌려준다. _y·_hs·_uni 는 대표 그림으로 치지 않는다 */
+const regionMe=(g,o,gd)=>{const k=`me_modern_${o}_${gd}`;return g==='modern'&&['ne','sh','west','zj'].includes(o)&&ME_OK.has(k)?k:''};
 function originImg(g,o,gd){
   const box=document.getElementById('odetail');box.querySelector('.opic')?.remove();
   const pic=document.createElement('div');pic.className='opic';box.appendChild(pic);
-  const names=[`${g}_${o.id}_${gd}`,`${g}_${o.id}`],img=new Image();img.alt=o.n[0]+' 주인공';
-  const next=()=>{const n=names.shift();if(n)img.src=`img/origin/${n}.jpg`;else pic.innerHTML='<span>图片准备中<small class="ko">그림 준비 중</small></span>'};
+  const rk=regionMe(g,o.id,gd),names=[`img/origin/${g}_${o.id}_${gd}.jpg`,`img/origin/${g}_${o.id}.jpg`],img=new Image();img.alt=o.n[0]+' 주인공';
+  if(rk)names.unshift(`${IMGDIR}/${rk}.jpg`);
+  const next=()=>{const n=names.shift();if(n)img.src=n;else pic.innerHTML='<span>图片准备中<small class="ko">그림 준비 중</small></span>'};
   img.onload=()=>pic.replaceChildren(img);img.onerror=next;next();
 }
 function setup(g){
@@ -295,6 +298,9 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   if(g==='palace'){const F=S.f,o=F.has('coldpalace')?'cold':F.has('raised')||S.v.power>=8?(S.v.power>=8?'chief':'raised'):F.has('kitchen')?'kitchen':F.has('scribe')||F.has('archive')?'scribe':inPalace()?'basic':'';if(o){if(o==='chief')c.push(`me_palace_${gd}_chief`,`me_palace_${gd}_raised`);else c.push(`me_palace_${gd}_${o}`)}}
   if(g==='palace'&&!inPalace()){c.push(`me_palace_${S.p.o}_${gd}`);const al={med:'han',temple:'han',palace:'art'}[S.p.o];if(al)c.push(`me_palace_${al}_${gd}`)}
   const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
+  // 지역 대표 그림은 단계와 무관하게 유지. 단, 서부 산골 그림은 졸업 뒤 고향에 돌아가지 않고 도시에서 일하면 쓰지 않는다
+  const inCity=g==='modern'&&!yg&&!['home','kaogong','teacher'].some(f=>S.f.has(f));
+  const rk=regionMe(g,o,gd);if(rk&&!(o==='west'&&inCity))return `${IMGDIR}/${rk}.jpg`;
   // 학생 시절: 고향별 학생(_y) → 공통 학생 → 고향별 성인 → 공통 성인 / 그 뒤: 고향별 성인 → 공통 성인 → 학생 그림
   if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
