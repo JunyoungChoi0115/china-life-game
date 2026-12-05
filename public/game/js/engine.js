@@ -185,11 +185,39 @@ const oParts=d=>{const m=d.match(OTAG);return{tags:m?(m[1]||m[2]).split('·').ma
 /* 출신 설명 오른쪽의 주인공 그림. img/origin/ 에 파일을 넣으면 바로 보인다(이름 규칙은 그 폴더의 README).
  * 성별 파일 → 공용 파일 → 준비 중 표시 순서 */
 function originImg(g,o,gd){
-  const box=document.getElementById('odetail');box.querySelector('.opic')?.remove();
-  const pic=document.createElement('div');pic.className='opic';box.appendChild(pic);
-  const names=[`${g}_${o.id}_${gd}`,`${g}_${o.id}`],img=new Image();img.alt=o.n[0]+' 주인공';
-  const next=()=>{const n=names.shift();if(n)img.src=`img/origin/${n}.jpg`;else pic.innerHTML='<span>图片准备中<small class="ko">그림 준비 중</small></span>'};
-  img.onload=()=>pic.replaceChildren(img);img.onerror=next;next();
+  const box=document.getElementById('odetail');
+  box.querySelector('.opic')?.remove();
+
+  const pic=document.createElement('div');
+  pic.className='opic';
+  box.appendChild(pic);
+
+  // 현대극의 4개 지역은 등록된 주인공 초상화를 우선 사용
+  const regional=g==='modern'&&['ne','sh','west','zj'].includes(o.id)
+    ? `me_modern_${o.id}_${gd}${STYLE==='2d'?'_y':''}`
+    : '';
+
+  const names=regional&&ME_OK.has(regional)
+    ? [regional,`${g}_${o.id}_${gd}`,`${g}_${o.id}`]
+    : [`${g}_${o.id}_${gd}`,`${g}_${o.id}`];
+
+  const img=new Image();
+  img.alt=o.n[0]+' 주인공';
+
+  const next=()=>{
+    const n=names.shift();
+    if(n){
+      img.src=ME_OK.has(n)
+        ? `${IMGDIR}/${n}.jpg`
+        : `img/origin/${n}.jpg`;
+    }else{
+      pic.innerHTML='<span>图片准备中<small class="ko">그림 준비 중</small></span>';
+    }
+  };
+
+  img.onload=()=>pic.replaceChildren(img);
+  img.onerror=next;
+  next();
 }
 function setup(g){
   app.classList.remove('wide');app.classList.add('mid');const D=G[g];
@@ -291,18 +319,19 @@ function linksHTML(){
   return `<div class="links"><b>人物之间<span class="ko i">인물끼리의 관계</span></b>${S.links.map(([a,b,t])=>{const A=NM(S,a),B=NM(S,b);return `<div class="lk">${A[1]} ↔ ${B[1]} · ${t[1]}<span class="ko">${A[0]} ↔ ${B[0]} · ${t[0]}</span></div>`}).join('')}</div>`;
 }
 const inPalace=()=>GK(S)==='palace'&&S.log.some(l=>l.t&&l.t[0]==='평성궁으로');
-function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
-  if(g==='palace'){const F=S.f,o=F.has('coldpalace')?'cold':F.has('raised')||S.v.power>=8?(S.v.power>=8?'chief':'raised'):F.has('kitchen')?'kitchen':F.has('scribe')||F.has('archive')?'scribe':inPalace()?'basic':'';if(o){if(o==='chief')c.push(`me_palace_${gd}_chief`,`me_palace_${gd}_raised`);else c.push(`me_palace_${gd}_${o}`)}}
-  if(g==='palace'&&!inPalace()){c.push(`me_palace_${S.p.o}_${gd}`);const al={med:'han',temple:'han',palace:'art'}[S.p.o];if(al)c.push(`me_palace_${al}_${gd}`)}
-  const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
-  // 학생 시절: 고향별 학생(_y) → 공통 학생 → 고향별 성인 → 공통 성인 / 그 뒤: 고향별 성인 → 공통 성인 → 학생 그림
-  if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}
-  if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
-  else if(g==='modern'&&!['home','kaogong','teacher'].some(f=>S.f.has(f))){
-    /* 졸업 뒤 도시에서 일할 때: 도시 직장인 그림 우선, 서부 산골 고향 그림은 고향으로 돌아갔을 때만 */
-    c.push(`me_${g}_${o}_${gd}_city`,`me_${g}_${gd}_city`);if(o!=='west')c.push(`me_${g}_${o}_${gd}`);c.push(`me_${g}_${gd}`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}_y`)}
-  else c.push(`me_${g}_${o}_${gd}`,`me_${g}_${gd}`,`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`);
-  const k=c.find(k=>ME_OK.has(k));return k?`${IMGDIR}/${k}.jpg`:''}
+function meSrc(){
+  const y=+((S.D.scenes[S.i]||{}).y||0),
+        g=GK(S),
+        gd=S.p.g,
+        c=[];
+
+  // 현대극: 선택한 지역의 대표 초상화를 성장 단계와 관계없이 유지
+  if(g==='modern'&&['ne','sh','west','zj'].includes(S.p.o)){
+    const key=`me_modern_${S.p.o}_${gd}${STYLE==='2d'?'_y':''}`;
+    if(ME_OK.has(key))return `${IMGDIR}/${key}.jpg`;
+  }
+
+  // 아래부터 기존 meSrc() 코드 유지
 function meHTML(){
   const src=meSrc();
   return `<figure class="me">${src?`<img src="${src}" alt="${S.nm[1]}">`:`<div class="meph" aria-hidden="true"><span>${S.nm[1].slice(-1)}</span></div>`}<figcaption>${S.nm[1]}<span class="ko i">${S.nm[0]}</span></figcaption></figure>`;
