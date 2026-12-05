@@ -254,7 +254,7 @@ const sexOf=p=>{const g=p.g==='opp'?(S.p.g==='f'?'m':'f'):p.g==='same'?S.p.g:p.g
   return g==='m'?['m','男','남']:g==='f'?['f','女','여']:g==='eu'?['m','男 · 宦官','남 · 환관']:['','父 · 母','부 · 모']};
 /* 썸(暧昧) 판정. 이 단계 전용 이벤트의 조건으로도 쓴다 */
 const SOME_V=3;
-const isSome=(s,id)=>!curP(s)&&!!s.rel[id]&&s.rel[id].v>=SOME_V&&cands(s).includes(id);
+const isSome=(s,id)=>!curP(s)&&!(s.friendOnly||[]).includes(id)&&!!s.rel[id]&&s.rel[id].v>=SOME_V&&cands(s).includes(id);
 const relLabel=(p,r)=>{
   if(r.gone)return['gone','已故','세상을 떠남'];
   if((p.love&&S.f.has(p.love))||S.partner===p.id)return['love','恋人','연인'];
