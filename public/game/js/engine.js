@@ -300,7 +300,8 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
   // 지역 대표 그림은 단계와 무관하게 유지. 단, 서부 산골 그림은 졸업 뒤 고향에 돌아가지 않고 도시에서 일하면 쓰지 않는다
   const inCity=g==='modern'&&!yg&&!['home','kaogong','teacher'].some(f=>S.f.has(f));
-  const rk=regionMe(g,o,gd);if(rk&&!(o==='west'&&inCity))return `${IMGDIR}/${rk}.jpg`;
+  const ownHs=g==='modern'&&yg&&STAGE(S)==='hs'&&ME_OK.has(`me_modern_${o}_${gd}_hs`);  // 고교 시절은 출신별 교복 그림이 먼저
+  const rk=regionMe(g,o,gd);if(rk&&!ownHs&&!(o==='west'&&inCity))return `${IMGDIR}/${rk}.jpg`;
   // 학생 시절: 고향별 학생(_y) → 공통 학생 → 고향별 성인 → 공통 성인 / 그 뒤: 고향별 성인 → 공통 성인 → 학생 그림
   if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
