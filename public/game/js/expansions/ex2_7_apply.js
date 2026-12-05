@@ -30,3 +30,6 @@ const apply=(key,Ds)=>{
 apply('BJ',[G.modern]);
 apply('CA',[G.hist,G.tang]);
 })();
+
+/* 장면 사이에 나오는 연도 고정 사건 (engine.js next 의 between) */
+MODERN.inter.forEach(e=>{if(['BJ_tl_2021','BJ_tl_2022_dec','BJ_tl_2023'].includes(e.id))e.between=1});

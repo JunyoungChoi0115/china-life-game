@@ -361,7 +361,9 @@ function next(){
   const sc=S.D.scenes;
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
-  if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S),elig=e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
+  if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S),elig=e=>!e.between&&!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
+    /* between 사건: 직전 장면 뒤, 다음 장면 앞의 해(y0)에 나온다. 장면이 없는 해나 같은 해 장면 뒤의 일을 위한 것 */
+    {const py=S.i>=0?+sc[S.i].y:0,b=(S.D.inter||[]).find(e=>e.between&&!S.fired.has(e.id)&&e.y0>=py&&e.y0<y&&e.cond(S));if(b){S.fired.add(b.id);const ec=b.make(S);ec.y=String(b.y0);ec.k='event';return show(ec)}}
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const e=H?null:(S.D.inter||[]).find(elig);
     {const pk=S.pkAt===j?null:(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.pkAt=j;S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
