@@ -27,7 +27,7 @@ const MODERN={
    zh:{rv:f?'程澈':'白露',best:f?'于甜甜':'张鹏',gu:f?'顾言':'江念',xb:f?'夏北':'何小满',ta:f?'他':'她',wg:f?'王爽':'刘一鸣',rm:f?'苏晴':'吴昊',boss:f?'季野':'乔安'}}},
  people:[
   {id:'family',img:'family',n:['부모님','父母'],g:'mf',role:['고향의 가족','家乡的家人'],v:2,met:1},
-  {id:'guyan',img:s=>{const g=s.p.g==='f'?'m':'f';return AGI(s,g==='f'&&HAS.has('jiangnian')?'jiangnian':'cp_desk_'+g,'guyan_'+g)},n:s=>s.p.g==='f'?['구옌','顾言']:['장녠','江念'],g:'opp',role:['옆집 소꿉친구이자 고교 짝꿍, 의대생','隔壁的青梅竹马兼高中同桌，医学生'],v:1,met:1,love:'tog_gu'},
+  {id:'guyan',img:s=>{const g=s.p.g==='f'?'m':'f';return AGI(s,g==='f'&&HAS.has('jiangnian')?'jiangnian':g==='f'?'cp_desk_f':'guyan_m','guyan_'+g)},n:s=>s.p.g==='f'?['구옌','顾言']:['장녠','江念'],g:'opp',role:['옆집 소꿉친구이자 고교 짝꿍, 의대생','隔壁的青梅竹马兼高中同桌，医学生'],v:1,met:1,love:'tog_gu'},
   {id:'wang',img:s=>AGI(s,'wang_'+s.p.g+'_y','wang_'+s.p.g),n:s=>s.p.g==='f'?['왕솽','王爽']:['류이밍','刘一鸣'],g:'same',role:['고교 동창, 공장으로 간 친구','高中同学，进厂打工'],v:1,met:1},
   {id:'rm',img:s=>AGI(s,'rm_'+s.p.g,'rm_'+s.p.g+'_ad','rm_'+s.p.g),n:s=>s.p.g==='f'?['쑤칭','苏晴']:['우하오','吴昊'],g:'same',role:['대학 룸메이트','大学室友']},
   {id:'xiabei',img:s=>s.p.g==='f'?'xb_m':'xb_f',n:s=>s.p.g==='f'?['샤베이','夏北']:['허샤오만','何小满'],g:'opp',role:['춘절 귀성 열차에서 만난 사람','春运列车上认识的人'],love:'tog_xb'},
