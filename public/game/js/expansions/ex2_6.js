@@ -16,7 +16,7 @@ NPC.forEach(o=>{o.lists.forEach(L=>{if(L&&!L.some(p=>p.id===o.p.id))L.push(o.p)}
 /* 헬퍼 */
 const FRD=s=>{const l=s.D.people.filter(p=>p.g==='same'&&s.rel[p.id]&&s.rel[p.id].met&&!s.rel[p.id].gone&&s.rel[p.id].v>=0).sort((a,b)=>s.rel[b.id].v-s.rel[a.id].v);return l[0]?l[0].id:null};
 const dateWith=id=>s=>{choosePartner(id)(s);const R=s.rel[id];R.met=true;R.v=Math.max(R.v,2);R.pt=Math.max(R.pt??0,20);s.touch=s.touch||{};s.touch[id]=s.anc};
-const dropP=(s,id)=>{const R=s.rel[id];if(!R)return;markEx(s,id);R.v=0;R.pt=0;if(s.partner===id)s.partner=null;const pp=s.D.people.find(x=>x.id===id);if(pp&&pp.love)s.f.delete(pp.love)};
+const dropP=(s,id)=>{const R=s.rel[id];if(!R)return;const pt=Math.min(R.pt??R.v*10,0),v=Math.min(R.v,0);if(curP(s)===id)dropAll(s);R.v=v;R.pt=pt};
 /* 선택지 변환: o={t,r,fx,set,rl,sus,date,drop,meet,req,show,dropP} */
 const cv=(s,o)=>{
  const c={t:o.t,r:o.r};if(o.fx)c.fx=o.fx;if(o.set)c.set=o.set;if(o.req)c.req=o.req;
