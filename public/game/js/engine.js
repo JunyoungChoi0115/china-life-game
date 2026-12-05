@@ -9,9 +9,11 @@ const GV=(f,m)=>s=>s.p.g==='m'?m:f;          // 按主角性别取文本
 const has=k=>s=>s.f.has(k);
 const R=(id,n)=>s=>s.rel[id]&&s.rel[id].met&&s.rel[id].v>=n;  // 关系达到某值
 const cands=s=>{const opp=s.p.g==='f'?'m':'f';return (ROM[GK(s)]||[]).filter(id=>{const r=s.rel[id];if(!r||!r.met||r.gone||!ageOK(id)||(s.links||[]).some(l=>l[0]===id||l[1]===id))return false;return sexOf(s.D.people.find(x=>x.id===id))[0]===opp}).sort((a,b)=>s.rel[b].v-s.rel[a].v)};
-const pair=(s,m)=>{const c=cands(s).filter(id=>s.rel[id].v>=m);return c.length>=2?[c[0],c[1]]:null};
+/* 연애 사건 후보: '친구로 남은' 상대는 뺀다(현재 연인은 유지) */
+const romCands=s=>{const P=curP(s);return cands(s).filter(id=>id===P||!(s.friendOnly||[]).includes(id))};
+const pair=(s,m)=>{const c=romCands(s).filter(id=>s.rel[id].v>=m);return c.length>=2?[c[0],c[1]]:null};
 const NM=(s,id)=>val(s.D.people.find(x=>x.id===id).n,s);
-const choosePartner=id=>s=>{const old=curP(s);if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
+const choosePartner=id=>s=>{const old=curP(s);if(!isHistG(s)){if(s._cw&&old===s._cw&&id!==s._cw)return;if(old!==id)s.jeal=0}if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
 const dropAll=s=>{const P=curP(s);s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
 const tri=(cond,y0,y1,id,build)=>({id,y0,y1,cond:s=>!!cond(s),make:s=>{const[a,b]=cond(s),A=NM(s,a),B=NM(s,b),r=build(a,b,A,B);r.c.forEach(o=>{if(!o.norom)o.rom=1});return r}});
 const EV=(id,y0,y1,cond,make)=>({id,y0,y1,k:'event',cond:s=>!!cond(s),make});
@@ -20,12 +22,12 @@ const names=(s,ids,l)=>ids.map(id=>NM(s,id)[l]).join(l?'、':', ');
 const linkEv=(id,a,b,y0,y1,t,txt,res)=>EV(id,y0,y1,s=>s.rel[a]&&s.rel[b]&&s.rel[a].met&&s.rel[b].met&&!s.rel[a].gone&&!s.rel[b].gone&&s.partner!==a&&s.partner!==b&&s.rel[a].v>=1&&s.rel[b].v>=1,s=>{const A=NM(s,a),B=NM(s,b);return{t:['인연을 잇다','牵线'],h:t,x:[txt(A,B)],
  c:[{t:['두 사람을 서로 소개해 준다',`把${A[1]}和${B[1]}介绍给彼此`],nj:1,run:s=>s.links.push([a,b,res]),fx:!s.D.anc?{bond:1}:{power:1},rel:{[a]:1,[b]:1},r:[`두 사람은 금세 말이 통했다. 이제 당신 없이도 서로를 찾는다.`,`两人很快就聊到了一起。如今，没有你他们也会去找彼此。`]},
     {t:['괜히 엮지 않고 지켜본다','不去牵线，静静看着'],r:['각자의 길이 그대로 흘러갔다.','各自的路，照旧向前。']}]}});
-const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>s.jeal>=3&&cands(s).length>=2,s=>{const[a,b]=cands(s),A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
+const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>s.jeal>=3&&romCands(s).length>=2,s=>{const[a,b]=romCands(s),A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
  x:[P?[`회랑 끝에서 ${A[0]}가 굳은 얼굴로 비단 손수건 하나를 내밀었다. 당신이 늘 지니던 손수건이 ${B[0]}의 처소 앞에 떨어져 있었다고 했다. ${FV(s,a,'"이것이 왜 거기 있었어요?"','"이것이 왜 거기 있었소?"')}`,`回廊尽头，${A[1]}沉着脸递来一方丝帕。那是你随身带的帕子，却落在了${B[1]}的住处门口：“它怎么会在那里？”`]:yr&&yr<2012?[`굳은 얼굴의 ${A[0]}. 내민 노트북 화면에는 ${B[0]}의 QQ 공간(QQ空间)에 올라온 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把笔记本推过来，屏幕上是${B[1]}QQ空间里的照片，你就站在旁边笑着：“解释一下吧。”`]:[`굳은 얼굴의 ${A[0]}. 내민 휴대폰에는 ${B[0]}가 위챗 모멘트(朋友圈)에 올린 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把手机递过来，${B[1]}发的朋友圈里，你就在旁边笑着：“解释一下吧。”`]],
- c:[{t:[`"오해야." ${A[0]}의 마음을 달랜다`,`“是误会。”安抚${A[1]}`],run:s=>{s.jeal=0},rel:{[a]:1,[b]:-1},r:['말은 통했지만, 마음 한구석에 작은 금이 남았다.','话是说通了，可心里还是留下了一道小小的裂痕。']},
-    P?{t:['"그대가 상관할 일이 아니오." 차갑게 돌아선다','“这不是你该管的事。”冷冷转身'],run:s=>{s.jeal=0},fx:{life:-1},set:['rumor'],rel:{[a]:-2},r:['주렴이 거칠게 흔들렸다. 다음 날, 그 손수건 이야기가 귀비전에서 흘러나왔다.','珠帘被狠狠甩开。第二天，那方丝帕的事从贵妃殿里传了出来。']}:{t:['"내 사생활이야!" 화를 낸다','“这是我的私事！”发了火'],run:s=>{s.jeal=0},fx:{hp:-1},rel:{[a]:-2},r:['문이 쾅 닫혔다.','门“砰”地一声关上了。']},
-    {t:[`이참에 ${A[0]}에게 마음을 정했다고 말한다`,`趁这个机会，告诉${A[1]}你已经想清楚了`],run:s=>{s.jeal=0;choosePartner(a)(s)},rel:{[a]:2,[b]:-2},r:['식초 냄새가 사라지고, 오래 참았던 웃음이 터졌다.','醋味散了，憋了很久的笑终于绷不住了。']},
-    {t:[`솔직히 말한다. 마음은 ${B[0]}에게 있다고`,`坦白说，你心里的人是${B[1]}`],run:s=>{s.jeal=0;choosePartner(b)(s)},rel:{[b]:2,[a]:-3},r:['돌아서는 뒷모습에, 미안하다는 말밖에 할 수 없었다.','望着那转身离去的背影，你只说得出一句“对不起”。']}]}});
+ c:[{t:[`"오해야." ${A[0]}의 마음을 달랜다`,`“是误会。”安抚${A[1]}`],run:s=>{s.jeal=0},soft:1,rel:{[a]:1,[b]:-1},r:['말은 통했지만, 마음 한구석에 작은 금이 남았다.','话是说通了，可心里还是留下了一道小小的裂痕。']},
+    P?{t:['"그대가 상관할 일이 아니오." 차갑게 돌아선다','“这不是你该管的事。”冷冷转身'],run:s=>{s.jeal=0},fx:{life:-1},set:['rumor'],rel:{[a]:-2},r:['주렴이 거칠게 흔들렸다. 다음 날, 그 손수건 이야기가 귀비전에서 흘러나왔다.','珠帘被狠狠甩开。第二天，那方丝帕的事从贵妃殿里传了出来。']}:{soft:1,t:['"내 사생활이야!" 화를 낸다','“这是我的私事！”发了火'],run:s=>{s.jeal=0},fx:{hp:-1},rel:{[a]:-2},r:['문이 쾅 닫혔다.','门“砰”地一声关上了。']},
+    {t:[`이참에 ${A[0]}에게 마음을 정했다고 말한다`,`趁这个机会，告诉${A[1]}你已经想清楚了`],rom:1,run:s=>{s.jeal=0;choosePartner(a)(s)},rel:{[a]:2,[b]:-2},r:['식초 냄새가 사라지고, 오래 참았던 웃음이 터졌다.','醋味散了，憋了很久的笑终于绷不住了。']},
+    {t:[`솔직히 말한다. 마음은 ${B[0]}에게 있다고`,`坦白说，你心里的人是${B[1]}`],rom:1,run:s=>{s.jeal=0;choosePartner(b)(s)},rel:{[b]:2,[a]:-3},r:['돌아서는 뒷모습에, 미안하다는 말밖에 할 수 없었다.','望着那转身离去的背影，你只说得出一句“对不起”。']}]}});
 const docOf=s=>['xianyu','gao'].find(id=>s.rel[id]&&s.rel[id].met&&(id!=='gao'||s.p.g==='m')&&(s.rel[id].v>=2||s.f.has('warnp')));
 const FOE=(id,y0,y1,ex)=>EV(id,y0,y1,s=>foeOf(s,ex).length,s=>{const e=foeOf(s,ex)[0],E=NM(s,e);const M=!s.D.anc;return{k:'culture',t:['원수는 외나무다리에서','冤家路窄'],h:['\'원가로착(冤家路窄)\'은 원수는 좁은 길에서 만난다는 뜻의 성어로, 피하고 싶은 사람일수록 꼭 마주치게 됨을 이른다.','“冤家路窄”是说仇人总在狭路相逢，越想躲的人，越躲不开。'],
   x:[M?[`${E[0]}의 이름이 다시 들려왔다. 당신에 대한 나쁜 소문이 단체방과 업계에 돌고 있고, 소문을 거슬러 올라가 보니 ${E[0]}에게서 시작된 것이었다.`,`又听到了${E[1]}的名字。关于你的坏话正在群里和圈子里传，源头就是${E[1]}。`]:[`${E[0]}의 원한이 마침내 칼이 되어 돌아왔다. 당신의 비밀 하나가 귀비전에 흘러 들어갔다는 소식이다.`,`${E[1]}的怨恨终于化成了刀。听说，你的一桩秘密已经传进了贵妃殿。`]],
@@ -329,8 +331,8 @@ const CAUGHT=(y0,y1,ns='')=>EV(ns+'caught',y0,y1,s=>{const cp=curP(s),o=s.cheatW
 const COLD=(id,y0,y1)=>EV(id,y0,y1,s=>{const cp=curP(s);return cp&&s.rel[cp]&&s.rel[cp].met&&!s.rel[cp].gone&&s.rel[cp].v<=0},s=>{const cp=curP(s),P=NM(s,cp),M=!s.D.anc;return{k:'event',kl:['感情危机','관계의 위기'],t:['식어 가는 마음','渐渐冷却的心'],
   h:['중국 연애 문화에서는 오래된 연인이 서로에게 무심해지는 시기를 \'권태기(倦怠期)\'라 부른다.','在中国的恋爱文化里，恋人之间渐渐冷淡的阶段被称为“倦怠期”。'],
   x:[M?[`요즘 ${P[0]+josa(P[0],'와')} 대화가 부쩍 줄었다. 같이 있어도 서로 휴대폰만 본다. 지난 기념일도 둘 다 잊었다.`,`最近和${P[1]}的话越来越少。待在一起也各自看手机，上次的纪念日，两个人都忘了。`]:[`${P[0]+josa(P[0],'가')} 당신을 피하기 시작했다. 회랑에서 마주쳐도 눈인사뿐이다.`,`${P[1]}开始躲着你。回廊里遇见，也只是点点头。`]],
-  c:[{t:['마주 앉아 서운했던 일을 솔직하게 이야기한다','面对面坐下，把委屈都说开'],fx:M?{hp:-1}:{wit:-1},rel:{[cp]:2},r:['새벽까지 이야기했다. 울다가 웃다가, 다시 손을 잡았다.','你们聊到天亮，哭了又笑，又牵起了手。']},
-     M?{t:['둘만의 짧은 여행을 떠난다','来一场只有两个人的短途旅行'],fx:{money:-2,bond:1},rel:{[cp]:2},r:['처음 만났던 계절의 공기를 다시 마셨다.','又呼吸到了初遇那个季节的空气。']}:{t:['몰래 마음을 담은 선물을 전한다','悄悄送一份用心的礼物'],fx:{power:-1},rel:{[cp]:2},r:['선물 속 쪽지를 읽고, 그 사람이 오랜만에 웃었다.','读完礼物里的字条，那人久违地笑了。']},
+  c:[{t:['마주 앉아 서운했던 일을 솔직하게 이야기한다','面对面坐下，把委屈都说开'],fx:M?{hp:-1}:{wit:-1},trust:M?2:0,rel:{[cp]:2},r:['새벽까지 이야기했다. 울다가 웃다가, 다시 손을 잡았다.','你们聊到天亮，哭了又笑，又牵起了手。']},
+     M?{t:['둘만의 짧은 여행을 떠난다','来一场只有两个人的短途旅行'],fx:{money:-2,bond:1},trust:2,rel:{[cp]:2},r:['처음 만났던 계절의 공기를 다시 마셨다.','又呼吸到了初遇那个季节的空气。']}:{t:['몰래 마음을 담은 선물을 전한다','悄悄送一份用心的礼物'],fx:{power:-1},rel:{[cp]:2},r:['선물 속 쪽지를 읽고, 그 사람이 오랜만에 웃었다.','读完礼物里的字条，那人久违地笑了。']},
      {t:['처음 만난 곳을 함께 다시 찾아간다','一起回到初遇的地方'],fx:M?{bond:1}:{life:1},rel:{[cp]:1},r:['그곳은 그대로였다. 변한 건 우리뿐이었고, 그래서 다시 시작할 수 있었다.','那里还是老样子。变的只是我们，所以还能重新开始。']},
      {t:['"우리, 여기까지 하자." 헤어짐을 말한다','“我们，就到这里吧。”提出分手'],fx:M?{bond:-1}:{life:0},rel:{[cp]:-1},set:['brokeup'],run:dropAll,r:['서로를 탓하지 않고 헤어졌다. 그게 마지막 배려였다.','你们没有互相指责，就这样分开了。这是最后的体贴。']}]}});
 function head(c){return `<div class="hero"><div class="hl"><div class="year">${c.y}</div><h2>${L(c.t)}</h2></div>${meHTML()}</div>`}
@@ -395,7 +397,7 @@ function show(c){
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
   RELUI.mark(S,[...(c.meet||[]),...(val(c.whoF,S)||[])]);
   for(const k in S.rel)syncOne(S.rel[k]);
-  if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<3)S.v[dk]++}if(S.coldWar&&curP(S))addRelPts(S,curP(S),-3)}
+  if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<3)S.v[dk]++}if(S.coldWar&&curP(S)){let g=3;if(!isHistG(S)){g=Math.max(0,3-(S.coldN||0));S.coldN=(S.coldN||0)+1}if(g)addRelPts(S,curP(S),-g)}else S.coldN=0}
   const opts=poolPick(c,c.c.map((o,j)=>[o,j]).filter(([o])=>ok(o,S)));
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
@@ -436,11 +438,11 @@ function choose(c,o){S._chg={};
   S.D.people.forEach(p=>{const R=S.rel[p.id];if(R&&R.met&&!(o.rel&&p.id in o.rel))prePt[p.id]={pt:ptOf(R),l:relLabel(p,R)}});
   const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
   const preP=curP(S);
-  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;if(o.run)o.run(S);
+  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
-    {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&cands(S).includes(k)&&cands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
-  if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
+    {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&romCands(S).includes(k)&&romCands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
+  if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;if(!isHistG(S))(S.betrayLog=S.betrayLog||[]).push({id:cw,with:ow,by:'player'});S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
   /* run 안에서 바뀐 관계(호감·연인 해제 등)도 카드로 보여 준다 */
   for(const id in prePt){const R=S.rel[id],p=S.D.people.find(x=>x.id===id),pre=prePt[id];if(!R||R.gone)continue;const diff=ptOf(R)-pre.pt,l=relLabel(p,R);
     if(diff||l[1]!==pre.l[1]){S.lastRel[id]=(S.lastRel[id]||0)+diff;cards.push([p,diff,pre.l,l,Math.sign(diff)])}}
@@ -583,7 +585,7 @@ function toMain(){
 const PD=(id,y0,y1,ex,o)=>DE(id,y0,y1,s=>hasP(s)&&ex(s),{...o,who:s=>[romTarget(s)]});
 const PE=(id,y0,y1,ex,o)=>EV(id,y0,y1,s=>hasP(s)&&ex(s),s=>({k:'event',kl:o.q?['恋人 · 文化','연인 · 중국 문화']:['恋人','연인과의 시간'],pool:3,t:o.t,h:o.h,x:val(o.x,s),c:val(o.c,s)}));
 /* ───────── 평성궁 추가: 마음에 둔 사람 이벤트 · 궁중 암투 ───────── */
-const romTarget=s=>{const P=curP(s);if(P&&s.rel[P]&&!s.rel[P].gone)return P;const c=cands(s).filter(id=>s.rel[id].v>=(id==='gao'&&GK(s)==='palace'?0:1)).sort((a,b)=>(b==='gao')-(a==='gao')||s.rel[b].v-s.rel[a].v);return c[0]||null};
+const romTarget=s=>{const P=curP(s);if(P&&s.rel[P]&&!s.rel[P].gone)return P;const c=romCands(s).filter(id=>s.rel[id].v>=(id==='gao'&&GK(s)==='palace'?0:1)).sort((a,b)=>(b==='gao')-(a==='gao')||s.rel[b].v-s.rel[a].v);return c[0]||null};
 home.onclick=pick;
 function saveGame(){if(!S||!S.D)return;try{const o={};for(const k in S){if(k==='D')continue;const v=S[k];o[k]=v instanceof Set?{__set:[...v]}:v}
   localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,t:Date.now(),s:o}))}catch(e){}}
