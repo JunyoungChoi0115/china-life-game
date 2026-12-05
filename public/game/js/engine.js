@@ -58,7 +58,7 @@ function relApply(c,o,k,d){const R=S.rel[k];
   if(!S.D.slow){R.v=Math.max(-3,Math.min(3,R.v+d));return d}
   syncOne(R);let g;
   const HG=isHistG(S);
-  if(d<0)g=d*(HG?6:8);
+  if(d<0)g=d*(o.soft?[8,8,6,4][Math.max(0,R.v)]:HG?6:8);  // soft: 인연 단계가 오를수록 감점 완화
   else{const big=!!(o.run||o.rom);g=d*(big?10:c.k?(HG?4:3):(HG?6:5));
     if(c.k&&!big){const used=S.gain[k]||0,cap=HG?14:8;g=Math.max(0,Math.min(g,cap-used));S.gain[k]=used+g}
     if(o.tag&&S.lastTag[k]===o.tag)g=Math.ceil(g/2)}
@@ -254,7 +254,7 @@ const sexOf=p=>{const g=p.g==='opp'?(S.p.g==='f'?'m':'f'):p.g==='same'?S.p.g:p.g
   return g==='m'?['m','男','남']:g==='f'?['f','女','여']:g==='eu'?['m','男 · 宦官','남 · 환관']:['','父 · 母','부 · 모']};
 /* 썸(暧昧) 판정. 이 단계 전용 이벤트의 조건으로도 쓴다 */
 const SOME_V=3;
-const isSome=(s,id)=>!curP(s)&&!!s.rel[id]&&s.rel[id].v>=SOME_V&&cands(s).includes(id);
+const isSome=(s,id)=>!curP(s)&&!(s.friendOnly||[]).includes(id)&&!!s.rel[id]&&s.rel[id].v>=SOME_V&&cands(s).includes(id);
 const relLabel=(p,r)=>{
   if(r.gone)return['gone','已故','세상을 떠남'];
   if((p.love&&S.f.has(p.love))||S.partner===p.id)return['love','恋人','연인'];
