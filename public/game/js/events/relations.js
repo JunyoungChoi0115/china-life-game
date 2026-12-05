@@ -417,7 +417,7 @@ const RAKE_MEET=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('meet_'+id,y0,y1,s=>
   {t:T.no(N),norom:1,nosus:1,trust:1,rel:{[id]:-2},set:['rake_no'],r:T.noR(N,PN)}]}})};
 /* 2) 큰 화: 바람이 바람을 만나면 */
 const ruin=(s,id,deg)=>{const P=curP(s);if(P){s.exKind=P===id?'theirs':'mine';dropAll(s)}s.cheat=0;s.f.add('cheater');s.f.add('rake_ruin');
-  (s.green=s.green||{})[id]=1;cands(s).forEach(k=>{if(k!==id&&s.rel[k].v>0)addRelPts(s,k,-6*deg)});addRelPts(s,id,-30)};
+  (s.green=s.green||{})[id]=1;if(!isHistG(s))(s.betrayLog=s.betrayLog||[]).push({id,by:'partner'});cands(s).forEach(k=>{if(k!==id&&s.rel[k].v>0)addRelPts(s,k,-6*deg)});addRelPts(s,id,-30)};
 const RAKE_FALL=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('ruin_'+id,y0,y1,s=>GK(s)===g&&s.f.has('rake_in')&&!s.f.has('rake_ruin')&&s.rel[id]&&s.rel[id].met&&((s.cheatTot||0)>=3||s.rel[id].v>=2)&&s.anc>=(s.rakeAt||0),s=>{const N=NM(s,id),P=curP(s),PN=P?NM(s,P):null;return{k:'event',kl:['大祸 · 风流债','큰 화 · 바람의 빚'],meet:[id],t:T.t,h:T.h,x:[T.x(N,PN)],c:T.c(N,PN).map(o=>({...o,nosus:1,norom:1,run:x=>{ruin(x,id,o.deg||1);if(o.run2)o.run2(x)}}))}})};
 const RAKE_EV=[
  RAKE_MEET('modern',2010,2019,{t:['같은 부류','同道中人'],h:['2010년대 중국 인터넷에서는 연애 상대를 여러 명 두고 "양어(养鱼, 물고기 기르기)"를 하는 사람을 \'해왕(海王)\'이라 불렀다.','2010年代的中国网络上，把同时吊着好几个人、“养鱼”的人叫作“海王”。'],
@@ -457,8 +457,8 @@ const RAKE_EV=[
 [G.palace,G.hist].forEach(D=>D.inter.push(...RAKE_EV.slice(2,4)));
 [G.tang,G.hist].forEach(D=>D.inter.push(...RAKE_EV.slice(4,6)));
 /* 연인이 생긴 뒤 한 번은 꼭 오는 유혹: 바람·의심 시스템이 실제로 드러나도록 */
-const TEMPT=(g,y0,y1,T)=>EV('sus_tempt_'+g,y0,y1,s=>{const P=curP(s);if(GK(s)!==g||!P||!s.rel[P]||s.rel[P].gone)return false;susSync(s);return cands(s).some(id=>id!==P&&s.rel[id].v>=1)&&s.anc>=(s.tmA||(s.tmA=s.anc+2))},
- s=>{const P=curP(s),O=cands(s).filter(id=>id!==P&&s.rel[id].v>=1).sort((a,b)=>s.rel[b].v-s.rel[a].v)[0],N=NM(s,P),M=NM(s,O);
+const TEMPT=(g,y0,y1,T)=>EV('sus_tempt_'+g,y0,y1,s=>{const P=curP(s);if(GK(s)!==g||!P||!s.rel[P]||s.rel[P].gone)return false;susSync(s);return romCands(s).some(id=>id!==P&&s.rel[id].v>=1)&&s.anc>=(s.tmA||(s.tmA=s.anc+2))},
+ s=>{const P=curP(s),O=romCands(s).filter(id=>id!==P&&s.rel[id].v>=1).sort((a,b)=>s.rel[b].v-s.rel[a].v)[0],N=NM(s,P),M=NM(s,O);
   return{k:'event',kl:['恋人 · 诱惑','연인 · 흔들리는 순간'],meet:[O],t:T.t,h:T.h,x:[T.x(M,N)],c:[
    {t:T.yes(M),rom:1,rel:{[O]:2},r:T.yesR(M,N)},
    {t:['애매하게 웃으며 대답을 피한다','含糊地笑笑，不正面回答'],sus:3,rel:{[O]:1},r:[`${M[0]+josa(M[0],'는')} 그 웃음을 허락으로 읽은 것 같았다. 그날 밤 ${N[0]}에게 온 메시지에 답장이 늦었다.`,`${M[1]}好像把那个笑当成了默许。那晚${N[1]}发来的消息，你回得很迟。`]},
@@ -615,7 +615,7 @@ function susApply(o,c,pre){const P0=S.susP,P=susSync(S);if(!P)return[];const sam
   if(o.trust){dT-=o.trust;dM-=o.trust}
   if(o.susM)dM+=val(o.susM,S);
   S.susT=clampS(S.susT+dT);S.susM=clampS(S.susM+dM);
-  if(S.coldWar&&S.susT<=4)S.coldWar=false;
+  if(S.coldWar&&S.susT<=4&&(isHistG(S)||o.trust)){S.coldWar=false;S.coldN=0}
   if(S.susT>t0)out.push(`<div class="rc susc"><div><b>🟡 疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`])])}</div></div></div>`);
   if(S.susM<m0)out.push(`<div class="rc up"><div><b>我的疑心 −${m0-S.susM}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`${N[0]}에 대한 의심이 풀렸다.`,`你对${N[1]}的疑心解开了。`])}</div></div></div>`);
   if(S.susM>m0)out.push(`<div class="rc susc"><div><b>🟡 我的疑心 +${S.susM-m0}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`나도 ${N[0]}를 온전히 믿지 못하게 되었다. 10이 되면 내가 먼저 끝을 말하게 된다.`,`你也开始没法完全相信${N[1]}了。到了10，就会由你先说出分手。`])}</div></div></div>`);

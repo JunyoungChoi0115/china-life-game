@@ -6,7 +6,7 @@ const ROM={modern:['rival','chuhang','anxi','blind','guyan','xiabei','boss','men
 const AGEGAP={rival:0,chuhang:1,anxi:1,blind:1,guyan:0,xiabei:1,boss:5,mentor:8,zhao:2,fang:8,lu:2,chen:1,gul:3,zhou:-2,xuan:0,han:4,zheng:0,shen:5,tang:1,gao:5,juqu:5,suyue:2,yuan:3,mrj:5,luli:6,kang:7,dugu:8,xianyu:4};
 const ageOK=id=>Math.abs(AGEGAP[id]??0)<=8;
 const isGuP=s=>(typeof curP==='function'&&curP(s)==='guyan')||s.f.has('tog_gu');
-const markEx=(s,P,kind)=>{if(!P||s.exSkip)return;s.ex=s.ex||{};s.ex[P]=kind||s.exKind||((s.green||{})[P]?'theirs':'ex')};
+const markEx=(s,P,kind)=>{if(!P||s.exSkip)return;s.ex=s.ex||{};(s.exHist=s.exHist||[]).push(P);s.ex[P]=kind||s.exKind||((s.green||{})[P]?'theirs':'ex')};
 const foeOf=(s,ex=[])=>s.D.people.filter(p=>!ex.includes(p.id)&&p.id!=='family'&&p.id!==s.partner&&s.rel[p.id].met&&!s.rel[p.id].gone&&s.rel[p.id].v<=-2).sort((a,b)=>s.rel[a.id].v-s.rel[b.id].v).map(p=>p.id);
 const G={modern:MODERN,palace:PALACE,tang:TANG,campus:CAMPUS};
 /* 문화 카드: 지금 상황(시기·연인·출신)에 따라 선택지가 더 붙는다 */
