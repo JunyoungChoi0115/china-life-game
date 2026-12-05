@@ -20,7 +20,7 @@ const ptOf=(s,id)=>s.rel[id].pt??s.rel[id].v*10;
 const partnerOf=s=>s.somePid&&isSome(s,s.somePid)?s.somePid:cands(s).filter(id=>isSome(s,id)).sort((a,b)=>ptOf(s,b)-ptOf(s,a))[0];
 const seenWith=(s,id)=>s.somePid===id?s.someN||0:0;
 /* 이번 사건이 놓일 장면의 연도 */
-const nextY=s=>+((s.D.scenes.slice(s.i+1).find(x=>ok(x,s))||{}).y||0);
+
 const ready=(s,id)=>ptOf(s,id)>=35;
 DATA.forEach(d=>MODERN.inter.push(EV(d.id,d.y[0],d.y[1],s=>{const id=partnerOf(s);return !!id&&seenWith(s,id)>=(NEED[d.id]||0)},s=>{
   const id=partnerOf(s),N=NM(s,id),R=d.routes[s.p.g];
@@ -33,27 +33,35 @@ DATA.forEach(d=>MODERN.inter.push(EV(d.id,d.y[0],d.y[1],s=>{const id=partnerOf(s
       if(o.need)c.if=x=>ready(x,id)===(o.need==='ok');
       if(o.need==='ok')c.run=choosePartner(id);
       /* 보류: 후속 사건용으로 상대를 저장 */
-      if(o.need==='wait'){c.set=['some_wait'];c.run=x=>{x.someWait=id;x.someWaitY=nextY(x)}}
+      if(o.need==='wait'){c.set=['some_wait'];c.run=x=>{x.someWait=id;x.someWaitSceneIndex=x.i;x.someWaitExSnapshot=Object.keys(x.ex||{})}}
       return c})};
 })));
-/* 08 보류의 후속: 2년 뒤부터, 연인이 없고 상대와 2단계 이상일 때 한 번 */
+/* 08번에서 '조금만 시간을 줘'를 선택한 경우: 바로 다음 장면을 마친 뒤 후속 사건을 연다.
+ * 그 사이 다른 사람과 연인이 되었다가 헤어졌다면 후속 사건은 취소한다. */
 const P=(k,z)=>[k,z];
-MODERN.inter.push(EV('BJ_some_after',2010,2024,s=>{const id=s.someWait;return !!id&&!curP(s)&&!!s.rel[id]&&s.rel[id].v>=2&&cands(s).includes(id)&&nextY(s)>=s.someWaitY+2},s=>{
+const waitCancelled=s=>Object.keys(s.ex||{}).some(id=>!(s.someWaitExSnapshot||[]).includes(id));
+MODERN.inter.unshift(EV('BJ_some_after',2010,2024,s=>{
+  const id=s.someWait;
+  return !!id&&!curP(s)&&!waitCancelled(s)&&!!s.rel[id]&&!s.rel[id].gone&&s.rel[id].v>=2&&cands(s).includes(id)&&s.i>s.someWaitSceneIndex;
+},s=>{
   const id=s.someWait,N=NM(s,id),f=s.p.g==='f';
   const say=f?[
     P('“그때 네가 해준 말, 사실 한 번도 잊은 적 없어.”','“那时候你对我说的话，其实我一次也没有忘过。”'),
     P('“그때는 내가 뭘 원하는지도 제대로 몰랐어. 어디서 살아야 할지, 어떤 일을 해야 할지, 가족에게 어떻게 설명해야 할지도 자신이 없었거든.”','“那时候我连自己想要什么都不清楚。该在哪里生活、做什么工作、怎么跟家里解释，我都没有信心。”'),
-    P('“그런데 시간이 지나고 나니까 알겠더라. 내가 계속 생각했던 건 결국 너였다는 걸.”','“可是时间过去了，我才明白，我一直在想的，到头来还是你。”')]:[
+    P('“그런데 시간이 지나고 나니까 알겠더라. 내가 계속 생각했던 건 결국 너였다는 걸.”','“可是时间过去了，我才明白，我一直在想的，到头来还是你。”')
+  ]:[
     P('“그때 네가 나한테 했던 말, 아직도 기억하고 있어.”','“那时候你跟我说的话，我到现在还记得。”'),
     P('“그때는 내 앞에 놓인 일들이 너무 많았어. 앞으로의 진로도, 가족의 기대도, 내가 어디에서 살아야 할지도 결정하지 못했거든.”','“那时候摆在我面前的事太多了。以后的出路、家里的期望、该在哪里生活，我一样都没能决定。”'),
-    P('“하지만 시간이 지나도 네 생각이 계속 났어. 이제는 내 마음을 더 이상 미루고 싶지 않아.”','“可是过了这么久，我还是会想起你。现在，我不想再把自己的心意往后拖了。”')];
+    P('“하지만 시간이 지나도 네 생각이 계속 났어. 이제는 내 마음을 더 이상 미루고 싶지 않아.”','“可是过了这么久，我还是会想起你。现在，我不想再把自己的心意往后拖了。”')
+  ];
   const lines=[
     P('명절이 끝나고 다시 각자의 일상으로 돌아가는 날이다.','节日结束了，又到了各自回到日常生活的日子。'),
-    P(`우연히 마주친 ${N[0]}${josa(N[0],'은')} 예전보다 조금 달라진 모습이었다. 몇 년 전 당신의 고백에 조금만 시간을 달라고 했던 그 사람.`,`偶然遇见的${N[1]}，和从前有些不一样了。就是几年前听了你的告白后，说“再给我一点时间”的那个人。`),
+    P('우연히 마주친 '+N[0]+josa(N[0],'은')+' 예전보다 조금 달라진 모습이었다. 몇 년 전 당신의 고백에 조금만 시간을 달라고 했던 그 사람.','偶然遇见的'+N[1]+'，和从前有些不一样了。就是几年前听了你的告白后，说“再给我一点时间”的那个人。'),
     P('그동안 진로와 가족의 기대, 앞으로 어디에서 살아갈지에 대한 고민 때문에 쉽게 대답하지 못했다고 한다.','对方说，这些年因为出路、家里的期望，还有今后在哪里生活的烦恼，一直没能轻易回答。'),
     P('잠시 망설이던 상대가 먼저 입을 열었다.','犹豫了一会儿，对方先开了口。'),
-    ...say];
-  const done=x=>{x.someWait=null};
+    ...say
+  ];
+  const done=x=>{x.someWait=null;delete x.someWaitSceneIndex;delete x.someWaitExSnapshot};
   const yes=(ok35,r)=>({t:P('그 대답을 받아들인다','接受这份答复'),r,fx:{},rel:{},if:x=>ready(x,id)===ok35,run:x=>{choosePartner(id)(x);done(x)}});
   return{k:'event',kl:['暧昧','썸'],t:P('보류했던 대답이 돌아오는 날','那份迟来的答复'),
     h:P('중국에서는 춘절 이후 고향을 떠나 일터와 도시로 돌아가는 귀경길이 가족과 고향에서의 시간을 되돌아보는 계기가 되기도 한다.','在中国，春节后离开家乡、回到工作岗位和城市的返程路上，人们也常会回想与家人在故乡度过的时光。'),
