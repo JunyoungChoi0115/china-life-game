@@ -305,8 +305,8 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
   else if(g==='modern'&&!['home','kaogong','teacher'].some(f=>S.f.has(f))){
-    /* 졸업 뒤 도시에서 일할 때: 도시 직장인 그림 우선, 서부 산골 고향 그림은 고향으로 돌아갔을 때만 */
-    c.push(`me_${g}_${o}_${gd}_city`,`me_${g}_${gd}_city`);if(o!=='west')c.push(`me_${g}_${o}_${gd}`);c.push(`me_${g}_${gd}`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}_y`)}
+    /* 졸업 뒤 도시에서 일할 때: 고향별 도시 그림 → 고향별 그림 → 공통 도시 그림. 서부 산골 고향 그림은 고향으로 돌아갔을 때만 */
+    c.push(`me_${g}_${o}_${gd}_city`);if(o!=='west')c.push(`me_${g}_${o}_${gd}`);c.push(`me_${g}_${gd}_city`,`me_${g}_${gd}`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}_y`)}
   else c.push(`me_${g}_${o}_${gd}`,`me_${g}_${gd}`,`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`);
   const k=c.find(k=>ME_OK.has(k));return k?`${IMGDIR}/${k}.jpg`:''}
 function meHTML(){
