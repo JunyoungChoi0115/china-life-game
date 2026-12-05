@@ -242,6 +242,9 @@ const isFem=(s,id)=>{const p=s.D.people.find(x=>x.id===id);if(!p)return false;re
 const FV=(s,id,f,m)=>isFem(s,id)?f:m;
 const sexOf=p=>{const g=p.g==='opp'?(S.p.g==='f'?'m':'f'):p.g==='same'?S.p.g:p.g;
   return g==='m'?['m','男','남']:g==='f'?['f','女','여']:g==='eu'?['m','男 · 宦官','남 · 환관']:['','父 · 母','부 · 모']};
+/* 썸(暧昧) 판정. 이 단계 전용 이벤트의 조건으로도 쓴다 */
+const SOME_V=3;
+const isSome=(s,id)=>!curP(s)&&!!s.rel[id]&&s.rel[id].v>=SOME_V&&cands(s).includes(id);
 const relLabel=(p,r)=>{
   if(r.gone)return['gone','已故','세상을 떠남'];
   if((p.love&&S.f.has(p.love))||S.partner===p.id)return['love','恋人','연인'];
@@ -254,6 +257,8 @@ const relLabel=(p,r)=>{
     if(v>=2&&S.f.has('top_'+p.id))return['pos','生死之交','생사를 함께할 벗'];
     if(v===1)return['pos','朋友','친구'];if(v===2)return['pos','好友','친한 친구'];return['pos','挚友','둘도 없는 친구']}
   if(v===1)return['pos','好感','호감'];
+  /* 연인 이전 단계: 연인이 없을 때 호감이 가득 찬 이성은 썸 */
+  if(isSome(S,p.id))return['pos','暧昧','썸'];
   if(v===2)return['pos','亲近','가까운 사이'];return['pos','知己','깊은 인연'];
 };
 const exNote=id=>{const k=S.ex&&S.ex[id],g=S.green&&S.green[id],P=curP(S);if(!k&&!g)return'';
