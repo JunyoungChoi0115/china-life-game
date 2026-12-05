@@ -58,7 +58,7 @@ function relApply(c,o,k,d){const R=S.rel[k];
   if(!S.D.slow){R.v=Math.max(-3,Math.min(3,R.v+d));return d}
   syncOne(R);let g;
   const HG=isHistG(S);
-  if(d<0)g=d*(HG?6:8);
+  if(d<0)g=d*(o.soft?[8,8,6,4][Math.max(0,R.v)]:HG?6:8);  // soft: 인연 단계가 오를수록 감점 완화
   else{const big=!!(o.run||o.rom);g=d*(big?10:c.k?(HG?4:3):(HG?6:5));
     if(c.k&&!big){const used=S.gain[k]||0,cap=HG?14:8;g=Math.max(0,Math.min(g,cap-used));S.gain[k]=used+g}
     if(o.tag&&S.lastTag[k]===o.tag)g=Math.ceil(g/2)}
