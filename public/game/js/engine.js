@@ -180,6 +180,15 @@ const poolName=(g,zh)=>{for(const gd of ['f','m'])for(const e of NAMEPOOL[NPk(g)
 const OSUM={modern:{zj:['장사 감각과 초기 자금','生意头脑与启动资金'],ne:['정과 뚝심의 동북 가정','重情义、有韧劲'],west:['공부로 운명을 바꾸기','靠读书改变命运'],sh:['넉넉하게 자란 도시 외동','优渥的都市独生子女'],bj:['후커우와 집 걱정 없는 토박이','户口安居无忧'],gd:['IT에 밝은 실용파','懂科技的务实派'],sc:['감수성 풍부한 로맨티스트','共情力强的文艺派'],sd:['규율 속의 안정된 진로','家教严、路子稳']},hist:{han:['글과 역사로 판을 읽기','以诗文史识破局'],xb:['전란에도 살아남는 무예','乱世求生的武艺'],tu:['눈에 띄지 않는 서민의 삶','不惹眼的市井生活'],mer:['재력과 상단 정보망','财力与商队消息'],med:['약과 독을 아는 의술','识药辨毒的医术'],art:['가무로 얻는 총애','以歌舞得恩宠'],temple:['난세의 은신과 비밀 통로','乱世隐遁与秘道'],palace:['궁중 법도와 파벌에 밝음','熟知宫规与派系']}};
 const OTAG=/^\s*(?:\[([^\]]*)\]|【([^】]*)】)\s*/;
 const oParts=d=>{const m=d.match(OTAG);return{tags:m?(m[1]||m[2]).split('·').map(t=>t.trim()):[],body:d.replace(OTAG,'')}};
+/* 출신 설명 오른쪽의 주인공 그림. img/origin/ 에 파일을 넣으면 바로 보인다(이름 규칙은 그 폴더의 README).
+ * 성별 파일 → 공용 파일 → 준비 중 표시 순서 */
+function originImg(g,o,gd){
+  const box=document.getElementById('odetail');box.querySelector('.opic')?.remove();
+  const pic=document.createElement('div');pic.className='opic';box.appendChild(pic);
+  const names=[`${g}_${o.id}_${gd}`,`${g}_${o.id}`],img=new Image();img.alt=o.n[0]+' 주인공';
+  const next=()=>{const n=names.shift();if(n)img.src=`img/origin/${n}.jpg`;else pic.innerHTML='<span>图片准备中<small class="ko">그림 준비 중</small></span>'};
+  img.onload=()=>pic.replaceChildren(img);img.onerror=next;next();
+}
 function setup(g){
   app.classList.remove('wide');app.classList.add('mid');const D=G[g];
   document.body.classList.remove('palace','tang','campus');document.body.classList.add(D.theme||(g==='palace'?'palace':'modern'));setTitle(D.title);home.hidden=false;
@@ -208,9 +217,10 @@ function setup(g){
     const b=document.getElementById('dice');b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll')};
   document.getElementById('dice').onclick=dice;dice();
   const detail=()=>{const o=D.origins[+app.querySelector('input[name=o]:checked').value],ko=oParts(o.d[0]).body,zh=oParts(o.d[1]).body;
-    document.getElementById('odetail').innerHTML=`<b>${o.n[1]}<span class="ko i">${o.n[0]}</span></b><small>${zh}</small><small class="ko">${ko}</small><span class="eff">${eff(o.fx)}</span>`};
+    document.getElementById('odetail').innerHTML=`<div class="otext"><b>${o.n[1]}<span class="ko i">${o.n[0]}</span></b><small>${zh}</small><small class="ko">${ko}</small><span class="eff">${eff(o.fx)}</span></div>`;
+    originImg(g,o,app.querySelector('input[name=g]:checked').value)};
   app.querySelectorAll('input[name=o]').forEach(r=>r.onchange=detail);detail();
-  app.querySelectorAll('input[name=g]').forEach(r=>r.onchange=()=>{const v=document.getElementById('name').value;if(poolName(g,v))dice()});
+  app.querySelectorAll('input[name=g]').forEach(r=>r.onchange=()=>{const v=document.getElementById('name').value;if(poolName(g,v))dice();detail()});
   document.getElementById('f').onsubmit=e=>{e.preventDefault();
     start(g,app.querySelector('input[name=g]:checked').value,+app.querySelector('input[name=o]:checked').value,document.getElementById('name').value.trim());};
   scrollTo(0,0);
