@@ -508,8 +508,13 @@ function choose(c,o){S._chg={};
     if(diff||l[1]!==pre.l[1]){S.lastRel[id]=(S.lastRel[id]||0)+diff;cards.push([p,diff,pre.l,l,Math.sign(diff)])}}
   RELUI.mark(S,[...cards.filter(x=>typeof x[0]==='object').map(x=>x[0].id),...(o.run===toPart2?[]:Object.keys(S.rel).filter(k=>S.rel[k].met&&!preMet.has(k)))]);
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
-  const susH=susApply(o,c,preSus).join('');
-  const le={y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''};
+const susH=susApply(o,c,preSus).join('');
+  const sceneKey = c.id || c.t[0];
+  const chosenIdx = c.c.indexOf(o);
+  if (chosenIdx >= 0) {
+    recordChoiceAnalytics(S.D.key || S.g, sceneKey, chosenIdx);
+  }
+  const le={y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||'',sceneId:sceneKey,choiceIdx:chosenIdx,allChoices:c.c.map((opt,idx)=>({idx,t:ctext(opt),o:opt.o||null}))};
   {const rc=cards.filter(x=>typeof x[0]==='object'&&x[2][1]!==x[3][1]).map(x=>[x[0].id,x[2],x[3]]);if(rc.length)le.rc=rc;if(curP(S)!==preP)le.pc=curP(S)}
   S.log.push(le);
   moveLoc(c,o);
