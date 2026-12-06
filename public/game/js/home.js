@@ -70,6 +70,19 @@
     </button>`;
   }
 
+  /* 고른 출신의 설명과 시작 능력치 보정(예전 인물 설정 화면에 있던 정보) */
+  function detail(D, o) {
+    const fx = Object.entries(o.fx || {}).filter(([, v]) => v).map(([k, v]) => {
+      const st = (D.stats || []).find(x => x[0] === k);
+      return `<span class="hv2-fx ${v > 0 ? 'up' : 'dn'}">${st ? st[2] + ' ' + st[1] : k} ${v > 0 ? '+' : ''}${v}</span>`;
+    }).join('');
+    const d = o.d || ['', ''];
+    const pk = typeof oParts === 'function' ? oParts(d[0]) : { tags: [], body: d[0] };
+    const pz = typeof oParts === 'function' ? oParts(d[1]) : { tags: [], body: d[1] };
+    const tags = pk.tags.length ? `<span class="hv2-tags">${pk.tags.map(t => `<i>${t}</i>`).join('')}</span>` : '';
+    return `<div class="hv2-od" aria-live="polite"><b>${o.n[0]}<span>${o.n[1]}</span></b>${tags}<p>${pk.body}</p><p class="zh">${pz.body}</p>${fx ? `<div class="hv2-fxs"><span class="lb">시작 능력치</span>${fx}</div>` : ''}</div>`;
+  }
+
   function render(focus) {
     const hist = state.era === 'hist', D = eraG(), O = D.origins;
     if (state.oi >= O.length) state.oi = 0;
@@ -114,7 +127,8 @@
             <img src="img/home/map/ov_${ovName}.svg" alt="">
             ${pins.map(p => `<button type="button" class="hv2-pin${p.on ? ' on' : ''}${p.x > 440 ? ' fl' : ''}" data-k="${p.key}"${p.i !== undefined ? ` data-oi="${p.i}"` : ''} aria-label="${String(p.aria).replace(/<[^>]*>/g, '')}" style="left:${(p.x / 640 * 100).toFixed(2)}%;top:${(p.y / MAPH * 100).toFixed(2)}%">${p.n}<span>${p.lb}</span></button>`).join('')}
           </div>
-          <ul class="hv2-ol">${O.map((o, i) => `<li><button type="button" class="${i === state.oi ? 'on' : ''}" data-k="o-${i}" data-oi="${i}" aria-pressed="${i === state.oi}"><b>${i + 1}</b><em><span>${o.n[0]}</span><span class="s">${o.n[1]}</span></em></button></li>`).join('')}</ul>
+          <div class="hv2-olw"><ul class="hv2-ol">${O.map((o, i) => `<li><button type="button" class="${i === state.oi ? 'on' : ''}" data-k="o-${i}" data-oi="${i}" aria-pressed="${i === state.oi}"><b>${i + 1}</b><em><span>${o.n[0]}</span><span class="s">${o.n[1]}</span></em></button></li>`).join('')}</ul>
+          ${detail(D, cur)}</div>
         </div>
       </div>
 
@@ -158,6 +172,15 @@
     const db = document.getElementById('contdel'); if (db) db.onclick = () => { clearSave(); render(); };
     if (focus) { const f = app.querySelector(`[data-k="${focus}"]`) || document.getElementById(focus); if (f) f.focus({ preventScroll: true }); }
   }
+
+  const setupLegacy = setup;
+  window.setupLegacy = setupLegacy;
+  /* 결말의 '인물 재설정' 등에서 부르는 setup(g)도 새 홈 화면으로 보낸다(시대만 미리 고름). 캠퍼스극은 기존 화면 유지 */
+  window.setup = setup = function (g) {
+    if (g !== 'modern' && g !== 'hist') return setupLegacy(g);
+    if (state.era !== g) { state.era = g; state.oi = 0; }
+    pick();
+  };
 
   window.pick = pick = function () {
     S = null;

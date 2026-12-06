@@ -53,7 +53,8 @@ body.home-v2 #app{max-width:1440px!important;width:100%!important;margin:0 auto!
 .hv2-pin span{display:none;position:absolute;top:50%;transform:translateY(-50%);left:28px;white-space:nowrap;background:#F2EFE8;color:#1F1D1A;padding:1px 6px;font-size:12px;font-weight:700}
 .hv2-pin.on span{display:block}
 .hv2-pin.fl span{left:auto;right:28px}
-.hv2-ol{flex:1 1 280px;margin:0;padding:0;list-style:none;border-top:1px solid #CFC8BA}
+.hv2-olw{flex:1 1 280px;display:flex;flex-direction:column;gap:16px}
+.hv2-ol{margin:0;padding:0;list-style:none;border-top:1px solid #CFC8BA}
 .hv2-ol button{width:100%;min-height:48px;display:flex;align-items:center;gap:14px;padding:6px 12px;text-align:left;border:0;border-bottom:1px solid #CFC8BA;background:transparent;color:#1F1D1A;font-weight:500}
 .hv2-ol button.on{background:var(--tint);font-weight:700}
 .hv2-ol b{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;border:1.5px solid #1F1D1A}
@@ -80,3 +81,13 @@ body.home-v2 #app{max-width:1440px!important;width:100%!important;margin:0 auto!
 .hv2-note{font-size:12px;color:#5F5A51;max-width:760px}
 .hv2-note a{color:#1F1D1A}
 @media (max-width:720px){.hs-ph{display:none}.hv2{padding:24px 18px 20px}.hv2-etit{font-size:26px}}
+.hv2-od{border-left:3px solid var(--ac);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:6px}
+.hv2-od b{font-size:15px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.hv2-od b span{font-size:12px;font-weight:400;color:#5F5A51}
+.hv2-od p{font-size:13.5px;line-height:1.6;color:#3A362F;word-break:keep-all}
+.hv2-od p.zh{font-size:12.5px;color:#5F5A51}
+.hv2-fxs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.hv2-fxs .lb{font-size:12px;font-weight:700;margin-right:2px}
+.hv2-fx{font-size:12px;font-weight:700;padding:2px 8px;border:1px solid #1F1D1A}
+.hv2-fx.dn{border-style:dashed;color:#5F5A51}
+.hv2-tags{display:flex;flex-wrap:wrap;gap:6px}.hv2-tags i{font-style:normal;font-size:12px;font-weight:700;color:var(--ac);background:var(--tint);padding:2px 8px}
