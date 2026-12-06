@@ -757,15 +757,102 @@ function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)re
     const seenT=new Set();let pick=a.filter(l=>{const k=l.t[0];if(seenT.has(k))return false;seenT.add(k);return(SC[l.k]??1)>0});if(!pick.length)pick=a;pick=[...pick].sort((x,y)=>(SC[y.k]??1)-(SC[x.k]??1)||x.i-y.i).slice(0,4).sort((x,y)=>x.i-y.i);
     return `<section class="lsd"><div class="lsh"><b>${d}0대</b><span>${ZHDEC[d]||d*10+'多岁'} · ${Math.min(...ys)}${Math.max(...ys)>Math.min(...ys)?'–'+Math.max(...ys):''}</span></div><ul>${pick.map(l=>`<li><span class="ly">${l.y}</span><div><b>${l.t[1]}<span class="ko i">${l.t[0]}</span></b><small>${L(l.c)}</small></div></li>`).join('')}</ul><em class="lsn">${L([`이 시기 ${a.length}개 장면 중 ${pick.length}개`,`此时期共${a.length}幕，摘录${pick.length}幕`])}</em></section>`}).join('')}</div>`};
   return parts.map(block).join('')}
-// ▼ engine.js 하단부에서 이 코드를 찾으세요
-function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)return'';
-  const parts=S.g==='hist'?[[['1부 · 평성궁의 선대','第一部 · 平城宫的先祖'],L0.filter(l=>+l.y<600)],[['2부 · 장안의 후손','第二部 · 长安的后人'],L0.filter(l=>+l.y>=600)]]:[[null,L0]];
-  const block=([ttl,arr])=>{if(!arr.length)return'';const g={};arr.forEach((l,i)=>{const d=Math.max(1,Math.floor(ageOf(l.y)/10));(g[d]=g[d]||[]).push({...l,i})});
-   return `${ttl?`<h4 class="lsp">${L(ttl,1)}</h4>`:''}<div class="lsum">${Object.keys(g).sort((a,b)=>a-b).map(d=>{const a=g[d],ys=a.map(l=>+l.y);
-    const seenT=new Set();let pick=a.filter(l=>{const k=l.t[0];if(seenT.has(k))return false;seenT.add(k);return(SC[l.k]??1)>0});if(!pick.length)pick=a;pick=[...pick].sort((x,y)=>(SC[y.k]??1)-(SC[x.k]??1)||x.i-y.i).slice(0,4).sort((x,y)=>x.i-y.i);
-    return `<section class="lsd"><div class="lsh"><b>${d}0대</b><span>${ZHDEC[d]||d*10+'多岁'} · ${Math.min(...ys)}${Math.max(...ys)>Math.min(...ys)?'–'+Math.max(...ys):''}</span></div><ul>${pick.map(l=>`<li><span class="ly">${l.y}</span><div><b>${l.t[1]}<span class="ko i">${l.t[0]}</span></b><small>${L(l.c)}</small></div></li>`).join('')}</ul><em class="lsn">${L([`이 시기 ${a.length}개 장면 중 ${pick.length}개`,`此时期共${a.length}幕，摘录${pick.length}幕`])}</em></section>`}).join('')}</div>`};
-  return parts.map(block).join('')}
 
+/* ───────── 디트로이트 스타일 분기 순서도 (Flowchart) ───────── */
+function flowchartHTML(endTitle) {
+  const steps = S.log.filter(l => l.sceneId && l.allChoices && l.allChoices.length);
+  if (!steps.length) return '';
+
+  const eraKey = S.D.key || S.g;
+  const NODE_W = 210, NODE_H = 44, COL_GAP = 70, ROW_GAP = 22;
+  const maxRows = Math.max(...steps.map(st => st.allChoices.length), 1);
+  const totalW = (steps.length + 1) * (NODE_W + COL_GAP) + 80;
+  const totalH = Math.max(320, maxRows * (NODE_H + ROW_GAP) + 100);
+  const midY = totalH / 2;
+
+  let nodesHTML = '';
+  let linesSVG = '';
+  let prevCenter = { x: 30, y: midY };
+
+  linesSVG += `<circle cx="24" cy="${midY}" r="6" fill="#38bdf8" />`;
+
+  steps.forEach((step, colIdx) => {
+    const colX = 60 + colIdx * (NODE_W + COL_GAP);
+    const choices = step.allChoices;
+    const blockH = choices.length * NODE_H + (choices.length - 1) * ROW_GAP;
+    const startY = midY - blockH / 2;
+
+    let selectedCenter = null;
+
+    choices.forEach((ch, rIdx) => {
+      const nodeY = startY + rIdx * (NODE_H + ROW_GAP);
+      const nodeCy = nodeY + NODE_H / 2;
+      const isSelected = ch.idx === step.choiceIdx;
+      const seenKey = `${S.g}:${step.sceneId}#${ch.idx}`;
+      const isUnlocked = isSelected || SEEN[seenKey] === 2;
+      const isOriginSpecial = !!ch.o;
+
+      const turnX = prevCenter.x + COL_GAP * 0.45;
+      const pathD = `M ${prevCenter.x} ${prevCenter.y} H ${turnX} V ${nodeCy} H ${colX}`;
+      if (isSelected) {
+        linesSVG += `<path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="3" />`;
+        selectedCenter = { x: colX + NODE_W, y: nodeCy };
+      } else {
+        linesSVG += `<path d="${pathD}" fill="none" stroke="rgba(148,163,184,0.35)" stroke-width="1.5" />`;
+      }
+
+      const stateCls = isSelected ? 'fc-node active' : isUnlocked ? 'fc-node unlocked' : 'fc-node locked';
+      const typeCls = isOriginSpecial ? ' origin' : '';
+      const labelText = isUnlocked ? ch.t[0] : '[ ... ]';
+      const rateKey = `${step.sceneId}#${ch.idx}`;
+
+      nodesHTML += `
+        <div class="${stateCls}${typeCls}" style="left:${colX}px;top:${nodeY}px;width:${NODE_W}px;height:${NODE_H}px;" title="${isUnlocked ? esc(ch.t[0]) : '미해금 선택지'}">
+          <span class="fc-icon">${isUnlocked ? (isOriginSpecial ? '★' : '◆') : '🔒'}</span>
+          <span class="fc-txt">${esc(labelText)}</span>
+          ${isUnlocked ? `<span class="fc-pct" data-rate-key="${esc(rateKey)}">--%</span>` : ''}
+        </div>`;
+    });
+
+    nodesHTML += `<div class="fc-year" style="left:${colX}px;top:16px;">${step.y || ''} · ${esc(step.t[0])}</div>`;
+    if (selectedCenter) prevCenter = selectedCenter;
+  });
+
+  const endX = 60 + steps.length * (NODE_W + COL_GAP);
+  const endY = midY - NODE_H / 2;
+  const turnX = prevCenter.x + COL_GAP * 0.45;
+  linesSVG += `<path d="M ${prevCenter.x} ${prevCenter.y} H ${turnX} V ${midY} H ${endX}" fill="none" stroke="#38bdf8" stroke-width="3" />`;
+  nodesHTML += `
+    <div class="fc-node ending" style="left:${endX}px;top:${endY}px;width:${NODE_W + 20}px;height:${NODE_H}px;">
+      <span class="fc-icon">🏁</span>
+      <span class="fc-txt">${esc(endTitle[0])}</span>
+    </div>`;
+
+  setTimeout(async () => {
+    const rates = await fetchChoiceRates(eraKey);
+    document.querySelectorAll('.fc-pct[data-rate-key]').forEach(el => {
+      const pct = rates[el.dataset.rateKey];
+      el.textContent = pct != null ? `${pct}%` : '신규';
+    });
+  }, 50);
+
+  return `
+    <h3>${L(['운명의 분기 순서도', '命运分支流程图'], 1)}</h3>
+    <div class="fc-wrap">
+      <div class="fc-toolbar">
+        <span><i class="dot blue"></i>이번 회차 경로</span>
+        <span><i class="dot gray"></i>과거 해금 경로</span>
+        <span><i class="dot lock"></i>미해금 ([...])</span>
+        <span class="fc-tip">↔ 좌우 스크롤하여 전체 분기 확인</span>
+      </div>
+      <div class="fc-scroll" id="fc-scroll">
+        <div class="fc-canvas" style="width:${totalW}px;height:${totalH}px;">
+          <svg class="fc-svg" width="${totalW}" height="${totalH}">${linesSVG}</svg>
+          ${nodesHTML}
+        </div>
+      </div>
+    </div>`;
+}
 // ▲ 바로 이 줄 아래에 function flowchartHTML(endTitle) { ... } 전체를 붙여 넣으세요!
 /* ───────── 관리자 전용: 엔딩 / 세미엔딩 즉시 테스트 툴바 ───────── */
 (()=>{
