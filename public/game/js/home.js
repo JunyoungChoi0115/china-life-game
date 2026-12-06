@@ -19,7 +19,7 @@
     modern: ['베이징 후퉁과 도시 거리', '학교와 대학 캠퍼스', '현대 중국의 주거와 상업 공간', '중국 청년들의 일상'],
     hist: ['북위 평성의 건축과 복식', '당 장안의 시장과 도시 생활', '전통 궁궐과 주거 공간', '당시 사회와 문화가 드러나는 풍경']
   };
-  const state = { era: 'modern', gd: 'f', oi: 0, nm: '', hint: '' };
+  const state = { era: 'modern', gd: 'f', oi: 0, nm: '', hint: '', auto: true };
 
   const bi = (ko, zh) => L([ko, zh], 1);
   const eraG = () => G[state.era];
@@ -47,6 +47,7 @@
     const pool = list.filter(x => x[1] !== state.nm);
     const e = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length || list.length))];
     state.nm = e[1];
+    state.auto = true;
     state.hint = `${e[1]} (${e[0]}) — ${e[2]}`;
   }
 
@@ -86,6 +87,7 @@
   function render(focus) {
     const hist = state.era === 'hist', D = eraG(), O = D.origins;
     if (state.oi >= O.length) state.oi = 0;
+    if (!state.nm.trim()) randomName(); /* 예전처럼 처음부터 무작위 이름이 들어가고, 성별·시대를 바꾸면 새로 뽑는다(직접 쓴 이름은 유지) */
     const cur = O[state.oi];
     const ac = hist ? '#9A3A2A' : '#2C5B63', tint = hist ? '#EBDDD6' : '#E1E7E4';
     const ovName = hist ? 'hist' : (OV[cur.id] || cur.id);
@@ -104,7 +106,7 @@
         <p class="hv2-qk">중국에서 태어났다면, 당신은 어떤 삶을 살게 될까요?</p>
       </div>
       <nav class="hv2-nav" aria-label="메뉴">
-        <button type="button" data-hdr="dexbtn">${bi('도감', '图鉴')}</button>
+        ${typeof DEX !== 'undefined' && DEX.isAdmin && DEX.isAdmin() ? `<button type="button" data-hdr="dexbtn">${bi('도감', '图鉴')}</button>` : ''}
         <button type="button" data-hdr="lvbtn">${bi('인생 기록', '人生档案')}</button>
         <button type="button" data-hdr="setbtn">${bi('설정', '设置')}</button>
         <button type="button" data-hdr="kobtn">${bi('언어', '语言')}</button>
@@ -144,7 +146,7 @@
           <div class="hv2-f">
             <label for="hv2nm">${bi('이름', '姓名')}</label>
             <input id="hv2nm" type="text" maxlength="10" value="${state.nm.replace(/"/g, '&quot;')}" placeholder="비워 두면 기본 이름 · 한자로 적으면 가장 자연스러워요">
-            <button type="button" class="rn" id="hv2rn">무작위 이름 고르기</button>
+            <button type="button" class="rn" id="hv2rn">🎲 ${bi('다른 이름', '换个名字')}</button>
             <span class="hint" id="hv2hint">${state.hint}</span>
           </div>
           <div class="hv2-f"><span class="lb">${bi('성별', '性别')}</span>
@@ -160,11 +162,11 @@
 
     app.querySelectorAll('.hs img').forEach(im => { im.onload = () => im.parentNode.classList.add('ok'); if (im.complete && im.naturalWidth) im.onload(); });
     app.querySelectorAll('[data-hdr]').forEach(b => b.onclick = () => { const t = document.getElementById(b.dataset.hdr); if (t) t.click(); });
-    app.querySelectorAll('[data-era]').forEach(b => b.onclick = () => { state.era = b.dataset.era; state.oi = 0; state.hint = ''; render('era-' + state.era); });
+    app.querySelectorAll('[data-era]').forEach(b => b.onclick = () => { state.era = b.dataset.era; state.oi = 0; state.hint = ''; if (state.auto) randomName(); render('era-' + state.era); });
     app.querySelectorAll('[data-oi]').forEach(b => b.onclick = () => { state.oi = +b.dataset.oi; render(b.dataset.k); });
-    app.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => { state.gd = b.dataset.gd; render(b.dataset.k); });
+    app.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => { state.gd = b.dataset.gd; if (state.auto) randomName(); render(b.dataset.k); });
     const nm = document.getElementById('hv2nm');
-    nm.oninput = () => { state.nm = nm.value; state.hint = ''; document.getElementById('hv2hint').textContent = ''; };
+    nm.oninput = () => { state.nm = nm.value; state.auto = false; state.hint = ''; document.getElementById('hv2hint').textContent = ''; };
     nm.onkeydown = e => { if (e.key === 'Enter') enter(); };
     document.getElementById('hv2rn').onclick = () => { randomName(); render('hv2rn'); };
     document.getElementById('hv2go').onclick = enter;

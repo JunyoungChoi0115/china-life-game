@@ -14,7 +14,9 @@ body.home-v2 #app{max-width:1440px!important;width:100%!important;margin:0 auto!
 .hv2-q{font:400 22px/1.4 'Noto Serif SC','Noto Serif KR',serif}
 .hv2-qk{font-size:14px;color:#5F5A51}
 .hv2-nav{display:flex;flex-wrap:wrap;gap:8px 28px;padding-top:10px}
-.hv2-nav button{background:none;border:0;border-bottom:1px solid #1F1D1A;padding:10px 0;min-height:44px;font-size:14px;color:#1F1D1A}
+.hv2-nav{gap:8px}
+.hv2-nav button{background:#FBF9F4;border:1px solid #1F1D1A;padding:0 18px;min-height:44px;font-size:14px;font-weight:700;color:#1F1D1A;cursor:pointer}
+.hv2-nav button:hover,.hv2-nav button:focus-visible{background:#1F1D1A;color:#F2EFE8}
 .hv2-sec{display:flex;flex-direction:column;gap:16px}
 .hv2-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
 .hv2-sh i{font:700 12px/1 inherit;font-style:normal;letter-spacing:.14em;color:#5F5A51}
@@ -69,7 +71,8 @@ body.home-v2 #app{max-width:1440px!important;width:100%!important;margin:0 auto!
 .hv2-f{display:flex;flex-direction:column;gap:6px}
 .hv2-f label,.hv2-f>span.lb{font-size:13px;font-weight:700}
 .hv2-f input{height:48px;padding:0 14px;font:inherit;font-size:15px;background:#FBF9F4;border:1px solid #8C8578;border-radius:0;color:#1F1D1A;width:100%}
-.hv2-f .rn{align-self:flex-start;background:none;border:0;border-bottom:1px solid #1F1D1A;padding:8px 0;min-height:44px;font-size:13px;color:#1F1D1A}
+.hv2-f .rn{align-self:flex-start;background:#FBF9F4;border:1px solid #1F1D1A;padding:0 16px;min-height:44px;font-size:14px;font-weight:700;color:#1F1D1A;cursor:pointer}
+.hv2-f .rn:hover,.hv2-f .rn:focus-visible{background:#1F1D1A;color:#F2EFE8}
 .hv2-f .hint{font-size:12px;color:#5F5A51}
 .hv2-seg{display:flex}
 .hv2-seg button{flex:1;height:48px;font-size:14px;font-weight:700;border:1px solid #1F1D1A;background:transparent;color:#1F1D1A}
