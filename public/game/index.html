@@ -447,6 +447,136 @@ details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--
 .lvr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#lvbox .lvi{display:block;width:100%;text-align:left;margin:6px 0;cursor:pointer}.lvi span{display:block;font-size:12px;color:var(--mute)}
 .lvs{display:flex;gap:8px;flex-wrap:wrap}.lvs span{background:var(--soft);border-radius:8px;padding:2px 8px}.lva{list-style:none;padding:0!important}.lva li.ok{font-weight:700}
 .lvt li{margin-bottom:8px}.lvc{font-size:13px;color:var(--mute)}#lvbox button.close{width:100%;margin-top:12px;background:var(--main);color:#fff;border-color:var(--main);cursor:pointer}
+/* ═══ 디트로이트 스타일 분기 순서도 (Flowchart) ═══ */
+.fc-wrap {
+  background: #e2e8f0;
+  background-image: linear-gradient(135deg, rgba(255,255,255,0.45) 25%, transparent 25%),
+                    linear-gradient(225deg, rgba(255,255,255,0.45) 25%, transparent 25%);
+  background-size: 40px 40px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 24px;
+  color: #0f172a;
+}
+.fc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 10px;
+  color: #334155;
+  font-weight: 600;
+}
+.fc-toolbar .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.fc-toolbar .dot.blue { background: #1d63b8; }
+.fc-toolbar .dot.gray { background: #64748b; }
+.fc-toolbar .dot.lock { background: #94a3b8; }
+.fc-toolbar .fc-tip { margin-left: auto; color: #64748b; font-weight: 400; }
+
+.fc-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 520px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(241, 245, 249, 0.75);
+  border-radius: 8px;
+  cursor: grab;
+}
+.fc-canvas {
+  position: relative;
+}
+.fc-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.fc-year {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fc-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 0 38px 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  box-sizing: border-box;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+  transition: transform 0.15s ease;
+}
+.fc-node:hover {
+  transform: translateY(-2px);
+  z-index: 5;
+}
+/* 이번 회차 선택 노드 (파란색) */
+.fc-node.active {
+  background: linear-gradient(90deg, #1e40af, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+}
+/* 출신 전용 선택지 (노란색/금색) */
+.fc-node.active.origin,
+.fc-node.unlocked.origin {
+  background: linear-gradient(90deg, #b45309, #eab308);
+  color: #ffffff;
+}
+/* 과거 회차에 해금했으나 이번엔 안 고른 노드 */
+.fc-node.unlocked {
+  background: linear-gradient(90deg, #475569, #64748b);
+  color: #f8fafc;
+}
+/* 한 번도 안 가본 미해금 노드 ([...]) */
+.fc-node.locked {
+  background: rgba(203, 213, 225, 0.75);
+  color: #64748b;
+  border-left: 3px solid #ef4444;
+}
+/* 최종 엔딩 노드 */
+.fc-node.ending {
+  background: linear-gradient(90deg, #0f172a, #1d4ed8);
+  color: #38bdf8;
+  border-left: 4px solid #38bdf8;
+  font-weight: 800;
+}
+.fc-icon {
+  margin-right: 6px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.fc-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 우측 하단 퍼센트 뱃지 */
+.fc-pct {
+  position: absolute;
+  right: 8px;
+  bottom: 2px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
 </style>
 </head>
 <body>
