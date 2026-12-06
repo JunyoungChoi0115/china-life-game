@@ -714,3 +714,145 @@ function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)re
     const seenT=new Set();let pick=a.filter(l=>{const k=l.t[0];if(seenT.has(k))return false;seenT.add(k);return(SC[l.k]??1)>0});if(!pick.length)pick=a;pick=[...pick].sort((x,y)=>(SC[y.k]??1)-(SC[x.k]??1)||x.i-y.i).slice(0,4).sort((x,y)=>x.i-y.i);
     return `<section class="lsd"><div class="lsh"><b>${d}0대</b><span>${ZHDEC[d]||d*10+'多岁'} · ${Math.min(...ys)}${Math.max(...ys)>Math.min(...ys)?'–'+Math.max(...ys):''}</span></div><ul>${pick.map(l=>`<li><span class="ly">${l.y}</span><div><b>${l.t[1]}<span class="ko i">${l.t[0]}</span></b><small>${L(l.c)}</small></div></li>`).join('')}</ul><em class="lsn">${L([`이 시기 ${a.length}개 장면 중 ${pick.length}개`,`此时期共${a.length}幕，摘录${pick.length}幕`])}</em></section>`}).join('')}</div>`};
   return parts.map(block).join('')}
+/* ───────── 관리자 전용: 엔딩 / 세미엔딩 즉시 테스트 툴바 ───────── */
+(()=>{
+  const checkAdmin = () => !!(window.DEX && DEX.isAdmin && DEX.isAdmin()) || new URLSearchParams(location.search).get('admin') === '1';
+  if (!checkAdmin()) return;
+
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(20,20,25,0.92);padding:8px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.35);backdrop-filter:blur(4px);max-width:92vw;';
+  bar.innerHTML = `
+    <span style="color:#aaa;font-size:11px;margin-right:2px;">ADMIN</span>
+    <select id="adm-end-select" style="background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 6px;border-radius:5px;font-size:12px;max-width:230px;">
+      <option value="">-- 특정 엔딩 선택 --</option>
+    </select>
+    <button type="button" id="adm-btn-jump" style="color:#fff;background:#0d9488;border:1px solid #14b8a6;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;">선택 이동</button>
+    <button type="button" id="adm-btn-semi" style="color:#fff;background:#374151;border:1px solid #4b5563;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;">판정 세미</button>
+    <button type="button" id="adm-btn-end" style="color:#fff;background:#b91c1c;border:1px solid #ef4444;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:bold;">판정 엔딩</button>
+  `;
+  document.body.appendChild(bar);
+
+  const sel = document.getElementById('adm-end-select');
+  let lastSig = '';
+  let cachedEndings = [];
+
+  const extractEndingsFromFn = (D) => {
+    const list = [];
+    const seen = new Set();
+
+    const scanFn = (fn, tag) => {
+      if (typeof fn !== 'function') return;
+      const src = fn.toString();
+      const regex = /\[\s*\[\s*(['"`])(.*?)\1\s*,\s*(['"`])(.*?)\3\s*\]\s*,\s*\[\s*(['"`])(.*?)\5\s*,\s*(['"`])(.*?)\7\s*\]\s*\]/gs;
+      let m;
+      while ((m = regex.exec(src)) !== null) {
+        const koTitle = m[2];
+        const zhTitle = m[4];
+        const koBody = m[6];
+        const zhBody = m[8];
+        const uid = `${tag}:${koTitle}`;
+        if (!seen.has(uid)) {
+          seen.add(uid);
+          list.push({
+            tag,
+            pair: [[koTitle, zhTitle], [koBody, zhBody]]
+          });
+        }
+      }
+    };
+
+    if (D.key === 'hist') {
+      if (typeof PALACE !== 'undefined') scanFn(PALACE.end, '1부');
+      scanFn(D.end, '2부');
+      if (typeof TANG !== 'undefined') scanFn(TANG.end, '2부');
+    } else {
+      scanFn(D.end, '최종');
+    }
+
+    ['semi', 'semi_endings', '__xEnd', '__soloEnd', 'trueman'].forEach(k => {
+      if (Array.isArray(D[k])) {
+        D[k].forEach(item => {
+          if (item && typeof item === 'object') {
+            list.push({ tag: k, raw: item });
+          }
+        });
+      }
+    });
+
+    return list;
+  };
+
+  const syncEndings = () => {
+    const D = (typeof S !== 'undefined' && S && S.D) ? S.D : null;
+    if (!D) {
+      if (lastSig !== '') {
+        lastSig = '';
+        sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
+        cachedEndings = [];
+      }
+      return;
+    }
+
+    const sig = `${D.key || ''}_${S.part2 ? '2' : '1'}`;
+    if (sig === lastSig) return;
+    lastSig = sig;
+
+    cachedEndings = extractEndingsFromFn(D);
+    sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
+
+    cachedEndings.forEach((item, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      const title = item.pair ? item.pair[0][0] : (item.raw.t_ko || item.raw.t || item.raw.title || `엔딩 #${i + 1}`);
+      opt.textContent = `[${item.tag}] ${title}`;
+      sel.appendChild(opt);
+    });
+  };
+
+  setInterval(syncEndings, 500);
+  syncEndings();
+
+  document.getElementById('adm-btn-jump').onclick = () => {
+    if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (sel.value === '') return alert('이동할 엔딩을 목록에서 선택해주세요.');
+
+    const item = cachedEndings[Number(sel.value)];
+    if (!item) return;
+
+    if (item.raw) {
+      if (item.tag.startsWith('semi') && typeof semiEnd === 'function') return semiEnd(item.raw);
+      if (typeof ending === 'function') return ending(item.raw);
+      return;
+    }
+
+    if (typeof ending === 'function') {
+      const origEnd = S.D.end;
+      const origPalaceEnd = (typeof PALACE !== 'undefined') ? PALACE.end : null;
+
+      S.D.end = () => item.pair;
+      if (item.tag === '1부' && typeof PALACE !== 'undefined') {
+        PALACE.end = () => item.pair;
+      }
+
+      try {
+        ending();
+      } finally {
+        S.D.end = origEnd;
+        if (origPalaceEnd && typeof PALACE !== 'undefined') {
+          PALACE.end = origPalaceEnd;
+        }
+      }
+    }
+  };
+
+  document.getElementById('adm-btn-semi').onclick = () => {
+    if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (!S.D.semi) return alert('현재 시대는 전반부 세미 엔딩이 없는 버전입니다.');
+    if (typeof semiEnd === 'function') semiEnd();
+  };
+
+  document.getElementById('adm-btn-end').onclick = () => {
+    if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (typeof ending === 'function') ending();
+  };
+})();
