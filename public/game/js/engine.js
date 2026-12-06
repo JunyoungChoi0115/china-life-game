@@ -445,13 +445,23 @@ function setup(g){
     const o=D.origins.find(x=>x.id===oid)||D.origins[0];
     if(!o)return;
     const fallback=`img/thumb/${STYLE}_${g}_${gv}.jpg`;
+    let res=null;
+    if(typeof originImg==='function'){
+      try{res=originImg(D,gv,o.id);}catch(e){}
+      if(!res){try{res=originImg(g,gv,o.id);}catch(e){}}
+      if(!res){try{res=originImg(D.key,gv,o.id);}catch(e){}}
+    }
     let src=fallback;
-    try{
-      if(typeof originImg==='function'){
-        const k=originImg(g,gv,o.id);
-        if(k)src=k.includes('/')?k:`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${k}.jpg`;
+    if(res){
+      if(typeof res==='string'){
+        src=(res.startsWith('img/')||res.includes('.'))?res:`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${res}.jpg`;
+      }else if(typeof res==='object'){
+        src=res.src||res.url||res.img||fallback;
       }
-    }catch(e){src=fallback;}
+    }else if(typeof imgOk==='function'){
+      const k=imgOk(`pc_${D.key}_${gv}_${o.id}`)||imgOk(`${D.key}_${gv}_${o.id}`)||imgOk(`${g}_${gv}_${o.id}`)||imgOk(`pc_${gv}_${o.id}`);
+      if(k)src=`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${k}.jpg`;
+    }
     const effTxt=(typeof effLine==='function')?effLine(D,o.e):Object.entries(o.e||{}).filter(([,v])=>v).map(([k,v])=>{const st=(D.stats||[]).find(s=>s.k===k);const lb=st?(st.n[1]+' '+st.n[0]):k;return `${lb} ${v>0?'+':''}${v}`}).join(' · ');
     od.innerHTML=`<div class="opic tall"><img src="${src}" alt="${o.n[0]}" onerror="this.onerror=null;this.src='${fallback}'"></div><div class="otext"><div><b>${L(o.n)}</b>${o.detail?`<small>${o.detail[1]}</small><small class="ko">${o.detail[0]}</small>`:`<small>${L(o.d)}</small>`}</div>${effTxt?`<span class="eff">${effTxt}</span>`:''}</div>`;
   };
