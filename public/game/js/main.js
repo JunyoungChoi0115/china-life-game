@@ -58,6 +58,7 @@ pick();
   };
 
   // 현재 시대(S.D)에 맞춰 엔딩 목록 자동 갱신
+// 현재 시대(S.D)에 맞춰 엔딩 목록 자동 갱신
   const syncEndings = () => {
     const D = (typeof S !== 'undefined' && S && S.D) ? S.D : null;
     if (D === lastD) return;
@@ -66,9 +67,20 @@ pick();
     cachedList = { semi: [], end: [], trueman: null };
     if (!D) return;
 
+    // 1. 전반부 세미 엔딩 추출
     const semis = toList(D.semi_endings || D.semi);
-    const ends = toList(D.endings || D.ends);
-    const trueman = D.trueman_ending || D.trueman || null;
+
+    // 2. 최종 엔딩 추출 (다양한 키 이름 대응)
+    let rawEnds = D.endings || D.ends || D.final_endings || D.ending_list;
+    if (!rawEnds) {
+      const endKey = Object.keys(D).find(k => /end/i.test(k) && !/semi|trueman/i.test(k));
+      if (endKey) rawEnds = D[endKey];
+    }
+    const ends = toList(rawEnds);
+
+    // 3. 히든(트루먼) 엔딩 추출
+    const truemanKey = Object.keys(D).find(k => /trueman|hidden/i.test(k));
+    const trueman = D.trueman_ending || D.trueman || (truemanKey ? D[truemanKey] : null);
 
     cachedList = { semi: semis, end: ends, trueman };
 
@@ -91,6 +103,51 @@ pick();
       sel.appendChild(opt);
     }
   };
+
+  setInterval(syncEndings, 800);
+  syncEndings();
+
+  // 1) 드롭다운에서 고른 특정 엔딩으로 즉시 점프
+  document.getElementById('adm-btn-jump').onclick = () => {
+    if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (!sel.value) return alert('이동할 엔딩을 목록에서 선택해주세요.');
+
+    const [type, idxStr] = sel.value.split(':');
+    const idx = Number(idxStr);
+    const D = S.D;
+
+    if (type === 'semi') {
+      const target = cachedList.semi[idx];
+      if (!target) return;
+      if (!D.semi && D.semi_endings) D.semi = D.semi_endings;
+      if (typeof semiEnd === 'function') semiEnd(target);
+      else alert('semiEnd 함수를 찾을 수 없습니다.');
+    } else {
+      const target = type === 'trueman' ? cachedList.trueman : cachedList.end[idx];
+      if (!target) return;
+      if (!D.ends && D.endings) D.ends = D.endings;
+      if (typeof ending === 'function') ending(target);
+      else alert('ending 함수를 찾을 수 없습니다.');
+    }
+  };
+
+  // 2) 기존 스탯 판정 기반 세미엔딩 테스트
+  document.getElementById('adm-btn-semi').onclick = () => {
+    if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (!S.D.semi && S.D.semi_endings) S.D.semi = S.D.semi_endings;
+    if (!S.D.semi) return alert('현재 시대는 전반부 세미 엔딩이 없는 버전입니다.');
+    if (typeof semiEnd === 'function') semiEnd();
+    else alert('semiEnd 함수를 찾을 수 없습니다.');
+  };
+
+  // 3) 기존 스탯 판정 기반 최종엔딩 테스트
+  document.getElementById('adm-btn-end').onclick = () => {
+    if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (!S.D.ends && S.D.endings) S.D.ends = S.D.endings;
+    if (typeof ending === 'function') ending();
+    else alert('ending 함수를 찾을 수 없습니다.');
+  };
+})();
 
   setInterval(syncEndings, 800);
   syncEndings();
