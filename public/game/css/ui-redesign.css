@@ -662,3 +662,83 @@ header button:hover, header a:hover { border-color: var(--ui-primary) !important
   object-position: center 15% !important;
   display: block !important;
 }
+/* ═══ 상단 바 복원 & 홈 히어로 우측(지도 아래 10초 체험 + 한 줄 티커) 배치 ═══ */
+header {
+  display: flex !important;
+  align-items: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.launcher-hero-grid {
+  grid-template-columns: 1.12fr 1fr !important;
+  align-items: start !important;
+  gap: 20px !important;
+}
+
+.launcher-hero-right {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+.hero-map-deco {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.hero-map-deco .hero-map {
+  max-height: 145px !important;
+}
+
+.hero-right-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.hero-right-extra .launcher-taste-fold {
+  padding: 9px 12px !important;
+}
+
+.hero-right-extra .taste.orient-taste {
+  padding: 10px 12px !important;
+  margin-top: 8px !important;
+}
+
+.hero-right-extra .taste.orient-taste p {
+  font-size: 12.5px !important;
+  line-height: 1.48 !important;
+  margin: 0 !important;
+}
+
+.hero-right-extra .taste.orient-taste .tb {
+  gap: 8px !important;
+  margin-top: 8px !important;
+}
+
+.hero-right-extra .taste.orient-taste .tb button {
+  padding: 8px 10px !important;
+  font-size: 12px !important;
+}
+
+.hero-right-extra .launcher-tick {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  border: 1px solid #dfd3be !important;
+}
+
+@media (max-width: 920px) {
+  .launcher-hero-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .launcher-hero-right {
+    display: flex !important;
+  }
+}
