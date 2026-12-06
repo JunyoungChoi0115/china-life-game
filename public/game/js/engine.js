@@ -582,7 +582,7 @@ function routeHTML(){
   }
 
   scrollTo(0,0);
-}
+
 /* ───────── 전반부 세미 엔딩 → 후반부 이어가기 (시대 데이터의 semi 가 있을 때만) ───────── */
 function semiEnd(){
   const M=S.D.semi,R=S.semiR=M.judge(S),{type,gr}=R,b=M.bonus[type][gr]||{},bad=gr==='bad';
