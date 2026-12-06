@@ -11,6 +11,10 @@ function getSessionId() {
 
 /**
  * 엔딩 도달을 기록하고 해당 엔딩의 실시간 도달률(%)을 반환합니다.
+ * @param {string} era - 현재 시대 (예: 'beijing', 'changan')
+ * @param {string} endingId - 엔딩 고유 ID
+ * @param {string} endingTitle - 엔딩 제목
+ * @returns {Promise<number|null>} 도달 비율(%) 또는 실패 시 null
  */
 async function recordAndGetEndingRate(era, endingId, endingTitle) {
   const headers = {
@@ -86,7 +90,35 @@ async function fetchChoiceRates(era) {
  * 시대별 데이터에 의존하지 않는다. 시대 파일들이 여기 있는 생성기를 불러 쓴다. */
 /* ───────── 工具 ───────── */
 // 현대극 나이 단계: hs 고교(고3의 여름 전) → uni 대학·20대 초반(첫 직장 전) → ad 성인
-const STAGE=s=>{const L=s.log||[],y=+((s.D.scenes[s.i]||{}).y||0),did=t=>L.some(l=>l.t&&l.t[0]===t);if(did('졸업, 그리고 첫 직장')||y>=2011)return 'ad';if(did('고3의 여름')||y>2007)return 'uni';
+const STAGE=s=>{const L=s.log||[],y=+((s.D.scenes[s.i]||{}).y||0),did=t=>L.some(l=>l.t&&l.t[0]===t);if(did('졸업, 그리고 첫 직장')||y>=2011)return 'ad';if(did('고3의 여름')||y>2007)return 'uni';return 'hs'};
+const AGI=(s,sch,adl,uni)=>{uni=uni||adl+'_uni';const st=STAGE(s),o=st==='hs'?[sch,uni,adl]:st==='uni'?[uni,adl,sch]:[adl,uni,sch];return o.find(n=>n&&HAS.has(n))||(st==='ad'?adl:sch)};
+const GV=(f,m)=>s=>s.p.g==='m'?m:f;          // 按主角性别取文本
+const has=k=>s=>s.f.has(k);
+const R=(id,n)=>s=>s.rel[id]&&s.rel[id].met&&s.rel[id].v>=n;  // 关系达到某值
+const cands=s=>{const opp=s.p.g==='f'?'m':'f';return (ROM[GK(s)]||[]).filter(id=>{const r=s.rel[id];if(!r||!r.met||r.gone||!ageOK(id)||(s.links||[]).some(l=>l[0]===id||l[1]===id))return false;return sexOf(s.D.people.find(x=>x.id===id))[0]===opp}).sort((a,b)=>s.rel[b].v-s.rel[a].v)};
+/* 연애 사건 후보: '친구로 남은' 상대는 뺀다(현재 연인은 유지) */
+const romCands=s=>{const P=curP(s);return cands(s).filter(id=>id===P||!(s.friendOnly||[]).includes(id))};
+const pair=(s,m)=>{const c=romCands(s).filter(id=>s.rel[id].v>=m);return c.length>=2?[c[0],c[1]]:null};
+const NM=(s,id)=>val(s.D.people.find(x=>x.id===id).n,s);
+const choosePartner=id=>s=>{const old=curP(s);if(!isHistG(s)){if(s._cw&&old===s._cw&&id!==s._cw)return;if(old!==id)s.jeal=0}if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
+const dropAll=s=>{const P=curP(s);s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
+const tri=(cond,y0,y1,id,build)=>({id,y0,y1,cond:s=>!!cond(s),make:s=>{const[a,b]=cond(s),A=NM(s,a),B=NM(s,b),r=build(a,b,A,B);r.c.forEach(o=>{if(!o.norom)o.rom=1});return r}});
+const EV=(id,y0,y1,cond,make)=>({id,y0,y1,k:'event',cond:s=>!!cond(s),make});
+const topRel=(s,min,ex=[])=>s.D.people.filter(p=>!ex.includes(p.id)&&s.rel[p.id].met&&!s.rel[p.id].gone&&s.rel[p.id].v>=min).sort((a,b)=>s.rel[b.id].v-s.rel[a.id].v).map(p=>p.id);
+const names=(s,ids,l)=>ids.map(id=>NM(s,id)[l]).join(l?'、':', ');
+const linkEv=(id,a,b,y0,y1,t,txt,res)=>EV(id,y0,y1,s=>s.rel[a]&&s.rel[b]&&s.rel[a].met&&s.rel[b].met&&!s.rel[a].gone&&!s.rel[b].gone&&s.partner!==a&&s.partner!==b&&s.rel[a].v>=1&&s.rel[b].v>=1,s=>{const A=NM(s,a),B=NM(s,b);return{t:['인연을 잇다','牵线'],h:t,x:[txt(A,B)],
+ c:[{t:['두 사람을 서로 소개해 준다',`把${A[1]}和${B[1]}介绍给彼此`],nj:1,run:s=>s.links.push([a,b,res]),fx:!s.D.anc?{bond:1}:{power:1},rel:{[a]:1,[b]:1},r:[`두 사람은 금세 말이 통했다. 이제 당신 없이도 서로를 찾는다.`,`两人很快就聊到了一起。如今，没有你他们也会去找彼此。`]},
+    {t:['괜히 엮지 않고 지켜본다','不去牵线，静静看着'],r:['각자의 길이 그대로 흘러갔다.','各自的路，照旧向前。']}]}});
+const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>s.jeal>=3&&romCands(s).length>=2,s=>{const[a,b]=romCands(s),A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
+ x:[P?[`회랑 끝에서 ${A[0]}가 굳은 얼굴로 비단 손수건 하나를 내밀었다. 당신이 늘 지니던 손수건이 ${B[0]}의 처소 앞에 떨어져 있었다고 했다. ${FV(s,a,'"이것이 왜 거기 있었어요?"','"이것이 왜 거기 있었소?"')}`,`回廊尽头，${A[1]}沉着脸递来一方丝帕。那是你随身带的帕子，却落在了${B[1]}的住处门口：“它怎么会在那里？”`]:yr&&yr<2012?[`굳은 얼굴의 ${A[0]}. 내민 노트북 화면에는 ${B[0]}의 QQ 공간(QQ空间)에 올라온 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把笔记本推过来，屏幕上是${B[1]}QQ空间里的照片，你就站在旁边笑着：“解释一下吧。”`]:[`굳은 얼굴의 ${A[0]}. 내민 휴대폰에는 ${B[0]}가 위챗 모멘트(朋友圈)에 올린 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把手机递过来，${B[1]}发的朋友圈里，你就在旁边笑着：“解释一下吧。”`]],
+ c:[{t:[`"오해야." ${A[0]}의 마음을 달랜다`,`“是误会。”安抚${A[1]}`],run:s=>{s.jeal=0},soft:1,rel:{[a]:1,[b]:-1},r:['말은 통했지만, 마음 한구석에 작은 금이 남았다.','话是说通了，可心里还是留下了一道小小的裂痕。']},
+    P?{t:['"그대가 상관할 일이 아니오." 차갑게 돌아선다','“这不是你该管的事。”冷冷转身'],run:s=>{s.jeal=0},fx:{life:-1},set:['rumor'],rel:{[a]:-2},r:['주렴이 거칠게 흔들렸다. 다음 날, 그 손수건 이야기가 귀비전에서 흘러나왔다.','珠帘被狠狠甩开。第二天，那方丝帕的事从贵妃殿里传了出来。']}:{soft:1,t:['"내 사생활이야!" 화를 낸다','“这是我的私事！”发了火'],run:s=>{s.jeal=0},fx:{hp:-1},rel:{[a]:-2},r:['문이 쾅 닫혔다.','门“砰”地一声关上了。']},
+    {t:[`이참에 ${A[0]}에게 마음을 정했다고 말한다`,`趁这个机会，告诉${A[1]}你已经想清楚了`],rom:1,cr:5,run:s=>{s.jeal=0;choosePartner(a)(s)},rel:{[a]:2,[b]:-2},r:['식초 냄새가 사라지고, 오래 참았던 웃음이 터졌다.','醋味散了，憋了很久的笑终于绷不住了。']},
+    {t:[`솔직히 말한다. 마음은 ${B[0]}에게 있다고`,`坦白说，你心里的人是${B[1]}`],rom:1,cr:5,run:s=>{s.jeal=0;choosePartner(b)(s)},rel:{[b]:2,[a]:-3},r:['돌아서는 뒷모습에, 미안하다는 말밖에 할 수 없었다.','望着那转身离去的背影，你只说得出一句“对不起”。']}]}});
+const docOf=s=>['xianyu','gao'].find(id=>s.rel[id]&&s.rel[id].met&&(id!=='gao'||s.p.g==='m')&&(s.rel[id].v>=2||s.f.has('warnp')));
+const FOE=(id,y0,y1,ex)=>EV(id,y0,y1,s=>foeOf(s,ex).length,s=>{const e=foeOf(s,ex)[0],E=NM(s,e);const M=!s.D.anc;return{k:'culture',t:['원수는 외나무다리에서','冤家路窄'],h:['\'원가로착(冤家路窄)\'은 원수는 좁은 길에서 만난다는 뜻의 성어로, 피하고 싶은 사람일수록 꼭 마주치게 됨을 이른다.','“冤家路窄”是说仇人总在狭路相逢，越想躲的人，越躲不开。'],
+  x:[M?[`${E[0]}의 이름이 다시 들려왔다. 당신에 대한 나쁜 소문이 단체방과 업계에 돌고 있고, 소문을 거슬러 올라가 보니 ${E[0]}에게서 시작된 것이었다.`,`又听到了${E[1]}的名字。关于你的坏话正在群里和圈子里传，源头就是${E[1]}。`]:[`${E[0]}의 원한이 마침내 칼이 되어 돌아왔다. 당신의 비밀 하나가 귀비전에 흘러 들어갔다는 소식이다.`,`${E[1]}的怨恨终于化成了刀。听说，你的一桩秘密已经传进了贵妃殿。`]],
+  c:[{t:[`${E[0]}에게 정면으로 따진다`,`当面去找${E[1]}对质`],fx:M?{hp:-1,dream:1}:{life:-1,wit:1},rel:{[e]:-1},r:['목소리가 높아졌다. 그날 이후 둘은 같은 공간에 있을 수 없었다.','声音越吵越大。从那天起，你们再也不能待在同一个地方。']},
      {t:['증거를 모아 두고 때를 기다린다','先收集证据，等待时机'],set:['foeproof'],fx:M?{dream:1}:{wit:1},r:['메모, 날짜, 사람. 하나씩 적어 내려갔다.','记事、日期、人名，你一条条记了下来。']},
      {t:['먼저 화해를 청한다','主动求和'],rel:{[e]:3},fx:M?{bond:1}:{power:-1},r:['긴 침묵 끝에 돌아온 대답. "…나도 지쳤어."','沉默良久，对方才回了一句：“……我也累了。”']},
      {t:['무시하고 내 일에 집중한다','不去理会，专心做自己的事'],fx:M?{money:1,bond:-1}:{favor:1,power:-1},r:['소문은 저절로 사그라들지 않았다. 다만 당신이 더 단단해졌다.','流言没有自己消停，可你自己变得更坚韧了。']}]}});
@@ -480,7 +512,7 @@ function choose(c,o){S._chg={};
   {const dk=S.D.death,part=S.g==='modern'?'m':GK(S);S.rescued=S.rescued||{};
    if(dk in S.v&&S.v[dk]<=0&&!S.rescued[part]&&![...S.f].some(f=>f.startsWith('over_'))){S.rescued[part]=1;S.v[dk]=3;S.D.stats.forEach(([k])=>{if(k!==dk&&S.v[k]>1)S.v[k]--});
     const M=S.g==='modern',st=M?mStage(S):null;
-    const txt=M?(st==='hs'||st==='uni'?['쓰러져 응급실에 실려 갔다. 의사의 말에 한 학기를 쉬기로 했다. 몸을 되찾았지만, 그동안 쌓아 둔 것들이 조금씩 흩어졌다.','你晕倒被送进了急诊。听了医生的话，休学了一学期。身体养回来了，攒下的东西却散了一些。']:['회의실에서 쓰러져 응급실에 실려 갔다. "한 달은 무조건 쉬세요." 일도 사람도 한동안 손을 놓아야 했다.','你在会议室晕倒，被送进急诊。“必须休息一个月。”工作和人情，都只能放一阵了。']):['숨이 끊어지기 직전, 누군가 몰래 약을 먹이고 이불을 덮어 주었다. 깨어나 보니 열흘이 지나 있었다. 목숨은 건졌지만, 그사이 많은 것이 바뀌어 있었다.','就在快断气时，有人偷偷给你喂了药、盖上了被子。醒来已过了十天。命是捡回来了，可这些日子里，很多事都变了。'];
+    const txt=M?(st==='hs'||st==='uni'?['쓰러져 응급실에 실려 갔다. 의사의 말에 한 학기를 쉬기로 했다. 몸을 되찾았지만, 그동안 쌓아 둔 것들이 조금씩 흩어졌다.','你晕倒被送进了急诊。听了医生的话，休学了一学期。身体养回来了，攒下的东西却散了一些。']:['회의실에서 쓰러져 응급실에 실려 갔다. "한 달은 무조건 쉬세요." 일도 사람도 한동안 손을 놓아야 했다.','你在会议室晕倒，被送进急诊。“必须休息一个月。”工作和人情，都只能放一阵了。']):['숨이 끊이질 직전, 누군가 몰래 약을 먹이고 이불을 덮어 주었다. 깨어나 보니 열흘이 지나 있었다. 목숨은 건졌지만, 그사이 많은 것이 바뀌어 있었다.','就在快断气时，有人偷偷给你喂了药、盖上了被子。醒来已过了十天。命是捡回来了，可这些日子里，很多事都变了。'];
     fx.push(`<span class="down">九死一生<span class="ko i">구사일생 · 한 번뿐인 기회</span></span>`);S.rescueTxt=txt}}
   {const j=c.c.indexOf(o);if(j>=0){SEEN[skey(c,j)]=2;saveSeen()}}
   if(o.cul&&S.D.slow){S.cul=Math.min(10,(S.cul||0)+o.cul);fx.push(`<span class="up">文化理解 +${o.cul}<span class="ko i">문화 이해</span></span>`)}
@@ -500,7 +532,7 @@ function choose(c,o){S._chg={};
     if(diff||l[1]!==pre.l[1]){S.lastRel[id]=(S.lastRel[id]||0)+diff;cards.push([p,diff,pre.l,l,Math.sign(diff)])}}
   RELUI.mark(S,[...cards.filter(x=>typeof x[0]==='object').map(x=>x[0].id),...(o.run===toPart2?[]:Object.keys(S.rel).filter(k=>S.rel[k].met&&!preMet.has(k)))]);
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
-const susH=susApply(o,c,preSus).join('');
+  const susH=susApply(o,c,preSus).join('');
   const sceneKey = c.id || c.t[0];
   const chosenIdx = c.c.indexOf(o);
   if (chosenIdx >= 0) {
@@ -853,7 +885,7 @@ function flowchartHTML(endTitle) {
       </div>
     </div>`;
 }
-// ▲ 바로 이 줄 아래에 function flowchartHTML(endTitle) { ... } 전체를 붙여 넣으세요!
+
 /* ───────── 관리자 전용: 엔딩 / 세미엔딩 즉시 테스트 툴바 ───────── */
 (()=>{
   const isAdm = () => !!(window.DEX && DEX.isAdmin && DEX.isAdmin()) || new URLSearchParams(location.search).get('admin') === '1';
