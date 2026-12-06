@@ -652,7 +652,7 @@ function ending(){clearSave();
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
    ${S.D.slow&&S.notes.length?`<h3>${L(['배운 중국 문화','学到的中国文化'],1)}</h3><ul class="notes">${[...new Map(S.notes.map(n=>[n.n[0],n])).values()].map(n=>`<li class="${n.ok?'ok':'ng'}"><b>${n.t[1]}<span class="ko i">${n.t[0]}</span></b>${L(n.n)}</li>`).join('')}</ul>`:''}
    <h3>${L(['최종 관계도','最终关系图'],1)}</h3>${mindMap()}
-   <h3>${S.nm[1]}的人生足迹<span class="ko i">${S.nm[0]}의 인생 경로와 지도</span></h3>${routeHTML()}${mapHTML()}
+   <h3>${S.nm[1]}的人生足迹<span class="ko i">${S.nm[0]}의 인생 경로와 지도</span></h3>${routeHTML()}${mapHTML()}${flowchartHTML(t)}
    <h3>${S.nm[1]}的人生年表<span class="ko i">${S.nm[0]}의 인생 연표</span></h3>${lifeSum(t)}
    <details class="tlall"><summary>${L(['전체 연표 펼치기','展开完整年表'],1)}</summary><ol class="tl">${S.log.map(l=>`<li><div class="y">${l.y}${l.loc?`<span class="locc">📍 ${l.loc[1]}<span class="ko i">${l.loc[0]}</span></span>`:''}</div><div class="t">${L(l.t)}</div><div class="h">${L(l.h)}</div><div class="c"><b>选择 · 선택</b> ${L(l.c)}${L(l.r)}</div></li>`).join('')}
     <li><div class="y">终 · 끝</div><div class="t">${L(t)}</div></li></ol></details>
