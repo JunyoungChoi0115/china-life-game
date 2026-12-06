@@ -1,8 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   중국 인생 게임 · Hybrid UI Redesign & 4-Era Theme System
-   - 공통 UI 프레임워크 + 4대 시대별 개별 테마 (북위/당/베이징/캠퍼스)
-   - Balanced 레이아웃 (캐릭터 포트레이트 + 스토리 + 관계도 균형)
-   - PC / 태블릿 / 모바일 반응형 완벽 지원
+   중국 인생 게임 · Hybrid UI Redesign & 4-Era Theme System (통합 정리본)
    ═══════════════════════════════════════════════════════════════════════ */
 
 :root {
@@ -22,7 +19,6 @@
 }
 
 /* ─── 시대별 개별 테마 4종 ─── */
-/* 1. 북위 역사극 (palace): 주홍색 · 먹색 · 금색 */
 body.palace {
   --ui-bg: light-dark(#f7f2eb, #120f0e);
   --ui-surface: light-dark(#fffcf7, #1c1715);
@@ -37,7 +33,6 @@ body.palace {
   --acc: #d4af37;
 }
 
-/* 2. 당나라 역사극 (tang): 비취색 · 금색 · 상아색 */
 body.tang {
   --ui-bg: light-dark(#f4f7f4, #0d1615);
   --ui-surface: light-dark(#fdfbf7, #142220);
@@ -52,7 +47,6 @@ body.tang {
   --acc: #d97706;
 }
 
-/* 3. 베이징 현대극 (modern): 네이비 · 화이트 · 오렌지 */
 body.modern {
   --ui-bg: light-dark(#f3f6fb, #0d131f);
   --ui-surface: light-dark(#ffffff, #151e30);
@@ -67,7 +61,6 @@ body.modern {
   --acc: #ea580c;
 }
 
-/* 4. 캠퍼스 현대극 (campus): 하늘색 · 화이트 · 연보라 */
 body.campus {
   --ui-bg: light-dark(#f2f9fe, #0e1622);
   --ui-surface: light-dark(#ffffff, #162133);
@@ -101,14 +94,8 @@ header {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 }
 
-header #htitle {
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--ui-ink);
-}
-
-header button,
-header a {
+header #htitle { font-weight: 800; color: var(--ui-ink); }
+header button, header a {
   border-radius: 999px !important;
   border: 1px solid var(--ui-line) !important;
   background: var(--ui-surface-2) !important;
@@ -116,66 +103,41 @@ header a {
   font-weight: 600 !important;
   transition: all 0.16s ease;
 }
-
-header button:hover,
-header a:hover {
+header button:hover, header a:hover {
   border-color: var(--ui-primary) !important;
   color: var(--ui-primary) !important;
   transform: translateY(-1px);
 }
 
-/* ─── 첫 화면: 한·중 전통 연대기 + 지도 히어로 ─── */
+/* ─── 첫 화면: 한지 바탕 + 먹색 고정 + 풀폭 지도 + 좌우 통계/도감 ─── */
 .hero0.orient {
   position: relative;
   overflow: hidden;
-  padding: 28px 26px 24px;
+  padding: 24px !important;
   border-radius: 18px;
-  background: var(--ui-surface);
-  border: 1.5px solid var(--ui-line);
-  box-shadow: var(--ui-shadow);
+  background: #fbf8f1 !important;
+  color: #1c1917 !important;
+  border: 1.5px solid #dfd3be !important;
+  box-shadow: 0 8px 28px rgba(28, 25, 23, 0.07);
 }
 
 .hero0.orient .orient-frame {
   position: absolute;
   inset: 8px;
-  border: 1px solid color-mix(in srgb, var(--ui-accent) 38%, transparent);
+  border: 1px solid rgba(197, 155, 39, 0.35);
   border-radius: 12px;
   pointer-events: none;
 }
 
-.hero0.orient .hero-map {
-  position: absolute;
-  right: -20px;
-  top: 10px;
-  width: 400px;
-  max-width: 80%;
-  height: auto;
-  opacity: light-dark(0.34, 0.24);
-  pointer-events: none;
-  z-index: 0;
+.hero0.orient .q, .hero0.orient .q .zh,
+.hero0.orient .sub, .hero0.orient .sub .zh,
+.hero0.orient .orient-kicker, .hero0.orient .nums span,
+.hero0.orient .coll-hd, .hero0.orient .coll small,
+.hero0.orient .tick li, .hero0.orient .tick li span {
+  color: #1c1917 !important;
 }
-.hero0.orient .hero-map .land {
-  fill: light-dark(#ebe0cc, #27221c);
-  stroke: light-dark(#bfa882, #574938);
-  stroke-width: 1.4;
-}
-.hero0.orient .hero-map .river {
-  fill: none;
-  stroke: light-dark(#5b8fb9, #3b6991);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.hero0.orient .hero-map .hmap-pt circle { fill: #b83227; }
-.hero0.orient .hero-map .hmap-pt circle.pulse {
-  fill: none;
-  stroke: #b83227;
-  stroke-width: 1;
-  opacity: 0.55;
-}
-.hero0.orient .hero-map .hmap-pt text {
-  font-size: 9.5px;
-  font-weight: 700;
-  fill: light-dark(#5c4932, #cbb89d);
+.hero0.orient .q .ko, .hero0.orient .sub .ko, .hero0.orient .tick li .ko {
+  color: #57534e !important;
 }
 
 .orient-top {
@@ -185,7 +147,7 @@ header a:hover {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .orient-top .seal {
   display: inline-flex;
@@ -194,47 +156,69 @@ header a:hover {
   padding: 4px 9px;
   font-size: 13px;
   font-weight: 900;
-  letter-spacing: 1px;
   color: #fff9f2;
   background: #b83227;
   border: 1.5px solid #8f1d14;
   border-radius: 5px;
-  box-shadow: 0 2px 6px rgba(184, 50, 39, 0.25);
 }
-.orient-top .orient-kicker {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ui-mute);
-  letter-spacing: 0.04em;
-}
+.orient-top .orient-kicker { font-size: 13px; font-weight: 700; }
 .orient-top .stsw { margin-left: auto; }
 
-.orient-main {
+.orient-main-stack {
   position: relative;
   z-index: 1;
-  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.orient-main-stack .hface { display: inline-flex; gap: 8px; }
+.orient-main-stack .hface img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
 }
 .hero0.orient .q {
-  font-size: clamp(22px, 3.6vw, 30px);
+  font-size: clamp(22px, 3.6vw, 29px);
   font-weight: 800;
   line-height: 1.38;
-  color: var(--ui-ink);
-  margin: 10px 0 8px;
+  margin: 0 !important;
 }
 .hero0.orient .q .ko {
   display: block;
   font-size: 0.62em;
   font-weight: 600;
-  color: var(--ui-mute);
   margin-top: 4px;
 }
-.hero0.orient .sub {
-  max-width: 540px;
-  color: var(--ui-mute);
-  line-height: 1.65;
+
+/* 질문과 부제 사이 풀폭 중국 지도 박스 */
+.hero-map-box {
+  width: 100%;
+  box-sizing: border-box;
+  background: #f4ede0;
+  border: 1.5px solid #dfd2bc;
+  border-radius: 14px;
+  padding: 10px 14px;
 }
+.hero-map-box .hero-map {
+  display: block;
+  width: 100%;
+  max-height: 290px;
+  height: auto;
+  margin: 0 auto;
+}
+.hero0.orient .hero-map .land { fill: #e7dac3; stroke: #b59d76; stroke-width: 1.5; }
+.hero0.orient .hero-map .river { fill: none; stroke: #4b83b4; stroke-width: 2; stroke-linecap: round; }
+.hero0.orient .hero-map .hmap-pt circle { fill: #b83227; }
+.hero0.orient .hero-map .hmap-pt circle.pulse { fill: none; stroke: #b83227; stroke-width: 1; opacity: 0.55; }
+.hero0.orient .hero-map .hmap-pt text { fill: #292524; font-size: 11px; font-weight: 800; }
+
+.orient-main-stack .sub { max-width: 100%; margin: 0; font-size: 14.5px; line-height: 1.65; }
 .cta.orient-cta {
-  margin-top: 14px;
+  align-self: flex-start;
   background: linear-gradient(135deg, #b83227, #962219);
   border: 1px solid #d4a359;
   color: #fffaf0;
@@ -243,10 +227,6 @@ header a:hover {
   align-items: center;
   gap: 8px;
   border-radius: 10px;
-}
-.cta.orient-cta:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
 }
 .cta.orient-cta .seal-sm {
   display: inline-flex;
@@ -259,40 +239,66 @@ header a:hover {
   border-radius: 3px;
 }
 
+/* 10초 맛보기 박스 & 선택지 풀폭 */
 .taste.orient-taste {
   position: relative;
   z-index: 1;
-  background: var(--ui-surface-2);
-  border: 1px solid var(--ui-line);
-  border-left: 4px solid var(--ui-primary);
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff !important;
+  border: 1.5px solid #d6c7ae !important;
+  border-left: 5px solid #b83227 !important;
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 16px 18px;
+  margin: 0 0 14px 0;
 }
-.taste-hd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-}
+.taste.orient-taste p, .taste.orient-taste .zh, .taste.orient-taste i, .taste.orient-taste .tr { color: #1c1917 !important; }
+.taste.orient-taste .ko { color: #57534e !important; }
+.taste-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .badge-red {
   font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 4px;
-  color: var(--ui-primary);
-  background: var(--ui-soft);
-  border: 1px solid color-mix(in srgb, var(--ui-primary) 30%, transparent);
+  color: #b83227;
+  background: #fbeae8;
+  border: 1px solid #efc6c2;
 }
+.taste.orient-taste .tb {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+}
+.taste.orient-taste .tb button {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding: 12px 14px;
+  background: #f8f5ee !important;
+  border: 1.5px solid #d6c7ae !important;
+  border-radius: 10px;
+  color: #1c1917 !important;
+  cursor: pointer;
+}
+.taste.orient-taste .tb button .zh { display: block; color: #1c1917 !important; font-weight: 700; }
+.taste.orient-taste .tb button .ko { display: block; color: #57534e !important; margin-top: 2px; }
+.taste.orient-taste .tb button:hover:not(:disabled),
+.taste.orient-taste .tb button.on { background: #fbeae8 !important; border-color: #b83227 !important; }
 
+/* 하단 통계(67/77/18/561+)와 엔딩 도감 좌우 배치 */
 .orient-meta {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 14px;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px dashed var(--ui-line);
+  border-top: 1px dashed #d8cab2;
 }
 .orient-meta .nums {
   display: grid;
@@ -301,267 +307,99 @@ header a:hover {
   margin: 0;
 }
 .orient-meta .nums div {
-  background: var(--ui-surface-2);
-  border: 1px solid var(--ui-line);
+  background: #ffffff !important;
+  border: 1px solid #dfd3be !important;
   border-radius: 10px;
-  padding: 8px 4px;
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   text-align: center;
 }
-.orient-meta .nums b {
-  display: block;
-  font-size: 17px;
-  color: var(--ui-primary);
-}
-.orient-meta .nums span {
-  font-size: 11px;
-  color: var(--ui-mute);
-}
+.orient-meta .nums b { font-size: 17px; color: #b83227; }
+.orient-meta .nums span { font-size: 11px; color: #57534e !important; }
 .orient-meta .coll {
-  background: var(--ui-surface-2);
-  border: 1px solid var(--ui-line);
+  background: #ffffff !important;
+  border: 1px solid #dfd3be !important;
   border-radius: 10px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   text-align: left;
 }
-.coll-hd {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  margin-bottom: 5px;
-  color: var(--ui-mute);
-}
-.coll-hd b { color: var(--ui-primary); }
-.orient-meta .coll small {
-  display: block;
-  margin-top: 5px;
-  font-size: 11.5px;
-  color: var(--ui-mute);
-}
+.coll-hd { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+.coll-hd b { color: #b83227; }
+.orient-meta .coll small { margin-top: 5px; font-size: 11.5px; color: #57534e !important; }
 
 /* ─── 시대 선택 카드 ─── */
-.pick-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 26px 0 14px;
-}
-.pick-divider span {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--ui-line), transparent);
-}
-.pick-divider b {
-  font-size: 16px;
-  color: var(--ui-ink);
-}
-.orient-pick .ver {
-  position: relative;
-  background: var(--ui-surface) !important;
-  border: 1.5px solid var(--ui-line) !important;
+.pick-divider { display: flex; align-items: center; gap: 12px; margin: 24px 0 14px; }
+.pick-divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--ui-line), transparent); }
+.pick-divider b { font-size: 16px; color: var(--ui-ink); }
+
+.pick.orient-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+.pick.orient-pick .ver {
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff !important;
+  color: #1c1917 !important;
+  border: 1.5px solid #dfd3be !important;
   border-radius: 16px !important;
+  padding: 18px !important;
   box-shadow: var(--ui-shadow);
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease;
 }
-.orient-pick .ver.m:hover {
-  transform: translateY(-3px);
-  border-color: #1e3a8a !important;
-}
-.orient-pick .ver.p:hover {
-  transform: translateY(-3px);
-  border-color: #b91c1c !important;
-}
+.pick.orient-pick .ver strong, .pick.orient-pick .ver em,
+.pick.orient-pick .ver .zh, .pick.orient-pick .ver .teaser { color: #1c1917 !important; }
+.pick.orient-pick .ver .ko, .pick.orient-pick .ver .ref { color: #57534e !important; }
+.pick.orient-pick .ver.m:hover { transform: translateY(-3px); border-color: #1e3a8a !important; }
+.pick.orient-pick .ver.p:hover { transform: translateY(-3px); border-color: #b91c1c !important; }
 .ver-stamp {
   display: inline-block;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.05em;
   padding: 3px 9px;
   margin-bottom: 8px;
   border-radius: 6px;
-  color: var(--ui-primary);
-  background: var(--ui-soft);
-  border: 1px solid color-mix(in srgb, var(--ui-primary) 28%, transparent);
+  color: #b83227;
+  background: #fbeae8;
+  border: 1px solid #efc6c2;
 }
 
-/* ─── 주인공 인물 설정 화면 ─── */
-.setupf fieldset {
+/* ─── 주인공 설정 · 게임 진행 · 관계도 · 모달 · 엔딩 ─── */
+.setupf fieldset, .game .side, .game .col, .game .relbox, .prog, .ending {
   background: var(--ui-surface) !important;
   border: 1px solid var(--ui-line) !important;
   border-radius: var(--ui-radius) !important;
   box-shadow: var(--ui-shadow);
-  padding: 18px !important;
 }
-.setupf legend {
-  font-weight: 800 !important;
-  color: var(--ui-primary) !important;
-  padding: 0 8px !important;
-}
-.setupf .opt {
+.setupf legend, .hero .year, .ending h2 { color: var(--ui-primary) !important; }
+.setupf .opt, .setupf .odetail, .stat, .hist, .choice, .relbox ul li, .opt-card, .lv-card {
   background: var(--ui-surface-2) !important;
-  border: 1.5px solid var(--ui-line) !important;
+  border: 1px solid var(--ui-line) !important;
   border-radius: 12px !important;
-  transition: all 0.15s ease;
 }
-.setupf .opt:has(input:checked) {
+.setupf .opt:has(input:checked), .choice:not(.locked):hover, .relbox ul li.hot, .relbox ul li.focus, .lv-card:hover {
   border-color: var(--ui-primary) !important;
   background: var(--ui-soft) !important;
-  box-shadow: 0 4px 12px var(--ui-soft);
 }
-.setupf .odetail {
-  background: var(--ui-surface-2) !important;
-  border: 1px solid var(--ui-line) !important;
-  border-radius: 12px !important;
-}
-
-/* ─── 게임 진행 화면: Balanced 3단 그리드 (포트레이트+스탯 | 스토리+선택지 | 관계도) ─── */
-.game {
-  gap: 18px !important;
-  align-items: start;
-}
-
-.game .side {
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-line);
-  border-radius: var(--ui-radius);
-  padding: 14px;
-  box-shadow: var(--ui-shadow);
-}
-
-.game .col {
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-line);
-  border-radius: var(--ui-radius);
-  padding: 22px 24px;
-  box-shadow: var(--ui-shadow);
-}
-
-.game .relbox {
-  background: var(--ui-surface) !important;
-  border: 1px solid var(--ui-line) !important;
-  border-radius: var(--ui-radius) !important;
-  padding: 14px !important;
-  box-shadow: var(--ui-shadow);
-}
-
-/* 진행 바 (연도 타임라인) */
-.prog {
-  background: var(--ui-surface) !important;
-  border: 1px solid var(--ui-line) !important;
-  border-radius: 14px !important;
-  padding: 12px 16px !important;
-  margin-bottom: 16px !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
-}
-.prog .pg-f {
-  background: linear-gradient(90deg, var(--ui-primary), var(--ui-accent)) !important;
-}
-.prog .pg-now {
-  background: var(--ui-accent) !important;
-  border-color: var(--ui-surface) !important;
-}
-
-/* 능력치 및 상태창 */
-.stats {
-  gap: 8px !important;
-}
-.stat {
-  background: var(--ui-surface-2) !important;
-  border: 1px solid var(--ui-line) !important;
-  border-radius: 10px !important;
-  padding: 8px 10px !important;
-}
-.stat .bar {
-  background: color-mix(in srgb, var(--ui-line) 65%, transparent) !important;
-  height: 6px !important;
-  border-radius: 999px !important;
-}
-.stat .bar i {
-  border-radius: 999px !important;
-}
-.culbar {
-  background: var(--ui-soft) !important;
-  border: 1px solid color-mix(in srgb, var(--ui-primary) 28%, transparent) !important;
-  color: var(--ui-ink) !important;
-  border-radius: 10px !important;
-}
-
-/* 장면 헤더 · 사건 박스 · 스토리 · 선택지 */
-.hero {
-  border-bottom: 1px solid var(--ui-line) !important;
-  padding-bottom: 14px !important;
-  margin-bottom: 16px !important;
-}
-.hero .year {
-  color: var(--ui-primary) !important;
-  font-family: var(--ui-font-display);
-}
-.hist {
-  background: var(--ui-surface-2) !important;
-  border: 1px solid var(--ui-line) !important;
-  border-left: 4px solid var(--ui-accent) !important;
-  border-radius: 10px !important;
-}
-.story p {
-  line-height: 1.78 !important;
-  font-size: 16px;
-}
-
-.choice {
-  background: var(--ui-surface-2) !important;
-  border: 1.5px solid var(--ui-line) !important;
-  border-radius: 12px !important;
-  padding: 13px 16px !important;
-  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease !important;
-}
-.choice:not(.locked):hover {
-  border-color: var(--ui-primary) !important;
-  background: var(--ui-soft) !important;
-  transform: translateX(3px);
-  box-shadow: 0 4px 14px var(--ui-soft);
-}
-.choice.gold:not(.locked) {
-  border-color: var(--ui-accent) !important;
-  background: color-mix(in srgb, var(--ui-accent) 10%, var(--ui-surface)) !important;
-}
-
-/* 기본 주요 버튼 */
+.hist { border-left: 4px solid var(--ui-accent) !important; }
+.prog .pg-f { background: linear-gradient(90deg, var(--ui-primary), var(--ui-accent)) !important; }
+.prog .pg-now { background: var(--ui-accent) !important; }
 .btn {
   background: linear-gradient(135deg, var(--ui-primary), color-mix(in srgb, var(--ui-primary) 82%, #000)) !important;
-  color: var(--ui-primary-ink) !important;
-  border: 1px solid color-mix(in srgb, var(--ui-accent) 45%, transparent) !important;
+  color: #ffffff !important;
   border-radius: 12px !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 14px var(--ui-soft);
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-.btn:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
 }
 .btn.ghost {
   background: var(--ui-surface-2) !important;
   color: var(--ui-ink) !important;
   border: 1px solid var(--ui-line) !important;
-  box-shadow: none !important;
 }
-.btn.ghost:hover {
-  border-color: var(--ui-primary) !important;
-  color: var(--ui-primary) !important;
-}
-
-/* ─── 인물 관계도 카드 (ui_relations.js) ─── */
-.rel-toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.rel-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
+.rel-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .rel-tabs button {
   font-size: 11.5px;
   padding: 4px 9px;
@@ -570,26 +408,8 @@ header a:hover {
   background: var(--ui-surface-2);
   color: var(--ui-mute);
   cursor: pointer;
-  font-weight: 600;
 }
-.rel-tabs button.on {
-  background: var(--ui-primary);
-  color: #fff;
-  border-color: var(--ui-primary);
-}
-.relbox ul li {
-  background: var(--ui-surface-2) !important;
-  border: 1px solid var(--ui-line) !important;
-  border-radius: 12px !important;
-  padding: 10px !important;
-  margin-bottom: 8px !important;
-  transition: border-color 0.15s ease;
-}
-.relbox ul li.hot,
-.relbox ul li.focus {
-  border-color: var(--ui-primary) !important;
-  box-shadow: 0 0 0 2px var(--ui-soft);
-}
+.rel-tabs button.on, .opt-seg .on { background: var(--ui-primary); color: #fff; border-color: var(--ui-primary); }
 .rel-bdg {
   display: inline-block;
   font-size: 10.5px;
@@ -600,47 +420,17 @@ header a:hover {
   background: var(--ui-soft);
   color: var(--ui-primary);
 }
-
-/* ─── 모달 공용 프레임 (설정 · 인생 기록 · 도감) ─── */
-#modal {
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-#modal .mbox,
-#modal > div {
+#modal { backdrop-filter: blur(6px); }
+#modal .mbox, #modal > div {
   background: var(--ui-surface) !important;
   color: var(--ui-ink) !important;
   border: 1.5px solid var(--ui-line) !important;
   border-radius: 18px !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35) !important;
 }
-
-/* 설정 화면 (settings.js) */
-.opt-grid {
-  display: grid;
-  gap: 12px;
-  margin-top: 12px;
-}
-.opt-card {
-  background: var(--ui-surface-2);
-  border: 1px solid var(--ui-line);
-  border-radius: 12px;
-  padding: 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.opt-card.danger {
-  border-color: color-mix(in srgb, #dc2626 35%, var(--ui-line));
-}
-.opt-seg {
-  display: inline-flex;
-  gap: 6px;
-}
-.opt-seg button,
-.opt-seg a {
+.opt-grid { display: grid; gap: 12px; margin-top: 12px; }
+.opt-card { padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.opt-seg { display: inline-flex; gap: 6px; }
+.opt-seg button, .opt-seg a {
   padding: 6px 12px;
   border-radius: 8px;
   border: 1px solid var(--ui-line);
@@ -651,349 +441,20 @@ header a:hover {
   text-decoration: none;
   cursor: pointer;
 }
-.opt-seg .on {
-  background: var(--ui-primary);
-  color: #fff;
-  border-color: var(--ui-primary);
-}
+.lv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+.lv-card { padding: 14px; cursor: pointer; }
+.lv-card.happy { border-left: 4px solid #16a34a !important; }
+.lv-card.mid { border-left: 4px solid #d97706 !important; }
+.lv-card.bad { border-left: 4px solid #dc2626 !important; }
+.ending { border-top: 5px solid var(--ui-primary) !important; }
 
-/* 인생 기록 아카이브 (lives.js) */
-.lv-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-.lv-card {
-  background: var(--ui-surface-2);
-  border: 1.5px solid var(--ui-line);
-  border-radius: 14px;
-  padding: 14px;
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-.lv-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--ui-primary);
-}
-.lv-card.happy { border-left: 4px solid #16a34a; }
-.lv-card.mid { border-left: 4px solid #d97706; }
-.lv-card.bad { border-left: 4px solid #dc2626; }
-
-/* 엔딩 결과 화면 */
-.ending {
-  background: var(--ui-surface) !important;
-  border: 1.5px solid var(--ui-line) !important;
-  border-top: 5px solid var(--ui-primary) !important;
-  border-radius: 18px !important;
-  box-shadow: var(--ui-shadow);
-}
-.ending h2 {
-  font-family: var(--ui-font-display);
-  color: var(--ui-primary) !important;
-}
-
-/* ─── PC / 태블릿 / 모바일 반응형 레이아웃 ─── */
-/* 태블릿 (641px ~ 1024px) */
+/* ─── PC / 태블릿 / 모바일 반응형 ─── */
 @media (max-width: 1024px) {
-  .game {
-    grid-template-columns: 200px 1fr !important;
-  }
-  .game .relbox {
-    grid-column: 1 / -1;
-    order: -1;
-  }
+  .game { grid-template-columns: 200px 1fr !important; }
+  .game .relbox { grid-column: 1 / -1; order: -1; }
 }
-
-/* 모바일 (640px 이하) */
-@media (max-width: 640px) {
-  header {
-    padding: 8px 12px !important;
-    gap: 6px !important;
-  }
-  header #htitle {
-    font-size: 14px !important;
-  }
-  .hero0.orient {
-    padding: 20px 16px 18px;
-  }
-  .orient-meta {
-    grid-template-columns: 1fr;
-  }
-  .orient-meta .nums {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .game {
-    grid-template-columns: 1fr !important;
-  }
-  .game .side {
-    display: grid;
-    grid-template-columns: 84px 1fr;
-    gap: 12px;
-    align-items: center;
-    padding: 12px;
-  }
-  .game .col {
-    padding: 16px 14px;
-  }
-  .story p {
-    font-size: 15px;
-  }
-}
-/* ═══ 긴급 패치: 10초 맛보기 글자색 대비 및 지도-얼굴 겹침 해결 ═══ */
-
-/* 1. 맛보기 카드(.taste) 내부 모든 글자색 명시적 지정 */
-.taste.orient-taste,
-.taste.orient-taste p,
-.taste.orient-taste .zh,
-.taste.orient-taste .ko,
-.taste.orient-taste i,
-.taste.orient-taste .tr {
-  color: var(--ui-ink) !important;
-}
-
-.taste.orient-taste .ko {
-  color: var(--ui-mute) !important;
-}
-
-/* 맛보기 선택지 버튼 글자색 및 배경 */
-.taste.orient-taste .tb button {
-  background: var(--ui-surface) !important;
-  color: var(--ui-ink) !important;
-  border: 1.5px solid var(--ui-line) !important;
-}
-
-.taste.orient-taste .tb button .zh {
-  color: var(--ui-ink) !important;
-  font-weight: 700;
-}
-
-.taste.orient-taste .tb button .ko {
-  color: var(--ui-mute) !important;
-}
-
-.taste.orient-taste .tb button:hover:not(:disabled),
-.taste.orient-taste .tb button.on {
-  border-color: var(--ui-primary) !important;
-  background: var(--ui-soft) !important;
-}
-
-/* 2. 얼굴 초상화(.hface)와 배경 지도(.hero-map) 겹침 방지 */
-.orient-main .hface {
-  display: inline-flex;
-  gap: 8px;
-  margin-bottom: 10px;
-  position: relative;
-  z-index: 2;
-}
-
-.orient-main .hface img {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid var(--ui-surface);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-}
-
-/* 지도를 우측 하단/중앙 여백으로 이동 및 크기·투명도 조절 */
-.hero0.orient .hero-map {
-  right: -10px !important;
-  top: 48px !important;
-  width: 310px !important;
-  max-width: 55% !important;
-  opacity: light-dark(0.24, 0.18) !important;
-}
-
-@media (max-width: 640px) {
-  .hero0.orient .hero-map {
-    top: 85px !important;
-    width: 240px !important;
-    opacity: 0.16 !important;
-  }
-}
-/* ═══ 수정 패치: 글자색 고정 · 중국 지도 전체 노출 · 좌우 풀폭 박스 레이아웃 ═══ */
-
-/* 1. 첫 화면 히어로 박스: 상아색 한지 바탕 + 짙은 먹색 고정 (다크모드 흰글씨 원천 차단) */
-.hero0.orient {
-  background: #fbf8f1 !important;
-  color: #1c1917 !important;
-  border: 1.5px solid #dfd3be !important;
-  padding: 24px !important;
-}
-
-.hero0.orient .q,
-.hero0.orient .q .zh,
-.hero0.orient .sub,
-.hero0.orient .sub .zh,
-.hero0.orient .orient-kicker,
-.hero0.orient .nums span,
-.hero0.orient .coll-hd,
-.hero0.orient .coll small,
-.hero0.orient .tick li,
-.hero0.orient .tick li span {
-  color: #1c1917 !important;
-}
-
-.hero0.orient .q .ko,
-.hero0.orient .sub .ko,
-.hero0.orient .tick li .ko {
-  color: #57534e !important;
-}
-
-/* 2. 상단 영역 그리드: 좌측 타이틀/초상화 + 우측 안 잘리는 중국 전체 지도 */
-.orient-main {
-  display: grid !important;
-  grid-template-columns: 1.15fr 0.85fr;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 18px !important;
-}
-
-.orient-main .hero-map {
-  position: static !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  opacity: 0.92 !important;
-  background: #f4ede0;
-  border: 1px solid #e2d5be;
-  border-radius: 12px;
-  padding: 6px;
-  box-sizing: border-box;
-}
-
-/* 만약 hero-map이 orient-main 바깥에 있을 경우를 대비한 보정 */
-.hero0.orient > .hero-map {
-  position: relative !important;
-  right: auto !important;
-  top: auto !important;
-  display: block !important;
-  width: 100% !important;
-  max-width: 460px !important;
-  margin: 0 auto 16px !important;
-  opacity: 0.95 !important;
-  background: #f4ede0;
-  border: 1px solid #e2d5be;
-  border-radius: 12px;
-  padding: 8px;
-}
-
-.hero0.orient .hero-map .land {
-  fill: #e7dac3 !important;
-  stroke: #b59d76 !important;
-  stroke-width: 1.5 !important;
-}
-.hero0.orient .hero-map .river {
-  stroke: #4b83b4 !important;
-  stroke-width: 2 !important;
-}
-.hero0.orient .hero-map .hmap-pt text {
-  fill: #292524 !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
-}
-
-/* 3. 10초 맛보기 박스 & 선택지 좌우 100% 풀폭 채우기 */
-.taste.orient-taste {
-  width: 100% !important;
-  box-sizing: border-box !important;
-  background: #ffffff !important;
-  border: 1.5px solid #d6c7ae !important;
-  border-left: 5px solid #b83227 !important;
-  border-radius: 12px !important;
-  padding: 16px 18px !important;
-  margin: 0 0 14px 0 !important;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
-}
-
-.taste.orient-taste p,
-.taste.orient-taste .zh,
-.taste.orient-taste i {
-  color: #1c1917 !important;
-}
-.taste.orient-taste .ko {
-  color: #57534e !important;
-}
-
-.taste.orient-taste .tb {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px !important;
-  width: 100% !important;
-  margin-top: 10px !important;
-}
-
-.taste.orient-taste .tb button {
-  width: 100% !important;
-  box-sizing: border-box !important;
-  text-align: left !important;
-  padding: 12px 14px !important;
-  background: #f8f5ee !important;
-  border: 1.5px solid #d6c7ae !important;
-  border-radius: 10px !important;
-  color: #1c1917 !important;
-  cursor: pointer;
-}
-
-.taste.orient-taste .tb button .zh {
-  display: block;
-  color: #1c1917 !important;
-  font-weight: 700 !important;
-}
-.taste.orient-taste .tb button .ko {
-  display: block;
-  color: #57534e !important;
-  margin-top: 2px;
-}
-
-.taste.orient-taste .tb button:hover:not(:disabled),
-.taste.orient-taste .tb button.on {
-  background: #fbeae8 !important;
-  border-color: #b83227 !important;
-}
-
-/* 4. 하단 통계/도감 박스 & 시대 선택 카드 좌우 풀폭 정렬 */
-.orient-meta {
-  width: 100% !important;
-  box-sizing: border-box !important;
-}
-.orient-meta .nums div,
-.orient-meta .coll {
-  background: #ffffff !important;
-  border: 1px solid #dfd3be !important;
-}
-
-.pick.orient-pick {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px !important;
-  width: 100% !important;
-}
-
-.pick.orient-pick .ver {
-  width: 100% !important;
-  box-sizing: border-box !important;
-  background: #ffffff !important;
-  color: #1c1917 !important;
-  border: 1.5px solid #dfd3be !important;
-  padding: 18px !important;
-}
-.pick.orient-pick .ver strong,
-.pick.orient-pick .ver em,
-.pick.orient-pick .ver .zh,
-.pick.orient-pick .ver .teaser {
-  color: #1c1917 !important;
-}
-.pick.orient-pick .ver .ko,
-.pick.orient-pick .ver .ref {
-  color: #57534e !important;
-}
-
-@media (max-width: 720px) {
-  .orient-main,
-  .taste.orient-taste .tb,
-  .pick.orient-pick {
-    grid-template-columns: 1fr !important;
-  }
+@media (max-width: 680px) {
+  .taste.orient-taste .tb, .orient-meta, .pick.orient-pick, .game { grid-template-columns: 1fr !important; }
+  .orient-meta .nums { grid-template-columns: repeat(2, 1fr); }
+  .game .side { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; }
 }
