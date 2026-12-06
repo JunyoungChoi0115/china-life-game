@@ -63,6 +63,9 @@ async function keep(j){const u=j.user||await req('/auth/v1/user',{},j.access_tok
 async function fresh(){const s=session();if(!s)return null;if(s.exp-Date.now()>60000)return s;
   return keep(await req('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh})}))}
 const login=email=>req('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,create_user:true})});
+/* 메일 속 6자리 코드로 로그인(메일 보안 검사가 링크를 먼저 열어 만료시키는 경우의 대안) */
+let pendingEmail='';
+const verify=(email,token)=>req('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'email',email,token})});
 const logout=()=>{try{localStorage.removeItem(AK)}catch(e){}status=''};
 const toRow=(r,uid)=>{const d=r.data;return{user_id:uid,life_id:r.id,era:d.era,game_version:d.gameVersion,final_age:d.age,
   final_stats:d.stats,job:null,ending_id:d.ending.id,relations:{partner:d.partner,list:d.relations},events:{log:d.log,fired:d.fired,flags:d.flags},
@@ -98,6 +101,7 @@ function cloudHTML(){
   if(!on())return '<p class="lvm">온라인 저장은 아직 연결되지 않았어요. 기록은 이 기기에 보관됩니다.</p>';
   const s=session();
   return s?`<p class="lvm">${esc(s.email)} · ${esc(status||'로그인됨')}</p><div class="lvr"><button type="button" data-a="sync">지금 동기화</button><button type="button" data-a="logout">로그아웃</button></div>`
+    :pendingEmail?`<form class="lvr" id="lv_code"><input inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required placeholder="메일의 인증 코드" aria-label="인증 코드"><button type="submit">코드로 로그인</button></form><p class="lvm" id="lv_msg">${esc(pendingEmail)}로 보냈어요. 메일에 코드가 있으면 입력하고, 링크를 열어도 됩니다.</p><div class="lvr"><button type="button" data-a="again">다른 이메일로</button></div>`
     :`<form class="lvr" id="lv_login"><input type="email" required placeholder="이메일" aria-label="이메일"><button type="submit">로그인 링크 받기</button></form><p class="lvm" id="lv_msg">${esc(status||'로그인하면 완료한 인생이 서버에도 보관됩니다.')}</p>`;
 }
 function home_(){
@@ -124,13 +128,19 @@ function bind(){
   $('lv_close').onclick=()=>m.classList.remove('on');
   m.addEventListener('click',e=>{if(e.target===m)return m.classList.remove('on');
     const x=e.target.closest('[data-id],[data-a]');if(!x)return;
-    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='logout'){logout();home_()}else if(x.dataset.a==='sync')sync().then(home_)});
-  m.addEventListener('submit',e=>{e.preventDefault();const msg=$('lv_msg');msg.textContent='보내는 중…';
-    login(e.target.querySelector('input').value).then(()=>msg.textContent='메일의 링크를 이 브라우저에서 열어 주세요.',()=>msg.textContent='메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.')});
+    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='logout'){logout();home_()}else if(x.dataset.a==='again'){pendingEmail='';home_()}else if(x.dataset.a==='sync')sync().then(home_)});
+  m.addEventListener('submit',e=>{e.preventDefault();const msg=$('lv_msg'),v=e.target.querySelector('input').value.trim();
+    if(e.target.id==='lv_code'){msg.textContent='확인 중…';
+      return verify(pendingEmail,v).then(j=>keep(j)).then(()=>{pendingEmail='';return sync()}).then(home_,()=>msg.textContent='코드가 맞지 않거나 만료됐어요. 새 코드를 받아 다시 해 주세요.')}
+    msg.textContent='보내는 중…';
+    login(v).then(()=>{pendingEmail=v;home_()},()=>msg.textContent='메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.')});
   m.addEventListener('change',e=>{const c=e.target,id=c.dataset.pub;if(id)setPublic(id,c.checked).catch(()=>{c.checked=!c.checked;alert('공개 설정을 바꾸지 못했어요.')})});
   /* 메일 링크로 돌아온 경우 */
   if(on()&&/access_token=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);
     keep(Object.fromEntries(p)).then(sync).catch(()=>{status='로그인에 실패했어요'})}
+  else if(on()&&/error_code=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);
+    status=p.get('error_code')==='otp_expired'?'메일 링크가 만료됐거나 이미 열렸어요(메일 보안 검사가 먼저 열었을 수 있어요). 이메일을 다시 넣고, 메일의 코드로 로그인해 보세요.':'로그인에 실패했어요. 다시 시도해 주세요.';
+    $('lvmask')&&home_()}
   else sync();
 }
 return{record,list,achievements,sync,bind,open:detail};
