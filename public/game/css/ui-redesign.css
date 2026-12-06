@@ -639,3 +639,26 @@ header button:hover, header a:hover { border-color: var(--ui-primary) !important
 .setup-start-btn, .setup-start-btn span, .setup-start-btn .ko {
   color: #ffffff !important;
 }
+/* 원본 originImg()가 생성하는 .opic 상반신 초상화 크기 및 좌측 배치 */
+.setup-portrait-detail .opic {
+  order: -1;
+  width: 156px !important;
+  height: 224px !important;
+  flex-shrink: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 2px solid var(--ui-surface) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14) !important;
+  background: var(--ui-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.setup-portrait-detail .opic img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 15% !important;
+  display: block !important;
+}
