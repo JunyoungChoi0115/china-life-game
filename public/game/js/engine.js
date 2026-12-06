@@ -504,10 +504,10 @@ const avHTML=(p,size)=>{const im=imgOk(val(p.img,S)),n=val(p.n,S),r=S.rel[p.id],
   const d=S.lastRel[p.id];
   return `<span class="avw ${tone}${r.gone?' gone':''}" style="--s:${size}px">${im?`<img class="av" src="${IMGDIR}/${im}.jpg" alt="${n[1]}" loading="lazy">`:`<span class="av ph" aria-hidden="true">${n[1].slice(-2,-1)||n[1][0]}</span>`}<span class="lv">${r.v>0?'+':''}${r.v}</span>${d?`<span class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:''}</span>`};
 function relList(){
-  const F=S.focus||new Set(),hot=id=>F.has(id)||S.lastRel[id]?1:0;
+  const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
-    return `<li class="${r.gone?'gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm">${n[1]}<span class="sex ${sc}" title="${sk}">${sz}</span><span class="ko i">${n[0]}</span></span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span></div>
-    ${badges}${susLine(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></li>`});
+    return `<li class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,44)}<div class="rb"><div class="top"><span class="nm">${n[1]}<span class="sex ${sc}" title="${sk}">${sz}</span><span class="ko i">${n[0]}</span></span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span></div>
+    <div class="rel-detail">${badges}${susLine(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
 }
 function linksHTML(){
   if(!S.links.length)return '';
@@ -559,7 +559,7 @@ const COLD=(id,y0,y1)=>EV(id,y0,y1,s=>{const cp=curP(s);return cp&&s.rel[cp]&&s.
      M?{t:['둘만의 짧은 여행을 떠난다','来一场只有两个人的短途旅行'],fx:{money:-2,bond:1},trust:2,rel:{[cp]:2},r:['처음 만났던 계절의 공기를 다시 마셨다.','又呼吸到了初遇那个季节的空气。']}:{t:['몰래 마음을 담은 선물을 전한다','悄悄送一份用心的礼物'],fx:{power:-1},rel:{[cp]:2},r:['선물 속 쪽지를 읽고, 그 사람이 오랜만에 웃었다.','读完礼物里的字条，那人久违地笑了。']},
      {t:['처음 만난 곳을 함께 다시 찾아간다','一起回到初遇的地方'],fx:M?{bond:1}:{life:1},rel:{[cp]:1},r:['그곳은 그대로였다. 변한 건 우리뿐이었고, 그래서 다시 시작할 수 있었다.','那里还是老样子。变的只是我们，所以还能重新开始。']},
      {t:['"우리, 여기까지 하자." 헤어짐을 말한다','“我们，就到这里吧。”提出分手'],fx:M?{bond:-1}:{life:0},rel:{[cp]:-1},set:['brokeup'],run:dropAll,r:['서로를 탓하지 않고 헤어졌다. 그게 마지막 배려였다.','你们没有互相指责，就这样分开了。这是最后的体贴。']}]}});
-function head(c){return `<div class="hero"><div class="hl"><div class="year">${c.y}</div><h2>${L(c.t)}</h2></div>${meHTML()}</div>`}
+function head(c){return `<div class="hero play-hero"><div class="hl"><span class="year">${c.y}</span><h2>${L(c.t)}</h2></div></div>`}
 /* 진행 트랙: 연도 기준. 범위 = 그 시대·파트 장면의 첫 해~마지막 해, 중간 핀 = 데이터의 segs 시작 해 */
 const PROG={modern:{k:['현대극','现代篇']},campus:{k:['교정','校园']},palace:{k:['1부 · 평성궁','第一部 · 平城宫'],D:()=>PALACE,end:['2부로','转入第二部']},tang:{k:['2부 · 장안','第二部 · 长安'],D:()=>TANG}};
 function progressHTML(year){
@@ -572,12 +572,19 @@ function progressHTML(year){
   return `<div class="prog" role="progressbar" aria-label="진행도 进度" aria-valuemin="${a}" aria-valuemax="${b}"${has?` aria-valuenow="${Math.max(a,Math.min(b,y))}"`:''}><div class="pg-h"><b>${L(c.k,1)}</b><span>${has?Math.max(a,Math.min(b,y)):''}</span></div><div class="pg-t"><div class="pg-f" style="width:${now}%"></div>${pin(a,'pg-first',['시작','开端'])}${mids.map(v=>pin(v,'pg-mid')).join('')}${pin(b,'pg-last',c.end||['종료','终点'])}${has?`<span class="pg-now" style="left:${now}%"></span>`:''}</div></div>`;
 }
 function layout(inner){
-  app.classList.remove('mid');app.classList.add('wide');
+  app.classList.remove('mid','home-launcher');app.classList.add('wide');
   const n=RELUI.people(S).length,rt=(RELUI.cfg(S)||{}).title||['관계표','关系表'];
-  app.innerHTML=`<div class="game"><aside class="side">${meHTML()}${statsHTML()}</aside><div class="col">${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:14px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
+  const isMob=matchMedia('(max-width:680px)').matches;
+  const sideInner=`${meHTML()}${statsHTML()}`;
+  const sideHTML=isMob
+    ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
+    : `<aside class="side">${sideInner}</aside>`;
+  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
   const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
   app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
-  const rb=document.getElementById('relbox');rb.ontoggle=()=>{S.relOpen=rb.open};
+  const rb=document.getElementById('relbox'),gm=app.querySelector('.game');
+  rb.ontoggle=()=>{S.relOpen=rb.open;if(gm)gm.classList.toggle('rel-collapsed',!rb.open)};
+  app.querySelectorAll('.rel-item').forEach(li=>{li.onclick=e=>{if(e.target.closest('button,a'))return;li.classList.toggle('open')}});
 }
 /* 시대극: 실제로 나오는 사건 비율을 연애 1 : 암투·기타 2로 맞춘다 */
 const isHistG=s=>['palace','tang'].includes(GK(s));
@@ -627,11 +634,18 @@ function show(c){
     const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`)}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
     if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
     return a.length?`<span class="chips">${a.join('')}</span>`:''};
-  layout(`${statsHTML()}${head(c)}
-   <div class="hist"><b>${c.kl?c.kl[0]+'<span class="ko i">'+c.kl[1]+'</span>':c.k==='culture'?'文化点滴 · 중국 문화':c.k==='event'?'人际事件 · 관계 사건':'历史事件 · 실제 사건'}</b>${L(c.h)}</div>
-   ${c.fallN?`<div class="hist fallnote"><b>${FL(c.fallN,'loc')[1]}<span class="ko i">${FL(c.fallN,'loc')[0]}에서</span></b>${L(FL(c.fallN,'line'))}</div>`:''}
-   <div class="story">${c.x.map(P).join('')}</div>
-   <div class="choices">${opts.map(([o,j])=>{const lk=reqFail(o),sk=SEEN[skey(c,j)];return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}${L(ctext(o))}${o.obg?obgCard(o):''}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk===2&&!lk?'<span class="seen">✓ 上一局选过<span class="ko i">지난 판에 고름</span></span>':''}</button>`}).join('')}</div>`);
+  const cnt=opts.length,gridCls=cnt<=1?'n-1':cnt===2?'n-2':cnt===3?'n-3':cnt===4?'n-4':cnt<=6?'n-6':'n-many';
+  const hasWarn=!!c.fallN;
+  layout(`${head(c)}
+   <div class="play-meta">
+     ${hasWarn?`<div class="hist fallnote"><b>${FL(c.fallN,'loc')[1]}<span class="ko i">${FL(c.fallN,'loc')[0]}에서</span></b>${L(FL(c.fallN,'line'))}</div>`:''}
+     <details class="hist play-hist" ${c.k==='stat'?'open':''}>
+       <summary><b>${c.kl?c.kl[0]+'<span class="ko i">'+c.kl[1]+'</span>':c.k==='culture'?'文化点滴 · 중국 문화':c.k==='event'?'人际事件 · 관계 사건':'历史事件 · 실제 사건'}</b><span class="hist-toggle">배경 보기 ▾</span></summary>
+       <div class="hist-body">${L(c.h)}</div>
+     </details>
+   </div>
+   <div class="story play-story">${c.x.map(P).join('')}</div>
+   <div class="choices play-choices ${gridCls}">${opts.map(([o,j])=>{const lk=reqFail(o),sk=SEEN[skey(c,j)];return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}<div class="ch-main">${L(ctext(o))}</div>${o.obg?obgCard(o):''}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk===2&&!lk?'<span class="seen">✓ 上一局选过<span class="ko i">지난 판에 고름</span></span>':''}</button>`}).join('')}</div>`);
   app.querySelectorAll('.choice:not(.locked)').forEach(b=>b.onclick=()=>choose(c,c.c[+b.dataset.j]));
   scrollTo(0,0);
 }
