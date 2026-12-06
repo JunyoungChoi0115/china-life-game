@@ -250,9 +250,9 @@ function heroMapSVG(){
     ['成都 · 청두',[104.07,30.67]]
   ].map(([lb,ll])=>{
     const [cx,cy]=[(ll[0]-72)*8.2,(54-ll[1])*10];
-    return `<g class="hmap-pt"><circle cx="${cx}" cy="${cy}" r="3.5"/><circle cx="${cx}" cy="${cy}" r="8" class="pulse"/><text x="${cx+8}" y="${cy+3}">${lb}</text></g>`;
+    return `<g class="hmap-pt"><circle cx="${cx}" cy="${cy}" r="3.8"/><circle cx="${cx}" cy="${cy}" r="8.5" class="pulse"/><text x="${cx+8}" y="${cy+3.5}">${lb}</text></g>`;
   }).join('');
-  return `<svg class="hero-map" viewBox="85 25 405 295" aria-hidden="true">
+  return `<svg class="hero-map" viewBox="0 -10 545 385" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <path class="land" d="${pth(CN_OUT)}${CN_ISL.map(pth).join('')}"/>
     ${CN_RIVERS.map(r=>`<path class="river" d="${linePth(r)}"/>`).join('')}
     ${dots}
