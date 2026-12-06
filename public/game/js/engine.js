@@ -237,6 +237,7 @@ function heroNums(){
   const real=ppl.filter(p=>{try{return/실존/.test(JSON.stringify(typeof p.role==='function'?'':p.role))}catch(e){return false}}).length;
   const evs=[MODERN,HIST].reduce((n,D)=>n+(D.scenes||[]).length+(D.inter||[]).length+(D.daily||[]).length,0);
   return[[ends,'种结局','결말'],[ids.size,'个人物','인물'],[real,'位真实人物','실존 인물'],[evs+'+','个事件','사건·장면']]}
+
 function heroMapSVG(){
   const toXY=([x,y])=>`${((x-72)*8.2).toFixed(1)},${((54-y)*10).toFixed(1)}`;
   const pth=a=>a.map((pt,i)=>`${i?'L':'M'}${toXY(pt)}`).join('')+'Z';
@@ -303,7 +304,7 @@ function pick(){
     </div>
   </section>
 
-  <div class="pick-divider"><span></span><b>${L(['어느 시대에서 태어날까요?','你想生在哪个时代？'],1)}</b><span></span></div>
+  <div class="pick-divider" id="pickh"><span></span><b>${L(['어느 시대에서 태어날까요?','你想生在哪个时代？'],1)}</b><span></span></div>
 
   <div class="pick orient-pick">
    <button class="ver m" data-g="modern" type="button">
@@ -332,7 +333,7 @@ function pick(){
   const cb=document.getElementById('cont');if(cb)cb.onclick=loadGame;const db=document.getElementById('contdel');if(db)db.onclick=()=>{clearSave();pick()};
   scrollTo(0,0);
 }
-}
+
 const NPk=g=>G[g]&&G[g].anc?'palace':'modern';
 const poolName=(g,zh)=>{for(const gd of ['f','m'])for(const e of NAMEPOOL[NPk(g)][gd])if(e[1]===zh)return e;return null};
 /* 출신 카드용 한 줄 요약(화면 표시 전용). 핵심 태그는 설명 맨 앞 [a·b] / 【a·b】 에서 읽는다 */
