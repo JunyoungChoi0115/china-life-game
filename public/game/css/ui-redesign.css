@@ -636,3 +636,6 @@ header button:hover, header a:hover { border-color: var(--ui-primary) !important
     height: 196px !important;
   }
 }
+.setup-start-btn, .setup-start-btn span, .setup-start-btn .ko {
+  color: #ffffff !important;
+}
