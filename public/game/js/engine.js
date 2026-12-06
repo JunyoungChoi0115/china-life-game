@@ -415,40 +415,23 @@ function originImg(g,o,gd){
   img.onload=()=>pic.replaceChildren(img);img.onerror=next;next();
 }
 function setup(g){
-  app.classList.remove('wide');app.classList.add('mid');const D=G[g];
-  document.body.classList.remove('palace','tang','campus');document.body.classList.add(D.theme||(g==='palace'?'palace':'modern'));setTitle(D.title);home.hidden=false;
-  const nm=Object.fromEntries(D.stats.map(([k,a,b])=>[k,b]));
-  const eff=fx=>Object.entries(fx).map(([k,d])=>`${nm[k]} ${d>0?'+':''}${d}`).join(' · ')||'属性不变';
-  app.innerHTML=`<h2>${L(['인물 설정','人物设定'])}</h2>
-  <form id="f" class="setupf">
-   <div class="idrow"><fieldset><legend>${L(['이름','姓名'],1)}</legend>
-    <div class="namerow"><input type="text" id="name" maxlength="12" autocomplete="off" placeholder="输入名字，或按骰子换一个 · 이름을 쓰거나 주사위로 바꾸기"><button type="button" class="dice" id="dice" title="随机名字 · 이름 주사위">🎲</button></div>
-    <p class="hint" id="nmsrc" hidden></p>
-    <p class="hint">${L(['중국어와 한국어 설명에 같은 이름이 쓰입니다. 한자로 적으면 가장 자연스러워요.','中韩文里都会用这个名字，建议填写汉字。'])}</p></fieldset>
-   <fieldset><legend>${L(['성별','性别'],1)}</legend>
-    <div class="opts two">
-     <label class="opt"><input type="radio" name="g" value="f" checked><b>女</b><small class="ko">여성</small></label>
-     <label class="opt"><input type="radio" name="g" value="m"><b>男</b><small class="ko">남성</small></label>
-    </div>
-    <p class="hint">${D.hint?L(D.hint):g==='palace'?L(['여성은 궁녀, 남성은 말단 시위로 입궁합니다. 상대 인물도 여성 주인공이면 장수 고연(高衍), 남성 주인공이면 의녀 진소(秦素)로 바뀝니다.','女性以宫女身份入宫，男性则成为低等侍卫；关键角色也会随之变成将军高衍（女主）或医女秦素（男主）。']):L(['성별에 따라 소꿉친구(구옌/장녠), 귀성 열차의 인연(샤베이/허샤오만), 고교 동창(왕솽/류이밍), 룸메이트(쑤칭/우하오), 상사(지예/차오안)가 각각 다른 인물로 바뀝니다.','性别不同，青梅竹马（顾言/江念）、春运偶遇的人（夏北/何小满）、高中同学（王爽/刘一鸣）、室友（苏晴/吴昊）、上司（季野/乔安）都会换成不同的人。'])}</p></fieldset></div>
-   <fieldset><legend>${L(D.originLabel||(g==='palace'?['가문','家世']:['고향','家乡']),1)}</legend>
-    <div class="opts orig">${D.origins.map((o,i)=>{const ko=oParts(o.d[0]).tags,zh=oParts(o.d[1]).tags,sm=(OSUM[g]||{})[o.id];return `<label class="opt"><input type="radio" name="o" value="${i}" ${i?'':'checked'}><b>${o.n[1]}<span class="ko i">${o.n[0]}</span></b>${sm?`<small>${sm[1]}</small><small class="ko">${sm[0]}</small>`:''}${zh.length?`<span class="otags">${zh.map((t,j)=>`<span class="chip">${t}${ko[j]?`<span class="ko i">${ko[j]}</span>`:''}</span>`).join('')}</span>`:''}</label>`}).join('')}</div>
-    <div class="odetail" id="odetail" aria-live="polite"></div>
-    <p class="hint">${L(['출신에 따라 그 출신만의 선택지가 따로 나옵니다.','不同出身会出现专属选项。'])}</p></fieldset>
-   <button class="btn" type="submit">以此人物开始 · 이 인물로 시작</button>
+  app.classList.remove('wide','home-launcher');app.classList.add('mid');S=null;const D=G[g],ol=D.key==='palace'?['가문','家世']:['고향','家乡'],isHist=g==='hist';document.body.classList.toggle('palace',isHist);document.body.classList.remove('tang','campus');setTitle(D.title);home.hidden=false;
+  app.innerHTML=`<h2>${L(['인물 설정','人物设定'],1)}</h2><form class="setupf setup-2col">
+  <div class="setup-left">
+    <fieldset><legend>${L(['이름','姓名'],1)}</legend><div class="namerow"><input id="nm" maxlength="10" required><button class="dice" type="button" id="dice" title="다른 이름">🎲</button></div><p class="hint" id="nmhint"></p><p class="hint">${L(['중국어와 한국어 설명에 같은 이름이 쓰입니다. 한자로 적으면 가장 자연스러워요.','中韩文里都会用这个名字，建议填写汉字。'])}</p></fieldset>
+    <fieldset><legend>${L(ol,1)}</legend><div class="opts orig">${D.origins.map((o,i)=>`<label class="opt"><span><input type="radio" name="o" value="${o.id}"${i?'':' checked'}><b>${L(o.n)}</b><small>${L(o.d)}</small></span>${o.tags?`<span class="otags">${o.tags.map(t=>`<span class="chip">${L(t)}</span>`).join('')}</span>`:''}</label>`).join('')}</div><p class="hint">${L(['출신에 따라 그 출신만의 선택지가 따로 나옵니다.','不同出身会出现专属选项。'])}</p></fieldset>
+  </div>
+  <div class="setup-right">
+    <fieldset><legend>${L(['성별','性别'],1)}</legend><div class="opts two">${[['f','여성','女'],['m','남성','男']].map(([v,ko,zh],i)=>`<label class="opt"><input type="radio" name="g" value="${v}"${i?'':' checked'}><b>${L([ko,zh])}</b></label>`).join('')}</div><p class="hint">${L(isHist?['성별에 따라 부마·궁녀 여부와 인연 인물이 바뀝니다.','性别不同，在宫中与长安的身份与有缘人各不相同。']:['성별에 따라 소꿉친구(구옌/장녠), 귀성 열차의 인연(샤베이/허샤오만), 고교 동창(왕솽/류이밍), 룸메이트(쑤칭/우하오), 상사(지예/차오안)가 각각 다른 인물로 바뀝니다.','性别不同，青梅竹马（顾言/江念）、春运偶遇的人（夏北/何小满）、高中同学（王爽/刘一鸣）、室友（苏晴/吴昊）、上司（季野/乔安）都会换成不同的人。'])}</p></fieldset>
+    <fieldset class="setup-preview-box"><legend>${L(['주인공 프로필 및 출신 상세','主角形象与出身详情'],1)}</legend><div class="odetail setup-portrait-detail" id="odetail"></div></fieldset>
+    <button class="btn setup-start-btn" type="submit">${L(['이 인물로 시작','以此人物开始'],1)} →</button>
+  </div>
   </form>`;
-  const dice=()=>{const gd=app.querySelector('input[name=g]:checked').value,L0=NAMEPOOL[NPk(g)][gd],cur=document.getElementById('name').value;let e;do{e=L0[Math.floor(Math.random()*L0.length)]}while(L0.length>1&&e[1]===cur);
-    document.getElementById('name').value=e[1];const s=document.getElementById('nmsrc');s.hidden=false;s.innerHTML=`🎲 ${e[1]} <span class="ko i">${e[0]} — ${e[2]}</span>`;
-    const b=document.getElementById('dice');b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll')};
-  document.getElementById('dice').onclick=dice;dice();
-  const detail=()=>{const o=D.origins[+app.querySelector('input[name=o]:checked').value],ko=oParts(o.d[0]).body,zh=oParts(o.d[1]).body;
-    document.getElementById('odetail').innerHTML=`<div class="otext"><b>${o.n[1]}<span class="ko i">${o.n[0]}</span></b><small>${zh}</small><small class="ko">${ko}</small><span class="eff">${eff(o.fx)}</span></div>`;
-    originImg(g,o,app.querySelector('input[name=g]:checked').value)};
-  app.querySelectorAll('input[name=o]').forEach(r=>r.onchange=detail);detail();
-  app.querySelectorAll('input[name=g]').forEach(r=>r.onchange=()=>{const v=document.getElementById('name').value;if(poolName(g,v))dice();detail()});
-  document.getElementById('f').onsubmit=e=>{e.preventDefault();
-    start(g,app.querySelector('input[name=g]:checked').value,+app.querySelector('input[name=o]:checked').value,document.getElementById('name').value.trim());};
-  scrollTo(0,0);
+  const f=app.querySelector('form'),nm=document.getElementById('nm'),nh=document.getElementById('nmhint'),od=document.getElementById('odetail');
+  const dice=()=>{const gv=f.g.value,ov=f.o.value,pool=D.names[gv].filter(x=>x[0]!==nm.value);const p=(pool.length?pool:D.names[gv])[Math.floor(Math.random()*(pool.length||1))];nm.value=p[0];nh.textContent=`🎲 ${p[0]} (${p[1]}) — ${p[2]}`};
+  const showO=()=>{const o=D.origins.find(x=>x.id===f.o.value);if(!o)return;const im=originImg(D.key,f.g.value,o.id);od.innerHTML=`<div class="opic tall">${im?`<img src="${im}" alt="">`:`<span>${nm.value||'?'}</span>`}</div><div class="otext"><b>${L(o.n)}</b>${o.detail?`<small>${o.detail[1]}</small><small class="ko">${o.detail[0]}</small>`:`<small>${L(o.d)}</small>`}<span class="eff">${effLine(D,o.e)}</span></div>`};
+  f.g.forEach(r=>r.onchange=()=>{dice();showO()});f.o.forEach(r=>r.onchange=showO);document.getElementById('dice').onclick=dice;dice();showO();
+  f.onsubmit=e=>{e.preventDefault();start(g,{n:nm.value.trim()||D.names[f.g.value][0][0],g:f.g.value,o:f.o.value})};
 }
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
