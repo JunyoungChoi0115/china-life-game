@@ -812,3 +812,188 @@ header a:hover {
     opacity: 0.16 !important;
   }
 }
+/* ═══ 수정 패치: 글자색 고정 · 중국 지도 전체 노출 · 좌우 풀폭 박스 레이아웃 ═══ */
+
+/* 1. 첫 화면 히어로 박스: 상아색 한지 바탕 + 짙은 먹색 고정 (다크모드 흰글씨 원천 차단) */
+.hero0.orient {
+  background: #fbf8f1 !important;
+  color: #1c1917 !important;
+  border: 1.5px solid #dfd3be !important;
+  padding: 24px !important;
+}
+
+.hero0.orient .q,
+.hero0.orient .q .zh,
+.hero0.orient .sub,
+.hero0.orient .sub .zh,
+.hero0.orient .orient-kicker,
+.hero0.orient .nums span,
+.hero0.orient .coll-hd,
+.hero0.orient .coll small,
+.hero0.orient .tick li,
+.hero0.orient .tick li span {
+  color: #1c1917 !important;
+}
+
+.hero0.orient .q .ko,
+.hero0.orient .sub .ko,
+.hero0.orient .tick li .ko {
+  color: #57534e !important;
+}
+
+/* 2. 상단 영역 그리드: 좌측 타이틀/초상화 + 우측 안 잘리는 중국 전체 지도 */
+.orient-main {
+  display: grid !important;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px !important;
+}
+
+.orient-main .hero-map {
+  position: static !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  opacity: 0.92 !important;
+  background: #f4ede0;
+  border: 1px solid #e2d5be;
+  border-radius: 12px;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+/* 만약 hero-map이 orient-main 바깥에 있을 경우를 대비한 보정 */
+.hero0.orient > .hero-map {
+  position: relative !important;
+  right: auto !important;
+  top: auto !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 460px !important;
+  margin: 0 auto 16px !important;
+  opacity: 0.95 !important;
+  background: #f4ede0;
+  border: 1px solid #e2d5be;
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.hero0.orient .hero-map .land {
+  fill: #e7dac3 !important;
+  stroke: #b59d76 !important;
+  stroke-width: 1.5 !important;
+}
+.hero0.orient .hero-map .river {
+  stroke: #4b83b4 !important;
+  stroke-width: 2 !important;
+}
+.hero0.orient .hero-map .hmap-pt text {
+  fill: #292524 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
+
+/* 3. 10초 맛보기 박스 & 선택지 좌우 100% 풀폭 채우기 */
+.taste.orient-taste {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: 1.5px solid #d6c7ae !important;
+  border-left: 5px solid #b83227 !important;
+  border-radius: 12px !important;
+  padding: 16px 18px !important;
+  margin: 0 0 14px 0 !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.taste.orient-taste p,
+.taste.orient-taste .zh,
+.taste.orient-taste i {
+  color: #1c1917 !important;
+}
+.taste.orient-taste .ko {
+  color: #57534e !important;
+}
+
+.taste.orient-taste .tb {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px !important;
+  width: 100% !important;
+  margin-top: 10px !important;
+}
+
+.taste.orient-taste .tb button {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  text-align: left !important;
+  padding: 12px 14px !important;
+  background: #f8f5ee !important;
+  border: 1.5px solid #d6c7ae !important;
+  border-radius: 10px !important;
+  color: #1c1917 !important;
+  cursor: pointer;
+}
+
+.taste.orient-taste .tb button .zh {
+  display: block;
+  color: #1c1917 !important;
+  font-weight: 700 !important;
+}
+.taste.orient-taste .tb button .ko {
+  display: block;
+  color: #57534e !important;
+  margin-top: 2px;
+}
+
+.taste.orient-taste .tb button:hover:not(:disabled),
+.taste.orient-taste .tb button.on {
+  background: #fbeae8 !important;
+  border-color: #b83227 !important;
+}
+
+/* 4. 하단 통계/도감 박스 & 시대 선택 카드 좌우 풀폭 정렬 */
+.orient-meta {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.orient-meta .nums div,
+.orient-meta .coll {
+  background: #ffffff !important;
+  border: 1px solid #dfd3be !important;
+}
+
+.pick.orient-pick {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+.pick.orient-pick .ver {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  color: #1c1917 !important;
+  border: 1.5px solid #dfd3be !important;
+  padding: 18px !important;
+}
+.pick.orient-pick .ver strong,
+.pick.orient-pick .ver em,
+.pick.orient-pick .ver .zh,
+.pick.orient-pick .ver .teaser {
+  color: #1c1917 !important;
+}
+.pick.orient-pick .ver .ko,
+.pick.orient-pick .ver .ref {
+  color: #57534e !important;
+}
+
+@media (max-width: 720px) {
+  .orient-main,
+  .taste.orient-taste .tb,
+  .pick.orient-pick {
+    grid-template-columns: 1fr !important;
+  }
+}
