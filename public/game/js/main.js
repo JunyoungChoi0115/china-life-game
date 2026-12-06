@@ -22,3 +22,30 @@ if(window.DEX)DEX.bind();
 if(window.STUDY)STUDY.bind();
 LIVES.bind();
 pick();
+/* ───────── 관리자 전용: 엔딩 / 세미엔딩 즉시 테스트 툴바 ───────── */
+(()=>{
+  const checkAdmin = () => !!(window.DEX && DEX.isAdmin && DEX.isAdmin()) || new URLSearchParams(location.search).get('admin') === '1';
+  if (!checkAdmin()) return;
+
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:6px;background:rgba(20,20,25,0.88);padding:8px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.3);backdrop-filter:blur(4px);';
+  bar.innerHTML = `
+    <span style="color:#aaa;font-size:11px;align-self:center;margin-right:4px;">ADMIN</span>
+    <button type="button" id="adm-btn-semi" style="color:#fff;background:#374151;border:1px solid #4b5563;padding:5px 9px;border-radius:5px;font-size:12px;cursor:pointer;">전반부 세미엔딩</button>
+    <button type="button" id="adm-btn-end" style="color:#fff;background:#b91c1c;border:1px solid #ef4444;padding:5px 9px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:bold;">최종 엔딩</button>
+  `;
+  document.body.appendChild(bar);
+
+  document.getElementById('adm-btn-semi').onclick = () => {
+    if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (!S.D.semi) return alert('현재 시대는 전반부 세미 엔딩이 없는 버전입니다.');
+    if (typeof semiEnd === 'function') semiEnd();
+    else alert('semiEnd 함수를 찾을 수 없습니다.');
+  };
+
+  document.getElementById('adm-btn-end').onclick = () => {
+    if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (typeof ending === 'function') ending();
+    else alert('ending 함수를 찾을 수 없습니다.');
+  };
+})();
