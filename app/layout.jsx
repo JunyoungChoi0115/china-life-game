@@ -3,7 +3,7 @@ import './globals.css';
 export const metadata = {
   title: '中国人生游戏 · 중국 인생 게임',
   description: '중국에서 태어났다면, 당신은 어떤 인생을 살았을까? 북위 궁궐·당 장안·2000년대 베이징에서 선택이 바꾸는 55가지 결말.',
-  metadataBase: new URL('https://china-life-game.vercel.app'),
+  metadataBase: new URL('https://china-life-game-hsk-100.vercel.app'),
   openGraph: {
     title: '中国人生游戏 · 중국에서 태어났다면?',
     description: '북위 궁궐·당 장안·2000년대 베이징. 한 번의 선택이 연인과 원수, 결말을 바꿉니다.',
