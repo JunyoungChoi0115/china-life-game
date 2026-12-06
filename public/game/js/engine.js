@@ -549,51 +549,6 @@ function routeHTML(){
   return `<div class="route">${rt.map((r,i)=>`${i?'<span class="arr">→</span>':''}<span class="stop"><b>${r.loc[1]}</b><span class="ko">${r.loc[0]}</span><small>${r.y}</small></span>`).join('')}</div>`;
 }
 /* ───────── 연표 옆 지도: 연도에 따라 이동 경로 표시 ───────── */
-const CN_OUT=[[135,48.4],[133,45],[131,42.8],[129.5,42.4],[128,41.5],[125,40],[124,39.8],[121.6,39],[122,40.8],[119.5,39.8],[118,39.2],[117.6,38.5],[118.8,37.8],[119.5,37.2],[122.6,37.4],[120.5,36.1],[119.2,35],[120.3,34.3],[121,32.1],[121.9,31],[121.9,30.2],[121.5,28.8],[120.4,27.2],[119.5,25.5],[118,24.4],[116,22.9],[114.2,22.3],[113.4,22.2],[111,21.4],[109.7,21.5],[108,21.5],[106.7,22.6],[105.5,23.2],[103.5,22.6],[102,21.5],[101.2,21.8],[99.3,22.1],[98.5,24.1],[97.6,23.9],[98.7,27.5],[97.4,28.3],[96,29.4],[94,27.8],[92,27.8],[89,28],[86,27.9],[83,29.4],[81,30.2],[79,32.5],[78.8,34],[76,35.6],[74.5,37.3],[73.6,39.5],[75,40.4],[77,41],[80,42.2],[80.8,45],[82.5,45.3],[83,47],[85.5,47.1],[87.3,49.1],[88.5,48.5],[90.7,46],[91,45.2],[96.4,42.7],[100,42.6],[105,41.6],[107,42.4],[111,43.7],[111.5,45],[114.5,45.3],[116.5,46.4],[118,47],[118.7,47.7],[116,49.6],[117.8,49.6],[119.5,50.5],[120.5,52.5],[122.5,53.4],[125.5,53],[127,50],[130.5,48.8],[132.5,47.7]];
-const CN_ISL=[[[108.6,19.2],[109.6,20.1],[111,19.6],[110.4,18.4],[109.2,18.2]],[[120.1,23],[121,25.2],[121.9,25],[120.8,22],[120.3,22.5]]];
-const PLACE={'저장성의 작은 도시':[120.1,29.3],'하얼빈':[126.6,45.8],'서부의 산골 마을':[104.5,28.4],'상하이':[121.5,31.2],'광저우':[113.3,23.1],'이우':[120.1,29.3],'베이징':[116.4,39.9],'선전':[114.1,22.5],
- '평성':[113.3,40.1],'평성 밖 작은 진':[112.9,40.4],'평성궁':[113.3,40.1],'평성 서시':[113.2,40.0],'서산 석굴':[113.1,40.1],'과보(장강 북안)':[118.9,32.3],'북방 군진':[111.6,41.6],'궁 밖':[113.5,39.9],
- '관롱':[107.2,34.4],'장안 서시':[108.9,34.25],'강남':[120.2,30.3],'장안 악공방':[108.95,34.27],'장안':[108.94,34.26],'낙양':[112.45,34.62],'강남으로 가는 길':[114.3,30.6],'촉(蜀)':[104.07,30.67],'영무':[106.3,38.1],'동관':[110.3,34.6],'함락된 장안':[108.94,34.26],'피난길':[107.9,34.3],
- '성도':[113.6,34.75],'현성':[113.0,34.2],'고향 시내':[113.65,34.7],'성도 명문고':[113.6,34.75],'기숙 학교':[113.4,34.5],'베이징의 대학':[116.3,40.0],'성도의 대학':[113.7,34.8],'체육대학':[116.3,39.95],'대학':[114.3,30.6],'라싸':[91.1,29.65],'해외':[133,27]};
-const PROV={zj:[120.2,30.3],ne:[126.6,45.8],west:[104.1,30.7],sh:[121.5,31.2]};
-function placeXY(loc){let ll=PLACE[loc[0]];
-  if(!ll&&/성도\(省城\)/.test(loc[0]))ll=PROV[S.p.o];
-  if(!ll&&/고향/.test(loc[0]))ll=S.D.locs?PLACE[S.D.locs[S.p.o][0]]:S.g==='modern'?PLACE[S.D.origins.find(o=>o.id===S.p.o).n[0]]:PLACE['평성'];
-  if(!ll)ll=S.g==='modern'?PLACE['베이징']:GK(S)==='palace'?PLACE['평성']:GK(S)==='tang'?PLACE['장안']:PLACE['성도'];
-  return [(ll[0]-72)*8.2,(54-ll[1])*10]}
-function mapStops(){const st=[],idx=[];S.log.forEach((l,i)=>{if(!l.loc){idx.push(st.length-1);return}const last=st[st.length-1];if(!last||last.loc[1]!==l.loc[1])st.push({y:l.y,loc:l.loc});idx.push(st.length-1)});
-  const fl=S.loc;if(fl&&(!st.length||st[st.length-1].loc[1]!==fl[1]))st.push({y:'终',loc:fl});return{st,idx}}
-function mapHTML(){const{st}=mapStops();if(!st.length)return'';
-  const pth=a=>a.map(([x,y],i)=>`${i?'L':'M'}${((x-72)*8.2).toFixed(1)},${((54-y)*10).toFixed(1)}`).join('')+'Z';
-  const pts=st.map(s=>placeXY(s.loc));
-  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),span=Math.max((x1-x0)*380/530,y1-y0);
-  let vb=[0,0,530,380],k=1,zoom=false;
-  if(span<170){zoom=true;const H=Math.max(110,span*1.9+60),W=H*530/380,cx=(x0+x1)/2,cy=(y0+y1)/2;vb=[cx-W/2,cy-H/2,W,H];k=H/380}
-  const seg=pts.slice(1).map((p,i)=>`<line class="seg" vector-effect="non-scaling-stroke" data-i="${i+1}" x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${p[0]}" y2="${p[1]}"/>`).join('');
-  const dots=pts.map((p,i)=>`<g class="stp" data-i="${i}"><circle vector-effect="non-scaling-stroke" cx="${p[0]}" cy="${p[1]}" r="${7*k}"/><text x="${p[0]+10*k}" y="${p[1]-8*k}">${st[i].loc[1]}</text></g>`).join('');
-  return `<div class="cnmap"><div class="cnmap-h"><b>迁徙地图</b><span class="ko i">이동 지도</span><span class="cnmap-y" id="mapy">${st[0].y}</span></div>
-   ${zoom?`<div class="cnmap-z">🔍 移动范围较小，已放大该地区<span class="ko i">이동 범위가 좁아 그 지역을 확대했어요</span></div>`:''}<svg viewBox="${vb.map(v=>v.toFixed(1)).join(' ')}" style="--k:${k.toFixed(3)}" role="img" aria-label="${st.map(s=>s.loc[0]).join(' → ')}"><path class="land" vector-effect="non-scaling-stroke" d="${pth(CN_OUT)}${CN_ISL.map(pth).join('')}"/>${seg}${dots}</svg>
-   <div class="cnmap-now" id="mapnow">${L(st[0].loc)}</div></div>`}
-function bindMap(){const box=document.querySelector('.cnmap');if(!box)return;const{st,idx}=mapStops();
-  const set=(k,yy)=>{box.querySelectorAll('.seg').forEach(e=>e.classList.toggle('on',+e.dataset.i<=k));box.querySelectorAll('.stp').forEach(e=>{const i=+e.dataset.i;e.classList.toggle('on',i<=k);e.classList.toggle('cur',i===k)});
-    document.getElementById('mapy').textContent=yy||st[k].y;document.getElementById('mapnow').innerHTML=L(st[k].loc)};
-  set(0);const lis=[...document.querySelectorAll('.tl>li')];
-  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const n=+e.target.dataset.n;set(n<0?st.length-1:Math.max(0,idx[n]??st.length-1),n<0?'终':S.log[n].y)}})},{rootMargin:'-45% 0px -50% 0px'});
-  lis.forEach((li,n)=>{li.dataset.n=n<S.log.length?n:-1;io.observe(li)})}
-function lastWords(){
-  const ps=RELUI.people(S).filter(p=>!S.rel[p.id].gone&&S.rel[p.id].v>=1).sort((a,b)=>(b.id===S.partner)-(a.id===S.partner)||S.rel[b.id].v-S.rel[a.id].v);
-  if(!ps.length)return `<div class="last"><div>${L(['마지막까지 곁에 남은 사람은 없었다. 그래도 당신은 끝까지 걸어왔다.','走到最后，身边没有谁。可你还是一路走了过来。'])}</div></div>`;
-  const p=ps[0],n=val(p.n,S),q=QUOTE[p.id]||['고마웠어. 너를 만나서 다행이야.','谢谢你。能遇见你，真好。'];
-  return `<h3>${L(['마지막 한마디','最后一句话'],1)}</h3><div class="last">${avHTML(p,80)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><q class="zh">${q[1]}</q><span class="ko">"${q[0]}"</span></div></div>`;
-}
-const endKind=k=>{const K=S.D.kinds||{};const n=K.bad&&K.bad.includes(k)?['坏结局','배드 엔딩']:K.mid&&K.mid.includes(k)?['普通结局','중도 엔딩']:K.happy&&K.happy.includes(k)?['好结局','해피 엔딩']:null;const tot=K.bad?K.bad.length+K.mid.length+K.happy.length:0;return n?`结局 · ${n[0]} <span class="ko i">${n[1]} · 전체 ${tot}종</span>`:'结局 · 엔딩'};
-function ending(){clearSave();
-  const [t,d]=S.D.end(S);try{const E=JSON.parse(localStorage.getItem('cnlife_ends')||'{}'),k=S.D.key||'x';E[k]=[...new Set([...(E[k]||[]),t[0]])];localStorage.setItem('cnlife_ends',JSON.stringify(E))}catch(e){}
-  let lifeId=null;try{lifeId=LIVES.record(t)}catch(e){console.warn(e)}
-  const O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
-  app.classList.add('wide');
-  
   // ★ 1. div.ending 내부(.who 아래)에 도달률 표시 태그 추가
   app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
    ${lastWords()}
