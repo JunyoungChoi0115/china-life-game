@@ -716,143 +716,121 @@ function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)re
   return parts.map(block).join('')}
 /* ───────── 관리자 전용: 엔딩 / 세미엔딩 즉시 테스트 툴바 ───────── */
 (()=>{
-  const checkAdmin = () => !!(window.DEX && DEX.isAdmin && DEX.isAdmin()) || new URLSearchParams(location.search).get('admin') === '1';
-  if (!checkAdmin()) return;
+  const isAdm = () => !!(window.DEX && DEX.isAdmin && DEX.isAdmin()) || new URLSearchParams(location.search).get('admin') === '1';
+  if (!isAdm()) return;
 
   const bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(20,20,25,0.92);padding:8px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.35);backdrop-filter:blur(4px);max-width:92vw;';
+  bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(17,24,39,0.95);padding:8px 10px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.45);border:1px solid #374151;max-width:94vw;font-family:sans-serif;';
   bar.innerHTML = `
-    <span style="color:#aaa;font-size:11px;margin-right:2px;">ADMIN</span>
-    <select id="adm-end-select" style="background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 6px;border-radius:5px;font-size:12px;max-width:230px;">
-      <option value="">-- 특정 엔딩 선택 --</option>
+    <span style="color:#fbbf24;font-size:11px;font-weight:bold;">ADMIN</span>
+    <select id="adm-end-select" style="background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 6px;border-radius:5px;font-size:12px;max-width:240px;">
+      <option value="">-- 엔딩/세미엔딩 선택 --</option>
     </select>
-    <button type="button" id="adm-btn-jump" style="color:#fff;background:#0d9488;border:1px solid #14b8a6;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;">선택 이동</button>
-    <button type="button" id="adm-btn-semi" style="color:#fff;background:#374151;border:1px solid #4b5563;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;">판정 세미</button>
-    <button type="button" id="adm-btn-end" style="color:#fff;background:#b91c1c;border:1px solid #ef4444;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:bold;">판정 엔딩</button>
+    <button type="button" id="adm-btn-jump" style="color:#fff;background:#0d9488;border:1px solid #14b8a6;padding:4px 8px;border-radius:5px;font-size:12px;cursor:pointer;">즉시 이동</button>
+    <button type="button" id="adm-btn-semi" style="color:#fff;background:#4b5563;border:1px solid #6b7280;padding:4px 8px;border-radius:5px;font-size:12px;cursor:pointer;">현재 판정 세미</button>
+    <button type="button" id="adm-btn-end" style="color:#fff;background:#dc2626;border:1px solid #ef4444;padding:4px 8px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:bold;">현재 판정 엔딩</button>
   `;
   document.body.appendChild(bar);
 
   const sel = document.getElementById('adm-end-select');
   let lastSig = '';
-  let cachedEndings = [];
+  let items = [];
 
-  const extractEndingsFromFn = (D) => {
-    const list = [];
-    const seen = new Set();
-
-    const scanFn = (fn, tag) => {
-      if (typeof fn !== 'function') return;
-      const src = fn.toString();
-      const regex = /\[\s*\[\s*(['"`])(.*?)\1\s*,\s*(['"`])(.*?)\3\s*\]\s*,\s*\[\s*(['"`])(.*?)\5\s*,\s*(['"`])(.*?)\7\s*\]\s*\]/gs;
-      let m;
-      while ((m = regex.exec(src)) !== null) {
-        const koTitle = m[2];
-        const zhTitle = m[4];
-        const koBody = m[6];
-        const zhBody = m[8];
-        const uid = `${tag}:${koTitle}`;
-        if (!seen.has(uid)) {
-          seen.add(uid);
-          list.push({
-            tag,
-            pair: [[koTitle, zhTitle], [koBody, zhBody]]
-          });
-        }
-      }
-    };
-
-    if (D.key === 'hist') {
-      if (typeof PALACE !== 'undefined') scanFn(PALACE.end, '1부');
-      scanFn(D.end, '2부');
-      if (typeof TANG !== 'undefined') scanFn(TANG.end, '2부');
-    } else {
-      scanFn(D.end, '최종');
+  // D.end 함수 소스에서 한국어 엔딩 제목에 대응하는 [중국어 제목, 본문] 추출 시도
+  const findPairInSource = (D, koTitle) => {
+    const fns = [D.end];
+    if (typeof PALACE !== 'undefined') fns.push(PALACE.end);
+    if (typeof TANG !== 'undefined') fns.push(TANG.end);
+    const escTitle = koTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`\\[\\s*(['"\`])${escTitle}\\1\\s*,\\s*(['"\`])(.*?)\\2\\s*\\]`, 's');
+    for (const fn of fns) {
+      if (typeof fn !== 'function') continue;
+      const m = fn.toString().match(re);
+      if (m) return [[koTitle, m[3]], ['(관리자 테스트 미리보기 본문)', '（管理员测试预览正文）']];
     }
-
-    ['semi', 'semi_endings', '__xEnd', '__soloEnd', 'trueman'].forEach(k => {
-      if (Array.isArray(D[k])) {
-        D[k].forEach(item => {
-          if (item && typeof item === 'object') {
-            list.push({ tag: k, raw: item });
-          }
-        });
-      }
-    });
-
-    return list;
+    return [[koTitle, koTitle], ['(관리자 테스트로 강제 호출된 엔딩입니다. 실제 조건 달성 시 전용 본문이 출력됩니다.)', '（管理员测试强制跳转的结局。）']];
   };
 
-  const syncEndings = () => {
+  const buildList = (D) => {
+    const out = [];
+    // 1. 최종/중도 엔딩 목록 (D.kinds 기준)
+    const K = D.kinds || {};
+    [
+      ['happy', '해피'],
+      ['mid', '중도'],
+      ['bad', '배드']
+    ].forEach(([key, label]) => {
+      (K[key] || []).forEach(koTitle => {
+        out.push({ kind: 'end', label, koTitle });
+      });
+    });
+
+    // 2. 세미 엔딩 목록 (D.semi 기준)
+    if (D.semi && D.semi.name && D.semi.grade) {
+      Object.keys(D.semi.name).forEach(type => {
+        Object.keys(D.semi.grade).forEach(gr => {
+          const koTitle = `${D.semi.name[type][0]} — ${D.semi.grade[gr][0]}`;
+          out.push({ kind: 'semi', label: '세미', koTitle, type, gr });
+        });
+      });
+    }
+    return out;
+  };
+
+  const sync = () => {
     const D = (typeof S !== 'undefined' && S && S.D) ? S.D : null;
     if (!D) {
-      if (lastSig !== '') {
-        lastSig = '';
-        sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
-        cachedEndings = [];
+      if (lastSig !== 'none') {
+        lastSig = 'none';
+        items = [];
+        sel.innerHTML = '<option value="">-- 게임 시작 후 선택 가능 --</option>';
       }
       return;
     }
-
-    const sig = `${D.key || ''}_${S.part2 ? '2' : '1'}`;
+    const sig = `${D.key || S.g}_${S.part2 ? 2 : 1}`;
     if (sig === lastSig) return;
     lastSig = sig;
 
-    cachedEndings = extractEndingsFromFn(D);
-    sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
-
-    cachedEndings.forEach((item, i) => {
+    items = buildList(D);
+    sel.innerHTML = '<option value="">-- 엔딩/세미엔딩 선택 (' + items.length + '종) --</option>';
+    items.forEach((it, idx) => {
       const opt = document.createElement('option');
-      opt.value = String(i);
-      const title = item.pair ? item.pair[0][0] : (item.raw.t_ko || item.raw.t || item.raw.title || `엔딩 #${i + 1}`);
-      opt.textContent = `[${item.tag}] ${title}`;
+      opt.value = String(idx);
+      opt.textContent = `[${it.label}] ${it.koTitle}`;
       sel.appendChild(opt);
     });
   };
 
-  setInterval(syncEndings, 500);
-  syncEndings();
+  setInterval(sync, 400);
+  sync();
 
   document.getElementById('adm-btn-jump').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
     if (sel.value === '') return alert('이동할 엔딩을 목록에서 선택해주세요.');
+    const it = items[Number(sel.value)];
+    if (!it) return;
 
-    const item = cachedEndings[Number(sel.value)];
-    if (!item) return;
-
-    if (item.raw) {
-      if (item.tag.startsWith('semi') && typeof semiEnd === 'function') return semiEnd(item.raw);
-      if (typeof ending === 'function') return ending(item.raw);
+    if (it.kind === 'semi') {
+      const origJudge = S.D.semi.judge;
+      S.D.semi.judge = () => ({ type: it.type, gr: it.gr });
+      try { semiEnd(); } finally { S.D.semi.judge = origJudge; }
       return;
     }
 
-    if (typeof ending === 'function') {
-      const origEnd = S.D.end;
-      const origPalaceEnd = (typeof PALACE !== 'undefined') ? PALACE.end : null;
-
-      S.D.end = () => item.pair;
-      if (item.tag === '1부' && typeof PALACE !== 'undefined') {
-        PALACE.end = () => item.pair;
-      }
-
-      try {
-        ending();
-      } finally {
-        S.D.end = origEnd;
-        if (origPalaceEnd && typeof PALACE !== 'undefined') {
-          PALACE.end = origPalaceEnd;
-        }
-      }
-    }
+    const pair = findPairInSource(S.D, it.koTitle);
+    const origEnd = S.D.end;
+    S.D.end = () => pair;
+    try { ending(); } finally { S.D.end = origEnd; }
   };
 
   document.getElementById('adm-btn-semi').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
-    if (!S.D.semi) return alert('현재 시대는 전반부 세미 엔딩이 없는 버전입니다.');
-    if (typeof semiEnd === 'function') semiEnd();
+    if (!S.D.semi) return alert('현재 시대는 전반부 세미 엔딩이 없습니다.');
+    semiEnd();
   };
 
   document.getElementById('adm-btn-end').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
-    if (typeof ending === 'function') ending();
+    ending();
   };
 })();
