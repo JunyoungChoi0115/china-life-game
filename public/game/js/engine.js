@@ -452,7 +452,13 @@ function setup(g){
   f.querySelectorAll('input[name="o"]').forEach(r=>r.onchange=showO);
   document.getElementById('dice').onclick=dice;
   dice();showO();
-  f.onsubmit=e=>{e.preventDefault();const gv=getG(),list=nameMap[gv]||[];start(g,{n:nm.value.trim()||(list[0]&&list[0][0])||'无名',g:gv,o:getO()})};
+  f.onsubmit=e=>{
+    e.preventDefault();
+    const gv=getG(),oid=getO(),list=nameMap[gv]||[];
+    const finalName=nm.value.trim()||(list[0]&&list[0][0])||'无名';
+    const origObj=D.origins.find(x=>x.id===oid)||D.origins[0];
+    start(g,{nm:finalName,n:finalName,name:finalName,g:gv,gd:gv,o:oid,orig:oid,origin:origObj});
+  };
 }
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
