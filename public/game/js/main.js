@@ -42,35 +42,52 @@ pick();
 
   const sel = document.getElementById('adm-end-select');
   let lastD = null;
+  let cachedList = { semi: [], end: [], trueman: null };
 
-  // 현재 시대(S.D)에 맞춰 엔딩 목록 자동 갱신 (beijing.js 및 기존 시대 데이터 모두 호환)
+  // 배열이든 객체든 안전하게 엔딩 배열로 변환하는 헬퍼
+  const toList = (raw) => {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === 'object') {
+      // { endings: [...] } 또는 { list: [...] } 형태로 감싸진 경우 처리
+      if (Array.isArray(raw.endings)) return raw.endings;
+      if (Array.isArray(raw.list)) return raw.list;
+      return Object.values(raw).filter(v => v && typeof v === 'object');
+    }
+    return [];
+  };
+
+  // 현재 시대(S.D)에 맞춰 엔딩 목록 자동 갱신
   const syncEndings = () => {
     const D = (typeof S !== 'undefined' && S && S.D) ? S.D : null;
     if (D === lastD) return;
     lastD = D;
     sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
+    cachedList = { semi: [], end: [], trueman: null };
     if (!D) return;
 
-    const semis = D.semi_endings || D.semi || [];
-    const ends = D.endings || D.ends || [];
+    const semis = toList(D.semi_endings || D.semi);
+    const ends = toList(D.endings || D.ends);
     const trueman = D.trueman_ending || D.trueman || null;
+
+    cachedList = { semi: semis, end: ends, trueman };
 
     semis.forEach((e, i) => {
       const opt = document.createElement('option');
       opt.value = `semi:${i}`;
-      opt.textContent = `[전반부] ${e.t_ko || e.t || e.id}`;
+      opt.textContent = `[전반부] ${e.t_ko || e.t || e.title || e.id || ('세미 #' + (i + 1))}`;
       sel.appendChild(opt);
     });
     ends.forEach((e, i) => {
       const opt = document.createElement('option');
       opt.value = `end:${i}`;
-      opt.textContent = `[최종] ${e.t_ko || e.t || e.id}`;
+      opt.textContent = `[최종] ${e.t_ko || e.t || e.title || e.id || ('엔딩 #' + (i + 1))}`;
       sel.appendChild(opt);
     });
-    if (trueman) {
+    if (trueman && typeof trueman === 'object') {
       const opt = document.createElement('option');
       opt.value = `trueman:0`;
-      opt.textContent = `[히든] ${trueman.t_ko || trueman.t || trueman.id}`;
+      opt.textContent = `[히든] ${trueman.t_ko || trueman.t || trueman.title || trueman.id || '트루먼 엔딩'}`;
       sel.appendChild(opt);
     }
   };
@@ -88,16 +105,13 @@ pick();
     const D = S.D;
 
     if (type === 'semi') {
-      const list = D.semi_endings || D.semi || [];
-      const target = list[idx];
+      const target = cachedList.semi[idx];
       if (!target) return;
-      // 기존 엔진의 세미엔딩 함수가 D.semi를 참조할 경우를 대비해 임시 매핑
       if (!D.semi && D.semi_endings) D.semi = D.semi_endings;
       if (typeof semiEnd === 'function') semiEnd(target);
       else alert('semiEnd 함수를 찾을 수 없습니다.');
     } else {
-      const list = D.endings || D.ends || [];
-      const target = type === 'trueman' ? (D.trueman_ending || D.trueman) : list[idx];
+      const target = type === 'trueman' ? cachedList.trueman : cachedList.end[idx];
       if (!target) return;
       if (!D.ends && D.endings) D.ends = D.endings;
       if (typeof ending === 'function') ending(target);
