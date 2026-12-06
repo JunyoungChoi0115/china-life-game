@@ -9,14 +9,15 @@ const ERAS={modern:['북표','北漂'],palace:['평성궁','平城宫'],tang:['�
 const GROUPS={g_modern:{t:['현대','现代'],eras:['modern','campus']},g_hist:{t:['시대극','时代剧'],eras:['palace','tang']}};
 const custom=[],dups=[];
 const isPair=v=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string');
-const nameOf=(f,i)=>{try{const v=typeof f==='function'?f({p:{g:'f'},f:new Set()}):f;return isPair(v)?v:[String(v&&v[0]||i),String(v&&v[1]||i)]}catch(e){return[i,i]}};
+const demo=()=>({p:{g:'f'},f:new Set(),v:{},rel:{}}); /* 도감은 이름·역할·그림을 같은 가상 상태(여성 주인공)로 계산해 서로 어긋나지 않게 한다 */
+const nameOf=(f,i)=>{try{const v=typeof f==='function'?f(demo()):f;return isPair(v)?v:[String(v&&v[0]||i),String(v&&v[1]||i)]}catch(e){return[i,i]}};
 const add=o=>{
  if(!o||!o.id||custom.some(x=>x.id===o.id)){dups.push(o&&o.id);return false}
  const e={tags:[],from:null,img:'',...o};custom.push(e);
  if(e.game&&G[e.era]){const L=e.era==='tang'?[G.tang,G.hist]:[G[e.era]];
   L.filter(Boolean).forEach(D=>{if(!D.people.some(p=>p.id===e.id))D.people.push({id:e.id,img:e.img,n:e.n,g:e.g||'opp',role:e.role})})}
  return true};
-const imgOf=v=>{try{const r=typeof v==='function'?v(typeof S!=='undefined'&&S?S:{p:{g:'f'},f:new Set(),v:{},rel:{}}):v;return typeof r==='string'?r:''}catch(e){return''}};
+const imgOf=v=>{try{const r=typeof v==='function'?v(demo()):v;return typeof r==='string'?r:''}catch(e){return''}};
 const derived=()=>{const out=[];
  ['modern','campus','palace','tang'].forEach(k=>{const D=G[k];if(!D)return;const seen=new Set(custom.filter(x=>x.era===k).map(x=>x.id));D.people.forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);
   out.push({id:p.id,n:nameOf(p.n,p.id),era:k,role:nameOf(p.role,''),from:null,tags:[],img:imgOf(p.img),derived:true})})});return out};
