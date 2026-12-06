@@ -428,8 +428,15 @@ function setup(g){
   </div>
   </form>`;
   const f=app.querySelector('form'),nm=document.getElementById('nm'),nh=document.getElementById('nmhint'),od=document.getElementById('odetail');
-  const dice=()=>{const gv=f.g.value,ov=f.o.value,pool=D.names[gv].filter(x=>x[0]!==nm.value);const p=(pool.length?pool:D.names[gv])[Math.floor(Math.random()*(pool.length||1))];nm.value=p[0];nh.textContent=`🎲 ${p[0]} (${p[1]}) — ${p[2]}`};
-  const showO=()=>{const o=D.origins.find(x=>x.id===f.o.value);if(!o)return;const im=originImg(D.key,f.g.value,o.id);od.innerHTML=`<div class="opic tall">${im?`<img src="${im}" alt="">`:`<span>${nm.value||'?'}</span>`}</div><div class="otext"><b>${L(o.n)}</b>${o.detail?`<small>${o.detail[1]}</small><small class="ko">${o.detail[0]}</small>`:`<small>${L(o.d)}</small>`}<span class="eff">${effLine(D,o.e)}</span></div>`};
+  const dice=()=>{const gv=f.g.value,pool=D.names[gv].filter(x=>x[0]!==nm.value);const p=(pool.length?pool:D.names[gv])[Math.floor(Math.random()*(pool.length||1))];nm.value=p[0];nh.textContent=`🎲 ${p[0]} (${p[1]}) — ${p[2]}`};
+  const showO=()=>{
+    const o=D.origins.find(x=>x.id===f.o.value);if(!o)return;
+    const gv=f.g.value;
+    const imKey=(typeof originImg==='function')?originImg(D.key,gv,o.id):((typeof imgOk==='function')?imgOk(`${D.key}_${gv}_${o.id}`):'');
+    const src=imKey?(imKey.includes('/')?imKey:`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${imKey}.jpg`):`img/thumb/${STYLE}_${D.key==='palace'?'hist':'modern'}_${gv}.jpg`;
+    const effTxt=(typeof effLine==='function')?effLine(D,o.e):Object.entries(o.e||{}).filter(([,v])=>v).map(([k,v])=>{const st=(D.stats||[]).find(s=>s.k===k);const lb=st?(st.n[1]+' '+st.n[0]):k;return `${lb} ${v>0?'+':''}${v}`}).join(' · ');
+    od.innerHTML=`<div class="opic tall"><img src="${src}" alt="${o.n[0]}" onerror="this.src='img/thumb/${STYLE}_${D.key==='palace'?'hist':'modern'}_${gv}.jpg'"></div><div class="otext"><div><b>${L(o.n)}</b>${o.detail?`<small>${o.detail[1]}</small><small class="ko">${o.detail[0]}</small>`:`<small>${L(o.d)}</small>`}</div>${effTxt?`<span class="eff">${effTxt}</span>`:''}</div>`;
+  };
   f.g.forEach(r=>r.onchange=()=>{dice();showO()});f.o.forEach(r=>r.onchange=showO);document.getElementById('dice').onclick=dice;dice();showO();
   f.onsubmit=e=>{e.preventDefault();start(g,{n:nm.value.trim()||D.names[f.g.value][0][0],g:f.g.value,o:f.o.value})};
 }
