@@ -260,7 +260,7 @@ function heroMapSVG(){
 }
 
 function pick(){
-  app.classList.remove('wide');app.classList.add('mid','home-launcher');S=null;document.body.classList.remove('palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
+  app.classList.remove('wide','mid');app.classList.add('home-launcher');S=null;document.body.classList.remove('palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
   const NUM=heroNums();
   const TS=TASTE[Math.floor(Math.random()*TASTE.length)],ENDS=endsSeen();
 
@@ -301,7 +301,7 @@ function pick(){
 
   app.innerHTML=`
   <div class="launcher-wrap">
-    <!-- 1. 메인 히어로 (PC 좌우 2단: 좌측 타이틀·시작·이어하기 / 우측 축소된 중국 지도 장식) -->
+    <!-- 1. 메인 히어로 (좌측 타이틀·시작·이어하기 / 우측 지도 + 10초 체험 + 엔딩 티커) -->
     <section class="hero0 orient launcher-hero">
       <div class="orient-frame" aria-hidden="true"></div>
       <div class="launcher-hero-grid">
@@ -324,10 +324,27 @@ function pick(){
           ${contHTML()}
         </div>
 
-        <div class="launcher-hero-right" aria-hidden="true">
-          <div class="hero-map-deco">
+        <div class="launcher-hero-right">
+          <div class="hero-map-deco" aria-hidden="true">
             ${heroMapSVG()}
             <span class="map-caption">神州大地 · 历史与现代舞台</span>
+          </div>
+
+          <div class="hero-right-extra">
+            <details class="launcher-taste-fold" id="taste" open>
+              <summary>
+                <span class="badge-red">一幕试读 · 10초 체험 이벤트</span>
+                <span class="fold-preview">${TS.tag[1]} (${TS.tag[0]}) — 가볍게 선택지 미리보기</span>
+                <span class="fold-arrow">▾</span>
+              </summary>
+              <div class="taste orient-taste fold-inner">
+                <p>${L(TS.x)}</p>
+                <div class="tb">${TS.c.map((o,j)=>`<button type="button" data-j="${j}">${L(o.t)}</button>`).join('')}</div>
+                <p class="tr" id="tasteR" hidden></p>
+              </div>
+            </details>
+
+            <div class="tick orient-tick launcher-tick" aria-hidden="true"><ul>${HERO_TICK.concat([HERO_TICK[0]]).map(([tag,ko,zh])=>`<li><i>${tag}</i><span>${zh}<span class="ko">${ko}</span></span></li>`).join('')}</ul></div>
           </div>
         </div>
       </div>
@@ -372,22 +389,6 @@ function pick(){
         `).join('')}
       </div>
     </section>
-
-    <!-- 4. 보조 콘텐츠: 접이식 10초 체험 이벤트 + 한 줄 틱커 -->
-    <details class="launcher-taste-fold" id="taste">
-      <summary>
-        <span class="badge-red">一幕试读 · 10초 체험 이벤트</span>
-        <span class="fold-preview">${TS.tag[1]} (${TS.tag[0]}) — 가볍게 선택지 미리보기</span>
-        <span class="fold-arrow">펼치기 ▾</span>
-      </summary>
-      <div class="taste orient-taste fold-inner">
-        <p>${L(TS.x)}</p>
-        <div class="tb">${TS.c.map((o,j)=>`<button type="button" data-j="${j}">${L(o.t)}</button>`).join('')}</div>
-        <p class="tr" id="tasteR" hidden></p>
-      </div>
-    </details>
-
-    <div class="tick orient-tick launcher-tick" aria-hidden="true"><ul>${HERO_TICK.concat([HERO_TICK[0]]).map(([tag,ko,zh])=>`<li><i>${tag}</i><span>${zh}<span class="ko">${ko}</span></span></li>`).join('')}</ul></div>
 
     <p class="note launcher-note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="?style=${STYLE==='real'?'2d':'real'}">${L(STYLE==='real'?['2D판으로 바꾸기','切换到插画版']:['실사판으로 바꾸기','切换到实拍版'])}</a> · ${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자와 \'실존 인물\'만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；仅“历史事件”与标注为“真实人物”的角色依据史实。'])}</p>
   </div>`;
