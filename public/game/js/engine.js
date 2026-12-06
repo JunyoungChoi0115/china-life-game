@@ -444,15 +444,14 @@ function setup(g){
     const gv=getG(),oid=getO();
     const o=D.origins.find(x=>x.id===oid)||D.origins[0];
     if(!o)return;
-    const fallback=`img/thumb/${STYLE}_${D.key==='palace'?'hist':'modern'}_${gv}.jpg`;
+    const fallback=`img/thumb/${STYLE}_${g}_${gv}.jpg`;
     let src=fallback;
-    if(typeof originImg==='function'){
-      const k=originImg(D.key,gv,o.id);
-      if(k)src=k.includes('/')?k:`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${k}.jpg`;
-    }else if(typeof imgOk==='function'){
-      const k=imgOk(`${D.key}_${gv}_${o.id}`)||imgOk(`pc_${D.key}_${gv}_${o.id}`);
-      if(k)src=`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${k}.jpg`;
-    }
+    try{
+      if(typeof originImg==='function'){
+        const k=originImg(g,gv,o.id);
+        if(k)src=k.includes('/')?k:`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${k}.jpg`;
+      }
+    }catch(e){src=fallback;}
     const effTxt=(typeof effLine==='function')?effLine(D,o.e):Object.entries(o.e||{}).filter(([,v])=>v).map(([k,v])=>{const st=(D.stats||[]).find(s=>s.k===k);const lb=st?(st.n[1]+' '+st.n[0]):k;return `${lb} ${v>0?'+':''}${v}`}).join(' · ');
     od.innerHTML=`<div class="opic tall"><img src="${src}" alt="${o.n[0]}" onerror="this.onerror=null;this.src='${fallback}'"></div><div class="otext"><div><b>${L(o.n)}</b>${o.detail?`<small>${o.detail[1]}</small><small class="ko">${o.detail[0]}</small>`:`<small>${L(o.d)}</small>`}</div>${effTxt?`<span class="eff">${effTxt}</span>`:''}</div>`;
   };
