@@ -260,81 +260,142 @@ function heroMapSVG(){
 }
 
 function pick(){
-  app.classList.remove('wide');app.classList.add('mid');S=null;document.body.classList.remove('palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
+  app.classList.remove('wide');app.classList.add('mid','home-launcher');S=null;document.body.classList.remove('palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
   const NUM=heroNums();
   const TS=TASTE[Math.floor(Math.random()*TASTE.length)],ENDS=endsSeen();
-  app.innerHTML=`${contHTML()}
-  <section class="hero0 orient">
-    <div class="orient-frame" aria-hidden="true"></div>
-    <div class="orient-top">
-      <span class="seal">人生卷</span>
-      <span class="orient-kicker">华夏岁月 · 중국 인생 연대기</span>
-      <div class="stsw" role="group" aria-label="화풍">
-        ${[['real','실사판','实拍版'],['2d','2D판','插画版']].map(([k,ko,zh])=>`<a href="?style=${k}" class="${STYLE===k?'on':''}"${STYLE===k?' aria-current="true"':''}><img src="img/thumb/style_${k}.jpg" alt=""><span>${zh}<span class="ko i">${ko}</span></span></a>`).join('')}
+
+  const ERA_CARDS=[
+    {
+      g:'modern',
+      eraTag:'现代 · 2008–2024',
+      img:`img/thumb/${STYLE}_modern_f.jpg`,
+      zh:'北京北漂篇',
+      ko:'베이징 현대극',
+      desc:['귀성 열차와 반지하 셋방, 야근과 집값, 어른이 되어가는 서울·베이징 청춘 정착기.','春运列车、地下室合租、加班与房价——在京城扎根的青春与成长。']
+    },
+    {
+      g:'modern',
+      eraTag:'校园 · 2005–2011',
+      img:`img/thumb/${STYLE}_modern_m.jpg`,
+      zh:'青春校园篇',
+      ko:'캠퍼스 현대극',
+      desc:['책상 위 38선과 옥상 단속, 고고(수능)와 타임캡슐, 교복 시절의 풋풋한 설렘.','课桌三八线、天台查早恋、高考与时间胶囊——校服时代的青涩记忆。']
+    },
+    {
+      g:'hist',
+      eraTag:'北魏 · 436–452',
+      img:`img/thumb/${STYLE}_hist_f.jpg`,
+      zh:'平城宫风云',
+      ko:'북위 역사극',
+      desc:['죄인의 자식으로 입궁해 금비녀 누명과 국사지옥의 소용돌이 속에서 살아남기.','以罪臣之后入宫，在金簪冤案与国史之狱的漩涡中步步求生。']
+    },
+    {
+      g:'hist',
+      eraTag:'盛唐 · 725–756',
+      img:`img/thumb/${STYLE}_hist_m.jpg`,
+      zh:'长安盛世录',
+      ko:'당나라 역사극',
+      desc:['선대의 유품을 안고 들어선 장안, 이백의 술잔과 실크로드, 마외역의 운명까지.','带着先祖遗物走进长安，李白的酒杯、丝路商队，直到马嵬坡之变。']
+    }
+  ];
+
+  app.innerHTML=`
+  <div class="launcher-wrap">
+    <!-- 1. 메인 히어로 (PC 좌우 2단: 좌측 타이틀·시작·이어하기 / 우측 축소된 중국 지도 장식) -->
+    <section class="hero0 orient launcher-hero">
+      <div class="orient-frame" aria-hidden="true"></div>
+      <div class="launcher-hero-grid">
+        <div class="launcher-hero-left">
+          <div class="orient-top">
+            <span class="seal">人生卷</span>
+            <span class="orient-kicker">华夏岁月 · 중국 인생 연대기</span>
+            <div class="stsw" role="group" aria-label="화풍">
+              ${[['real','실사판','实拍版'],['2d','2D판','插画版']].map(([k,ko,zh])=>`<a href="?style=${k}" class="${STYLE===k?'on':''}"${STYLE===k?' aria-current="true"':''}><img src="img/thumb/style_${k}.jpg" alt=""><span>${zh}<span class="ko i">${ko}</span></span></a>`).join('')}
+            </div>
+          </div>
+
+          <h1 class="q">如果你生在中国，你会活成什么样？<span class="ko">중국에서 태어났다면, 당신은 어떤 인생을 살았을까?</span></h1>
+          <p class="sub">${L(['북위 평성궁과 당나라 장안, 그리고 2000년대 교정과 베이징까지. 역사와 일상 속에서 당신만의 생애를 선택하세요.','从北魏平城宫与唐代长安，到2000年代的校园与北京。在历史与日常之间，抉择属于你的一生。'])}</p>
+
+          <div class="launcher-actions">
+            <button class="cta orient-cta" id="cta" type="button"><span class="seal-sm">始</span><span>开始我的人生 <span class="ko">새 인생 시작하기</span></span></button>
+          </div>
+
+          ${contHTML()}
+        </div>
+
+        <div class="launcher-hero-right" aria-hidden="true">
+          <div class="hero-map-deco">
+            ${heroMapSVG()}
+            <span class="map-caption">神州大地 · 历史与现代舞台</span>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="orient-main-stack">
-      <div class="hface" aria-hidden="true">${['hist_f','modern_m','modern_f','hist_m'].map(k=>`<img src="img/thumb/${STYLE}_${k}.jpg" alt="">`).join('')}</div>
-      <p class="q">如果你生在中国，你会活成什么样？<span class="ko">중국에서 태어났다면, 당신은 어떤 인생을 살았을까?</span></p>
-      
-      <div class="hero-map-box">
-        ${heroMapSVG()}
+      <!-- 2. 슬림 통계 & 수집 현황 바 -->
+      <div class="launcher-statbar">
+        <div class="lstat-nums">
+          ${NUM.map(([n,zh,ko])=>`<span class="lstat-item"><b>${n}</b><em>${zh} <small class="ko">${ko}</small></em></span>`).join('')}
+        </div>
+        <div class="lstat-coll">
+          <span>结局图鉴 · 엔딩 도감 <b>${ENDS.n}/${ENDS.tot}</b></span>
+          <div class="cbar"><span style="width:${Math.round(ENDS.n/Math.max(1,ENDS.tot)*100)}%"></span></div>
+        </div>
       </div>
+    </section>
 
-      <p class="sub">${L(['북위 평성궁에서 당나라 장안까지, 그리고 2000년대 베이징까지. 역사와 일상, 인연과 풍습 속에서 당신만의 한 권의 생애를 엮어 보세요.','从北魏平城宫到唐代长安，再到2000年代的北京。在历史与日常、缘分与风俗之间，写下属于你的一生。'])}</p>
-      <button class="cta orient-cta" id="cta" type="button"><span class="seal-sm">始</span><span>开始我的人生 <span class="ko">내 인생 시작하기 →</span></span></button>
-    </div>
-
-    <div class="taste orient-taste" id="taste">
-      <div class="taste-hd">
-        <span class="badge-red">一幕试读 · 10초 맛보기</span>
-        <i>${TS.tag[1]}<span class="ko i">${TS.tag[0]}</span></i>
+    <!-- 3. 핵심 콘텐츠: 4대 시대 선택 카드 그리드 -->
+    <section class="launcher-eras" id="pickh" aria-label="시대 선택">
+      <div class="launcher-sec-hd">
+        <b>选择时代 · 어느 시대에서 태어날까요?</b>
+        <span class="ko">원하는 시대를 선택하면 주인공 설정으로 이동합니다</span>
       </div>
-      <p>${L(TS.x)}</p>
-      <div class="tb">${TS.c.map((o,j)=>`<button type="button" data-j="${j}">${L(o.t)}</button>`).join('')}</div>
-      <p class="tr" id="tasteR" hidden></p>
-    </div>
-
-    <div class="tick orient-tick" aria-hidden="true"><ul>${HERO_TICK.concat([HERO_TICK[0]]).map(([tag,ko,zh])=>`<li><i>${tag}</i><span>${zh}<span class="ko">${ko}</span></span></li>`).join('')}</ul></div>
-
-    <div class="orient-meta">
-      <div class="nums">${NUM.map(([n,zh,ko])=>`<div><b>${n}</b><span>${zh} · ${ko}</span></div>`).join('')}</div>
-      <div class="coll">
-        <div class="coll-hd"><span>结局图鉴 · 엔딩 도감</span><b>${ENDS.n} / ${ENDS.tot}</b></div>
-        <div class="cbar"><span style="width:${Math.round(ENDS.n/Math.max(1,ENDS.tot)*100)}%"></span></div>
-        <small>${ENDS.n?`모은 결말 ${ENDS.n}개 · 아직 ${ENDS.tot-ENDS.n}개의 삶이 남아 있습니다`:`아직 기록된 생애가 없습니다. 첫 결말을 수집해 보세요`}</small>
+      <div class="era-grid-4">
+        ${ERA_CARDS.map(c=>`
+          <button class="ver era-card ${c.g==='modern'?'m':'p'}" data-g="${c.g}" type="button">
+            <div class="era-card-top">
+              <span class="ver-stamp">${c.eraTag}</span>
+              <span class="era-tag-sub">${c.g==='modern'?'现代剧 · 현대':'时代剧 · 역사'}</span>
+            </div>
+            <div class="era-card-body">
+              <img class="era-portrait" src="${c.img}" alt="${c.ko}" loading="lazy">
+              <div class="era-info">
+                <strong>${c.zh}</strong>
+                <span class="era-ko">${c.ko}</span>
+                <p class="era-desc">${L(c.desc)}</p>
+              </div>
+            </div>
+            <div class="era-card-ft">
+              <span>选择此时代 · 이 시대 선택 →</span>
+            </div>
+          </button>
+        `).join('')}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="pick-divider" id="pickh"><span></span><b>${L(['어느 시대에서 태어날까요?','你想生在哪个时代？'],1)}</b><span></span></div>
+    <!-- 4. 보조 콘텐츠: 접이식 10초 체험 이벤트 + 한 줄 틱커 -->
+    <details class="launcher-taste-fold" id="taste">
+      <summary>
+        <span class="badge-red">一幕试读 · 10초 체험 이벤트</span>
+        <span class="fold-preview">${TS.tag[1]} (${TS.tag[0]}) — 가볍게 선택지 미리보기</span>
+        <span class="fold-arrow">펼치기 ▾</span>
+      </summary>
+      <div class="taste orient-taste fold-inner">
+        <p>${L(TS.x)}</p>
+        <div class="tb">${TS.c.map((o,j)=>`<button type="button" data-j="${j}">${L(o.t)}</button>`).join('')}</div>
+        <p class="tr" id="tasteR" hidden></p>
+      </div>
+    </details>
 
-  <div class="pick orient-pick">
-   <button class="ver m" data-g="modern" type="button">
-     <div class="ver-stamp">现代 · 2005–2024</div>
-     ${vimg('modern')}
-     <em>现代剧 · 青春与北漂 <span class="ko i">현대극 · 청춘과 북표</span></em>
-     <strong>青春与北漂 · 청춘과 베이징 정착기</strong>
-     <span class="teaser">“2008年春运，挤满人的绿皮火车上，坐在你旁边的那个人。”<span class="ko">2008년 춘운, 사람으로 꽉 찬 녹색 열차. 당신 옆자리에 앉은 그 사람.</span></span>
-     ${L(['책상 위 38선과 옥상 단속, 고고와 타임캡슐, 귀성 열차와 반지하 셋방, 응급실 재회와 집값. 교복에서 베이징 정착까지 15년.','从课桌三八线、天台查早恋、高考和时间胶囊，到春运列车、地下室、急诊室重逢和房价——从校服到在北京扎根的十五年。'])}
-     <span class="ref">出身八种 · 高考 / 春运 / 北漂 / 朋友圈文化</span>
-   </button>
-   <button class="ver p" data-g="hist" type="button">
-     <div class="ver-stamp">古代 · 436–756</div>
-     ${vimg('hist')}
-     <em>时代剧 · 盛世宫阙与长安 <span class="ko i">시대극 · 성세의 궁궐과 장안</span></em>
-     <strong>平城宫 436—452 · 长安 725—756</strong>
-     <span class="teaser">“公元450年，崔浩的文书在你手里。烧掉，还是送出城？”<span class="ko">450년, 최호의 문서가 당신 손에 있다. 태울 것인가, 성 밖으로 빼돌릴 것인가.</span></span>
-     ${L(['1부: 북위 평성궁에서 죄인의 자식으로 살아남기. 2부: 몇 대 뒤 후손이 선대의 유품을 안고 당 장안에 들어간다. 금비녀 누명, 국사지옥, 이백의 술잔, 마외역까지.','第一部：在北魏平城宫以罪臣之后求生。第二部：数代之后，后人带着先祖遗物走进唐长安。金簪冤案、国史之狱、李白的酒杯，直到马嵬坡。'])}
-     <span class="ref">家世八种 · 宫廷礼法 / 科举诗酒 / 丝路商队</span>
-   </button>
-  </div>
-  <p class="note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="?style=${STYLE==='real'?'2d':'real'}">${L(STYLE==='real'?['2D판으로 바꾸기','切换到插画版']:['실사판으로 바꾸기','切换到实拍版'])}</a></p><p class="note">${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자의 역사와 \'실존 인물\'로 표시된 인물만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；只有“历史事件”栏中的史实与标注为“真实人物”的角色依据真实记载。'])}</p>`;
-  app.querySelectorAll('.ver').forEach(b=>b.onclick=()=>setup(b.dataset.g));
-  app.querySelectorAll('#taste .tb button').forEach(b=>b.onclick=()=>{const o=TS.c[+b.dataset.j],R=document.getElementById('tasteR');app.querySelectorAll('#taste .tb button').forEach(x=>x.disabled=true);b.classList.add('on');R.innerHTML=L(o.r)+`<b>${L(['이 인생, 이어서 살아 볼까요? →','这段人生，要继续活下去吗？→'],1)}</b>`;R.hidden=false;R.onclick=()=>setup(o.g);setTimeout(()=>{if(document.getElementById('tasteR'))setup(o.g)},2600)});
-  document.getElementById('cta').onclick=()=>{const h=document.getElementById('pickh');h.scrollIntoView({behavior:'smooth',block:'start'});const v=app.querySelector('.ver');if(v)v.focus({preventScroll:true})};
-  const cb=document.getElementById('cont');if(cb)cb.onclick=loadGame;const db=document.getElementById('contdel');if(db)db.onclick=()=>{clearSave();pick()};
+    <div class="tick orient-tick launcher-tick" aria-hidden="true"><ul>${HERO_TICK.concat([HERO_TICK[0]]).map(([tag,ko,zh])=>`<li><i>${tag}</i><span>${zh}<span class="ko">${ko}</span></span></li>`).join('')}</ul></div>
+
+    <p class="note launcher-note">${L(STYLE==='real'?['실사판입니다. 실사 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是实拍风版本；暂时没有实拍图的角色以名字代替。']:['2D 일러스트판입니다. 그림이 아직 없는 인물은 이름 글자로 표시됩니다.','这是2D插画版；暂时没有插画的角色以名字代替。'])} <a href="?style=${STYLE==='real'?'2d':'real'}">${L(STYLE==='real'?['2D판으로 바꾸기','切换到插画版']:['실사판으로 바꾸기','切换到实拍版'])}</a> · ${L(['인물과 줄거리는 창작이며, \'실제 사건\' 상자와 \'실존 인물\'만 실제 기록을 바탕으로 했습니다.','人物与情节均为虚构；仅“历史事件”与标注为“真实人物”的角色依据史实。'])}</p>
+  </div>`;
+
+  app.querySelectorAll('.era-card').forEach(b=>b.onclick=()=>{app.classList.remove('home-launcher');setup(b.dataset.g)});
+  app.querySelectorAll('#taste .tb button').forEach(b=>b.onclick=()=>{const o=TS.c[+b.dataset.j],R=document.getElementById('tasteR');app.querySelectorAll('#taste .tb button').forEach(x=>x.disabled=true);b.classList.add('on');R.innerHTML=L(o.r)+`<b>${L(['이 인생, 이어서 살아 볼까요? →','这段人生，要继续活下去吗？→'],1)}</b>`;R.hidden=false;R.onclick=()=>{app.classList.remove('home-launcher');setup(o.g)};setTimeout(()=>{if(document.getElementById('tasteR')){app.classList.remove('home-launcher');setup(o.g)}},2600)});
+  document.getElementById('cta').onclick=()=>{const h=document.getElementById('pickh');h.scrollIntoView({behavior:'smooth',block:'nearest'});const v=app.querySelector('.era-card');if(v)v.focus({preventScroll:true})};
+  const cb=document.getElementById('cont');if(cb)cb.onclick=()=>{app.classList.remove('home-launcher');loadGame()};const db=document.getElementById('contdel');if(db)db.onclick=()=>{clearSave();pick()};
   scrollTo(0,0);
 }
 
