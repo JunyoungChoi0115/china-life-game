@@ -32,7 +32,7 @@ pick();
   bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(20,20,25,0.92);padding:8px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.35);backdrop-filter:blur(4px);max-width:92vw;';
   bar.innerHTML = `
     <span style="color:#aaa;font-size:11px;margin-right:2px;">ADMIN</span>
-    <select id="adm-end-select" style="background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 6px;border-radius:5px;font-size:12px;max-width:210px;">
+    <select id="adm-end-select" style="background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 6px;border-radius:5px;font-size:12px;max-width:230px;">
       <option value="">-- 특정 엔딩 선택 --</option>
     </select>
     <button type="button" id="adm-btn-jump" style="color:#fff;background:#0d9488;border:1px solid #14b8a6;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;">선택 이동</button>
@@ -43,74 +43,81 @@ pick();
 
   const sel = document.getElementById('adm-end-select');
   let lastSig = '';
-  let cachedList = { semi: [], end: [], hidden: [] };
+  let cachedEndings = [];
 
-  // 배열이든 객체든 안전하게 엔딩 배열로 변환하는 헬퍼
-  const toList = (raw) => {
-    if (!raw) return [];
-    if (Array.isArray(raw)) return raw.filter(v => v && typeof v === 'object');
-    if (typeof raw === 'object') {
-      if (Array.isArray(raw.endings)) return raw.endings;
-      if (Array.isArray(raw.list)) return raw.list;
-      // 단일 엔딩 객체(t, t_ko, title, body 등이 직접 있는 경우) 판별
-      if (raw.t || raw.t_ko || raw.title || raw.body || raw.text) return [raw];
-      return Object.values(raw).filter(v => v && typeof v === 'object');
+  // 시나리오의 end(s) 함수 소스코드에서 모든 엔딩 배열([['한글제목','중문제목'],['한글본문','중문본문']])을 자동 추출
+  const extractEndingsFromFn = (D) => {
+    const list = [];
+    const seen = new Set();
+
+    const scanFn = (fn, tag) => {
+      if (typeof fn !== 'function') return;
+      const src = fn.toString();
+      // [['제목ko','제목zh'], ['본문ko','본문zh']] 패턴 매칭
+      const regex = /\[\s*\[\s*(['"`])(.*?)\1\s*,\s*(['"`])(.*?)\3\s*\]\s*,\s*\[\s*(['"`])(.*?)\5\s*,\s*(['"`])(.*?)\7\s*\]\s*\]/gs;
+      let m;
+      while ((m = regex.exec(src)) !== null) {
+        const koTitle = m[2];
+        const zhTitle = m[4];
+        const koBody = m[6];
+        const zhBody = m[8];
+        const uid = `${tag}:${koTitle}`;
+        if (!seen.has(uid)) {
+          seen.add(uid);
+          list.push({
+            tag,
+            pair: [[koTitle, zhTitle], [koBody, zhBody]]
+          });
+        }
+      }
+    };
+
+    // 통합 시대극(hist)인 경우 1부(PALACE)와 2부(TANG) 엔딩도 모두 스캔
+    if (D.key === 'hist') {
+      if (typeof PALACE !== 'undefined') scanFn(PALACE.end, '1부');
+      scanFn(D.end, '2부');
+      if (typeof TANG !== 'undefined') scanFn(TANG.end, '2부');
+    } else {
+      scanFn(D.end, '최종');
     }
-    return [];
+
+    // 배열 형태로 선언된 세미/히든 엔딩이 있을 경우 추가 수집
+    ['semi', 'semi_endings', '__xEnd', '__soloEnd', 'trueman'].forEach(k => {
+      if (Array.isArray(D[k])) {
+        D[k].forEach(item => {
+          if (item && typeof item === 'object') {
+            list.push({ tag: k, raw: item });
+          }
+        });
+      }
+    });
+
+    return list;
   };
 
-  // 현재 시대(S.D)에 맞춰 엔딩 목록 자동 갱신
   const syncEndings = () => {
     const D = (typeof S !== 'undefined' && S && S.D) ? S.D : null;
     if (!D) {
       if (lastSig !== '') {
         lastSig = '';
         sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
-        cachedList = { semi: [], end: [], hidden: [] };
+        cachedEndings = [];
       }
       return;
     }
 
-    // 1. 전반부 세미 엔딩 (S.D.semi)
-    const semis = toList(D.semi || D.semi_endings);
-
-    // 2. 최종 엔딩 (S.D.end / endings / ends)
-    const ends = toList(D.end || D.endings || D.ends);
-
-    // 3. 히든·특수 엔딩 (__xEnd, __soloEnd, trueman 등)
-    const hidden = [];
-    const specialKeys = ['__xEnd', '__soloEnd', 'trueman', 'trueman_ending'];
-    specialKeys.forEach(k => {
-      if (D[k]) {
-        toList(D[k]).forEach(item => hidden.push({ ...item, _tag: k }));
-      }
-    });
-
-    // 데이터 개수·시대 키가 바뀐 경우에만 드롭다운 재구성 (선택 상태 유지)
-    const sig = `${D.key || ''}_${semis.length}_${ends.length}_${hidden.length}`;
+    const sig = `${D.key || ''}_${S.part2 ? '2' : '1'}`;
     if (sig === lastSig) return;
     lastSig = sig;
 
-    cachedList = { semi: semis, end: ends, hidden };
+    cachedEndings = extractEndingsFromFn(D);
     sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
 
-    semis.forEach((e, i) => {
+    cachedEndings.forEach((item, i) => {
       const opt = document.createElement('option');
-      opt.value = `semi:${i}`;
-      opt.textContent = `[전반부] ${e.t_ko || e.t || e.title || e.id || ('세미 #' + (i + 1))}`;
-      sel.appendChild(opt);
-    });
-    ends.forEach((e, i) => {
-      const opt = document.createElement('option');
-      opt.value = `end:${i}`;
-      opt.textContent = `[최종] ${e.t_ko || e.t || e.title || e.id || ('엔딩 #' + (i + 1))}`;
-      sel.appendChild(opt);
-    });
-    hidden.forEach((e, i) => {
-      const opt = document.createElement('option');
-      opt.value = `hidden:${i}`;
-      const label = e.t_ko || e.t || e.title || e.id || e._tag;
-      opt.textContent = `[히든] ${label}`;
+      opt.value = String(i);
+      const title = item.pair ? item.pair[0][0] : (item.raw.t_ko || item.raw.t || item.raw.title || `엔딩 #${i + 1}`);
+      opt.textContent = `[${item.tag}] ${title}`;
       sel.appendChild(opt);
     });
   };
@@ -118,28 +125,45 @@ pick();
   setInterval(syncEndings, 800);
   syncEndings();
 
-  // 1) 드롭다운에서 고른 특정 엔딩으로 즉시 점프
+  // 선택한 특정 엔딩으로 즉시 강제 이동
   document.getElementById('adm-btn-jump').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
-    if (!sel.value) return alert('이동할 엔딩을 목록에서 선택해주세요.');
+    if (sel.value === '') return alert('이동할 엔딩을 목록에서 선택해주세요.');
 
-    const [type, idxStr] = sel.value.split(':');
-    const idx = Number(idxStr);
+    const item = cachedEndings[Number(sel.value)];
+    if (!item) return;
 
-    if (type === 'semi') {
-      const target = cachedList.semi[idx];
-      if (!target) return;
-      if (typeof semiEnd === 'function') semiEnd(target);
-      else alert('semiEnd 함수를 찾을 수 없습니다.');
+    // 1) 객체형(세미/히든 등)인 경우
+    if (item.raw) {
+      if (item.tag.startsWith('semi') && typeof semiEnd === 'function') return semiEnd(item.raw);
+      if (typeof ending === 'function') return ending(item.raw);
+      return;
+    }
+
+    // 2) 함수형(end(s))에서 추출된 엔딩인 경우: S.D.end를 일시적으로 덮어써서 스탯 판정을 우회
+    if (typeof ending === 'function') {
+      const origEnd = S.D.end;
+      const origPalaceEnd = (typeof PALACE !== 'undefined') ? PALACE.end : null;
+
+      S.D.end = () => item.pair;
+      if (item.tag === '1부' && typeof PALACE !== 'undefined') {
+        PALACE.end = () => item.pair;
+      }
+
+      try {
+        ending();
+      } finally {
+        S.D.end = origEnd;
+        if (origPalaceEnd && typeof PALACE !== 'undefined') {
+          PALACE.end = origPalaceEnd;
+        }
+      }
     } else {
-      const target = type === 'hidden' ? cachedList.hidden[idx] : cachedList.end[idx];
-      if (!target) return;
-      if (typeof ending === 'function') ending(target);
-      else alert('ending 함수를 찾을 수 없습니다.');
+      alert('ending 함수를 찾을 수 없습니다.');
     }
   };
 
-  // 2) 기존 스탯 판정 기반 세미엔딩 테스트
+  // 기존 스탯 판정 기반 세미엔딩 테스트
   document.getElementById('adm-btn-semi').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
     if (!S.D.semi) return alert('현재 시대는 전반부 세미 엔딩이 없는 버전입니다.');
@@ -147,7 +171,7 @@ pick();
     else alert('semiEnd 함수를 찾을 수 없습니다.');
   };
 
-  // 3) 기존 스탯 판정 기반 최종엔딩 테스트
+  // 기존 스탯 판정 기반 최종엔딩 테스트
   document.getElementById('adm-btn-end').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
     if (typeof ending === 'function') ending();
