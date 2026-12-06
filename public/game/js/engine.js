@@ -595,7 +595,9 @@ function ending(){clearSave();
   let lifeId=null;try{lifeId=LIVES.record(t)}catch(e){console.warn(e)}
   const O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
   app.classList.add('wide');
-  app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div></div>
+  
+  // ★ 1. div.ending 내부(.who 아래)에 도달률 표시 태그 추가
+  app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
    ${lastWords()}
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
    ${S.D.slow&&S.notes.length?`<h3>${L(['배운 중국 문화','学到的中国文化'],1)}</h3><ul class="notes">${[...new Map(S.notes.map(n=>[n.n[0],n])).values()].map(n=>`<li class="${n.ok?'ok':'ng'}"><b>${n.t[1]}<span class="ko i">${n.t[0]}</span></b>${L(n.n)}</li>`).join('')}</ul>`:''}
@@ -610,45 +612,16 @@ function ending(){clearSave();
   document.getElementById('re').onclick=()=>start(k.g,k.gd,k.oi,k.nm);
   document.getElementById('ns').onclick=()=>setup(k.g);
   document.getElementById('ot').onclick=pick;
-  scrollTo(0,0);
-}
-/* ───────── 전반부 세미 엔딩 → 후반부 이어가기 (시대 데이터의 semi 가 있을 때만) ───────── */
-function semiEnd(){
-  const M=S.D.semi,R=S.semiR=M.judge(S),{type,gr}=R,b=M.bonus[type][gr]||{},bad=gr==='bad';
-  const nm=Object.fromEntries(S.D.stats.map(([k,a,z])=>[k,[a,z]]));
-  S.focus=new Set();S.lastRel={};app.classList.add('wide');if(bad){clearSave();
-    /* 전반부에서 끝난 인생도 결말 수집(cnlife_ends)과 인생 기록에 남긴다 */
-    const t=[`${M.name[type][0]} — ${M.grade[gr][0]}`,`${M.name[type][1]} — ${M.grade[gr][1]}`];
-    try{const E=JSON.parse(localStorage.getItem('cnlife_ends')||'{}'),k=S.D.key||'x';E[k]=[...new Set([...(E[k]||[]),t[0]])];localStorage.setItem('cnlife_ends',JSON.stringify(E))}catch(e){}
-    try{LIVES.record(t,'bad')}catch(e){console.warn(e)}}
-  else saveGame();
-  const bon=Object.entries(b).map(([k,v])=>`${nm[k][1]} +${v}<span class="ko i">${nm[k][0]}</span>`).join(' · ');
-  const P=curP(S),kp=M.keepP[type].filter(id=>S.rel[id]&&S.rel[id].met&&!S.rel[id].gone&&id!==P).concat(P?[P]:[]);
-  const who=kp.map(id=>{const n=val(S.D.people.find(x=>x.id===id).n,S);return `${n[1]}<span class="ko i">${n[0]}</span>`}).join(' · ');
-  
-  // ★ 1. div.ending 내부에 <p id="semi-reach-rate"></p> 추가
-  app.innerHTML=`<div class="ending semi ${gr}"><em>前半生结局 · ${M.name[type][1]} · ${M.grade[gr][1]}<span class="ko i">전반부 세미 엔딩 · ${M.name[type][0]} · ${M.grade[gr][0]}</span></em><h2>${L(M.name[type])} — ${L(M.grade[gr])}</h2><p>${L(M.txt[type][gr])}</p><p id="semi-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
-   <h3>${L(['전반부 최종 능력치','前半生最终属性'],1)}</h3>${statsHTML()}
-   ${bad?`<div class="semibox"><p>${L(['여기서 전반부가 끝났습니다. 이번 인생은 2011년으로 넘어가지 않습니다.','前半生到此结束，这一次的人生不会走进2011年。'])}</p><p>${L(['다시 도전하려면 체력을 지키면서(3 이상) 돈·꿈·연애 중 한두 가지를 키워 합계 26 이상을 노려 보세요.','想再挑战的话，保住体力（3以上），再把金钱、梦想、心动里的一两项养起来，总和争取到26以上。'])}</p></div>
-   <button class="btn" id="re" type="button">同一人物重来 · 다시 도전</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>`
-   :`<div class="semibox"><p>${L(M.bridge)}</p><p>${L(['전반부 능력치는 넘어가지 않습니다. 후반부는 기본 능력치에 고향 보정과 아래 보너스를 더해 시작합니다.','前半生的属性不会带过去。后半生从基础属性开始，加上家乡加成和下面的奖励。'])}</p>
-    <p class="semib">🎁 ${bon}<span class="ko i"> ${M.name[type][0]} 보너스</span></p>${who?`<p class="semib">🤝 ${who}<span class="ko i"> 인연이 이어지는 사람(호감 일부)</span></p>`:''}</div>
-   <button class="btn" id="go2" type="button">继续 · 이어가기 (2011 →)</button>`}`;
 
-  const O=S.D.origins.find(o=>o.id===S.p.o),k=[S.g,S.p.g,S.D.origins.indexOf(O),S.typed];
-  if(bad){document.getElementById('re').onclick=()=>start(...k);document.getElementById('ns').onclick=()=>setup(k[0]);document.getElementById('ot').onclick=pick}
-  else document.getElementById('go2').onclick=toMain;
-
-  // ★ 2. 세미 엔딩(중간 종료 포함) 실시간 도달률 전송 및 조회
-  const rateEl = document.getElementById('semi-reach-rate');
+  // ★ 2. 최종 엔딩(및 중도 엔딩) 실시간 도달률 전송 및 조회
+  const rateEl = document.getElementById('ending-reach-rate');
   if (rateEl && typeof recordAndGetEndingRate === 'function') {
-    const eraKey = (S.D.key || S.g || 'unknown') + '_semi'; // 최종 엔딩과 비율이 섞이지 않도록 '_semi'로 구분
-    const endingId = `${type}_${gr}`;
-    const endingTitle = `${M.name[type][0]} — ${M.grade[gr][0]}`;
+    const eraKey = S.D.key || S.g || 'unknown';
+    const endingTitle = t[0]; // 한국어 엔딩 제목을 고유 ID 겸 제목으로 사용
     rateEl.textContent = '통계 집계 중...';
-    recordAndGetEndingRate(eraKey, endingId, endingTitle).then((rate) => {
+    recordAndGetEndingRate(eraKey, endingTitle, endingTitle).then((rate) => {
       if (rate !== null) {
-        rateEl.textContent = `전체 플레이어 중 ${rate}%가 도달한 전반부 결말`;
+        rateEl.textContent = `전체 플레이어 중 ${rate}%가 도달한 엔딩`;
       } else {
         rateEl.style.display = 'none';
       }
