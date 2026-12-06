@@ -49,3 +49,60 @@ pick();
     else alert('ending 함수를 찾을 수 없습니다.');
   };
 })();
+/* ───────── 로그인 / 클라우드 동기화 진입점 눈에 띄게 배치 ───────── */
+(()=>{
+  const lvBtn = document.getElementById('lvbtn');
+  const readAuth = () => { try { return JSON.parse(localStorage.getItem('cnlife_auth_v1')); } catch(e) { return null; } };
+
+  // 1. 상단 버튼 텍스트에 로그인 상태 직관적으로 표시
+  const updateHeaderBtn = () => {
+    if (!lvBtn) return;
+    const s = readAuth();
+    lvBtn.textContent = s && s.email ? `👤 ${s.email.split('@')[0]} · 기록` : '🔑 로그인 · 인생 기록';
+  };
+  updateHeaderBtn();
+
+  // 2. 첫 화면(hero0) 아래에 로그인/기록 보관 배너 삽입
+  const injectLoginBanner = () => {
+    const hero = document.querySelector('#app .hero0');
+    if (!hero || document.getElementById('home-auth-bar')) return;
+
+    const s = readAuth();
+    const bar = document.createElement('div');
+    bar.id = 'home-auth-bar';
+    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 18px;';
+
+    if (s && s.email) {
+      bar.innerHTML = `
+        <div style="font-size:14px;line-height:1.5;">
+          <b>☁ 클라우드 동기화 연결됨</b> <span style="color:var(--mute);">(${s.email})</span>
+          <div style="font-size:12.5px;color:var(--mute);">완료한 인생 연대기와 수집한 결말이 서버에 자동 보관됩니다.</div>
+        </div>
+        <button type="button" id="home-auth-btn" class="btn ghost" style="margin:0;min-height:38px;padding:6px 14px;font-size:13.5px;">내 인생 기록 보기</button>
+      `;
+    } else {
+      bar.innerHTML = `
+        <div style="font-size:14px;line-height:1.5;">
+          <b>🔑 로그인하고 내 인생 기록 보관하기</b>
+          <div style="font-size:12.5px;color:var(--mute);">비로그인으로도 플레이 가능하지만, 이메일로 로그인하면 기기가 바뀌어도 엔딩 도감과 연대기가 유지됩니다.</div>
+        </div>
+        <button type="button" id="home-auth-btn" class="btn" style="margin:0;min-height:38px;padding:6px 16px;font-size:13.5px;">이메일 로그인</button>
+      `;
+    }
+
+    hero.insertAdjacentElement('afterend', bar);
+    document.getElementById('home-auth-btn').onclick = () => {
+      if (lvBtn) lvBtn.click();
+    };
+  };
+
+  // 화면 전환 시 첫 화면이 그려질 때마다 배너 유지 및 상태 갱신
+  const app = document.getElementById('app');
+  if (app) {
+    new MutationObserver(() => {
+      injectLoginBanner();
+      updateHeaderBtn();
+    }).observe(app, { childList: true });
+  }
+  injectLoginBanner();
+})();
