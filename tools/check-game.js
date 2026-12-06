@@ -20,7 +20,7 @@ const E = (m) => errors.push(m), W = (m) => warns.push(m);
 const html = fs.readFileSync(path.join(GAME, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
 if (!files.length) { console.error('index.html 에서 <script src> 를 찾지 못했습니다.'); process.exit(1); }
-const SKIP = new Set(['js/main.js', 'js/settings.js']); // 화면을 그리는 파일은 데이터 점검에 필요 없음
+const SKIP = new Set(['js/main.js', 'js/settings.js', 'js/home.js']); // 화면을 그리는 파일은 데이터 점검에 필요 없음
 const SRC = {}; files.forEach((f) => { SRC[f] = fs.readFileSync(path.join(GAME, f), 'utf8'); });
 
 /* ── 2. 브라우저 흉내(최소) ── */
