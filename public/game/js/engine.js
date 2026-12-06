@@ -428,17 +428,39 @@ function setup(g){
   </div>
   </form>`;
   const f=app.querySelector('form'),nm=document.getElementById('nm'),nh=document.getElementById('nmhint'),od=document.getElementById('odetail');
-  const dice=()=>{const gv=f.g.value,pool=D.names[gv].filter(x=>x[0]!==nm.value);const p=(pool.length?pool:D.names[gv])[Math.floor(Math.random()*(pool.length||1))];nm.value=p[0];nh.textContent=`🎲 ${p[0]} (${p[1]}) — ${p[2]}`};
-  const showO=()=>{
-    const o=D.origins.find(x=>x.id===f.o.value);if(!o)return;
-    const gv=f.g.value;
-    const imKey=(typeof originImg==='function')?originImg(D.key,gv,o.id):((typeof imgOk==='function')?imgOk(`${D.key}_${gv}_${o.id}`):'');
-    const src=imKey?(imKey.includes('/')?imKey:`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${imKey}.jpg`):`img/thumb/${STYLE}_${D.key==='palace'?'hist':'modern'}_${gv}.jpg`;
-    const effTxt=(typeof effLine==='function')?effLine(D,o.e):Object.entries(o.e||{}).filter(([,v])=>v).map(([k,v])=>{const st=(D.stats||[]).find(s=>s.k===k);const lb=st?(st.n[1]+' '+st.n[0]):k;return `${lb} ${v>0?'+':''}${v}`}).join(' · ');
-    od.innerHTML=`<div class="opic tall"><img src="${src}" alt="${o.n[0]}" onerror="this.src='img/thumb/${STYLE}_${D.key==='palace'?'hist':'modern'}_${gv}.jpg'"></div><div class="otext"><div><b>${L(o.n)}</b>${o.detail?`<small>${o.detail[1]}</small><small class="ko">${o.detail[0]}</small>`:`<small>${L(o.d)}</small>`}</div>${effTxt?`<span class="eff">${effTxt}</span>`:''}</div>`;
+  const getG=()=>f.querySelector('input[name="g"]:checked').value;
+  const getO=()=>f.querySelector('input[name="o"]:checked').value;
+  const nameMap=D.names||D.nm||(typeof NAMES!=='undefined'&&NAMES[g])||{f:[['林清','Lín Qīng','차분하고 총명한 인물']],m:[['陈默','Chén Mò','묵직하고 신중한 인물']]};
+  const dice=()=>{
+    const gv=getG(),list=nameMap[gv]||nameMap.f||[];
+    if(!list.length)return;
+    const pool=list.filter(x=>x[0]!==nm.value);
+    const pickList=pool.length?pool:list;
+    const p=pickList[Math.floor(Math.random()*pickList.length)];
+    nm.value=p[0];
+    nh.textContent=`🎲 ${p[0]} (${p[1]}) — ${p[2]}`;
   };
-  f.g.forEach(r=>r.onchange=()=>{dice();showO()});f.o.forEach(r=>r.onchange=showO);document.getElementById('dice').onclick=dice;dice();showO();
-  f.onsubmit=e=>{e.preventDefault();start(g,{n:nm.value.trim()||D.names[f.g.value][0][0],g:f.g.value,o:f.o.value})};
+  const showO=()=>{
+    const gv=getG(),oid=getO();
+    const o=D.origins.find(x=>x.id===oid)||D.origins[0];
+    if(!o)return;
+    const fallback=`img/thumb/${STYLE}_${D.key==='palace'?'hist':'modern'}_${gv}.jpg`;
+    let src=fallback;
+    if(typeof originImg==='function'){
+      const k=originImg(D.key,gv,o.id);
+      if(k)src=k.includes('/')?k:`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${k}.jpg`;
+    }else if(typeof imgOk==='function'){
+      const k=imgOk(`${D.key}_${gv}_${o.id}`)||imgOk(`pc_${D.key}_${gv}_${o.id}`);
+      if(k)src=`${typeof IMGDIR!=='undefined'?IMGDIR:'img'}/${k}.jpg`;
+    }
+    const effTxt=(typeof effLine==='function')?effLine(D,o.e):Object.entries(o.e||{}).filter(([,v])=>v).map(([k,v])=>{const st=(D.stats||[]).find(s=>s.k===k);const lb=st?(st.n[1]+' '+st.n[0]):k;return `${lb} ${v>0?'+':''}${v}`}).join(' · ');
+    od.innerHTML=`<div class="opic tall"><img src="${src}" alt="${o.n[0]}" onerror="this.onerror=null;this.src='${fallback}'"></div><div class="otext"><div><b>${L(o.n)}</b>${o.detail?`<small>${o.detail[1]}</small><small class="ko">${o.detail[0]}</small>`:`<small>${L(o.d)}</small>`}</div>${effTxt?`<span class="eff">${effTxt}</span>`:''}</div>`;
+  };
+  f.querySelectorAll('input[name="g"]').forEach(r=>r.onchange=()=>{dice();showO()});
+  f.querySelectorAll('input[name="o"]').forEach(r=>r.onchange=showO);
+  document.getElementById('dice').onclick=dice;
+  dice();showO();
+  f.onsubmit=e=>{e.preventDefault();const gv=getG(),list=nameMap[gv]||[];start(g,{n:nm.value.trim()||(list[0]&&list[0][0])||'无名',g:gv,o:getO()})};
 }
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
