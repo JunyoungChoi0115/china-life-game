@@ -1,5 +1,4 @@
-const SUPABASE_URL = 'https://vyiqgjambsvgxjswtamk.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_qpbAmAZpjIGm8FU7NnvSrg_KdTpwluJ';
+const SUPABASE_URL = '[https://vyiqgjambsvgxjswtamk.supabase.co](https://vyiqgjambsvgxjswtamk.supabase.co)';
 
 function getSessionId() {
   let sid = localStorage.getItem('china_life_sid');
