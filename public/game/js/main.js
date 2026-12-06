@@ -32,7 +32,7 @@ pick();
   bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(20,20,25,0.92);padding:8px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.35);backdrop-filter:blur(4px);max-width:92vw;';
   bar.innerHTML = `
     <span style="color:#aaa;font-size:11px;margin-right:2px;">ADMIN</span>
-    <select id="adm-end-select" style="background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 6px;border-radius:5px;font-size:12px;max-width:190px;">
+    <select id="adm-end-select" style="background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 6px;border-radius:5px;font-size:12px;max-width:210px;">
       <option value="">-- 특정 엔딩 선택 --</option>
     </select>
     <button type="button" id="adm-btn-jump" style="color:#fff;background:#0d9488;border:1px solid #14b8a6;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;">선택 이동</button>
@@ -42,16 +42,18 @@ pick();
   document.body.appendChild(bar);
 
   const sel = document.getElementById('adm-end-select');
-  let lastD = null;
-  let cachedList = { semi: [], end: [], trueman: null };
+  let lastSig = '';
+  let cachedList = { semi: [], end: [], hidden: [] };
 
   // 배열이든 객체든 안전하게 엔딩 배열로 변환하는 헬퍼
   const toList = (raw) => {
     if (!raw) return [];
-    if (Array.isArray(raw)) return raw;
+    if (Array.isArray(raw)) return raw.filter(v => v && typeof v === 'object');
     if (typeof raw === 'object') {
       if (Array.isArray(raw.endings)) return raw.endings;
       if (Array.isArray(raw.list)) return raw.list;
+      // 단일 엔딩 객체(t, t_ko, title, body 등이 직접 있는 경우) 판별
+      if (raw.t || raw.t_ko || raw.title || raw.body || raw.text) return [raw];
       return Object.values(raw).filter(v => v && typeof v === 'object');
     }
     return [];
@@ -60,28 +62,37 @@ pick();
   // 현재 시대(S.D)에 맞춰 엔딩 목록 자동 갱신
   const syncEndings = () => {
     const D = (typeof S !== 'undefined' && S && S.D) ? S.D : null;
-    if (D === lastD) return;
-    lastD = D;
-    sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
-    cachedList = { semi: [], end: [], trueman: null };
-    if (!D) return;
-
-    // 1. 전반부 세미 엔딩 추출
-    const semis = toList(D.semi_endings || D.semi);
-
-    // 2. 최종 엔딩 추출 (다양한 키 이름 대응)
-    let rawEnds = D.endings || D.ends || D.final_endings || D.ending_list;
-    if (!rawEnds) {
-      const endKey = Object.keys(D).find(k => /end/i.test(k) && !/semi|trueman/i.test(k));
-      if (endKey) rawEnds = D[endKey];
+    if (!D) {
+      if (lastSig !== '') {
+        lastSig = '';
+        sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
+        cachedList = { semi: [], end: [], hidden: [] };
+      }
+      return;
     }
-    const ends = toList(rawEnds);
 
-    // 3. 히든(트루먼) 엔딩 추출
-    const truemanKey = Object.keys(D).find(k => /trueman|hidden/i.test(k));
-    const trueman = D.trueman_ending || D.trueman || (truemanKey ? D[truemanKey] : null);
+    // 1. 전반부 세미 엔딩 (S.D.semi)
+    const semis = toList(D.semi || D.semi_endings);
 
-    cachedList = { semi: semis, end: ends, trueman };
+    // 2. 최종 엔딩 (S.D.end / endings / ends)
+    const ends = toList(D.end || D.endings || D.ends);
+
+    // 3. 히든·특수 엔딩 (__xEnd, __soloEnd, trueman 등)
+    const hidden = [];
+    const specialKeys = ['__xEnd', '__soloEnd', 'trueman', 'trueman_ending'];
+    specialKeys.forEach(k => {
+      if (D[k]) {
+        toList(D[k]).forEach(item => hidden.push({ ...item, _tag: k }));
+      }
+    });
+
+    // 데이터 개수·시대 키가 바뀐 경우에만 드롭다운 재구성 (선택 상태 유지)
+    const sig = `${D.key || ''}_${semis.length}_${ends.length}_${hidden.length}`;
+    if (sig === lastSig) return;
+    lastSig = sig;
+
+    cachedList = { semi: semis, end: ends, hidden };
+    sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
 
     semis.forEach((e, i) => {
       const opt = document.createElement('option');
@@ -95,12 +106,13 @@ pick();
       opt.textContent = `[최종] ${e.t_ko || e.t || e.title || e.id || ('엔딩 #' + (i + 1))}`;
       sel.appendChild(opt);
     });
-    if (trueman && typeof trueman === 'object') {
+    hidden.forEach((e, i) => {
       const opt = document.createElement('option');
-      opt.value = `trueman:0`;
-      opt.textContent = `[히든] ${trueman.t_ko || trueman.t || trueman.title || trueman.id || '트루먼 엔딩'}`;
+      opt.value = `hidden:${i}`;
+      const label = e.t_ko || e.t || e.title || e.id || e._tag;
+      opt.textContent = `[히든] ${label}`;
       sel.appendChild(opt);
-    }
+    });
   };
 
   setInterval(syncEndings, 800);
@@ -113,18 +125,15 @@ pick();
 
     const [type, idxStr] = sel.value.split(':');
     const idx = Number(idxStr);
-    const D = S.D;
 
     if (type === 'semi') {
       const target = cachedList.semi[idx];
       if (!target) return;
-      if (!D.semi && D.semi_endings) D.semi = D.semi_endings;
       if (typeof semiEnd === 'function') semiEnd(target);
       else alert('semiEnd 함수를 찾을 수 없습니다.');
     } else {
-      const target = type === 'trueman' ? cachedList.trueman : cachedList.end[idx];
+      const target = type === 'hidden' ? cachedList.hidden[idx] : cachedList.end[idx];
       if (!target) return;
-      if (!D.ends && cachedList.end.length) D.ends = cachedList.end;
       if (typeof ending === 'function') ending(target);
       else alert('ending 함수를 찾을 수 없습니다.');
     }
@@ -133,7 +142,6 @@ pick();
   // 2) 기존 스탯 판정 기반 세미엔딩 테스트
   document.getElementById('adm-btn-semi').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
-    if (!S.D.semi && S.D.semi_endings) S.D.semi = S.D.semi_endings;
     if (!S.D.semi) return alert('현재 시대는 전반부 세미 엔딩이 없는 버전입니다.');
     if (typeof semiEnd === 'function') semiEnd();
     else alert('semiEnd 함수를 찾을 수 없습니다.');
@@ -142,7 +150,6 @@ pick();
   // 3) 기존 스탯 판정 기반 최종엔딩 테스트
   document.getElementById('adm-btn-end').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
-    if (!S.D.ends && cachedList.end.length) S.D.ends = cachedList.end;
     if (typeof ending === 'function') ending();
     else alert('ending 함수를 찾을 수 없습니다.');
   };
