@@ -25,6 +25,7 @@ async function recordAndGetEndingRate(era, endingId, endingTitle) {
   try {
     await fetch(`${SUPABASE_URL}/rest/v1/game_analytics`, {
       method: 'POST',
+      signal: AbortSignal.timeout(6000),
       headers: { ...headers, 'Prefer': 'return=minimal' },
       body: JSON.stringify({
         session_id: getSessionId(),
@@ -38,6 +39,7 @@ async function recordAndGetEndingRate(era, endingId, endingTitle) {
     const query = `era=eq.${encodeURIComponent(era)}&ending_id=eq.${encodeURIComponent(endingId)}&select=percentage`;
     const res = await fetch(`${SUPABASE_URL}/rest/v1/ending_rates?${query}`, {
       method: 'GET',
+      signal: AbortSignal.timeout(6000),
       headers
     });
 
