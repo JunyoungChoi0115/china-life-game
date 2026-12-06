@@ -182,6 +182,9 @@
     pick();
   };
 
+  /* engine.js 가 읽힐 때 '처음으로(home)' 버튼에 옛 pick 을 직접 걸어 두었으므로 새 홈으로 다시 건다 */
+  if (typeof home !== 'undefined' && home) home.onclick = () => pick();
+
   window.pick = pick = function () {
     S = null;
     document.body.classList.remove('palace', 'tang', 'campus');
