@@ -19,7 +19,7 @@ const CAMPUS={
  people:[
   {id:'family',img:'',n:['부모님','父母'],g:'mf',role:['성적에 일희일비하는 가족','为成绩忽喜忽忧的家人'],v:2,met:1},
   {id:'desk',img:s=>s.p.g==='f'?'cp_desk_m':'cp_desk_f',n:s=>s.p.g==='f'?['루싱예','陆星野']:['샤즈추','夏知秋'],g:'opp',role:s=>s.p.g==='f'?['무뚝뚝한 짝꿍','话少的同桌']:['수다스러운 짝꿍','话多的同桌'],love:'tog_desk'},
-  {id:'rival',img:s=>s.p.g==='f'?'cp_rival_m':'cp_rival_f',n:s=>s.p.g==='f'?['청처','程澈']:['바이루','白露'],g:'opp',role:['전교 1등 반장, 라이벌','全校第一的班长，对手'],love:'tog_rival'},
+  {id:'rival',img:s=>s.p.g==='f'?'cp_rival_m':(STYLE==='real'?'bailu':'cp_rival_f'),n:s=>s.p.g==='f'?['청처','程澈']:['바이루','白露'],g:'opp',role:['전교 1등 반장, 라이벌','全校第一的班长，对手'],love:'tog_rival'},
   {id:'best',img:s=>s.p.g==='f'?'cp_best_f':'cp_best_m',n:s=>s.p.g==='f'?['위톈톈','于甜甜']:['장펑','张鹏'],g:'same',role:['단짝 친구','死党'],v:1,met:1},
   {id:'wenyan',img:'cp_wenyan',n:['원옌','温言'],g:'f',role:['방송부 선배, 학교 아나운서','广播站学姐']},
   {id:'chuhang',img:'',n:['추항','楚航'],g:'m',role:['육상부 주장 선배','田径队队长学长']},
