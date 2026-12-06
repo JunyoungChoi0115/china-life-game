@@ -1,3 +1,63 @@
+const SUPABASE_URL = https://vyiqgjambsvgxjswtamk.supabase.co/rest/v1/;
+const SUPABASE_ANON_KEY = sb_publishable_qpbAmAZpjIGm8FU7NnvSrg_KdTpwluJ;
+
+function getSessionId() {
+  let sid = localStorage.getItem('china_life_sid');
+  if (!sid) {
+    sid = crypto.randomUUID();
+    localStorage.setItem('china_life_sid', sid);
+  }
+  return sid;
+}
+
+/**
+ * 엔딩 도달을 기록하고 해당 엔딩의 실시간 도달률(%)을 반환합니다.
+ * @param {string} era - 현재 시대 (예: 'beijing', 'changan')
+ * @param {string} endingId - 엔딩 고유 ID
+ * @param {string} endingTitle - 엔딩 제목
+ * @returns {Promise<number|null>} 도달 비율(%) 또는 실패 시 null
+ */
+async function recordAndGetEndingRate(era, endingId, endingTitle) {
+  const headers = {
+    'apikey': SUPABASE_ANON_KEY,
+    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+    'Content-Type': 'application/json'
+  };
+
+  try {
+    // 1. 현재 플레이어의 엔딩 기록 전송 (저장 완료까지 대기)
+    await fetch(`${SUPABASE_URL}/rest/v1/game_analytics`, {
+      method: 'POST',
+      headers: { ...headers, 'Prefer': 'return=minimal' },
+      body: JSON.stringify({
+        session_id: getSessionId(),
+        era: String(era),
+        event_type: 'ending',
+        target_id: String(endingId),
+        choice_value: String(endingTitle)
+      })
+    });
+
+    // 2. 해당 시대(era) & 엔딩(ending_id)의 최신 도달률 조회
+    const query = `era=eq.${encodeURIComponent(era)}&ending_id=eq.${encodeURIComponent(endingId)}&select=percentage`;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/ending_rates?${query}`, {
+      method: 'GET',
+      headers
+    });
+
+    if (!res.ok) return null;
+    const data = await res.json();
+
+    // 데이터가 있으면 percentage 반환 (예: 14.2)
+    return data.length > 0 ? data[0].percentage : null;
+  } catch (err) {
+    console.error('엔딩 통계 연동 실패:', err);
+    return null;
+  }
+}
+
+
+
 /* ═══ engine.js · 게임 엔진·화면 ═══
  * 이벤트 생성기(EV·DE·STEV …), 진행(next/show/choose), 화면 그리기, 저장·불러오기, 결말 화면.
  * 시대별 데이터에 의존하지 않는다. 시대 파일들이 여기 있는 생성기를 불러 쓴다. */
