@@ -23,7 +23,6 @@ async function recordAndGetEndingRate(era, endingId, endingTitle) {
   };
 
   try {
-    // 1. 현재 플레이어의 엔딩 기록 전송 (저장 완료까지 대기)
     await fetch(`${SUPABASE_URL}/rest/v1/game_analytics`, {
       method: 'POST',
       headers: { ...headers, 'Prefer': 'return=minimal' },
@@ -36,7 +35,6 @@ async function recordAndGetEndingRate(era, endingId, endingTitle) {
       })
     });
 
-    // 2. 해당 시대(era) & 엔딩(ending_id)의 최신 도달률 조회
     const query = `era=eq.${encodeURIComponent(era)}&ending_id=eq.${encodeURIComponent(endingId)}&select=percentage`;
     const res = await fetch(`${SUPABASE_URL}/rest/v1/ending_rates?${query}`, {
       method: 'GET',
@@ -46,7 +44,6 @@ async function recordAndGetEndingRate(era, endingId, endingTitle) {
     if (!res.ok) return null;
     const data = await res.json();
 
-    // 데이터가 있으면 percentage 반환 (예: 14.2)
     return data.length > 0 ? data[0].percentage : null;
   } catch (err) {
     console.error('엔딩 통계 연동 실패:', err);
@@ -240,9 +237,6 @@ const poolName=(g,zh)=>{for(const gd of ['f','m'])for(const e of NAMEPOOL[NPk(g)
 const OSUM={modern:{zj:['장사 감각과 초기 자금','生意头脑与启动资金'],ne:['정과 뚝심의 동북 가정','重情义、有韧劲'],west:['공부로 운명을 바꾸기','靠读书改变命运'],sh:['넉넉하게 자란 도시 외동','优渥的都市独生子女'],bj:['후커우와 집 걱정 없는 토박이','户口安居无忧'],gd:['IT에 밝은 실용파','懂科技的务实派'],sc:['감수성 풍부한 로맨티스트','共情力强的文艺派'],sd:['규율 속의 안정된 진로','家教严、路子稳']},hist:{han:['글과 역사로 판을 읽기','以诗文史识破局'],xb:['전란에도 살아남는 무예','乱世求生的武艺'],tu:['눈에 띄지 않는 서민의 삶','不惹眼的市井生活'],mer:['재력과 상단 정보망','财力与商队消息'],med:['약과 독을 아는 의술','识药辨毒的医术'],art:['가무로 얻는 총애','以歌舞得恩宠'],temple:['난세의 은신과 비밀 통로','乱世隐遁与秘道'],palace:['궁중 법도와 파벌에 밝음','熟知宫规与派系']}};
 const OTAG=/^\s*(?:\[([^\]]*)\]|【([^】]*)】)\s*/;
 const oParts=d=>{const m=d.match(OTAG);return{tags:m?(m[1]||m[2]).split('·').map(t=>t.trim()):[],body:d.replace(OTAG,'')}};
-/* 출신 설명 오른쪽의 주인공 그림. img/origin/ 에 파일을 넣으면 바로 보인다(이름 규칙은 그 폴더의 README).
- * 현대극 지역 대표 그림(아래 4곳) → 성별 파일 → 공용 파일 → 준비 중 표시 순서 */
-/* 지역 대표 그림이 등록된 화풍에서만 키를 돌려준다. _y·_hs·_uni 는 대표 그림으로 치지 않는다 */
 const regionMe=(g,o,gd)=>{const k=`me_modern_${o}_${gd}`;return g==='modern'&&['ne','sh','west','zj'].includes(o)&&ME_OK.has(k)?k:''};
 function originImg(g,o,gd){
   const box=document.getElementById('odetail');box.querySelector('.opic')?.remove();
@@ -356,15 +350,12 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   if(g==='palace'){const F=S.f,o=F.has('coldpalace')?'cold':F.has('raised')||S.v.power>=8?(S.v.power>=8?'chief':'raised'):F.has('kitchen')?'kitchen':F.has('scribe')||F.has('archive')?'scribe':inPalace()?'basic':'';if(o){if(o==='chief')c.push(`me_palace_${gd}_chief`,`me_palace_${gd}_raised`);else c.push(`me_palace_${gd}_${o}`)}}
   if(g==='palace'&&!inPalace()){c.push(`me_palace_${S.p.o}_${gd}`);const al={med:'han',temple:'han',palace:'art'}[S.p.o];if(al)c.push(`me_palace_${al}_${gd}`)}
   const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
-  // 지역 대표 그림은 단계와 무관하게 유지. 단, 서부 산골 그림은 졸업 뒤 고향에 돌아가지 않고 도시에서 일하면 쓰지 않는다
   const inCity=g==='modern'&&!yg&&!['home','kaogong','teacher'].some(f=>S.f.has(f));
-  const ownHs=g==='modern'&&yg&&STAGE(S)==='hs'&&ME_OK.has(`me_modern_${o}_${gd}_hs`);  // 고교 시절은 출신별 교복 그림이 먼저
+  const ownHs=g==='modern'&&yg&&STAGE(S)==='hs'&&ME_OK.has(`me_modern_${o}_${gd}_hs`);
   const rk=regionMe(g,o,gd);if(rk&&!ownHs&&!(o==='west'&&inCity))return `${IMGDIR}/${rk}.jpg`;
-  // 학생 시절: 고향별 학생(_y) → 공통 학생 → 고향별 성인 → 공통 성인 / 그 뒤: 고향별 성인 → 공통 성인 → 학생 그림
   if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
   else if(g==='modern'&&!['home','kaogong','teacher'].some(f=>S.f.has(f))){
-    /* 졸업 뒤 도시에서 일할 때: 고향별 도시 그림 → 고향별 그림 → 공통 도시 그림. 서부 산골 고향 그림은 고향으로 돌아갔을 때만 */
     c.push(`me_${g}_${o}_${gd}_city`);if(o!=='west')c.push(`me_${g}_${o}_${gd}`);c.push(`me_${g}_${gd}_city`,`me_${g}_${gd}`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}_y`)}
   else c.push(`me_${g}_${o}_${gd}`,`me_${g}_${gd}`,`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`);
   const k=c.find(k=>ME_OK.has(k));return k?`${IMGDIR}/${k}.jpg`:''}
@@ -429,7 +420,6 @@ function next(){
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
   if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S),elig=e=>!e.between&&!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
-    /* between 사건: 직전 장면 뒤, 다음 장면 앞의 해(y0)에 나온다. 장면이 없는 해나 같은 해 장면 뒤의 일을 위한 것 */
     {const py=S.i>=0?+sc[S.i].y:0,b=(S.D.inter||[]).find(e=>e.between&&!S.fired.has(e.id)&&e.y0>=py&&e.y0<y&&e.cond(S));if(b){S.fired.add(b.id);const ec=b.make(S);ec.y=String(b.y0);ec.k='event';return show(ec)}}
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const e=H?null:(S.D.inter||[]).find(elig);
@@ -437,7 +427,6 @@ function next(){
     if(e&&S.evN<2){S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
     if(H&&S.evN<2){const L=(S.D.inter||[]).filter(e=>e.k!=='stat'&&elig(e)),f=L.find(e=>e.k==='fall');
       const R=L.filter(isRomEv),I=L.filter(e=>!isRomEv(e)&&e.k!=='fall'),hR=S.hR||0,hI=S.hI||0,rnd=a=>a[Math.floor(Math.random()*a.length)];
-      /* 실제로 나오는 비율을 연애 1 : 암투·기타 2에 맞춘다: 연애가 모자라면 연애 먼저, 암투가 넘치면 이번 시기는 쉰다 */
       let e2=f;if(!e2){if(R.length&&hR*2<=hI)e2=rnd(R);else if(I.length&&hI<2*(hR+1))e2=rnd(I);else if(R.length)e2=rnd(R)}
       if(e2){if(!f){if(isRomEv(e2))S.hR=hR+1;else S.hI=hI+1}S.evN++;S.fired.add(e2.id);const ec=e2.make(S);ec.y=sc[j].y;ec.k=e2.k||'culture';return show(ec)}}
     if(dailyNext(j))return;}
@@ -483,7 +472,6 @@ function choose(c,o){S._chg={};
   const t=ctext(o),r=cheatText(o,S)||val(o.r,S),fx=[],cards=[];
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
   for(const k in (o.fx||{})){let d=val(o.fx[k],S);if(!d||!(k in S.v))continue;
-    /* 균형: 생존 능력치(체력·안위)의 큰 손실은 1 줄이고, 8 이상인 능력치는 오르는 폭을 절반으로 */
     if(d>1&&k!==S.D.death&&S.v[k]>=(typeof S.D.soft==='function'?S.D.soft(S):S.D.soft||8))d=Math.ceil(d/2);
     else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
     if(!d)continue;
@@ -508,15 +496,12 @@ function choose(c,o){S._chg={};
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
     {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&romCands(S).includes(k)&&romCands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
   if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;if(!isHistG(S))(S.betrayLog=S.betrayLog||[]).push({id:cw,with:ow,by:'player'});S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
-  /* run 안에서 바뀐 관계(호감·연인 해제 등)도 카드로 보여 준다 */
   for(const id in prePt){const R=S.rel[id],p=S.D.people.find(x=>x.id===id),pre=prePt[id];if(!R||R.gone)continue;const diff=ptOf(R)-pre.pt,l=relLabel(p,R);
     if(diff||l[1]!==pre.l[1]){S.lastRel[id]=(S.lastRel[id]||0)+diff;cards.push([p,diff,pre.l,l,Math.sign(diff)])}}
-  /* 조우 기록: 관계가 실제로 움직였거나 이번 선택으로 새로 알게 된 인물 (2부 전환의 계승 처리는 제외) */
   RELUI.mark(S,[...cards.filter(x=>typeof x[0]==='object').map(x=>x[0].id),...(o.run===toPart2?[]:Object.keys(S.rel).filter(k=>S.rel[k].met&&!preMet.has(k)))]);
   (c.gone||[]).forEach(id=>S.rel[id].gone=true);
   const susH=susApply(o,c,preSus).join('');
   const le={y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||''};
-  /* 인생 기록용: 관계 단계 변화(rc)와 연인 변화(pc). 옛 저장의 기록에는 없다 */
   {const rc=cards.filter(x=>typeof x[0]==='object'&&x[2][1]!==x[3][1]).map(x=>[x[0].id,x[2],x[3]]);if(rc.length)le.rc=rc;if(curP(S)!==preP)le.pc=curP(S)}
   S.log.push(le);
   moveLoc(c,o);
@@ -548,16 +533,116 @@ function routeHTML(){
   if(!rt.length)return '';
   return `<div class="route">${rt.map((r,i)=>`${i?'<span class="arr">→</span>':''}<span class="stop"><b>${r.loc[1]}</b><span class="ko">${r.loc[0]}</span><small>${r.y}</small></span>`).join('')}</div>`;
 }
-/* ───────── 연표 옆 지도: 연도에 따라 이동 경로 표시 ───────── */
-  // ★ 1. div.ending 내부(.who 아래)에 도달률 표시 태그 추가
+/* ───────── 엔딩 메인 지도: 주요 도시·강줄기·이동 경로 표시 ───────── */
+const CN_OUT=[[135,48.4],[133,45],[131,42.8],[129.5,42.4],[128,41.5],[125,40],[124,39.8],[121.6,39],[122,40.8],[119.5,39.8],[118,39.2],[117.6,38.5],[118.8,37.8],[119.5,37.2],[122.6,37.4],[120.5,36.1],[119.2,35],[120.3,34.3],[121,32.1],[121.9,31],[121.9,30.2],[121.5,28.8],[120.4,27.2],[119.5,25.5],[118,24.4],[116,22.9],[114.2,22.3],[113.4,22.2],[111,21.4],[109.7,21.5],[108,21.5],[106.7,22.6],[105.5,23.2],[103.5,22.6],[102,21.5],[101.2,21.8],[99.3,22.1],[98.5,24.1],[97.6,23.9],[98.7,27.5],[97.4,28.3],[96,29.4],[94,27.8],[92,27.8],[89,28],[86,27.9],[83,29.4],[81,30.2],[79,32.5],[78.8,34],[76,35.6],[74.5,37.3],[73.6,39.5],[75,40.4],[77,41],[80,42.2],[80.8,45],[82.5,45.3],[83,47],[85.5,47.1],[87.3,49.1],[88.5,48.5],[90.7,46],[91,45.2],[96.4,42.7],[100,42.6],[105,41.6],[107,42.4],[111,43.7],[111.5,45],[114.5,45.3],[116.5,46.4],[118,47],[118.7,47.7],[116,49.6],[117.8,49.6],[119.5,50.5],[120.5,52.5],[122.5,53.4],[125.5,53],[127,50],[130.5,48.8],[132.5,47.7]];
+const CN_ISL=[[[108.6,19.2],[109.6,20.1],[111,19.6],[110.4,18.4],[109.2,18.2]],[[120.1,23],[121,25.2],[121.9,25],[120.8,22],[120.3,22.5]]];
+const CN_RIVERS=[
+  [[96,35],[101,34],[104,36],[106.5,38.5],[108.5,40.8],[111.2,40.5],[110.3,35.5],[113.6,34.8],[116.8,36.6],[118.8,37.8]],
+  [[94,33],[99,30],[102,28.5],[104.5,29],[106.5,29.6],[111.3,30.7],[114.3,30.6],[117,30.5],[118.8,32.1],[121.6,31.3]]
+];
+const CN_REGIONS=[
+  [[119.5,39.8],[121,42],[123,44.5],[120,47.5]],
+  [[118,35],[115,34.5],[112,33.5],[110,32.5]],
+  [[110,32.5],[108,29.5],[106,26.5],[105,23.5]],
+  [[108,27],[112,26],[116,25.5],[119.5,25.5]],
+  [[105,41.6],[106,37],[107,34],[105,31],[102,28]]
+];
+const CN_CITIES=[
+  ['北京','베이징',[116.4,39.9]],
+  ['上海','상하이',[121.5,31.2]],
+  ['西安','시안(장안)',[108.94,34.26]],
+  ['成都','청두',[104.07,30.67]],
+  ['广州','광저우',[113.3,23.1]],
+  ['哈尔滨','하얼빈',[126.6,45.8]],
+  ['大同','다퉁(평성)',[113.3,40.1]]
+];
+const PLACE={'저장성의 작은 도시':[120.1,29.3],'하얼빈':[126.6,45.8],'서부의 산골 마을':[104.5,28.4],'상하이':[121.5,31.2],'광저우':[113.3,23.1],'이우':[120.1,29.3],'베이징':[116.4,39.9],'선전':[114.1,22.5],
+ '평성':[113.3,40.1],'평성 밖 작은 진':[112.9,40.4],'평성궁':[113.3,40.1],'평성 서시':[113.2,40.0],'서산 석굴':[113.1,40.1],'과보(장강 북안)':[118.9,32.3],'북방 군진':[111.6,41.6],'궁 밖':[113.5,39.9],
+ '관롱':[107.2,34.4],'장안 서시':[108.9,34.25],'강남':[120.2,30.3],'장안 악공방':[108.95,34.27],'장안':[108.94,34.26],'낙양':[112.45,34.62],'강남으로 가는 길':[114.3,30.6],'촉(蜀)':[104.07,30.67],'영무':[106.3,38.1],'동관':[110.3,34.6],'함락된 장안':[108.94,34.26],'피난길':[107.9,34.3],
+ '성도':[113.6,34.75],'현성':[113.0,34.2],'고향 시내':[113.65,34.7],'성도 명문고':[113.6,34.75],'기숙 학교':[113.4,34.5],'베이징의 대학':[116.3,40.0],'성도의 대학':[113.7,34.8],'체육대학':[116.3,39.95],'대학':[114.3,30.6],'라싸':[91.1,29.65],'해외':[133,27]};
+const PROV={zj:[120.2,30.3],ne:[126.6,45.8],west:[104.1,30.7],sh:[121.5,31.2]};
+function placeXY(loc){let ll=PLACE[loc[0]];
+  if(!ll&&/성도\(省城\)/.test(loc[0]))ll=PROV[S.p.o];
+  if(!ll&&/고향/.test(loc[0]))ll=S.D.locs?PLACE[S.D.locs[S.p.o][0]]:S.g==='modern'?PLACE[S.D.origins.find(o=>o.id===S.p.o).n[0]]:PLACE['평성'];
+  if(!ll)ll=S.g==='modern'?PLACE['베이징']:GK(S)==='palace'?PLACE['평성']:GK(S)==='tang'?PLACE['장안']:PLACE['성도'];
+  return [(ll[0]-72)*8.2,(54-ll[1])*10]}
+function mapStops(){const st=[],idx=[];S.log.forEach((l,i)=>{if(!l.loc){idx.push(st.length-1);return}const last=st[st.length-1];if(!last||last.loc[1]!==l.loc[1])st.push({y:l.y,loc:l.loc});idx.push(st.length-1)});
+  const fl=S.loc;if(fl&&(!st.length||st[st.length-1].loc[1]!==fl[1]))st.push({y:'终',loc:fl});return{st,idx}}
+function mapHTML(){const{st}=mapStops();if(!st.length)return'';
+  const toXY=([x,y])=>`${((x-72)*8.2).toFixed(1)},${((54-y)*10).toFixed(1)}`;
+  const pth=a=>a.map((pt,i)=>`${i?'L':'M'}${toXY(pt)}`).join('')+'Z';
+  const linePth=a=>a.map((pt,i)=>`${i?'L':'M'}${toXY(pt)}`).join('');
+  const pts=st.map(s=>placeXY(s.loc));
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),span=Math.max((x1-x0)*380/530,y1-y0);
+  let vb=[85,25,405,295],k=0.82,zoom=false;
+  if(span<110){zoom=true;const H=Math.max(155,span*2.2+85),W=H*530/380,cx=(x0+x1)/2,cy=(y0+y1)/2;vb=[cx-W/2,cy-H/2,W,H];k=H/380}
+
+  const rivers=CN_RIVERS.map(r=>`<path d="${linePth(r)}" fill="none" stroke="light-dark(#93c5fd,#1e3a5f)" stroke-width="${2.2*k}" stroke-linecap="round" opacity=".65"/>`).join('');
+  const regions=CN_REGIONS.map(r=>`<path d="${linePth(r)}" fill="none" stroke="var(--line)" stroke-width="${1.1*k}" stroke-dasharray="${4*k} ${4*k}" opacity=".75"/>`).join('');
+  const visitedNames=new Set(st.map(s=>s.loc[1]));
+  const refCities=CN_CITIES.filter(([zh])=>!visitedNames.has(zh)).map(([zh,ko,ll])=>{
+    const [cx,cy]=[(ll[0]-72)*8.2,(54-ll[1])*10];
+    return `<g opacity=".55"><circle cx="${cx}" cy="${cy}" r="${3*k}" fill="var(--mute)"/><text x="${cx+5*k}" y="${cy+3*k}" font-size="${10.5*k}" fill="var(--mute)" font-weight="600">${zh} <tspan font-size="${8.5*k}">(${ko})</tspan></text></g>`;
+  }).join('');
+
+  const seg=pts.slice(1).map((p,i)=>`<line class="seg on" vector-effect="non-scaling-stroke" data-i="${i+1}" x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${p[0]}" y2="${p[1]}"/>`).join('');
+  const dots=pts.map((p,i)=>{
+    const isLast=i===pts.length-1;
+    const isFirst=i===0;
+    const tag=isFirst?'출발':isLast?'도착':`${i+1}`;
+    return `<g class="stp on${isLast?' cur':''}" data-i="${i}">
+      <circle vector-effect="non-scaling-stroke" cx="${p[0]}" cy="${p[1]}" r="${(isLast?8.5:6.5)*k}"/>
+      <text x="${p[0]}" y="${p[1]+3.2*k}" text-anchor="middle" font-size="${8.5*k}" fill="#fff" stroke="none" font-weight="900">${i+1}</text>
+      <text x="${p[0]+10*k}" y="${p[1]-6*k}">${st[i].loc[1]} <tspan font-size="${10*k}" fill="var(--mute)">(${st[i].loc[0]} · ${tag})</tspan></text>
+    </g>`;
+  }).join('');
+
+  return `<div class="cnmap" style="margin-bottom:20px;">
+    <div class="cnmap-h" style="margin-bottom:6px;">
+      <b>人生足迹地图</b><span class="ko i">인생 이동 지도 · 주요 도시 및 이동 경로</span>
+      <span class="cnmap-y" id="mapy">${st[0].y} → ${st[st.length-1].y}</span>
+    </div>
+    ${zoom?`<div class="cnmap-z">🔍 이동 범위가 좁아 해당 지역을 확대했어요 (파란 선: 황허·창장)</div>`:`<div class="cnmap-z" style="color:var(--mute);font-weight:400;">📍 번호 순서대로 이동한 도시입니다 (파란 실선: 황허·창장, 점선: 권역 경계)</div>`}
+    <svg viewBox="${vb.map(v=>v.toFixed(1)).join(' ')}" style="--k:${k.toFixed(3)};max-height:420px;background:light-dark(#f8fafc,#0b131e);border-radius:12px;" role="img" aria-label="${st.map(s=>s.loc[0]).join(' → ')}">
+      <path class="land" vector-effect="non-scaling-stroke" d="${pth(CN_OUT)}${CN_ISL.map(pth).join('')}"/>
+      ${regions}
+      ${rivers}
+      ${refCities}
+      ${seg}
+      ${dots}
+    </svg>
+    <div class="cnmap-now" id="mapnow" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+      <span>🚩 출발: <b>${st[0].loc[1]}</b>(${st[0].loc[0]}) → 🏁 도착: <b>${st[st.length-1].loc[1]}</b>(${st[st.length-1].loc[0]})</span>
+      <span style="font-size:12px;color:var(--mute);font-weight:400;">총 ${st.length}개 거점 이동</span>
+    </div>
+  </div>`;
+}
+function bindMap(){
+  const box=document.querySelector('.cnmap');if(!box)return;
+}
+function lastWords(){
+  const ps=RELUI.people(S).filter(p=>!S.rel[p.id].gone&&S.rel[p.id].v>=1).sort((a,b)=>(b.id===S.partner)-(a.id===S.partner)||S.rel[b.id].v-S.rel[a.id].v);
+  if(!ps.length)return `<div class="last"><div>${L(['마지막까지 곁에 남은 사람은 없었다. 그래도 당신은 끝까지 걸어왔다.','走到最后，身边没有谁。可你还是一路走了过来。'])}</div></div>`;
+  const p=ps[0],n=val(p.n,S),q=QUOTE[p.id]||['고마웠어. 너를 만나서 다행이야.','谢谢你。能遇见你，真好。'];
+  return `<h3>${L(['마지막 한마디','最后一句话'],1)}</h3><div class="last">${avHTML(p,80)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><q class="zh">${q[1]}</q><span class="ko">"${q[0]}"</span></div></div>`;
+}
+const endKind=k=>{const K=S.D.kinds||{};const n=K.bad&&K.bad.includes(k)?['坏结局','배드 엔딩']:K.mid&&K.mid.includes(k)?['普通结局','중도 엔딩']:K.happy&&K.happy.includes(k)?['好结局','해피 엔딩']:null;const tot=K.bad?K.bad.length+K.mid.length+K.happy.length:0;return n?`结局 · ${n[0]} <span class="ko i">${n[1]} · 전체 ${tot}종</span>`:'结局 · 엔딩'};
+function ending(){clearSave();
+  const [t,d]=S.D.end(S);try{const E=JSON.parse(localStorage.getItem('cnlife_ends')||'{}'),k=S.D.key||'x';E[k]=[...new Set([...(E[k]||[]),t[0]])];localStorage.setItem('cnlife_ends',JSON.stringify(E))}catch(e){}
+  let lifeId=null;try{lifeId=LIVES.record(t)}catch(e){console.warn(e)}
+  const O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
+  app.classList.add('wide');
+  
   app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
    ${lastWords()}
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
    ${S.D.slow&&S.notes.length?`<h3>${L(['배운 중국 문화','学到的中国文化'],1)}</h3><ul class="notes">${[...new Map(S.notes.map(n=>[n.n[0],n])).values()].map(n=>`<li class="${n.ok?'ok':'ng'}"><b>${n.t[1]}<span class="ko i">${n.t[0]}</span></b>${L(n.n)}</li>`).join('')}</ul>`:''}
-   <h3>${L(['최종 관계도','最终关系图'],1)}</h3>${mindMap()}<details class="relbox" style="order:0"><summary><span>关系表详情 <span class="ko i">관계표 자세히</span></span></summary>${relList()}${linksHTML()}</details>
-   <h3>${S.nm[1]}的人生年表<span class="ko i">${S.nm[0]}의 인생 연표</span></h3>${routeHTML()}${lifeSum(t)}
-   <details class="tlall"><summary>${L(['전체 연표 펼치기','展开完整年表'],1)}</summary><div class="tlwrap"><ol class="tl">${S.log.map(l=>`<li><div class="y">${l.y}${l.loc?`<span class="locc">📍 ${l.loc[1]}<span class="ko i">${l.loc[0]}</span></span>`:''}</div><div class="t">${L(l.t)}</div><div class="h">${L(l.h)}</div><div class="c"><b>选择 · 선택</b> ${L(l.c)}${L(l.r)}</div></li>`).join('')}
-    <li><div class="y">终 · 끝</div><div class="t">${L(t)}</div></li></ol><aside class="tlmap">${mapHTML()}</aside></div></details>
+   <h3>${L(['최종 관계도','最终关系图'],1)}</h3>${mindMap()}
+   <h3>${S.nm[1]}的人生足迹<span class="ko i">${S.nm[0]}의 인생 경로와 지도</span></h3>${routeHTML()}${mapHTML()}
+   <h3>${S.nm[1]}的人生年表<span class="ko i">${S.nm[0]}의 인생 연표</span></h3>${lifeSum(t)}
+   <details class="tlall"><summary>${L(['전체 연표 펼치기','展开完整年表'],1)}</summary><ol class="tl">${S.log.map(l=>`<li><div class="y">${l.y}${l.loc?`<span class="locc">📍 ${l.loc[1]}<span class="ko i">${l.loc[0]}</span></span>`:''}</div><div class="t">${L(l.t)}</div><div class="h">${L(l.h)}</div><div class="c"><b>选择 · 선택</b> ${L(l.c)}${L(l.r)}</div></li>`).join('')}
+    <li><div class="y">终 · 끝</div><div class="t">${L(t)}</div></li></ol></details>
    <button class="btn" id="re" type="button">同一人物重来 · 다시 하기</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>${lifeId?'<button class="btn ghost" id="lvopen" type="button">人生档案 · 이 인생 기록 보기</button>':''}`;
   if(lifeId)document.getElementById('lvopen').onclick=()=>LIVES.open(lifeId);
   bindMap();
@@ -566,11 +651,10 @@ function routeHTML(){
   document.getElementById('ns').onclick=()=>setup(k.g);
   document.getElementById('ot').onclick=pick;
 
-  // ★ 2. 최종 엔딩(및 중도 엔딩) 실시간 도달률 전송 및 조회
   const rateEl = document.getElementById('ending-reach-rate');
   if (rateEl && typeof recordAndGetEndingRate === 'function') {
     const eraKey = S.D.key || S.g || 'unknown';
-    const endingTitle = t[0]; // 한국어 엔딩 제목을 고유 ID 겸 제목으로 사용
+    const endingTitle = t[0];
     rateEl.textContent = '통계 집계 중...';
     recordAndGetEndingRate(eraKey, endingTitle, endingTitle).then((rate) => {
       if (rate !== null) {
@@ -582,13 +666,12 @@ function routeHTML(){
   }
 
   scrollTo(0,0);
-
+}
 /* ───────── 전반부 세미 엔딩 → 후반부 이어가기 (시대 데이터의 semi 가 있을 때만) ───────── */
 function semiEnd(){
   const M=S.D.semi,R=S.semiR=M.judge(S),{type,gr}=R,b=M.bonus[type][gr]||{},bad=gr==='bad';
   const nm=Object.fromEntries(S.D.stats.map(([k,a,z])=>[k,[a,z]]));
   S.focus=new Set();S.lastRel={};app.classList.add('wide');if(bad){clearSave();
-    /* 전반부에서 끝난 인생도 결말 수집(cnlife_ends)과 인생 기록에 남긴다 */
     const t=[`${M.name[type][0]} — ${M.grade[gr][0]}`,`${M.name[type][1]} — ${M.grade[gr][1]}`];
     try{const E=JSON.parse(localStorage.getItem('cnlife_ends')||'{}'),k=S.D.key||'x';E[k]=[...new Set([...(E[k]||[]),t[0]])];localStorage.setItem('cnlife_ends',JSON.stringify(E))}catch(e){}
     try{LIVES.record(t,'bad')}catch(e){console.warn(e)}}
@@ -669,6 +752,7 @@ function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)re
     const seenT=new Set();let pick=a.filter(l=>{const k=l.t[0];if(seenT.has(k))return false;seenT.add(k);return(SC[l.k]??1)>0});if(!pick.length)pick=a;pick=[...pick].sort((x,y)=>(SC[y.k]??1)-(SC[x.k]??1)||x.i-y.i).slice(0,4).sort((x,y)=>x.i-y.i);
     return `<section class="lsd"><div class="lsh"><b>${d}0대</b><span>${ZHDEC[d]||d*10+'多岁'} · ${Math.min(...ys)}${Math.max(...ys)>Math.min(...ys)?'–'+Math.max(...ys):''}</span></div><ul>${pick.map(l=>`<li><span class="ly">${l.y}</span><div><b>${l.t[1]}<span class="ko i">${l.t[0]}</span></b><small>${L(l.c)}</small></div></li>`).join('')}</ul><em class="lsn">${L([`이 시기 ${a.length}개 장면 중 ${pick.length}개`,`此时期共${a.length}幕，摘录${pick.length}幕`])}</em></section>`}).join('')}</div>`};
   return parts.map(block).join('')}
+
 /* ───────── 관리자 전용: 엔딩 / 세미엔딩 즉시 테스트 툴바 ───────── */
 (()=>{
   const isAdm = () => !!(window.DEX && DEX.isAdmin && DEX.isAdmin()) || new URLSearchParams(location.search).get('admin') === '1';
@@ -691,7 +775,6 @@ function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)re
   let lastSig = '';
   let items = [];
 
-  // D.end 함수 소스에서 한국어 엔딩 제목에 대응하는 [중국어 제목, 본문] 추출 시도
   const findPairInSource = (D, koTitle) => {
     const fns = [D.end];
     if (typeof PALACE !== 'undefined') fns.push(PALACE.end);
@@ -708,7 +791,6 @@ function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)re
 
   const buildList = (D) => {
     const out = [];
-    // 1. 최종/중도 엔딩 목록 (D.kinds 기준)
     const K = D.kinds || {};
     [
       ['happy', '해피'],
@@ -720,7 +802,6 @@ function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)re
       });
     });
 
-    // 2. 세미 엔딩 목록 (D.semi 기준)
     if (D.semi && D.semi.name && D.semi.grade) {
       Object.keys(D.semi.name).forEach(type => {
         Object.keys(D.semi.grade).forEach(gr => {
