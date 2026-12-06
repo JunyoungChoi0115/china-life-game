@@ -511,3 +511,425 @@ header button:hover, header a:hover {
   height: auto !important;
   opacity: 1 !important;
 }
+/* ═══════════════════════════════════════════════════════════════════════
+   홈 화면 전용: 게임 메인 메뉴(Launcher) 레이아웃
+   - PC: 좌우 2단 히어로(좌 텍스트·시작 / 우 축소 지도) + 하단 4열 시대 카드
+   - 태블릿: 2열 시대 카드 / 모바일: 세로 스택
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 홈 화면 진입 시 PC 가로 공간을 충분히 활용 (게임 진행 화면에는 영향 없음) */
+#app.home-launcher {
+  max-width: 1320px !important;
+  width: 95vw !important;
+  margin: 0 auto !important;
+  padding: 12px 0 24px !important;
+  overflow-x: hidden;
+}
+
+.launcher-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ─── 1. 메인 히어로 (PC 좌우 2단 구조) ─── */
+.launcher-hero {
+  padding: 20px 24px 16px !important;
+  background: #fbf8f1 !important;
+  color: #1c1917 !important;
+  border: 1.5px solid #dfd3be !important;
+  border-radius: 16px !important;
+}
+
+.launcher-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.45fr 0.85fr;
+  align-items: center;
+  gap: 20px;
+}
+
+.launcher-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.launcher-hero-left .orient-top {
+  margin-bottom: 2px !important;
+}
+
+.launcher-hero-left h1.q {
+  font-size: clamp(22px, 2.5vw, 30px) !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+  color: #1c1917 !important;
+}
+
+.launcher-hero-left h1.q .ko {
+  display: block;
+  font-size: 0.58em !important;
+  color: #57534e !important;
+  margin-top: 3px;
+}
+
+.launcher-hero-left .sub {
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  margin: 0 !important;
+  color: #44403c !important;
+  max-width: 640px !important;
+}
+
+.launcher-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+/* 이어하기 카드가 있을 경우 히어로 좌측 하단에 컴팩트하게 표시 */
+.launcher-hero-left .cont.big {
+  margin: 4px 0 0 0 !important;
+  padding: 10px 14px !important;
+  background: #ffffff !important;
+  border: 1px solid #d6c7ae !important;
+  border-radius: 10px !important;
+  color: #1c1917 !important;
+}
+.launcher-hero-left .cont.big b,
+.launcher-hero-left .cont.big .cont-k,
+.launcher-hero-left .cont.big .cont-m {
+  color: #1c1917 !important;
+}
+
+/* 우측 장식용 축소 중국 지도 */
+.launcher-hero-right {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-map-deco {
+  width: 100%;
+  max-width: 310px;
+  background: #f3ebdc;
+  border: 1px solid #dfd2bc;
+  border-radius: 12px;
+  padding: 8px 10px 6px;
+  text-align: center;
+}
+
+.hero-map-deco .hero-map {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  max-height: 175px !important;
+  height: auto !important;
+  opacity: 0.9 !important;
+}
+
+.hero-map-deco .map-caption {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #78664e;
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+}
+
+/* ─── 2. 슬림 통계 & 수집 현황 바 ─── */
+.launcher-statbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed #d8cab2;
+}
+
+.lstat-nums {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.lstat-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #44403c;
+}
+
+.lstat-item b {
+  font-size: 15px;
+  font-weight: 800;
+  color: #b83227;
+}
+
+.lstat-item em {
+  font-style: normal;
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.lstat-item small.ko {
+  color: #6b6257;
+}
+
+.lstat-coll {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1c1917;
+  min-width: 220px;
+}
+
+.lstat-coll b {
+  color: #b83227;
+}
+
+.lstat-coll .cbar {
+  width: 96px;
+  margin: 0 !important;
+}
+
+/* ─── 3. 핵심 콘텐츠: 4대 시대 선택 카드 그리드 ─── */
+.launcher-eras {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.launcher-sec-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 0 2px;
+}
+
+.launcher-sec-hd b {
+  font-size: 16px;
+  color: var(--ui-ink);
+}
+
+.launcher-sec-hd span.ko {
+  font-size: 12.5px;
+  color: var(--ui-mute);
+}
+
+.era-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+.era-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  text-align: left !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  color: #1c1917 !important;
+  border: 1.5px solid #dfd3be !important;
+  border-radius: 14px !important;
+  padding: 14px !important;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.05);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.era-card.m:hover {
+  transform: translateY(-3px);
+  border-color: #1e3a8a !important;
+  box-shadow: 0 10px 24px rgba(30, 58, 138, 0.12);
+}
+
+.era-card.p:hover {
+  transform: translateY(-3px);
+  border-color: #b91c1c !important;
+  box-shadow: 0 10px 24px rgba(185, 28, 28, 0.12);
+}
+
+.era-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+.era-card-top .ver-stamp {
+  margin-bottom: 0 !important;
+}
+
+.era-tag-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #78716c;
+}
+
+.era-card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+}
+
+.era-portrait {
+  width: 64px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #e7decb;
+  flex-shrink: 0;
+}
+
+.era-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.era-info strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1c1917 !important;
+  line-height: 1.25;
+}
+
+.era-info .era-ko {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #b83227 !important;
+}
+
+.era-card.m .era-info .era-ko {
+  color: #1e3a8a !important;
+}
+
+.era-info .era-desc {
+  margin: 5px 0 0 0 !important;
+  font-size: 12px !important;
+  line-height: 1.48 !important;
+  color: #44403c !important;
+}
+
+.era-info .era-desc .zh {
+  display: block;
+  color: #1c1917 !important;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.era-info .era-desc .ko {
+  display: block;
+  color: #57534e !important;
+}
+
+.era-card-ft {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #f0e8d8;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b83227;
+  text-align: right;
+}
+
+.era-card.m .era-card-ft {
+  color: #1e3a8a;
+}
+
+/* ─── 4. 접이식 체험 이벤트 (우선순위 축소) ─── */
+.launcher-taste-fold {
+  background: #fbf8f1;
+  border: 1px solid #dfd3be;
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: #1c1917;
+}
+
+.launcher-taste-fold summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.launcher-taste-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.launcher-taste-fold .fold-preview {
+  color: #57534e;
+  font-weight: 600;
+}
+
+.launcher-taste-fold .fold-arrow {
+  margin-left: auto;
+  font-size: 12px;
+  color: #b83227;
+}
+
+.launcher-taste-fold .fold-inner {
+  margin-top: 10px !important;
+  margin-bottom: 0 !important;
+}
+
+.launcher-tick {
+  margin: 0 !important;
+}
+
+.launcher-note {
+  margin: 0 !important;
+  font-size: 12px !important;
+}
+
+/* ─── 태블릿 & 모바일 반응형 ─── */
+@media (max-width: 1120px) {
+  .era-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 780px) {
+  .launcher-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .launcher-hero-right {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .era-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .launcher-statbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
