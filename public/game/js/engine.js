@@ -19,7 +19,6 @@ function getSessionId() {
 async function recordAndGetEndingRate(era, endingId, endingTitle) {
   const headers = {
     'apikey': SUPABASE_ANON_KEY,
-    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
     'Content-Type': 'application/json'
   };
 
