@@ -458,3 +458,56 @@ header button:hover, header a:hover {
   .orient-meta .nums { grid-template-columns: repeat(2, 1fr); }
   .game .side { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; }
 }
+/* ═══ 화풍 스위치(.stsw) 및 시작 버튼(.cta) 글자색 강제 고정 ═══ */
+.orient-top .stsw a {
+  background: #ffffff !important;
+  color: #1c1917 !important;
+  border: 1.5px solid #d6c7ae !important;
+  text-decoration: none !important;
+}
+.orient-top .stsw a span,
+.orient-top .stsw a .ko {
+  color: #1c1917 !important;
+}
+.orient-top .stsw a .ko {
+  color: #57534e !important;
+}
+.orient-top .stsw a.on {
+  background: #b83227 !important;
+  border-color: #8f1d14 !important;
+  color: #ffffff !important;
+}
+.orient-top .stsw a.on span,
+.orient-top .stsw a.on .ko {
+  color: #ffffff !important;
+}
+
+/* 내 인생 시작하기 버튼: 어떤 모드에서도 흰 글씨가 선명하게 보이도록 고정 */
+.cta.orient-cta,
+.cta.orient-cta span,
+.cta.orient-cta .ko,
+.cta.orient-cta .seal-sm {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* 지도가 절대 절대위치(absolute)로 글자와 겹치지 않도록 block 고정 */
+.hero-map-box {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  margin: 4px 0 !important;
+  background: #f4ede0 !important;
+  border: 1.5px solid #dfd2bc !important;
+  border-radius: 14px !important;
+  padding: 12px !important;
+}
+.hero-map-box .hero-map {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  width: 100% !important;
+  max-height: 280px !important;
+  height: auto !important;
+  opacity: 1 !important;
+}
