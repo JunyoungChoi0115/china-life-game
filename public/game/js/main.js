@@ -28,81 +28,97 @@ pick();
   if (!checkAdmin()) return;
 
   const bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:6px;background:rgba(20,20,25,0.88);padding:8px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.3);backdrop-filter:blur(4px);';
+  bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(20,20,25,0.92);padding:8px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.35);backdrop-filter:blur(4px);max-width:92vw;';
   bar.innerHTML = `
-    <span style="color:#aaa;font-size:11px;align-self:center;margin-right:4px;">ADMIN</span>
-    <button type="button" id="adm-btn-semi" style="color:#fff;background:#374151;border:1px solid #4b5563;padding:5px 9px;border-radius:5px;font-size:12px;cursor:pointer;">전반부 세미엔딩</button>
-    <button type="button" id="adm-btn-end" style="color:#fff;background:#b91c1c;border:1px solid #ef4444;padding:5px 9px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:bold;">최종 엔딩</button>
+    <span style="color:#aaa;font-size:11px;margin-right:2px;">ADMIN</span>
+    <select id="adm-end-select" style="background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 6px;border-radius:5px;font-size:12px;max-width:190px;">
+      <option value="">-- 특정 엔딩 선택 --</option>
+    </select>
+    <button type="button" id="adm-btn-jump" style="color:#fff;background:#0d9488;border:1px solid #14b8a6;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;">선택 이동</button>
+    <button type="button" id="adm-btn-semi" style="color:#fff;background:#374151;border:1px solid #4b5563;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;">판정 세미</button>
+    <button type="button" id="adm-btn-end" style="color:#fff;background:#b91c1c;border:1px solid #ef4444;padding:5px 8px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:bold;">판정 엔딩</button>
   `;
   document.body.appendChild(bar);
 
+  const sel = document.getElementById('adm-end-select');
+  let lastD = null;
+
+  // 현재 시대(S.D)에 맞춰 엔딩 목록 자동 갱신 (beijing.js 및 기존 시대 데이터 모두 호환)
+  const syncEndings = () => {
+    const D = (typeof S !== 'undefined' && S && S.D) ? S.D : null;
+    if (D === lastD) return;
+    lastD = D;
+    sel.innerHTML = '<option value="">-- 특정 엔딩 선택 --</option>';
+    if (!D) return;
+
+    const semis = D.semi_endings || D.semi || [];
+    const ends = D.endings || D.ends || [];
+    const trueman = D.trueman_ending || D.trueman || null;
+
+    semis.forEach((e, i) => {
+      const opt = document.createElement('option');
+      opt.value = `semi:${i}`;
+      opt.textContent = `[전반부] ${e.t_ko || e.t || e.id}`;
+      sel.appendChild(opt);
+    });
+    ends.forEach((e, i) => {
+      const opt = document.createElement('option');
+      opt.value = `end:${i}`;
+      opt.textContent = `[최종] ${e.t_ko || e.t || e.id}`;
+      sel.appendChild(opt);
+    });
+    if (trueman) {
+      const opt = document.createElement('option');
+      opt.value = `trueman:0`;
+      opt.textContent = `[히든] ${trueman.t_ko || trueman.t || trueman.id}`;
+      sel.appendChild(opt);
+    }
+  };
+
+  setInterval(syncEndings, 800);
+  syncEndings();
+
+  // 1) 드롭다운에서 고른 특정 엔딩으로 즉시 점프
+  document.getElementById('adm-btn-jump').onclick = () => {
+    if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (!sel.value) return alert('이동할 엔딩을 목록에서 선택해주세요.');
+
+    const [type, idxStr] = sel.value.split(':');
+    const idx = Number(idxStr);
+    const D = S.D;
+
+    if (type === 'semi') {
+      const list = D.semi_endings || D.semi || [];
+      const target = list[idx];
+      if (!target) return;
+      // 기존 엔진의 세미엔딩 함수가 D.semi를 참조할 경우를 대비해 임시 매핑
+      if (!D.semi && D.semi_endings) D.semi = D.semi_endings;
+      if (typeof semiEnd === 'function') semiEnd(target);
+      else alert('semiEnd 함수를 찾을 수 없습니다.');
+    } else {
+      const list = D.endings || D.ends || [];
+      const target = type === 'trueman' ? (D.trueman_ending || D.trueman) : list[idx];
+      if (!target) return;
+      if (!D.ends && D.endings) D.ends = D.endings;
+      if (typeof ending === 'function') ending(target);
+      else alert('ending 함수를 찾을 수 없습니다.');
+    }
+  };
+
+  // 2) 기존 스탯 판정 기반 세미엔딩 테스트
   document.getElementById('adm-btn-semi').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (!S.D.semi && S.D.semi_endings) S.D.semi = S.D.semi_endings;
     if (!S.D.semi) return alert('현재 시대는 전반부 세미 엔딩이 없는 버전입니다.');
     if (typeof semiEnd === 'function') semiEnd();
     else alert('semiEnd 함수를 찾을 수 없습니다.');
   };
 
+  // 3) 기존 스탯 판정 기반 최종엔딩 테스트
   document.getElementById('adm-btn-end').onclick = () => {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
+    if (!S.D.ends && S.D.endings) S.D.ends = S.D.endings;
     if (typeof ending === 'function') ending();
     else alert('ending 함수를 찾을 수 없습니다.');
   };
-})();
-/* ───────── 로그인 / 클라우드 동기화 진입점 눈에 띄게 배치 ───────── */
-(()=>{
-  const lvBtn = document.getElementById('lvbtn');
-  const readAuth = () => { try { return JSON.parse(localStorage.getItem('cnlife_auth_v1')); } catch(e) { return null; } };
-
-  // 1. 상단 버튼 텍스트에 로그인 상태 직관적으로 표시
-  const updateHeaderBtn = () => {
-    if (!lvBtn) return;
-    const s = readAuth();
-    lvBtn.textContent = s && s.email ? `👤 ${s.email.split('@')[0]} · 기록` : '🔑 로그인 · 인생 기록';
-  };
-  updateHeaderBtn();
-
-  // 2. 첫 화면(hero0) 아래에 로그인/기록 보관 배너 삽입
-  const injectLoginBanner = () => {
-    const hero = document.querySelector('#app .hero0');
-    if (!hero || document.getElementById('home-auth-bar')) return;
-
-    const s = readAuth();
-    const bar = document.createElement('div');
-    bar.id = 'home-auth-bar';
-    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 18px;';
-
-    if (s && s.email) {
-      bar.innerHTML = `
-        <div style="font-size:14px;line-height:1.5;">
-          <b>☁ 클라우드 동기화 연결됨</b> <span style="color:var(--mute);">(${s.email})</span>
-          <div style="font-size:12.5px;color:var(--mute);">완료한 인생 연대기와 수집한 결말이 서버에 자동 보관됩니다.</div>
-        </div>
-        <button type="button" id="home-auth-btn" class="btn ghost" style="margin:0;min-height:38px;padding:6px 14px;font-size:13.5px;">내 인생 기록 보기</button>
-      `;
-    } else {
-      bar.innerHTML = `
-        <div style="font-size:14px;line-height:1.5;">
-          <b>🔑 로그인하고 내 인생 기록 보관하기</b>
-          <div style="font-size:12.5px;color:var(--mute);">비로그인으로도 플레이 가능하지만, 이메일로 로그인하면 기기가 바뀌어도 엔딩 도감과 연대기가 유지됩니다.</div>
-        </div>
-        <button type="button" id="home-auth-btn" class="btn" style="margin:0;min-height:38px;padding:6px 16px;font-size:13.5px;">이메일 로그인</button>
-      `;
-    }
-
-    hero.insertAdjacentElement('afterend', bar);
-    document.getElementById('home-auth-btn').onclick = () => {
-      if (lvBtn) lvBtn.click();
-    };
-  };
-
-  // 화면 전환 시 첫 화면이 그려질 때마다 배너 유지 및 상태 갱신
-  const app = document.getElementById('app');
-  if (app) {
-    new MutationObserver(() => {
-      injectLoginBanner();
-      updateHeaderBtn();
-    }).observe(app, { childList: true });
-  }
-  injectLoginBanner();
 })();
