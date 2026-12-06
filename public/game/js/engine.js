@@ -17,37 +17,45 @@ function getSessionId() {
  * @returns {Promise<number|null>} 도달 비율(%) 또는 실패 시 null
  */
 async function recordAndGetEndingRate(era, endingId, endingTitle) {
-  const headers = {
-    'apikey': SUPABASE_ANON_KEY,
-    'Content-Type': 'application/json'
-  };
-
-  try {
-    await fetch(`${SUPABASE_URL}/rest/v1/game_analytics`, {
-      method: 'POST',
-      headers: { ...headers, 'Prefer': 'return=minimal' },
-      body: JSON.stringify({
-        session_id: getSessionId(),
-        era: String(era),
-        event_type: 'ending',
-        target_id: String(endingId),
-        choice_value: String(endingTitle)
-      })
-    });
-
-    const query = `era=eq.${encodeURIComponent(era)}&ending_id=eq.${encodeURIComponent(endingId)}&select=percentage`;
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/ending_rates?${query}`, {
-      method: 'GET',
-      headers
-    });
-
-    if (!res.ok) return null;
-    const data = await res.json();
-
-    return data.length > 0 ? data[0].percentage : null;
+  // ... (기존 코드 그대로 유지)
   } catch (err) {
     console.error('엔딩 통계 연동 실패:', err);
     return null;
+  }
+}
+
+// ▼ 바로 이 위치에 추가!
+function recordChoiceAnalytics(era, sceneId, choiceIdx) {
+  fetch(`${SUPABASE_URL}/rest/v1/game_analytics`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify({
+      session_id: getSessionId(),
+      era: String(era),
+      event_type: 'choice',
+      target_id: String(sceneId),
+      choice_value: String(choiceIdx)
+    })
+  }).catch(() => {});
+}
+
+async function fetchChoiceRates(era) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/choice_rates?era=eq.${encodeURIComponent(era)}&select=scene_id,choice_idx,percentage`, {
+      method: 'GET',
+      headers: { 'apikey': SUPABASE_ANON_KEY }
+    });
+    if (!res.ok) return {};
+    const rows = await res.json();
+    const map = {};
+    rows.forEach(r => { map[`${r.scene_id}#${r.choice_idx}`] = r.percentage; });
+    return map;
+  } catch (e) {
+    return {};
   }
 }
 
