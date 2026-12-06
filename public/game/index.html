@@ -22,6 +22,7 @@
    PICTURE: 无插图，只有大号年份与场景标题撑起画面
    COLOUR and TYPE: 版本一深青绿配珊瑚色、黑体；版本二朱红配金色、宋体；韩文小一号、颜色更淡
    LAYOUT: 单栏故事 + 右侧（手机为顶部折叠）关系表，结局为纵向年表 */
+   
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0d1416);--card:light-dark(#ffffff,#162024);--ink:light-dark(#152125,#e9efee);--mute:light-dark(#5a6b6f,#9fb1b4);--line:light-dark(#d9e1e0,#2a3a3f);--main:#12424a;--hi:light-dark(#12424a,#7fd0c4);--acc:#ff6f59;--soft:light-dark(#e6f1ef,#1b2d31);--zhf:'Noto Sans SC','PingFang SC',sans-serif;--kof:'Noto Sans KR',sans-serif}
 :root[data-theme=light]{color-scheme:light}
 body.tang{--bg:light-dark(#f6f2e7,#11120d);--card:light-dark(#fffdf6,#1b1c15);--ink:light-dark(#22201a,#efe9d6);--mute:light-dark(#6f6a56,#b8b096);--line:light-dark(#e3dcc6,#363426);--main:#1f5c55;--hi:light-dark(#1f5c55,#8fd3c6);--acc:#c8902b;--soft:light-dark(#eef0e2,#22281f);--zhf:'Noto Serif SC','Songti SC',serif;--kof:'Noto Serif KR',serif}
@@ -577,7 +578,273 @@ details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--
   border-radius: 2px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
-</style>
+/* ═══ 첫 화면: 한·중 전통 연대기 + 지도 UI ═══ */
+.hero0.orient {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 26px 24px;
+  border-radius: 16px;
+  background: light-dark(#fbf8f1, #161412);
+  border: 1px solid light-dark(#dfd3be, #332c24);
+  box-shadow: 0 10px 30px light-dark(rgba(62, 42, 20, 0.07), rgba(0, 0, 0, 0.45));
+}
+
+/* 전통 이중 테두리 프레임 */
+.hero0.orient .orient-frame {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid light-dark(rgba(180, 145, 95, 0.35), rgba(212, 175, 115, 0.18));
+  border-radius: 11px;
+  pointer-events: none;
+}
+
+/* 배경 중국 지도 & 황허·창장 */
+.hero0.orient .hero-map {
+  position: absolute;
+  right: -24px;
+  top: 12px;
+  width: 390px;
+  max-width: 78%;
+  height: auto;
+  opacity: light-dark(0.32, 0.24);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero0.orient .hero-map .land {
+  fill: light-dark(#e9dec9, #29231c);
+  stroke: light-dark(#bfa882, #574938);
+  stroke-width: 1.4;
+}
+.hero0.orient .hero-map .river {
+  fill: none;
+  stroke: light-dark(#6b9ac4, #4b79a1);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.hero0.orient .hero-map .hmap-pt circle {
+  fill: #b83227;
+}
+.hero0.orient .hero-map .hmap-pt circle.pulse {
+  fill: none;
+  stroke: #b83227;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.hero0.orient .hero-map .hmap-pt text {
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: light-dark(#5c4932, #cbb89d);
+}
+
+/* 상단 인장(낙관) + 화풍 스위치 */
+.orient-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.orient-top .seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #fff9f2;
+  background: #b83227;
+  border: 1.5px solid #8f1d14;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(184, 50, 39, 0.25);
+}
+.orient-top .orient-kicker {
+  font-size: 13px;
+  font-weight: 700;
+  color: light-dark(#7a5c38, #c9b28e);
+  letter-spacing: 0.04em;
+}
+.orient-top .stsw {
+  margin-left: auto;
+}
+
+/* 메인 타이틀 & 시작 버튼 */
+.orient-main {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 20px;
+}
+.hero0.orient .q {
+  font-size: clamp(22px, 3.6vw, 29px);
+  font-weight: 800;
+  line-height: 1.38;
+  color: light-dark(#231910, #f5efe4);
+  margin: 10px 0 8px;
+}
+.hero0.orient .q .ko {
+  display: block;
+  font-size: 0.62em;
+  font-weight: 600;
+  color: light-dark(#6e563c, #c4b399);
+  margin-top: 4px;
+}
+.hero0.orient .sub {
+  max-width: 540px;
+  color: light-dark(#4e3e2d, #bfb4a4);
+  line-height: 1.65;
+}
+.cta.orient-cta {
+  margin-top: 14px;
+  background: linear-gradient(135deg, #b83227, #962219);
+  border: 1px solid #d4a359;
+  color: #fffaf0;
+  box-shadow: 0 6px 18px rgba(184, 50, 39, 0.28);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cta.orient-cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.cta.orient-cta .seal-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  border: 1px solid rgba(255, 245, 220, 0.75);
+  border-radius: 3px;
+}
+
+/* 10초 문화/역사 맛보기 카드 */
+.taste.orient-taste {
+  position: relative;
+  z-index: 1;
+  background: light-dark(rgba(255, 253, 248, 0.9), rgba(30, 27, 23, 0.88));
+  border: 1px solid light-dark(#dccdb4, #3d342a);
+  border-left: 4px solid #b83227;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.taste-hd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.badge-red {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: #b83227;
+  background: light-dark(#fbeae8, #381c19);
+  border: 1px solid light-dark(#efc6c2, #5e2a25);
+}
+
+/* 하단 통계 & 도감 */
+.orient-meta {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed light-dark(#d8cab2, #383026);
+}
+@media (max-width: 640px) {
+  .orient-meta { grid-template-columns: 1fr; }
+}
+.orient-meta .nums {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+.orient-meta .nums div {
+  background: light-dark(#f4ede0, #211d18);
+  border: 1px solid light-dark(#e3d6c1, #362e24);
+  border-radius: 8px;
+  padding: 8px 4px;
+  text-align: center;
+}
+.orient-meta .nums b {
+  display: block;
+  font-size: 17px;
+  color: #b83227;
+}
+.orient-meta .nums span {
+  font-size: 11px;
+  color: light-dark(#6b5740, #b5a690);
+}
+.orient-meta .coll {
+  background: light-dark(#f4ede0, #211d18);
+  border: 1px solid light-dark(#e3d6c1, #362e24);
+  border-radius: 8px;
+  padding: 9px 12px;
+  margin: 0;
+  text-align: left;
+}
+.coll-hd {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 5px;
+  color: light-dark(#594631, #cbbba3);
+}
+.coll-hd b { color: #b83227; }
+.orient-meta .coll small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: light-dark(#78634a, #9e907c);
+}
+
+/* 시대 선택 구분선 & 카드 */
+.pick-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 14px;
+}
+.pick-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, light-dark(#cbb898, #4a3f32), transparent);
+}
+.pick-divider b {
+  font-size: 16px;
+  color: light-dark(#3b2b1a, #ede3d3);
+}
+.orient-pick .ver {
+  position: relative;
+  background: light-dark(#fcf9f2, #191613);
+  border: 1.5px solid light-dark(#dfd2bc, #362e25);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.orient-pick .ver:hover {
+  transform: translateY(-3px);
+  border-color: #b83227;
+  box-shadow: 0 10px 24px light-dark(rgba(184, 50, 39, 0.12), rgba(0, 0, 0, 0.5));
+}
+.ver-stamp {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  color: light-dark(#7d5a2b, #e0be84);
+  background: light-dark(#f2e8d5, #2b241b);
+  border: 1px solid light-dark(#dcc9a7, #4a3d2d);
+}
+</style
 </head>
 <body>
 <header><div class="wrap"><h1 id="htitle"></h1><nav><button id="kobtn" type="button" aria-pressed="true">中·한 병기</button><button id="nbbtn" type="button">手帐 · 수첩</button><button id="lvbtn" type="button">档案 · 인생 기록</button><button id="dexbtn" type="button" hidden>图鉴 · 도감</button><button id="setbtn" type="button" aria-label="설정 设置" title="설정 设置">⚙ 设置·설정</button><button id="home" type="button" hidden>回到开头</button></nav></div></header>
