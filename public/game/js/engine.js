@@ -625,58 +625,35 @@ function semiEnd(){
   const bon=Object.entries(b).map(([k,v])=>`${nm[k][1]} +${v}<span class="ko i">${nm[k][0]}</span>`).join(' · ');
   const P=curP(S),kp=M.keepP[type].filter(id=>S.rel[id]&&S.rel[id].met&&!S.rel[id].gone&&id!==P).concat(P?[P]:[]);
   const who=kp.map(id=>{const n=val(S.D.people.find(x=>x.id===id).n,S);return `${n[1]}<span class="ko i">${n[0]}</span>`}).join(' · ');
-  app.innerHTML=`<div class="ending semi ${gr}"><em>前半生结局 · ${M.name[type][1]} · ${M.grade[gr][1]}<span class="ko i">전반부 세미 엔딩 · ${M.name[type][0]} · ${M.grade[gr][0]}</span></em><h2>${L(M.name[type])} — ${L(M.grade[gr])}</h2><p>${L(M.txt[type][gr])}</p></div>
+  
+  // ★ 1. div.ending 내부에 <p id="semi-reach-rate"></p> 추가
+  app.innerHTML=`<div class="ending semi ${gr}"><em>前半生结局 · ${M.name[type][1]} · ${M.grade[gr][1]}<span class="ko i">전반부 세미 엔딩 · ${M.name[type][0]} · ${M.grade[gr][0]}</span></em><h2>${L(M.name[type])} — ${L(M.grade[gr])}</h2><p>${L(M.txt[type][gr])}</p><p id="semi-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
    <h3>${L(['전반부 최종 능력치','前半生最终属性'],1)}</h3>${statsHTML()}
    ${bad?`<div class="semibox"><p>${L(['여기서 전반부가 끝났습니다. 이번 인생은 2011년으로 넘어가지 않습니다.','前半生到此结束，这一次的人生不会走进2011年。'])}</p><p>${L(['다시 도전하려면 체력을 지키면서(3 이상) 돈·꿈·연애 중 한두 가지를 키워 합계 26 이상을 노려 보세요.','想再挑战的话，保住体力（3以上），再把金钱、梦想、心动里的一两项养起来，总和争取到26以上。'])}</p></div>
    <button class="btn" id="re" type="button">同一人物重来 · 다시 도전</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>`
    :`<div class="semibox"><p>${L(M.bridge)}</p><p>${L(['전반부 능력치는 넘어가지 않습니다. 후반부는 기본 능력치에 고향 보정과 아래 보너스를 더해 시작합니다.','前半生的属性不会带过去。后半生从基础属性开始，加上家乡加成和下面的奖励。'])}</p>
     <p class="semib">🎁 ${bon}<span class="ko i"> ${M.name[type][0]} 보너스</span></p>${who?`<p class="semib">🤝 ${who}<span class="ko i"> 인연이 이어지는 사람(호감 일부)</span></p>`:''}</div>
    <button class="btn" id="go2" type="button">继续 · 이어가기 (2011 →)</button>`}`;
+
   const O=S.D.origins.find(o=>o.id===S.p.o),k=[S.g,S.p.g,S.D.origins.indexOf(O),S.typed];
   if(bad){document.getElementById('re').onclick=()=>start(...k);document.getElementById('ns').onclick=()=>setup(k[0]);document.getElementById('ot').onclick=pick}
   else document.getElementById('go2').onclick=toMain;
+
+  // ★ 2. 세미 엔딩(중간 종료 포함) 실시간 도달률 전송 및 조회
+  const rateEl = document.getElementById('semi-reach-rate');
+  if (rateEl && typeof recordAndGetEndingRate === 'function') {
+    const eraKey = (S.D.key || S.g || 'unknown') + '_semi'; // 최종 엔딩과 비율이 섞이지 않도록 '_semi'로 구분
+    const endingId = `${type}_${gr}`;
+    const endingTitle = `${M.name[type][0]} — ${M.grade[gr][0]}`;
+    rateEl.textContent = '통계 집계 중...';
+    recordAndGetEndingRate(eraKey, endingId, endingTitle).then((rate) => {
+      if (rate !== null) {
+        rateEl.textContent = `전체 플레이어 중 ${rate}%가 도달한 전반부 결말`;
+      } else {
+        rateEl.style.display = 'none';
+      }
+    });
+  }
+
   scrollTo(0,0);
 }
-function toMain(){
-  const M=S.D.semi,{type,gr}=S.semiR,O=S.D.origins.find(o=>o.id===S.p.o),b=M.bonus[type][gr]||{},P=curP(S),K=gr==='happy'?.6:.4;
-  S.D.stats.forEach(([k,,,n])=>S.v[k]=n);for(const k in O.fx)S.v[k]=clamp(S.v[k]+O.fx[k]);for(const k in b)S.v[k]=clamp(S.v[k]+b[k]);
-  const kf=new Set([...M.pathF,...M.keepF[type]]),kp=new Set(M.keepP[type]);
-  S.f=new Set([...S.f].filter(f=>kf.has(f)));S.f.add(NS.beijing+'semi_'+type);S.f.add(NS.beijing+'semi_'+gr);
-  S.D.people.forEach(p=>{const R=S.rel[p.id];if(!R)return;
-    const v=p.id===P?Math.max(1,Math.min(M.relMax,Math.round(R.v*K))):kp.has(p.id)?Math.max(-M.relMax,Math.min(M.relMax,Math.round(R.v*K))):(p.v||0);R.v=v;R.pt=v*10});
-  if(P)choosePartner(P)(S);
-  S.rescued={};S.peak={};S.maxRun={};S.peakTier={};S.semiDone=1;
-  S.log.push({y:'2010',t:['전반부 결산','前半生结算'],h:M.bridge,c:[`${M.name[type][0]} · ${M.grade[gr][0]}`,`${M.name[type][1]} · ${M.grade[gr][1]}`],r:M.txt[type][gr],loc:S.loc,k:''});
-  saveGame();next();
-}
-const PD=(id,y0,y1,ex,o)=>DE(id,y0,y1,s=>hasP(s)&&ex(s),{...o,who:s=>[romTarget(s)]});
-const PE=(id,y0,y1,ex,o)=>EV(id,y0,y1,s=>hasP(s)&&ex(s),s=>({k:'event',kl:o.q?['恋人 · 文化','연인 · 중국 문화']:['恋人','연인과의 시간'],pool:3,t:o.t,h:o.h,x:val(o.x,s),c:val(o.c,s)}));
-/* ───────── 평성궁 추가: 마음에 둔 사람 이벤트 · 궁중 암투 ───────── */
-const romTarget=s=>{const P=curP(s);if(P&&s.rel[P]&&!s.rel[P].gone)return P;const c=romCands(s).filter(id=>s.rel[id].v>=(id==='gao'&&GK(s)==='palace'?0:1)).sort((a,b)=>(b==='gao')-(a==='gao')||s.rel[b].v-s.rel[a].v);return c[0]||null};
-home.onclick=pick;
-function saveGame(){if(!S||!S.D)return;try{const o={};for(const k in S){if(k==='D')continue;const v=S[k];o[k]=v instanceof Set?{__set:[...v]}:v}
-  localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,t:Date.now(),s:o}))}catch(e){}}
-function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
-function readSave(){try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return r&&r.s&&G[r.s.g]?r:null}catch(e){return null}}
-function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.scenes[o.i],y=sc?sc.y:(D.scenes[0]||{}).y,ti=o.part2&&D.title2?D.title2:D.title,nm=o.nm||['',''];
-  const d=new Date(r.t),ds=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-  let pt='';try{const pid=o.partner||((D.people.find(p=>p.love&&(o.f&&o.f.__set||[]).includes(p.love))||{}).id);if(pid){const pp=D.people.find(p=>p.id===pid),n=typeof pp.n==='function'?pp.n({p:o.p,f:new Set((o.f&&o.f.__set)||[])}):pp.n;pt=`<div class="cont-p">♥ 恋人 ${n[1]}<span class="ko i">연인 ${n[0]}</span></div>`}}catch(e){}
-  const im=`img/thumb/${STYLE}_${o.g==='modern'?'modern':'hist'}_${(o.p&&o.p.g)||'f'}.jpg`;
-  return `<div class="cont big"><div class="cont-l"><img class="cont-i" src="${im}" alt=""><div class="cont-t"><span class="cont-k">${y?`${y}年 · 你的人生停在这里<span class="ko i">${y}년에서 멈춘 당신의 인생</span>`:'未完的人生 · 멈춘 인생'}</span><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
-function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
-  S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
-  ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.D.people.forEach(p=>{if(!S.rel[p.id])S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});S.lastRel={};S.focus=new Set();RELUI.ensure(S);
-  document.body.classList.remove('palace','tang','campus');document.body.classList.add(S.part2?'tang':(D.theme||(S.g==='palace'?'palace':'modern')));
-  setTitle(S.part2&&D.title2?D.title2:D.title);home.hidden=false;
-  if(S.i<0&&!S.log.length)return showIntro();
-  next();
-}
-const ageOf=y=>{y=+y;if(S.g==='hist')return y<600?y-BORN.palace:y-BORN.tang;return y-(BORN[S.g]??BORN.modern)};
-const SC={stat:3,'':4,event:2,fall:3,culture:1,daily:0};
-function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)return'';
-  const parts=S.g==='hist'?[[['1부 · 평성궁의 선대','第一部 · 平城宫的先祖'],L0.filter(l=>+l.y<600)],[['2부 · 장안의 후손','第二部 · 长安的后人'],L0.filter(l=>+l.y>=600)]]:[[null,L0]];
-  const block=([ttl,arr])=>{if(!arr.length)return'';const g={};arr.forEach((l,i)=>{const d=Math.max(1,Math.floor(ageOf(l.y)/10));(g[d]=g[d]||[]).push({...l,i})});
-   return `${ttl?`<h4 class="lsp">${L(ttl,1)}</h4>`:''}<div class="lsum">${Object.keys(g).sort((a,b)=>a-b).map(d=>{const a=g[d],ys=a.map(l=>+l.y);
-    const seenT=new Set();let pick=a.filter(l=>{const k=l.t[0];if(seenT.has(k))return false;seenT.add(k);return(SC[l.k]??1)>0});if(!pick.length)pick=a;pick=[...pick].sort((x,y)=>(SC[y.k]??1)-(SC[x.k]??1)||x.i-y.i).slice(0,4).sort((x,y)=>x.i-y.i);
-    return `<section class="lsd"><div class="lsh"><b>${d}0대</b><span>${ZHDEC[d]||d*10+'多岁'} · ${Math.min(...ys)}${Math.max(...ys)>Math.min(...ys)?'–'+Math.max(...ys):''}</span></div><ul>${pick.map(l=>`<li><span class="ly">${l.y}</span><div><b>${l.t[1]}<span class="ko i">${l.t[0]}</span></b><small>${L(l.c)}</small></div></li>`).join('')}</ul><em class="lsn">${L([`이 시기 ${a.length}개 장면 중 ${pick.length}개`,`此时期共${a.length}幕，摘录${pick.length}幕`])}</em></section>`}).join('')}</div>`};
-  return parts.map(block).join('')}
