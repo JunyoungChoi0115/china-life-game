@@ -740,3 +740,75 @@ header a:hover {
     font-size: 15px;
   }
 }
+/* ═══ 긴급 패치: 10초 맛보기 글자색 대비 및 지도-얼굴 겹침 해결 ═══ */
+
+/* 1. 맛보기 카드(.taste) 내부 모든 글자색 명시적 지정 */
+.taste.orient-taste,
+.taste.orient-taste p,
+.taste.orient-taste .zh,
+.taste.orient-taste .ko,
+.taste.orient-taste i,
+.taste.orient-taste .tr {
+  color: var(--ui-ink) !important;
+}
+
+.taste.orient-taste .ko {
+  color: var(--ui-mute) !important;
+}
+
+/* 맛보기 선택지 버튼 글자색 및 배경 */
+.taste.orient-taste .tb button {
+  background: var(--ui-surface) !important;
+  color: var(--ui-ink) !important;
+  border: 1.5px solid var(--ui-line) !important;
+}
+
+.taste.orient-taste .tb button .zh {
+  color: var(--ui-ink) !important;
+  font-weight: 700;
+}
+
+.taste.orient-taste .tb button .ko {
+  color: var(--ui-mute) !important;
+}
+
+.taste.orient-taste .tb button:hover:not(:disabled),
+.taste.orient-taste .tb button.on {
+  border-color: var(--ui-primary) !important;
+  background: var(--ui-soft) !important;
+}
+
+/* 2. 얼굴 초상화(.hface)와 배경 지도(.hero-map) 겹침 방지 */
+.orient-main .hface {
+  display: inline-flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.orient-main .hface img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--ui-surface);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+}
+
+/* 지도를 우측 하단/중앙 여백으로 이동 및 크기·투명도 조절 */
+.hero0.orient .hero-map {
+  right: -10px !important;
+  top: 48px !important;
+  width: 310px !important;
+  max-width: 55% !important;
+  opacity: light-dark(0.24, 0.18) !important;
+}
+
+@media (max-width: 640px) {
+  .hero0.orient .hero-map {
+    top: 85px !important;
+    width: 240px !important;
+    opacity: 0.16 !important;
+  }
+}
