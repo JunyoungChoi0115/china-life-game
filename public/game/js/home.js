@@ -52,7 +52,7 @@
   }
 
   function slots(k) {
-    return PH[k].map((t, i) => `<span class="hs${i ? '' : ' big'}"><img src="img/home/${k}_${i + 1}.jpg" alt="" loading="lazy"><span class="hs-ph">PHOTO 0${i + 1} · 사진 삽입 자리</span><span class="hs-c">${t}</span></span>`).join('');
+    return PH[k].map((t, i) => `<span class="hs${i ? '' : ' big'}"><img src="img/home/${k}_${i + 1}.jpg" alt="" decoding="async"><span class="hs-ph">PHOTO 0${i + 1} · 사진 삽입 자리</span><span class="hs-c">${t}</span></span>`).join('');
   }
 
   function eraCard(k) {
@@ -82,6 +82,28 @@
     const pz = typeof oParts === 'function' ? oParts(d[1]) : { tags: [], body: d[1] };
     const tags = pk.tags.length ? `<span class="hv2-tags">${pk.tags.map(t => `<i>${t}</i>`).join('')}</span>` : '';
     return `<div class="hv2-od" aria-live="polite"><b>${o.n[0]}<span>${o.n[1]}</span></b>${tags}<p>${pk.body}</p><p class="zh">${pz.body}</p>${fx ? `<div class="hv2-fxs"><span class="lb">시작 능력치</span>${fx}</div>` : ''}</div>`;
+  }
+
+  /* 고른 출신·성별에 맞는 주인공 그림 후보. 앞에서부터 시도하고 없으면 다음 것, 끝은 시대·성별 대표 그림.
+     출신별 그림(me_modern_{출신}_{성별} 등)을 img/real, img/2d 에 같은 이름으로 넣으면 자동으로 연결된다. */
+  function portrait(style, o) {
+    const gd = state.gd, d = 'img/' + style + '/', c = [];
+    if (state.era === 'modern') {
+      c.push(`me_modern_${o.id}_${gd}`, `me_modern_${o.id}_${gd}_y`, `me_modern_${gd}_y`, `me_modern_${gd}`);
+    } else {
+      const al = { med: 'han', temple: 'han', palace: 'art' }[o.id];
+      c.push(`me_palace_${o.id}_${gd}`);
+      if (al) c.push(`me_palace_${al}_${gd}`);
+      c.push(`me_palace_${gd}`);
+    }
+    return [...c.map(k => d + k + '.jpg'), `img/thumb/${style}_${state.era}_${gd}.jpg`];
+  }
+
+  /* 시대를 고르면 다음 단계(출신 선택)로 내려간다 */
+  function toNext() {
+    const t = app.querySelector('.hv2-bt'); if (!t) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    t.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
   }
 
   function render(focus) {
@@ -138,7 +160,7 @@
         <div class="hv2-sec">
           <div class="hv2-sh"><i>03</i><h2>${bi('형상', '形象')}</h2></div>
           <div class="hv2-sty">
-            ${[['real', '실사판', '实拍版', '드라마 스틸 같은 실사 인물'], ['2d', '2D판', '插画版', '먹선과 수채로 그린 인물']].map(([k, ko, zh, ds]) => `<a href="?style=${k}" class="${STYLE === k ? 'on' : ''}"${STYLE === k ? ' aria-current="true"' : ''}><img src="img/thumb/${k}_${eraK}_${state.gd}.jpg" alt="${ko} 인물"><b>${ko} · ${zh}</b><span class="s">${ds}</span></a>`).join('')}
+            ${[['real', '실사판', '实拍版', '드라마 스틸 같은 실사 인물'], ['2d', '2D판', '插画版', '먹선과 수채로 그린 인물']].map(([k, ko, zh, ds]) => `<a href="?style=${k}" class="${STYLE === k ? 'on' : ''}"${STYLE === k ? ' aria-current="true"' : ''}><img data-c="${portrait(k, cur).slice(1).join('|')}" src="${portrait(k, cur)[0]}" alt="${ko} 인물 · ${cur.n[0]}"><b>${ko} · ${zh}</b><span class="s">${ds}</span></a>`).join('')}
           </div>
         </div>
         <div class="hv2-sec">
@@ -160,9 +182,13 @@
     <div class="hv2-ft"><p class="hv2-note">${L(['인물과 줄거리는 창작이며, ‘실제 사건’ 상자와 ‘실존 인물’만 실제 기록을 바탕으로 했습니다.', '人物与情节均为虚构；仅“历史事件”与标注为“真实人物”的角色依据史实。'])}</p><span>v${GAME_VERSION}</span></div>
     </div>`;
 
+    app.querySelectorAll('.hv2-sty img[data-c]').forEach(im => {
+      const rest = im.dataset.c ? im.dataset.c.split('|') : [];
+      im.onerror = () => { const n = rest.shift(); if (n) im.src = n; else im.onerror = null; };
+    });
     app.querySelectorAll('.hs img').forEach(im => { im.onload = () => im.parentNode.classList.add('ok'); if (im.complete && im.naturalWidth) im.onload(); });
     app.querySelectorAll('[data-hdr]').forEach(b => b.onclick = () => { const t = document.getElementById(b.dataset.hdr); if (t) t.click(); });
-    app.querySelectorAll('[data-era]').forEach(b => b.onclick = () => { state.era = b.dataset.era; state.oi = 0; state.hint = ''; if (state.auto) randomName(); render('era-' + state.era); });
+    app.querySelectorAll('[data-era]').forEach(b => b.onclick = () => { state.era = b.dataset.era; state.oi = 0; state.hint = ''; if (state.auto) randomName(); render('era-' + state.era); toNext(); });
     app.querySelectorAll('[data-oi]').forEach(b => b.onclick = () => { state.oi = +b.dataset.oi; render(b.dataset.k); });
     app.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => { state.gd = b.dataset.gd; if (state.auto) randomName(); render(b.dataset.k); });
     const nm = document.getElementById('hv2nm');
