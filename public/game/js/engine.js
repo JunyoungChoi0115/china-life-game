@@ -270,7 +270,7 @@ function pick(){
       <span class="seal">人生卷</span>
       <span class="orient-kicker">华夏岁月 · 중국 인생 연대기</span>
       <div class="stsw" role="group" aria-label="화풍">
-        ${[['real','실사판','实拍版'],['2d','2D판','插画版']].map(([k,ko,zh])=>`<a href="?style=${k}" class="${STYLE===k?'on':''}"${STYLE===k?' aria-current="true"':''}><img src="img/thumb/style_${k}.jpg" alt="">${zh}<span class="ko i">${ko}</span></a>`).join('')}
+        ${[['real','실사판','实拍版'],['2d','2D판','插画版']].map(([k,ko,zh])=>`<a href="?style=${k}" class="${STYLE===k?'on':''}"${STYLE===k?' aria-current="true"':''}><img src="img/thumb/style_${k}.jpg" alt=""><span>${zh}<span class="ko i">${ko}</span></span></a>`).join('')}
       </div>
     </div>
 
@@ -283,7 +283,7 @@ function pick(){
       </div>
 
       <p class="sub">${L(['북위 평성궁에서 당나라 장안까지, 그리고 2000년대 베이징까지. 역사와 일상, 인연과 풍습 속에서 당신만의 한 권의 생애를 엮어 보세요.','从北魏平城宫到唐代长安，再到2000年代的北京。在历史与日常、缘分与风俗之间，写下属于你的一生。'])}</p>
-      <button class="cta orient-cta" id="cta" type="button"><span class="seal-sm">始</span> 开始我的人生 <span class="ko">내 인생 시작하기 →</span></button>
+      <button class="cta orient-cta" id="cta" type="button"><span class="seal-sm">始</span><span>开始我的人生 <span class="ko">내 인생 시작하기 →</span></span></button>
     </div>
 
     <div class="taste orient-taste" id="taste">
