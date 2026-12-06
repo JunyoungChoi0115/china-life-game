@@ -765,7 +765,16 @@ function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)re
     const seenT=new Set();let pick=a.filter(l=>{const k=l.t[0];if(seenT.has(k))return false;seenT.add(k);return(SC[l.k]??1)>0});if(!pick.length)pick=a;pick=[...pick].sort((x,y)=>(SC[y.k]??1)-(SC[x.k]??1)||x.i-y.i).slice(0,4).sort((x,y)=>x.i-y.i);
     return `<section class="lsd"><div class="lsh"><b>${d}0대</b><span>${ZHDEC[d]||d*10+'多岁'} · ${Math.min(...ys)}${Math.max(...ys)>Math.min(...ys)?'–'+Math.max(...ys):''}</span></div><ul>${pick.map(l=>`<li><span class="ly">${l.y}</span><div><b>${l.t[1]}<span class="ko i">${l.t[0]}</span></b><small>${L(l.c)}</small></div></li>`).join('')}</ul><em class="lsn">${L([`이 시기 ${a.length}개 장면 중 ${pick.length}개`,`此时期共${a.length}幕，摘录${pick.length}幕`])}</em></section>`}).join('')}</div>`};
   return parts.map(block).join('')}
+// ▼ engine.js 하단부에서 이 코드를 찾으세요
+function lifeSum(t){const L0=S.log.filter(l=>l.y&&!isNaN(+l.y));if(!L0.length)return'';
+  const parts=S.g==='hist'?[[['1부 · 평성궁의 선대','第一部 · 平城宫的先祖'],L0.filter(l=>+l.y<600)],[['2부 · 장안의 후손','第二部 · 长安的后人'],L0.filter(l=>+l.y>=600)]]:[[null,L0]];
+  const block=([ttl,arr])=>{if(!arr.length)return'';const g={};arr.forEach((l,i)=>{const d=Math.max(1,Math.floor(ageOf(l.y)/10));(g[d]=g[d]||[]).push({...l,i})});
+   return `${ttl?`<h4 class="lsp">${L(ttl,1)}</h4>`:''}<div class="lsum">${Object.keys(g).sort((a,b)=>a-b).map(d=>{const a=g[d],ys=a.map(l=>+l.y);
+    const seenT=new Set();let pick=a.filter(l=>{const k=l.t[0];if(seenT.has(k))return false;seenT.add(k);return(SC[l.k]??1)>0});if(!pick.length)pick=a;pick=[...pick].sort((x,y)=>(SC[y.k]??1)-(SC[x.k]??1)||x.i-y.i).slice(0,4).sort((x,y)=>x.i-y.i);
+    return `<section class="lsd"><div class="lsh"><b>${d}0대</b><span>${ZHDEC[d]||d*10+'多岁'} · ${Math.min(...ys)}${Math.max(...ys)>Math.min(...ys)?'–'+Math.max(...ys):''}</span></div><ul>${pick.map(l=>`<li><span class="ly">${l.y}</span><div><b>${l.t[1]}<span class="ko i">${l.t[0]}</span></b><small>${L(l.c)}</small></div></li>`).join('')}</ul><em class="lsn">${L([`이 시기 ${a.length}개 장면 중 ${pick.length}개`,`此时期共${a.length}幕，摘录${pick.length}幕`])}</em></section>`}).join('')}</div>`};
+  return parts.map(block).join('')}
 
+// ▲ 바로 이 줄 아래에 function flowchartHTML(endTitle) { ... } 전체를 붙여 넣으세요!
 /* ───────── 관리자 전용: 엔딩 / 세미엔딩 즉시 테스트 툴바 ───────── */
 (()=>{
   const isAdm = () => !!(window.DEX && DEX.isAdmin && DEX.isAdmin()) || new URLSearchParams(location.search).get('admin') === '1';
