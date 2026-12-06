@@ -266,18 +266,22 @@ function pick(){
   app.innerHTML=`${contHTML()}
   <section class="hero0 orient">
     <div class="orient-frame" aria-hidden="true"></div>
-    ${heroMapSVG()}
     <div class="orient-top">
       <span class="seal">人生卷</span>
-      <span class="orient-kicker">华夏岁月 · 한·중 인생 연대기</span>
+      <span class="orient-kicker">华夏岁月 · 중국 인생 연대기</span>
       <div class="stsw" role="group" aria-label="화풍">
         ${[['real','실사판','实拍版'],['2d','2D판','插画版']].map(([k,ko,zh])=>`<a href="?style=${k}" class="${STYLE===k?'on':''}"${STYLE===k?' aria-current="true"':''}><img src="img/thumb/style_${k}.jpg" alt="">${zh}<span class="ko i">${ko}</span></a>`).join('')}
       </div>
     </div>
 
-    <div class="orient-main">
+    <div class="orient-main-stack">
       <div class="hface" aria-hidden="true">${['hist_f','modern_m','modern_f','hist_m'].map(k=>`<img src="img/thumb/${STYLE}_${k}.jpg" alt="">`).join('')}</div>
       <p class="q">如果你生在中国，你会活成什么样？<span class="ko">중국에서 태어났다면, 당신은 어떤 인생을 살았을까?</span></p>
+      
+      <div class="hero-map-box">
+        ${heroMapSVG()}
+      </div>
+
       <p class="sub">${L(['북위 평성궁에서 당나라 장안까지, 그리고 2000년대 베이징까지. 역사와 일상, 인연과 풍습 속에서 당신만의 한 권의 생애를 엮어 보세요.','从北魏平城宫到唐代长安，再到2000年代的北京。在历史与日常、缘分与风俗之间，写下属于你的一生。'])}</p>
       <button class="cta orient-cta" id="cta" type="button"><span class="seal-sm">始</span> 开始我的人生 <span class="ko">내 인생 시작하기 →</span></button>
     </div>
