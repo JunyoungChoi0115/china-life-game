@@ -532,7 +532,7 @@ function relList(){
    const F=S.focus||new Set();
   const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
-    return `<li class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,44)}<div class="rb"><div class="top"><span class="nm">${koOnly
+    return `<li class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm">${koOnly
   ? `<span class="nm-ko">${n[0]}<span class="sex ${sc}" title="${sk}">${sz}</span></span><span class="nm-zh">${n[1]}</span>`
   : `${n[1]}<span class="sex ${sc}" title="${sk}">${sz}</span><span class="ko i">${n[0]}</span>`
 }</span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span></div>
