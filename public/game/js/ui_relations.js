@@ -110,3 +110,30 @@ const RELUI = (() => {
 
   return { cfg, people, mark, ensure, render };
 })();
+
+/* 인물 카드 → 상세 창. 얼굴(img.av)을 누르면 main.js 의 확대 보기가 대신 열린다.
+ * 관계표는 필터를 바꿀 때 다시 그려지므로 document 에 한 번만 건다. */
+(() => {
+  let box = null, from = null;
+  const close = () => { if (!box) return; box.remove(); box = null; if (from && from.isConnected) from.focus(); };
+  function open(li) {
+    close();
+    from = li;
+    box = document.createElement('div');
+    box.id = 'relpop';
+    box.innerHTML = '<div class="rp-card" role="dialog" aria-modal="true" aria-label="인물 상세"><button type="button" class="rp-x" aria-label="닫기">✕</button>' + li.innerHTML + '</div>';
+    document.body.appendChild(box);
+    box.querySelector('.rp-x').focus();
+  }
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (box && (t === box || t.closest('.rp-x'))) return close();
+    const li = t.closest('.rel-item');
+    if (li && !t.closest('button,a') && !(t.tagName === 'IMG' && t.classList.contains('av') && !t.classList.contains('ph'))) open(li);
+  });
+  document.addEventListener('keydown', e => {
+    const z = document.getElementById('imgzoom');
+    if (e.key === 'Escape' && !(z && z.classList.contains('on'))) return close();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('rel-item')) { e.preventDefault(); open(e.target); }
+  }, true);
+})();

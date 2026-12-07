@@ -810,8 +810,8 @@ function cashHTML() {
   if (!Number.isFinite(S.cash)) return '';
 
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
-    <span>现金 <span class="ko i">보유 현금</span></span>
-    <b style="font-variant-numeric:tabular-nums">${Math.floor(S.cash).toLocaleString('ko-KR')} ${S.cashUnit || ''}</b>
+    <span style="white-space:nowrap">现金 <span class="ko i">현금</span></span>
+    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${Math.floor(S.cash).toLocaleString('ko-KR')} ${S.cashUnit || ''}</b>
   </div>`;
 }
 
@@ -907,7 +907,7 @@ const legacyDebtsHTML = legacyDebts.length
 const legacyCount =
   legacyAssets.length + heritage.length + legacyDebts.length;
 
-return `<div class="culbar">历史经济 <b>${e.era === 'tang' ? '唐 · 당나라' : '北魏 · 북위'}</b><span class="ko i">역사극 경제 현황</span></div>
+return `<details class="econ"${S.econOpen ? ' open' : ''} ontoggle="if(S)S.econOpen=this.open"><summary>历史经济 <b>${e.era === 'tang' ? '唐 · 당나라' : '北魏 · 북위'}</b><span class="ko i">경제 현황 보기</span></summary>
     ${currency}
     <div class="culbar">物资 <b>${goodsHTML}</b><span class="ko i">보유 재화</span></div>
     <div class="culbar">产业与资产 <b>${assetsHTML}</b><span class="ko i">토지 및 사업 자산</span></div>
@@ -915,11 +915,29 @@ return `<div class="culbar">历史经济 <b>${e.era === 'tang' ? '唐 · 당나�
     ${legacyAssetsHTML}
     ${heritageHTML}
     ${legacyDebtsHTML}
-    <div class="culbar">声望 <b>${reputation}</b><span class="ko i">평판 · 가문 유산 ${legacyCount}종</span></div>`;
+    <div class="culbar">声望 <b>${reputation}</b><span class="ko i">평판 · 가문 유산 ${legacyCount}종</span></div></details>`;
 }
 
-function statsHTML(){
-  return `${cashHTML()}${historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
+/* 시대극 보유 자산 바: 연표 아래에 항상 보이는 한 줄. 직전 화면에서 바뀐 값은 +n/-n 으로 표시 */
+const ECON_BAR=[
+  ['物资','물자','goods',[['silk','绢帛','비단'],['grain','粮食','곡물'],['livestock','牲畜','가축'],['valuables','贵重物品','귀중품'],['medicinal','药材','약재'],['instruments','乐器','악기']]],
+  ['产业','산업','assets',[['land','田地','토지'],['residence','宅院','거처'],['shop','商铺','점포'],['workshop','作坊','공방'],['caravan','商队','대상']]]
+];
+function econBarHTML(){
+  const e=S.economy;if(!e)return'';
+  const prev=S.econPrev&&S.econPrev.era===e.era?S.econPrev.v:null,now={};
+  const item=(k,zh,ko,n)=>{n=Number(n)||0;now[k]=n;const d=prev&&k in prev?n-prev[k]:0;
+    return `<span class="eb-i${n?'':' zero'}"><span class="eb-n"><span class="zh">${zh}</span><span class="ko i">${ko}</span></span><b>${n.toLocaleString('ko-KR')}</b>${d?`<em class="${d>0?'up':'down'}">${d>0?'+':''}${d.toLocaleString('ko-KR')}</em>`:''}</span>`};
+  const groups=ECON_BAR.map(([zh,ko,key,list])=>`<span class="eb-g"><strong>${zh}<span class="ko i">${ko}</span></strong>${list.map(([k,z,n])=>item(key+'.'+k,z,n,e[key][k])).join('')}</span>`).join('');
+  const coin=e.era==='tang'?item('coin','铜钱','동전',e.currency.amount):'';
+  const debt=Number(e.debt.principal)>0?item('debt','债务','부채',e.debt.principal):'';
+  const rep=item('rep','声望','평판',e.status.reputation);
+  S.econPrev={era:e.era,v:now};
+  const L2=e.legacy||{},more=['heritage','assets','debts'].some(k=>Array.isArray(L2[k])&&L2[k].length);
+  return `<div class="econbar" aria-label="보유 자산">${groups}<span class="eb-g">${coin}${debt}${rep}</span>${more?`<details class="eb-more"><summary>家族<span class="ko i">가문</span> ▾</summary><div>${historicalEconomyHTML()}</div></details>`:''}</div>`;
+}
+function statsHTML(noEcon){
+  return `${cashHTML()}${noEcon?'':historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
 }
 const isFem=(s,id)=>{const p=s.D.people.find(x=>x.id===id);if(!p)return false;return(p.g==='opp'?(s.p.g==='f'?'m':'f'):p.g==='same'?s.p.g:p.g)==='f'};
 const FV=(s,id,f,m)=>isFem(s,id)?f:m;
@@ -952,13 +970,10 @@ const avHTML=(p,size)=>{const im=imgOk(val(p.img,S)),n=val(p.n,S),r=S.rel[p.id],
   const d=S.lastRel[p.id];
   return `<span class="avw ${tone}${r.gone?' gone':''}" style="--s:${size}px">${im?`<img class="av" src="${IMGDIR}/${im}.jpg" alt="${n[1]}" loading="lazy">`:`<span class="av ph" aria-hidden="true">${n[1].slice(-2,-1)||n[1][0]}</span>`}<span class="lv">${r.v>0?'+':''}${r.v}</span>${d?`<span class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:''}</span>`};
 function relList(){
-  const koOnly=isKoOnly();
   const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
-    return `<li class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm">${koOnly
-  ? `<span class="nm-ko">${n[0]}<span class="sex ${sc}" title="${sk}">${sz}</span></span><span class="nm-zh">${n[1]}</span>`
-  : `${n[1]}<span class="sex ${sc}" title="${sk}">${sz}</span><span class="ko i">${n[0]}</span>`
-}</span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span></div>
+    return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>
+</span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span></div>
     <div class="rel-detail">${badges}${susLine(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
 }
 function linksHTML(){
@@ -1027,17 +1042,31 @@ function layout(inner){
   app.classList.remove('mid','home-launcher');app.classList.add('wide');
   const n=RELUI.people(S).length,rt=(RELUI.cfg(S)||{}).title||['관계표','关系表'];
   const isMob=matchMedia('(max-width:680px)').matches;
-  const sideInner=`${meHTML()}${statsHTML()}`;
+  const sideInner=`${meHTML()}${statsHTML(true)}`;
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
   app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
   const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
   app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
+  const gm0=app.querySelector('.game');gm0.insertAdjacentHTML('beforebegin',econBarHTML());
   const rb=document.getElementById('relbox'),gm=app.querySelector('.game');
   rb.ontoggle=()=>{S.relOpen=rb.open;if(gm)gm.classList.toggle('rel-collapsed',!rb.open)};
-  app.querySelectorAll('.rel-item').forEach(li=>{li.onclick=e=>{if(e.target.closest('button,a'))return;li.classList.toggle('open')}});
+  fitPlay();requestAnimationFrame(fitPlay);
 }
+/* 넓은 화면에서 선택지가 화면 아래로 넘치면: ① 3열 ② 그래도 넘치면 본문 칸을 조금씩 축소(최저 76%) */
+function fitPlay(){
+  const gm=app.querySelector('.game');
+  if(gm){const z=parseFloat(document.body.style.zoom)||1;gm.style.setProperty('--side-max',Math.floor((innerHeight-gm.getBoundingClientRect().top-scrollY-10)/z)+'px')}
+  const col=app.querySelector('.game>.col'),ch=col&&col.querySelector('.play-choices');if(!ch)return;
+  col.classList.remove('fit3');col.style.zoom='';
+  if(!matchMedia('(min-width:1180px)').matches)return;
+  window.scrollTo(0,0);
+  const over=()=>ch.getBoundingClientRect().bottom>innerHeight-6;
+  if(over()&&ch.children.length>3)col.classList.add('fit3');
+  for(let z=96;z>=76&&over();z-=4)col.style.zoom=z+'%';
+}
+addEventListener('resize',()=>{if(app.classList.contains('wide'))fitPlay()});
 /* 시대극: 실제로 나오는 사건 비율을 연애 1 : 암투·기타 2로 맞춘다 */
 const isHistG=s=>['palace','tang'].includes(GK(s));
 const ROM_RE=/^(top_|conf_|lk_|tp_|t_lantern|t_qiqiao|qiqiao|txj|jeal|caught|cold|sus)/;
