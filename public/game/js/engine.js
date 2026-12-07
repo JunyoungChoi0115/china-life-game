@@ -737,11 +737,28 @@ function dead(){return S.v[S.D.death]<=0||[...S.f].some(k=>k.startsWith('over_')
 function choose(c,o){S._chg={};
   const t=ctext(o),r=cheatText(o,S)||val(o.r,S),fx=[],cards=[];
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
-  for(const k in (o.fx||{})){let d=val(o.fx[k],S);if(!d||!(k in S.v))continue;
+  
+for(const k in (o.fx||{})){
+    let d=val(o.fx[k],S);
+    if(!d)continue;
+
+    // 별도 현금 시스템: 기존 money 능력치와 분리
+    if(k==='cash'){
+      S.cash=(Number(S.cash)||0)+d;
+      fx.push(`<span class="${d>0?'up':'down'}">现金 ${d>0?'+':''}${d.toLocaleString('ko-KR')} ${S.cashUnit||''}<span class="ko i">현금 ${d>0?'+':''}${d.toLocaleString('ko-KR')}</span></span>`);
+      continue;
+    }
+
+    // 기존 능력치 처리: 원래 로직 유지
+    if(!(k in S.v))continue;
     if(d>1&&k!==S.D.death&&S.v[k]>=(typeof S.D.soft==='function'?S.D.soft(S):S.D.soft||8))d=Math.ceil(d/2);
     else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
     if(!d)continue;
-    S.v[k]=clamp(S.v[k]+d);const st=S.D.stats.find(x=>x[0]===k);fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}
+    S.v[k]=clamp(S.v[k]+d);
+    const st=S.D.stats.find(x=>x[0]===k);
+    fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`);
+}
+
   S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};S.runAnc=S.runAnc||{};for(const[k]of S.D.stats){if(S.v[k]>=10){if(S.runAnc[k]!==S.anc){S.runAnc[k]=S.anc;S.maxRun[k]=(S.maxRun[k]||0)+1}}else{S.maxRun[k]=0;S.peakTier[k]=0}}
   {const dk=S.D.death,part=S.g==='modern'?'m':GK(S);S.rescued=S.rescued||{};
    if(dk in S.v&&S.v[dk]<=0&&!S.rescued[part]&&![...S.f].some(f=>f.startsWith('over_'))){S.rescued[part]=1;S.v[dk]=3;S.D.stats.forEach(([k])=>{if(k!==dk&&S.v[k]>1)S.v[k]--});
@@ -1008,6 +1025,11 @@ function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.
   return `<div class="cont big"><div class="cont-l"><img class="cont-i" src="${im}" alt=""><div class="cont-t"><span class="cont-k">${y?`${y}年 · 你的人生停在这里<span class="ko i">${y}년에서 멈춘 당신의 인생</span>`:'未完的人生 · 멈춘 인생'}</span><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
 function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
   S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
+                    if(!Number.isFinite(S.cash)){
+  const ci=cashInfo(S);
+  S.cash=ci.amount;
+  S.cashUnit=ci.unit;
+}
   ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.D.people.forEach(p=>{if(!S.rel[p.id])S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});S.lastRel={};S.focus=new Set();RELUI.ensure(S);
   document.body.classList.remove('palace','tang','campus');document.body.classList.add(S.part2?'tang':(D.theme||(S.g==='palace'?'palace':'modern')));
   setTitle(S.part2&&D.title2?D.title2:D.title);home.hidden=false;
