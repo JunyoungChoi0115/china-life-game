@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════
    중국 인생 게임 · Hybrid UI Redesign (통합 최종본)
-   1. 4대 시대 테마 (palace / tang / modern / campus) & 공통 UI
+   1. 공통 UI (현대극·역사극은 같은 모양, campus만 별도 색)
    2. 홈 화면 런처 (.home-launcher)
    3. 게임 플레이 화면 (#app.wide · 3열 비율 & 선택지 자동 그리드)
    ═══════════════════════════════════════════════════════════════════════ */
@@ -19,25 +19,7 @@
   --ui-radius: 16px;
 }
 
-/* ─── 1. 시대별 개별 테마 4종 ─── */
-body.palace {
-  --ui-bg: light-dark(#f7f2eb, #120f0e); --ui-surface: light-dark(#fffcf7, #1c1715); --ui-surface-2: light-dark(#f5ece0, #261f1c);
-  --ui-ink: light-dark(#1c1613, #f5efe8); --ui-mute: light-dark(#6e5d52, #b09f92); --ui-line: light-dark(#dfc9b0, #3d302a);
-  --ui-primary: #b91c1c; --ui-accent: #d4af37; --ui-soft: light-dark(rgba(185,28,28,0.08), rgba(185,28,28,0.22));
-  --main: #b91c1c; --acc: #d4af37;
-}
-body.tang {
-  --ui-bg: light-dark(#f4f7f4, #0d1615); --ui-surface: light-dark(#fdfbf7, #142220); --ui-surface-2: light-dark(#eef4f1, #1b2e2b);
-  --ui-ink: light-dark(#152623, #ecf5f3); --ui-mute: light-dark(#526b66, #96b3ad); --ui-line: light-dark(#c7dcd6, #28423e);
-  --ui-primary: #0f766e; --ui-accent: #d97706; --ui-soft: light-dark(rgba(15,118,110,0.09), rgba(15,118,110,0.24));
-  --main: #0f766e; --acc: #d97706;
-}
-body.modern {
-  --ui-bg: light-dark(#f3f6fb, #0d131f); --ui-surface: light-dark(#ffffff, #151e30); --ui-surface-2: light-dark(#edf2fa, #1c273d);
-  --ui-ink: light-dark(#0f172a, #f1f5f9); --ui-mute: light-dark(#475569, #94a3b8); --ui-line: light-dark(#cbd5e1, #293752);
-  --ui-primary: #1e3a8a; --ui-accent: #ea580c; --ui-soft: light-dark(rgba(30,58,138,0.08), rgba(234,88,12,0.2));
-  --main: #1e3a8a; --acc: #ea580c;
-}
+/* ─── 1. 교정 테마 (현대극·역사극은 :root 기본값) ─── */
 body.campus {
   --ui-bg: light-dark(#f2f9fe, #0e1622); --ui-surface: light-dark(#ffffff, #162133); --ui-surface-2: light-dark(#eef6ff, #1e2c42);
   --ui-ink: light-dark(#0f2942, #f0f7ff); --ui-mute: light-dark(#4b6b88, #93b0cc); --ui-line: light-dark(#bae0fd, #2a3e5c);
