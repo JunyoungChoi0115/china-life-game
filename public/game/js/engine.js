@@ -201,18 +201,13 @@ const obgCard=o=>{const n=oName(o.o)||['',''];return `<span class="obadge">🧭 
 const ok=(o,s)=>(!o.if||o.if(s))&&(!o.o||o.o===s.p.o||o.o===s.p.o2);
 const josa=(w,p)=>{const c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return p;const j=(c-0xAC00)%28;if(p==='으로'||p==='로')return j===0||j===8?'로':'으로';return JOS[p][j?0:1]};
 const tp=(t,l)=>{if(!S)return t;if(l==='ko')t=t.replace(/\{(\w+)\}(이라는|라는|이었|였)|\{(\w+)\}(이랑|으로|이|가|은|는|을|를|과|와|로|랑|아|야)(?![가-힣])/g,(m,k1,p1,k2,p2)=>{const k=k1||k2,p=p1||p2,w=S.tok.ko[k];return w==null?m:'{'+k+'}'+josa(w,p)});return t.replace(/\{(\w+)\}/g,(m,k)=>S.tok[l][k]??m)};
-+const isKoOnly=()=>{
-+  const ko=kobtn.dataset.m==='ko';
-+  document.body.classList.toggle('ko-only',ko);
-+  return ko;
-+};
--const L=(p,i)=>{p=val(p,S);return `<span class="zh pr${i?' i':''}" lang="zh">${tp(p[1],'zh')}</span><span class="ko pr${i?' i':''}" lang="ko">${tp(p[0],'ko')}</span>`};
-+const L=(p,i)=>{
-+  p=val(p,S);
-+  const zh=`<span class="zh pr${i?' i':''}" lang="zh">${tp(p[1],'zh')}</span>`;
-+  const ko=`<span class="ko pr${i?' i':''}" lang="ko">${tp(p[0],'ko')}</span>`;
-+  return isKoOnly()?ko+zh:zh+ko;
-+};
+const isKoOnly=()=>document.body.classList.contains('komode');
+const L=(p,i)=>{
+  p=val(p,S);
+  const zh=`<span class="zh pr${i?' i':''}" lang="zh">${tp(p[1],'zh')}</span>`;
+  const ko=`<span class="ko pr${i?' i':''}" lang="ko">${tp(p[0],'ko')}</span>`;
+  return isKoOnly()?ko+zh:zh+ko;
+};
 const P=p=>`<p>${L(p)}</p>`;
 const ctext=o=>{if(o.tt)return o.tt(S);if(o.tv&&S){if(o.tv.tired&&S.D.slow&&S.v[S.D.death]<=2)return o.tv.tired;if(o.tv.close){const[id,n,t]=o.tv.close;if(S.rel[id]&&S.rel[id].v>=n)return t}}return val(o.t,S)};
 function setLang(m){document.body.classList.toggle('noko',m==='zh');document.body.classList.toggle('komode',m==='ko');kobtn.dataset.m=m;kobtn.textContent=LANGT[m];kobtn.setAttribute('aria-pressed',m!=='zh');kobtn.title='눌러서 바꾸기: 중·한 병기 → 한국어판 → 中文版';try{localStorage.setItem('lang',m)}catch(e){}}
@@ -527,9 +522,7 @@ const avHTML=(p,size)=>{const im=imgOk(val(p.img,S)),n=val(p.n,S),r=S.rel[p.id],
   const d=S.lastRel[p.id];
   return `<span class="avw ${tone}${r.gone?' gone':''}" style="--s:${size}px">${im?`<img class="av" src="${IMGDIR}/${im}.jpg" alt="${n[1]}" loading="lazy">`:`<span class="av ph" aria-hidden="true">${n[1].slice(-2,-1)||n[1][0]}</span>`}<span class="lv">${r.v>0?'+':''}${r.v}</span>${d?`<span class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:''}</span>`};
 function relList(){
-   function relList(){
-+  const koOnly=isKoOnly();
-   const F=S.focus||new Set();
+  const koOnly=isKoOnly();
   const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
     return `<li class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm">${koOnly
