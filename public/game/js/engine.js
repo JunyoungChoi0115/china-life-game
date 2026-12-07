@@ -515,6 +515,263 @@ function cashInfo(s) {
   };
 }
 
+// 역사극 전용 경제 데이터. 현대극·대학극의 money 능력치와 분리한다.
+function createHistoricalEconomy(s) {
+  if (!s || s.g !== 'hist') return null;
+
+  const isTang = !!s.part2;
+  const origin = isTang ? (s.p.o2 || 'hm') : (s.p.o || 'han');
+
+  return {
+    version: 1,
+    era: isTang ? 'tang' : 'northern_wei',
+    origin,
+    currency: {
+      amount: 0,
+      unit: isTang ? '문' : '',
+      system: isTang ? 'coin' : 'in_kind',
+      circulation: isTang ? 'established' : 'limited'
+    },
+    goods: {
+      silk: 0,
+      grain: 0,
+      livestock: 0,
+      valuables: 0,
+      medicinal: 0,
+      instruments: 0
+    },
+    assets: {
+      land: 0,
+      residence: 0,
+      shop: 0,
+      workshop: 0,
+      caravan: 0
+    },
+    debt: {
+      principal: 0,
+      unit: isTang ? '문' : '',
+      dueYear: null,
+      creditor: null
+    },
+    status: {
+      socialClass: 'unassigned',
+      occupation: 'unassigned',
+      officialRank: null,
+      reputation: 0
+    },
+ legacy: {
+  tier: 'unassessed',
+  sourceOrigin: origin,
+  inherited: false,
+  assets: [],
+  heritage: [],
+  debts: []
+      }
+  };
+}
+
+// 역사극 전용 경제 효과 처리. 기존 능력치 및 현금 효과와 분리한다.
+function applyHistoricalEconomyEffect(k, d, s, fx) {
+  if (!s || s.g !== 'hist' || !s.economy || !k.startsWith('econ_')) return false;
+
+  const fields = {
+    econ_silk: ['goods', 'silk', '丝绸', '비단'],
+    econ_grain: ['goods', 'grain', '粮食', '곡물'],
+    econ_livestock: ['goods', 'livestock', '牲畜', '가축'],
+    econ_valuables: ['goods', 'valuables', '贵重物品', '귀중품'],
+    econ_medicinal: ['goods', 'medicinal', '药材', '약재'],
+    econ_instruments: ['goods', 'instruments', '乐器', '악기'],
+    econ_land: ['assets', 'land', '土地', '토지'],
+    econ_residence: ['assets', 'residence', '住所', '거처'],
+    econ_shop: ['assets', 'shop', '商铺', '점포'],
+    econ_workshop: ['assets', 'workshop', '作坊', '공방'],
+    econ_caravan: ['assets', 'caravan', '商队资产', '대상 자산'],
+    econ_currency: ['currency', 'amount', '铜钱', '동전'],
+    econ_debt: ['debt', 'principal', '债务', '부채'],
+    econ_reputation: ['status', 'reputation', '声望', '평판']
+  };
+
+  const spec = fields[k];
+  if (!spec) return false;
+
+  const [group, field, zh, ko] = spec;
+
+  // 북위 436~452년에는 동전을 일반적인 화폐 자산으로 취급하지 않는다.
+  if (k === 'econ_currency' && s.economy.era !== 'tang') {
+    fx.push(`<span>铜钱不适用<span class="ko i">북위 시대에는 일반 동전 자산을 적용하지 않음</span></span>`);
+    return true;
+  }
+
+  const target = s.economy[group];
+  if (!target) return true;
+
+  const change = Math.round(Number(d) || 0);
+  if (!change) return true;
+
+  const before = Number(target[field]) || 0;
+  const after = field === 'reputation'
+    ? Math.max(-100, Math.min(100, before + change))
+    : Math.max(0, before + change);
+
+  target[field] = after;
+
+  const actual = after - before;
+  if (!actual) return true;
+
+  const sign = actual > 0 ? '+' : '';
+  const unit = group === 'currency' ? ` ${s.economy.currency.unit || ''}` : '';
+
+  fx.push(
+    `<span class="${actual > 0 ? 'up' : 'down'}">${zh} ${sign}${actual}${unit}<span class="ko i">${ko} ${sign}${actual}${unit}</span></span>`
+  );
+
+  return true;
+}
+
+
+// 출신 가문의 무형 유산과 북위 초기 물품을 적용한다.
+function applyHistoricalOriginLegacy(s, originId) {
+  if (!s || s.g !== 'hist' || !s.economy) return;
+
+  const heritage = {
+    mer: ['merchant_network', '대상단 교역망'],
+    med: ['medical_knowledge', '의술·약재 지식'],
+    art: ['music_scores', '악보·음악 전통'],
+    temple: ['sanctuary_network', '사찰·도관 인맥과 은신처'],
+    palace: ['court_connections', '궁중 인맥과 내궁 경험']
+  };
+
+  const item = heritage[originId];
+  if (item) {
+    if (!Array.isArray(s.economy.legacy.heritage)) {
+      s.economy.legacy.heritage = [];
+    }
+
+    if (!s.economy.legacy.heritage.some(x => x.id === item[0])) {
+      s.economy.legacy.heritage.push({
+        id: item[0],
+        name: item[1]
+      });
+    }
+
+    s.economy.legacy.sourceOrigin = originId;
+    s.economy.legacy.inherited = true;
+  }
+
+  // 수량은 역사적 실측치가 아닌 게임 밸런스용 추상 단위다.
+  const profiles = {
+    mer: {
+      goods: { silk: 3, valuables: 1 },
+      assets: { caravan: 1 }
+    },
+    med: {
+      goods: { medicinal: 3 }
+    },
+    art: {
+      goods: { instruments: 2 }
+    }
+  };
+
+  const profile = profiles[originId];
+  if (!profile) return;
+
+  for (const group of Object.keys(profile)) {
+    for (const key of Object.keys(profile[group])) {
+      s.economy[group][key] =
+        (Number(s.economy[group][key]) || 0) + profile[group][key];
+    }
+  }
+}
+
+// 북위에서 당으로 넘어갈 때 재산을 화폐로 단순 환산하지 않고 가문 유산으로 보존한다.
+function transitionHistoricalEconomy(s) {
+  if (!s || s.g !== 'hist' || !s.economy || s.economy.era === 'tang') return;
+
+  const e = s.economy;
+  const oldOrigin = e.origin;
+  const inherited = [];
+
+  ['silk', 'grain', 'livestock', 'valuables', 'medicinal', 'instruments'].forEach(key => {
+    const amount = Number(e.goods[key]) || 0;
+    if (amount > 0) inherited.push({ category: 'goods', name: key, amount });
+  });
+
+  ['land', 'residence', 'shop', 'workshop', 'caravan'].forEach(key => {
+    const amount = Number(e.assets[key]) || 0;
+    if (amount > 0) inherited.push({ category: 'assets', name: key, amount });
+  });
+
+  e.legacy.sourceOrigin = oldOrigin;
+  e.legacy.assets = inherited;
+  e.legacy.reputation = Number(e.status.reputation) || 0;
+
+  // 북위 시대의 채무는 당나라 화폐로 환산하지 않고 가문 기록으로 보존한다.
+  const oldDebt = e.debt || {};
+  if (Number(oldDebt.principal) > 0) {
+    if (!Array.isArray(e.legacy.debts)) {
+      e.legacy.debts = [];
+    }
+
+    e.legacy.debts.push({
+      principal: Number(oldDebt.principal),
+      unit: oldDebt.unit || '',
+      dueYear: oldDebt.dueYear ?? null,
+      creditor: oldDebt.creditor ?? null,
+      era: e.era
+    });
+  }
+
+  e.legacy.inherited =
+    inherited.length > 0 ||
+    e.legacy.reputation !== 0 ||
+    (Array.isArray(e.legacy.heritage) && e.legacy.heritage.length > 0) ||
+    (Array.isArray(e.legacy.debts) && e.legacy.debts.length > 0);
+
+  e.legacy.tier = 'unassessed';
+
+  // 당나라의 경제 체계로 전환한다. 북위의 재화 수량이나 부채를 동전으로 환산하지 않는다.
+  e.era = 'tang';
+  e.origin = s.p.o2 || 'hm';
+
+  e.currency = {
+    amount: 0,
+    unit: '문',
+    system: 'coin',
+    circulation: 'established'
+  };
+
+  e.goods = {
+    silk: 0,
+    grain: 0,
+    livestock: 0,
+    valuables: 0,
+    medicinal: 0,
+    instruments: 0
+  };
+
+  e.assets = {
+    land: 0,
+    residence: 0,
+    shop: 0,
+    workshop: 0,
+    caravan: 0
+  };
+
+  e.debt = {
+    principal: 0,
+    unit: '문',
+    dueYear: null,
+    creditor: null
+  };
+
+  e.status = {
+    socialClass: 'unassigned',
+    occupation: 'unassigned',
+    officialRank: null,
+    reputation: 0
+  };
+}
+
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
   S={g,D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
@@ -525,8 +782,16 @@ function start(g,gd,oi,typed){
   S.cash = cash.amount;
   S.cashUnit = cash.unit;
 
+  // 역사극에만 별도의 경제 데이터 구조를 만든다.
+  S.economy = createHistoricalEconomy(S);
+  applyHistoricalOriginLegacy(S, O.id);
+
   S.loc=D.locs?D.locs[O.id]:g==='modern'?O.n:O.id==='tu'?['평성 밖 작은 진','平城外小镇']:['평성','平城'];
-  for(const k in O.fx)S.v[k]=clamp(S.v[k]+O.fx[k]);
+  for(const k in O.fx) {
+    const d = O.fx[k];
+    if (applyHistoricalEconomyEffect(k, d, S, [])) continue;
+    if (k in S.v) S.v[k] = clamp(S.v[k] + d);
+  }
   const t=D.tok(S);
   S.tok={ko:{...t.ko,name:nm[0],home:O.n[0],od:O.d[0]},zh:{...t.zh,name:nm[1],home:O.n[1],od:O.d[1]}};
   S.seen={};S.fired=new Set();S.partner=null;S.jeal=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
@@ -550,8 +815,111 @@ function cashHTML() {
   </div>`;
 }
 
+
+// 역사극 전용 경제 현황 표시
+function historicalEconomyHTML() {
+  const e = S.economy;
+  if (!e) return '';
+
+  const fmt = n => (Number(n) || 0).toLocaleString('ko-KR');
+  const goods = [
+    ['绢帛', '비단', e.goods.silk],
+    ['粮食', '곡물', e.goods.grain],
+    ['牲畜', '가축', e.goods.livestock],
+    ['贵重物品', '귀중품', e.goods.valuables],
+    ['药材', '약재', e.goods.medicinal],
+    ['乐器', '악기', e.goods.instruments]
+  ];
+  const assets = [
+    ['田地', '토지', e.assets.land],
+    ['宅院', '거처', e.assets.residence],
+    ['商铺', '점포', e.assets.shop],
+    ['作坊', '공방', e.assets.workshop],
+    ['商队', '대상', e.assets.caravan]
+  ];
+
+  const currency = e.era === 'tang'
+    ? `<div class="culbar">铜钱 <b>${fmt(e.currency.amount)} ${e.currency.unit || '문'}</b><span class="ko i">보유 동전</span></div>`
+    : '';
+
+  const goodsHTML = goods.map(([zh, ko, n]) =>
+    `<span>${zh} <b>${fmt(n)}</b><span class="ko i">${ko}</span></span>`
+  ).join(' · ');
+
+  const assetsHTML = assets.map(([zh, ko, n]) =>
+    `<span>${zh} <b>${fmt(n)}</b><span class="ko i">${ko}</span></span>`
+  ).join(' · ');
+
+  const debt = Number(e.debt.principal) > 0
+    ? `<div class="culbar">债务 <b>${fmt(e.debt.principal)} ${e.debt.unit || ''}</b><span class="ko i">부채</span></div>`
+    : '';
+
+const reputation = Number(e.status.reputation) || 0;
+const heritage = Array.isArray(e.legacy.heritage) ? e.legacy.heritage : [];
+const legacyAssets = Array.isArray(e.legacy.assets) ? e.legacy.assets : [];
+
+const heritageHTML = heritage.length
+  ? `<div class="culbar">家族传承 <b>${heritage.map(x => x.name).join(' · ')}</b><span class="ko i">가문에서 이어진 지식과 인맥</span></div>`
+  : '';
+
+  const legacyNames = {
+  silk: ['绢帛', '비단'],
+  grain: ['粮食', '곡물'],
+  livestock: ['牲畜', '가축'],
+  valuables: ['贵重物品', '귀중품'],
+  medicinal: ['药材', '약재'],
+  instruments: ['乐器', '악기'],
+  land: ['田地', '토지'],
+  residence: ['宅院', '거처'],
+  shop: ['商铺', '점포'],
+  workshop: ['作坊', '공방'],
+  caravan: ['商队资产', '대상 자산']
+};
+
+const legacyAssetsHTML = legacyAssets.length
+  ? `<div class="culbar">
+      家族资产 <b>${legacyAssets.map(x => {
+        const names = legacyNames[x.name] || [x.name, x.name];
+        return `${names[0]} ${fmt(x.amount)}<span class="ko i">${names[1]}</span>`;
+      }).join(' · ')}</b>
+      <span class="ko i">선대에서 물려받은 물적 유산</span>
+    </div>`
+  : '';
+
+const legacyDebts = Array.isArray(e.legacy.debts)
+  ? e.legacy.debts : [];
+
+const legacyDebtsHTML = legacyDebts.length
+  ? `<div class="culbar">
+      家族旧债 <b>${legacyDebts.map(x => {
+        const creditor = x.creditor
+          ? ` · ${esc(String(x.creditor))}`
+          : '';
+        const dueYear = x.dueYear != null
+          ? ` · ${x.dueYear}年`
+          : '';
+
+        return `${fmt(x.principal)} ${esc(String(x.unit || ''))}${creditor}${dueYear}`;
+      }).join(' · ')}</b>
+      <span class="ko i">선대에서 물려받은 과거 채무 기록 · 실제 당나라 부채와 별도</span>
+    </div>`
+  : '';
+const legacyCount =
+  legacyAssets.length + heritage.length + legacyDebts.length;
+
+return `<div class="culbar">历史经济 <b>${e.era === 'tang' ? '唐 · 당나라' : '北魏 · 북위'}</b><span class="ko i">역사극 경제 현황</span></div>
+    ${currency}
+    <div class="culbar">物资 <b>${goodsHTML}</b><span class="ko i">보유 재화</span></div>
+    <div class="culbar">产业与资产 <b>${assetsHTML}</b><span class="ko i">토지 및 사업 자산</span></div>
+    ${debt}
+    ${legacyAssetsHTML}
+    ${heritageHTML}
+    ${legacyDebtsHTML}
+    <div class="culbar">声望 <b>${reputation}</b><span class="ko i">평판 · 가문 유산 ${legacyCount}종</span></div>`;
+}
+
 function statsHTML(){
-  return `${cashHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
+  return `${cashHTML()}${historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
 }
 const isFem=(s,id)=>{const p=s.D.people.find(x=>x.id===id);if(!p)return false;return(p.g==='opp'?(s.p.g==='f'?'m':'f'):p.g==='same'?s.p.g:p.g)==='f'};
 const FV=(s,id,f,m)=>isFem(s,id)?f:m;
@@ -750,6 +1118,7 @@ for(const k in (o.fx||{})){
     }
 
     // 기존 능력치 처리: 원래 로직 유지
+    if(applyHistoricalEconomyEffect(k,d,S,fx))continue;
     if(!(k in S.v))continue;
     if(d>1&&k!==S.D.death&&S.v[k]>=(typeof S.D.soft==='function'?S.D.soft(S):S.D.soft||8))d=Math.ceil(d/2);
     else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
@@ -775,6 +1144,14 @@ for(const k in (o.fx||{})){
   const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
   const preP=curP(S);
   (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;
+
+// 시대 전환 이후 적용할 경제 효과
+for(const k in (o.postRunFx||{})){
+  if(!k.startsWith('econ_'))continue;
+  const d=val(o.postRunFx[k],S);
+  if(!d)continue;
+  applyHistoricalEconomyEffect(k,d,S,fx);
+}
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
     {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&romCands(S).includes(k)&&romCands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
@@ -1025,6 +1402,36 @@ function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.
   return `<div class="cont big"><div class="cont-l"><img class="cont-i" src="${im}" alt=""><div class="cont-t"><span class="cont-k">${y?`${y}年 · 你的人生停在这里<span class="ko i">${y}년에서 멈춘 당신의 인생</span>`:'未完的人生 · 멈춘 인생'}</span><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
 function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
   S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
+                    // 기존 세이브의 경제 데이터는 유지하고 누락된 필드만 보충한다.
+if (S.g === 'hist') {
+  const base = createHistoricalEconomy(S);
+  const saved = S.economy || {};
+
+  S.economy = {
+    ...base,
+    ...saved,
+    currency: { ...base.currency, ...(saved.currency || {}) },
+    goods: {
+      ...base.goods,
+      medicinal: 0,
+      instruments: 0,
+      ...(saved.goods || {})
+    },
+    assets: { ...base.assets, ...(saved.assets || {}) },
+    debt: { ...base.debt, ...(saved.debt || {}) },
+    status: { ...base.status, ...(saved.status || {}) },
+     legacy: {
+      ...base.legacy,
+      ...(saved.legacy || {}),
+      assets: Array.isArray(saved.legacy?.assets)
+        ? saved.legacy.assets : [],
+      heritage: Array.isArray(saved.legacy?.heritage)
+        ? saved.legacy.heritage : [],
+      debts: Array.isArray(saved.legacy?.debts)
+        ? saved.legacy.debts : []
+    }
+  };
+}
                     if(!Number.isFinite(S.cash)){
   const ci=cashInfo(S);
   S.cash=ci.amount;
