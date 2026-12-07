@@ -173,3 +173,10 @@ header #home{font-weight:700!important}
   #app.wide .game .side .me{width:84px!important}
   #app.wide .game .side .me img,#app.wide .game .side .me .meph{width:84px!important;height:84px!important;aspect-ratio:1;border-radius:50%!important}
 }
+
+/* ── 장면 배경 이미지: 장면 데이터에 img 가 있으면 제목 영역이 사진 배너가 된다 ── */
+.play-hero.has-img{position:relative;min-height:300px;display:flex;align-items:flex-end;overflow:hidden;border-radius:14px;background-size:cover;background-position:center 36%;border-bottom:0!important}
+.play-hero.has-img::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 35%,rgba(0,0,0,.62) 100%)}
+.play-hero.has-img .hl{position:relative;padding:14px 18px;color:#fff}
+.play-hero.has-img .hl h2,.play-hero.has-img .hl .ko,.play-hero.has-img .hl .zh{color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.play-hero.has-img .year{background:rgba(255,255,255,.9)}
