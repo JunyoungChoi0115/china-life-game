@@ -468,11 +468,63 @@ function setup(g){
   };
 }
 
+const CASH_START = {
+  modern: {
+    zj: 30000,
+    ne: 1500,
+    west: 500,
+    sh: 20000,
+    bj: 10000,
+    gd: 8000,
+    sc: 4000,
+    sd: 12000
+  },
+  campus: {
+    elite: 800,
+    county: 300,
+    teach: 1000,
+    sport: 500
+  },
+  palace: {
+    han: 30,
+    xb: 50,
+    mer: 100,
+    tu: 5
+  },
+  tang: {
+    gl: 50,
+    sog: 100,
+    hm: 10,
+    jf: 20
+  }
+};
+
+function cashInfo(s) {
+  const units = {
+    modern: '위안',
+    campus: '위안',
+    palace: '냥',
+    tang: '관'
+  };
+
+  const table = CASH_START[s.g] || {};
+
+  return {
+    amount: table[s.p.o] ?? 0,
+    unit: units[s.g] || ''
+  };
+}
+
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
   S={g,D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
   const pn=typed&&poolName(g,typed);const nm=pn?[pn[0],pn[1]]:typed?[esc(typed),esc(typed)]:D.defName[gd];S.nm=nm;
   D.stats.forEach(([k,,,n])=>S.v[k]=n);
+  
+  const cash = cashInfo(S);
+  S.cash = cash.amount;
+  S.cashUnit = cash.unit;
+
   S.loc=D.locs?D.locs[O.id]:g==='modern'?O.n:O.id==='tu'?['평성 밖 작은 진','平城外小镇']:['평성','平城'];
   for(const k in O.fx)S.v[k]=clamp(S.v[k]+O.fx[k]);
   const t=D.tok(S);
@@ -488,8 +540,18 @@ function showIntro(){const D=S.D;
   document.getElementById('go').onclick=next;scrollTo(0,0);
 }
 function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']:v<=6?['보통','一般']:v<=8?['높음','较高']:['매우 높음','很高']}
+
+function cashHTML() {
+  if (!Number.isFinite(S.cash)) return '';
+
+  return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
+    <span>现金 <span class="ko i">보유 현금</span></span>
+    <b style="font-variant-numeric:tabular-nums">${Math.floor(S.cash).toLocaleString('ko-KR')} ${S.cashUnit || ''}</b>
+  </div>`;
+}
+
 function statsHTML(){
-  return `${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
+  return `${cashHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
 }
 const isFem=(s,id)=>{const p=s.D.people.find(x=>x.id===id);if(!p)return false;return(p.g==='opp'?(s.p.g==='f'?'m':'f'):p.g==='same'?s.p.g:p.g)==='f'};
 const FV=(s,id,f,m)=>isFem(s,id)?f:m;
