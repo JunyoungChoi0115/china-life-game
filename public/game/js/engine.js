@@ -515,6 +515,57 @@ function cashInfo(s) {
   };
 }
 
+// 역사극 전용 경제 데이터. 현대극·대학극의 money 능력치와 분리한다.
+function createHistoricalEconomy(s) {
+  if (!s || s.g !== 'hist') return null;
+
+  const isTang = !!s.part2;
+  const origin = isTang ? (s.p.o2 || 'hm') : (s.p.o || 'han');
+
+  return {
+    version: 1,
+    era: isTang ? 'tang' : 'northern_wei',
+    origin,
+    currency: {
+      amount: 0,
+      unit: isTang ? '문' : '',
+      system: isTang ? 'coin' : 'in_kind',
+      circulation: isTang ? 'established' : 'limited'
+    },
+    goods: {
+      silk: 0,
+      grain: 0,
+      livestock: 0,
+      valuables: 0
+    },
+    assets: {
+      land: 0,
+      residence: 0,
+      shop: 0,
+      workshop: 0,
+      caravan: 0
+    },
+    debt: {
+      principal: 0,
+      unit: isTang ? '문' : '',
+      dueYear: null,
+      creditor: null
+    },
+    status: {
+      socialClass: 'unassigned',
+      occupation: 'unassigned',
+      officialRank: null,
+      reputation: 0
+    },
+    legacy: {
+      tier: 'unassessed',
+      sourceOrigin: origin,
+      inherited: false,
+      assets: []
+    }
+  };
+}
+
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
   S={g,D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
@@ -524,6 +575,9 @@ function start(g,gd,oi,typed){
   const cash = cashInfo(S);
   S.cash = cash.amount;
   S.cashUnit = cash.unit;
+
+  // 역사극에만 별도의 경제 데이터 구조를 만든다.
+  S.economy = createHistoricalEconomy(S);
 
   S.loc=D.locs?D.locs[O.id]:g==='modern'?O.n:O.id==='tu'?['평성 밖 작은 진','平城外小镇']:['평성','平城'];
   for(const k in O.fx)S.v[k]=clamp(S.v[k]+O.fx[k]);
@@ -1025,6 +1079,10 @@ function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.
   return `<div class="cont big"><div class="cont-l"><img class="cont-i" src="${im}" alt=""><div class="cont-t"><span class="cont-k">${y?`${y}年 · 你的人生停在这里<span class="ko i">${y}년에서 멈춘 당신의 인생</span>`:'未完的人生 · 멈춘 인생'}</span><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
 function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
   S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
+                    // 구버전 저장 기록에도 역사극 경제 데이터가 없으면 초기 구조를 보충한다.
+                    if (S.g === 'hist' && !S.economy) {
+  S.economy = createHistoricalEconomy(S);
+}
                     if(!Number.isFinite(S.cash)){
   const ci=cashInfo(S);
   S.cash=ci.amount;
