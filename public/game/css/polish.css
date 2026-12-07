@@ -65,3 +65,102 @@ header #home{font-weight:700!important}
   header nav::-webkit-scrollbar{display:none}
   header button,header a{white-space:nowrap;flex:none}
 }
++/* ── 한국어 전용 모드: 한국어 우선 표시 ── */
++.ko-only .ko.pr {
++  display:block;
++  font-size:1em;
++  font-weight:700;
++  color:var(--ui-ink);
++  margin-top:0;
++}
++
++.ko-only .zh.pr {
++  display:block;
++  font-size:.78em;
++  font-weight:400;
++  color:var(--ui-mute);
++  margin-top:2px;
++}
++
++/* 플레이 본문: 한국어 위, 중국어 아래 */
++.ko-only .play-story p {
++  display:flex;
++  flex-direction:column;
++}
++
++.ko-only .play-story p .ko {
++  order:-1;
++  font-size:1em;
++  font-weight:700;
++  color:var(--ui-ink);
++  margin-top:0;
++}
++
++.ko-only .play-story p .zh {
++  order:1;
++  font-size:.78em;
++  font-weight:400;
++  color:var(--ui-mute);
++  margin-top:3px;
++}
++
++/* ── 인물 관계표: 2열 카드 + 72px 초상화 ── */
++#app.wide .game .relbox ul {
++  display:grid!important;
++  grid-template-columns:repeat(2,minmax(0,1fr))!important;
++  gap:8px!important;
++}
++
++#app.wide .game .relbox .rel-item {
++  display:flex!important;
++  flex-direction:column!important;
++  align-items:center!important;
++  gap:7px!important;
++  min-width:0;
++  width:100%;
++  box-sizing:border-box;
++  margin:0!important;
++  padding:9px 6px!important;
++}
++
++#app.wide .game .relbox .rel-item .rb {
++  width:100%;
++  min-width:0;
++}
++
++#app.wide .game .relbox .rel-item .top {
++  display:flex;
++  flex-direction:column;
++  align-items:flex-start;
++  gap:4px;
++  width:100%;
++}
++
++#app.wide .game .relbox .rel-item .nm {
++  min-width:0;
++  width:100%;
++}
++
++#app.wide .game .relbox .rel-item .tag {
++  white-space:normal;
++  max-width:100%;
++}
++
++/* 한국어 모드 관계표 이름 */
++.ko-only .rel-item .nm {
++  display:flex;
++  flex-direction:column;
++  gap:2px;
++}
++
++.ko-only .rel-item .nm-ko {
++  font-size:14px;
++  font-weight:800;
++  color:var(--ui-ink);
++}
++
++.ko-only .rel-item .nm-zh {
++  font-size:11px;
++  font-weight:400;
++  color:var(--ui-mute);
++}
