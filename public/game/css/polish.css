@@ -164,3 +164,12 @@ header #home{font-weight:700!important}
   font-weight:400;
   color:var(--ui-mute);
 }
+
+/* ── 주인공 초상화 확대 ── */
+#app.wide .game .side .me{width:100%!important}
+#app.wide .game .side .me img,#app.wide .game .side .me .meph{width:100%!important;max-width:200px;height:auto!important;aspect-ratio:3/4;border-radius:14px!important}
+#app.wide .game .side .me figcaption{font-size:15px!important}
+@media(min-width:600px) and (max-width:1199px){
+  #app.wide .game .side .me{width:84px!important}
+  #app.wide .game .side .me img,#app.wide .game .side .me .meph{width:84px!important;height:84px!important;aspect-ratio:1;border-radius:50%!important}
+}
