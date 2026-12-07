@@ -468,11 +468,63 @@ function setup(g){
   };
 }
 
+const CASH_START = {
+  modern: {
+    zj: 30000,
+    ne: 1500,
+    west: 500,
+    sh: 20000,
+    bj: 10000,
+    gd: 8000,
+    sc: 4000,
+    sd: 12000
+  },
+  campus: {
+    elite: 800,
+    county: 300,
+    teach: 1000,
+    sport: 500
+  },
+  palace: {
+    han: 30,
+    xb: 50,
+    mer: 100,
+    tu: 5
+  },
+  tang: {
+    gl: 50,
+    sog: 100,
+    hm: 10,
+    jf: 20
+  }
+};
+
+function cashInfo(s) {
+  const units = {
+    modern: '위안',
+    campus: '위안',
+    palace: '냥',
+    tang: '관'
+  };
+
+  const table = CASH_START[s.g] || {};
+
+  return {
+    amount: table[s.p.o] ?? 0,
+    unit: units[s.g] || ''
+  };
+}
+
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
   S={g,D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
   const pn=typed&&poolName(g,typed);const nm=pn?[pn[0],pn[1]]:typed?[esc(typed),esc(typed)]:D.defName[gd];S.nm=nm;
   D.stats.forEach(([k,,,n])=>S.v[k]=n);
+  
+  const cash = cashInfo(S);
+  S.cash = cash.amount;
+  S.cashUnit = cash.unit;
+
   S.loc=D.locs?D.locs[O.id]:g==='modern'?O.n:O.id==='tu'?['평성 밖 작은 진','平城外小镇']:['평성','平城'];
   for(const k in O.fx)S.v[k]=clamp(S.v[k]+O.fx[k]);
   const t=D.tok(S);
@@ -488,8 +540,18 @@ function showIntro(){const D=S.D;
   document.getElementById('go').onclick=next;scrollTo(0,0);
 }
 function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']:v<=6?['보통','一般']:v<=8?['높음','较高']:['매우 높음','很高']}
+
+function cashHTML() {
+  if (!Number.isFinite(S.cash)) return '';
+
+  return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
+    <span>现金 <span class="ko i">보유 현금</span></span>
+    <b style="font-variant-numeric:tabular-nums">${Math.floor(S.cash).toLocaleString('ko-KR')} ${S.cashUnit || ''}</b>
+  </div>`;
+}
+
 function statsHTML(){
-  return `${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
+  return `${cashHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
 }
 const isFem=(s,id)=>{const p=s.D.people.find(x=>x.id===id);if(!p)return false;return(p.g==='opp'?(s.p.g==='f'?'m':'f'):p.g==='same'?s.p.g:p.g)==='f'};
 const FV=(s,id,f,m)=>isFem(s,id)?f:m;
@@ -675,11 +737,28 @@ function dead(){return S.v[S.D.death]<=0||[...S.f].some(k=>k.startsWith('over_')
 function choose(c,o){S._chg={};
   const t=ctext(o),r=cheatText(o,S)||val(o.r,S),fx=[],cards=[];
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
-  for(const k in (o.fx||{})){let d=val(o.fx[k],S);if(!d||!(k in S.v))continue;
+  
+for(const k in (o.fx||{})){
+    let d=val(o.fx[k],S);
+    if(!d)continue;
+
+    // 별도 현금 시스템: 기존 money 능력치와 분리
+    if(k==='cash'){
+      S.cash=(Number(S.cash)||0)+d;
+      fx.push(`<span class="${d>0?'up':'down'}">现金 ${d>0?'+':''}${d.toLocaleString('ko-KR')} ${S.cashUnit||''}<span class="ko i">현금 ${d>0?'+':''}${d.toLocaleString('ko-KR')}</span></span>`);
+      continue;
+    }
+
+    // 기존 능력치 처리: 원래 로직 유지
+    if(!(k in S.v))continue;
     if(d>1&&k!==S.D.death&&S.v[k]>=(typeof S.D.soft==='function'?S.D.soft(S):S.D.soft||8))d=Math.ceil(d/2);
     else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
     if(!d)continue;
-    S.v[k]=clamp(S.v[k]+d);const st=S.D.stats.find(x=>x[0]===k);fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}
+    S.v[k]=clamp(S.v[k]+d);
+    const st=S.D.stats.find(x=>x[0]===k);
+    fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`);
+}
+
   S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};S.runAnc=S.runAnc||{};for(const[k]of S.D.stats){if(S.v[k]>=10){if(S.runAnc[k]!==S.anc){S.runAnc[k]=S.anc;S.maxRun[k]=(S.maxRun[k]||0)+1}}else{S.maxRun[k]=0;S.peakTier[k]=0}}
   {const dk=S.D.death,part=S.g==='modern'?'m':GK(S);S.rescued=S.rescued||{};
    if(dk in S.v&&S.v[dk]<=0&&!S.rescued[part]&&![...S.f].some(f=>f.startsWith('over_'))){S.rescued[part]=1;S.v[dk]=3;S.D.stats.forEach(([k])=>{if(k!==dk&&S.v[k]>1)S.v[k]--});
@@ -946,6 +1025,11 @@ function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.
   return `<div class="cont big"><div class="cont-l"><img class="cont-i" src="${im}" alt=""><div class="cont-t"><span class="cont-k">${y?`${y}年 · 你的人生停在这里<span class="ko i">${y}년에서 멈춘 당신의 인생</span>`:'未完的人生 · 멈춘 인생'}</span><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
 function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
   S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
+                    if(!Number.isFinite(S.cash)){
+  const ci=cashInfo(S);
+  S.cash=ci.amount;
+  S.cashUnit=ci.unit;
+}
   ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.D.people.forEach(p=>{if(!S.rel[p.id])S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});S.lastRel={};S.focus=new Set();RELUI.ensure(S);
   document.body.classList.remove('palace','tang','campus');document.body.classList.add(S.part2?'tang':(D.theme||(S.g==='palace'?'palace':'modern')));
   setTitle(S.part2&&D.title2?D.title2:D.title);home.hidden=false;

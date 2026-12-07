@@ -84,7 +84,7 @@ for (const [gk, D] of Object.entries(G)) {
     if (!o || typeof o !== 'object') return;
     if (o.t !== undefined && !isText(o.t) && !(o.t === '' && o.tt)) E(`${at} t(선택지 문구) 는 [한국어, 中文] (상황별 문구면 t:'' + tt)`);
     if (o.r !== undefined && !isText(o.r)) E(`${at} r(결과 문구) 는 [한국어, 中文]`);
-    for (const k of Object.keys(o.fx || {})) if (!stats.has(k)) E(`${at} fx 에 이 시대에 없는 스탯 '${k}'`);
+    for (const k of Object.keys(o.fx || {})) if (!stats.has(k) && k !== 'cash') E(`${at} fx 에 이 시대에 없는 스탯 '${k}'`);
     for (const k of Object.keys((o.req && o.req.st) || {})) if (!stats.has(k)) E(`${at} req.st 에 없는 스탯 '${k}'`);
     for (const k of Object.keys(o.rel || {})) if (!pid.has(k)) E(`${at} rel 에 이 시대에 없는 인물 '${k}'`);
     for (const k of Object.keys((o.req && o.req.rel) || {})) if (!pid.has(k)) E(`${at} req.rel 에 없는 인물 '${k}'`);
@@ -131,8 +131,8 @@ const setFlags = new Set(), readFlags = [];
 for (const f of files) {
   const s = SRC[f];
   for (const m of s.matchAll(/\bfx:\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
-    if (!ERA_STATS[f].has(k[1])) E(`[${f}:${lineOf(s, m.index)}] fx 에 없는 스탯 '${k[1]}'${ERA_STATS[f] === allStats ? '' : ' (이 시대 스탯: ' + [...ERA_STATS[f]].join('·') + ')'}`);
-  for (const m of s.matchAll(/\bst:\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
+    if (!ERA_STATS[f].has(k[1]) && k[1] !== 'cash') E(`[${f}:${lineOf(s, m.index)}] fx 에 없는 스탯 '${k[1]}'${ERA_STATS[f] === allStats ? '' : ' (이 시대 스탯: ' + [...ERA_STATS[f]].join('·') + ')'}`);
+    for (const m of s.matchAll(/\bst:\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
     if (!ERA_STATS[f].has(k[1])) E(`[${f}:${lineOf(s, m.index)}] req.st 에 없는 스탯 '${k[1]}'`);
   for (const m of s.matchAll(/\b(?:rel|rl):\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
     if (!allPeople.has(k[1]) && k[1] !== 'P') E(`[${f}:${lineOf(s, m.index)}] rel 에 없는 인물 ID '${k[1]}'`);
