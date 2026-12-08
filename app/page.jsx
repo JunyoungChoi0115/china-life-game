@@ -1,6 +1,5 @@
 
-import LoginGate from './login-gate';
-
+import LoginGate from './app/login-gate';
 const STYLES = [
   { id: 'real', name: '실사판', zh: '实拍版', desc: '드라마 스틸 같은 실사 인물' },
   { id: '2d', name: '2D판', zh: '插画版', desc: '먹선과 수채로 그린 인물' },
