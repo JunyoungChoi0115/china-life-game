@@ -76,7 +76,7 @@ const back=()=>'redirect_to='+encodeURIComponent(location.origin+location.pathna
 const signup=(email,password)=>req('/auth/v1/signup?'+back(),{method:'POST',body:JSON.stringify({email,password})});
 const signin=(email,password)=>req('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
 /* Supabase Email Provider 활성화 및 인증 URL 설정 완료 */
-const EMAIL_LOGIN=true;
+const EMAIL_LOGIN=false;
 /* Google 은 Supabase 에서 Provider 를 켠 경우에만 보인다 */
 let google=null; /* null: 확인 중 */
 const googleMsg=()=>google===null?'로그인 방법을 확인하는 중…':google?'Google 계정으로 로그인하면 완료한 인생이 서버에도 보관됩니다.':'지금은 로그인할 수 없어요. 기록은 이 기기에 보관됩니다.';
