@@ -36,6 +36,7 @@ function snapshot(t,endKind){
 function record(t,endKind){
   const r=snapshot(t,endKind),a=list();
   if(a.some(x=>x.id===r.id))return r.id;
+  const s=session();if(s)r.by=s.uid; /* 로그인 중에 끝낸 인생은 그 계정에만 올린다 */
   a.push(r);
   if(!write(K,a)){console.warn('인생 기록 저장 실패(저장 공간)');return null}
   sync();
@@ -54,19 +55,37 @@ function achievements(){
     A('ends10','결말 10종 수집',have,10),A('ends_all','모든 결말 수집',have,total),A('choices100','선택지 100개 만나 보기',seen,100)];
 }
 
-/* ── 온라인 (Supabase REST · 이메일 링크 로그인) ── */
+/* ── 온라인 (Supabase REST · 비밀번호 / 메일 링크 / Google 로그인) ── */
 const on=()=>!!(CLOUD.url&&CLOUD.key);
 let status='';
 const session=()=>read(AK,null);
-const req=(path,opt={},token)=>fetch(CLOUD.url+path,{...opt,headers:{apikey:CLOUD.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(opt.headers||{})}}).then(async r=>{const x=await r.text();if(!r.ok)throw new Error(r.status+' '+x.slice(0,200));return x?JSON.parse(x):null});
+const req=(path,opt={},token)=>fetch(CLOUD.url+path,{...opt,headers:{apikey:CLOUD.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(opt.headers||{})}}).then(async r=>{const x=await r.text();if(!r.ok)throw Object.assign(new Error(r.status+' '+x.slice(0,200)),{status:r.status});return x?JSON.parse(x):null});
 async function keep(j){const u=j.user||await req('/auth/v1/user',{},j.access_token);const s={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000,uid:u.id,email:u.email};write(AK,s);return s}
+let refreshing=null; /* 동시에 여러 곳에서 불러도 갱신 요청은 한 번만 */
 async function fresh(){const s=session();if(!s)return null;if(s.exp-Date.now()>60000)return s;
-  return keep(await req('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh})}))}
-const login=email=>req('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,create_user:true})});
+  return refreshing||(refreshing=(async()=>{try{
+    const j=await req('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh})});
+    if(session()?.refresh!==s.refresh)return session(); /* 그사이 로그아웃·계정 전환 */
+    return await keep(j);
+  }catch(e){
+    if(![400,401,403].includes(e.status))throw e; /* 연결 문제는 세션을 지우지 않는다 */
+    if(session()?.refresh!==s.refresh)return session(); /* 다른 탭에서 이미 갱신 */
+    drop();status='로그인이 만료됐어요. 다시 로그인해 주세요.';return null;
+  }finally{refreshing=null}})())}
+const back=()=>'redirect_to='+encodeURIComponent(location.origin+location.pathname);
+const signup=(email,password)=>req('/auth/v1/signup?'+back(),{method:'POST',body:JSON.stringify({email,password})});
+const signin=(email,password)=>req('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+/* Google 은 Supabase 에서 Provider 를 켠 경우에만 보인다 */
+let google=false;
+const checkProviders=()=>req('/auth/v1/settings').then(j=>{google=!!j?.external?.google;const b=$('lv_google');if(b)b.hidden=!google},()=>{});
+const login=email=>req('/auth/v1/otp?'+back(),{method:'POST',body:JSON.stringify({email,create_user:true})});
 /* 메일 속 6자리 코드로 로그인(메일 보안 검사가 링크를 먼저 열어 만료시키는 경우의 대안) */
-let pendingEmail='';
+let pendingEmail='',authMode='in'; /* in: 로그인 · up: 회원가입 · link: 메일 링크 */
 const verify=(email,token)=>req('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'email',email,token})});
-const logout=()=>{try{localStorage.removeItem(AK)}catch(e){}status=''};
+const drop=()=>{try{localStorage.removeItem(AK)}catch(e){}};
+async function logout(){await endVisit();consent={uid:null,on:false,ready:false};const s=session();
+  if(s)await req('/auth/v1/logout?scope=local',{method:'POST',signal:AbortSignal.timeout(4000)},s.access).catch(()=>{});
+  drop();status=''}
 const toRow=(r,uid)=>{const d=r.data;return{user_id:uid,life_id:r.id,era:d.era,game_version:d.gameVersion,final_age:d.age,
   final_stats:d.stats,job:null,ending_id:d.ending.id,relations:{partner:d.partner,list:d.relations},events:{log:d.log,fired:d.fired,flags:d.flags},
   snapshot:d,completed_at:new Date(r.t).toISOString()}};
@@ -74,9 +93,9 @@ let busy=null;
 function sync(){
   if(!on()||!session())return Promise.resolve();
   return busy||(busy=(async()=>{try{
-    const s=await fresh();
+    const s=await fresh();if(!s)return;
     /* 다른 계정에 이미 올라간 기록은 올리지 않는다. 같은 (user_id, life_id) 는 서버가 무시한다 */
-    const mine=list().filter(r=>!r.owner||r.owner===s.uid),up=mine.filter(r=>!r.owner);
+    const mine=list().filter(r=>(!r.owner||r.owner===s.uid)&&(!r.by||r.by===s.uid)),up=mine.filter(r=>!r.owner);
     if(up.length)await req('/rest/v1/life_records?on_conflict=user_id,life_id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(up.map(r=>toRow(r,s.uid)))},s.access);
     const rows=await req('/rest/v1/life_records?select=life_id,snapshot,completed_at,is_public&user_id=eq.'+s.uid+'&order=completed_at',{},s.access);
     const a=list(),by=new Map(a.map(r=>[r.id,r]));
@@ -90,6 +109,66 @@ async function setPublic(id,pub){const s=await fresh();
   await req('/rest/v1/life_records?user_id=eq.'+s.uid+'&life_id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_public:pub})},s.access);
   const a=list();a.forEach(r=>{if(r.id===id)r.pub=pub});write(K,a)}
 
+/* ── 이용 분석 (선택 동의 · 로그인 계정에 연결) ── 선택·엔딩·이용 시간만 보낸다. 익명 game_analytics 는 engine.js 에서 따로 보낸다 */
+let consent={uid:null,on:false,ready:false},loading=null,visit=null,queue=Promise.resolve();
+const BEAT=30000;
+function loadConsent(){
+  const uid=session()?.uid;if(!on()||!uid)return Promise.resolve();
+  if(consent.uid===uid&&consent.ready)return Promise.resolve();
+  return loading||(loading=(async()=>{try{
+    const s=await fresh();if(!s)return;
+    const rows=await req('/rest/v1/player_profiles?select=analytics_consent&user_id=eq.'+s.uid,{},s.access);
+    if(session()?.uid!==s.uid)return;
+    consent={uid:s.uid,on:rows[0]?.analytics_consent===true,ready:true};
+    startVisit();
+  }catch(e){console.warn(e)}finally{loading=null}})());
+}
+const allowed=()=>{const s=session();return !!(s&&consent.ready&&consent.on&&consent.uid===s.uid)};
+/* 순서 보장: 세션 insert 가 끝난 뒤에 이벤트를 보낸다 */
+const enqueue=job=>queue=queue.then(job).catch(e=>console.warn(e));
+function startVisit(){
+  if(!allowed()||visit?.uid===consent.uid)return;
+  const v=visit={id:uuid(),uid:consent.uid,ms:0,at:Date.now(),seen:!document.hidden,saved:false};
+  enqueue(()=>insertVisit(v));
+}
+async function insertVisit(v){
+  if(v.saved||!allowed())return;
+  const s=await fresh();if(!s||s.uid!==v.uid)return;
+  await req('/rest/v1/player_sessions',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({session_id:v.id,user_id:v.uid})},s.access);
+  v.saved=true;
+}
+/* 화면이 보이는 시간만 누적. 절전 등으로 간격이 벌어지면 한 번 분량까지만 센다 */
+function tick(){if(!visit)return;const now=Date.now();if(visit.seen)visit.ms+=Math.min(now-visit.at,BEAT*1.5);visit.at=now;visit.seen=!document.hidden}
+const patchVisit=(v,token,end)=>{const now=new Date().toISOString();
+  return req('/rest/v1/player_sessions?session_id=eq.'+v.id,{method:'PATCH',keepalive:true,headers:{Prefer:'return=minimal'},body:JSON.stringify({last_seen_at:now,duration_seconds:Math.round(v.ms/1000),...(end?{ended_at:now}:{})})},token)};
+function beat(){tick();const v=visit;if(!v||!allowed())return;
+  enqueue(async()=>{await insertVisit(v);const s=await fresh();if(v.saved&&s&&s.uid===v.uid&&allowed())await patchVisit(v,s.access)})}
+/* 닫히는 중에는 갱신을 기다릴 수 없어 저장된 토큰으로 바로 보낸다. 실패해도 마지막 heartbeat 값이 남는다 */
+function endVisit(){tick();const v=visit;visit=null;
+  return v&&v.saved&&allowed()?patchVisit(v,session().access,true).catch(()=>{}):Promise.resolve()}
+function trackAnalytics(type,era,targetId,choiceIdx){
+  if(!on()||!session())return;
+  loadConsent().then(()=>{
+    if(!allowed())return;startVisit();const v=visit;
+    enqueue(async()=>{await insertVisit(v);const s=await fresh();if(!v.saved||!s||s.uid!==v.uid||!allowed())return;
+      await req('/rest/v1/player_events',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({session_id:v.id,user_id:v.uid,era:String(era),event_type:type,target_id:String(targetId),choice_index:choiceIdx})},s.access)});
+  });
+}
+async function setConsent(agree){
+  const uid=session()?.uid;
+  if(!agree){visit=null;consent.on=false} /* 철회는 저장 성공을 기다리지 않고 바로 중단 */
+  const s=await fresh();if(!s||s.uid!==uid)throw new Error('no session');
+  const now=new Date().toISOString();
+  await req('/rest/v1/player_profiles?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:s.uid,analytics_consent:agree,consent_updated_at:now,updated_at:now})},s.access);
+  consent={uid:s.uid,on:agree,ready:true};startVisit();
+}
+function consentHTML(){
+  const s=session(),ready=consent.ready&&consent.uid===s.uid;
+  return `<label class="lvr"><input type="checkbox" data-consent ${ready&&consent.on?'checked':''} ${ready?'':'disabled'}> (선택) 이용 분석에 동의해요</label>
+   <p class="lvm">${ready?'동의하면 고른 선택지, 도달한 결말, 이용 시간이 내 계정에 연결돼 기록됩니다. 끄면 이후 기록이 중단되며, 이미 쌓인 기록은 자동으로 삭제되지 않아요. 익명 통계는 이 설정과 별개입니다.':'분석 설정을 불러오지 못했거나 아직 준비 중이에요.'}</p>`;
+}
+const redraw=()=>{const m=$('lvmask');if(m?.classList.contains('on')&&$('lv_body').querySelector('.lva'))home_()};
+
 /* ── 화면 ── */
 const ERA={modern:'현대극',hist:'시대극',palace:'평성궁',tang:'장안',campus:'교정'};
 const KIND={bad:'배드 엔딩',mid:'중도 엔딩',happy:'해피 엔딩'};
@@ -100,9 +179,27 @@ const show_=html=>{$('lv_body').innerHTML=html;$('lvbox').scrollTop=0;$('lvmask'
 function cloudHTML(){
   if(!on())return '<p class="lvm">온라인 저장은 아직 연결되지 않았어요. 기록은 이 기기에 보관됩니다.</p>';
   const s=session();
-  return s?`<p class="lvm">${esc(s.email)} · ${esc(status||'로그인됨')}</p><div class="lvr"><button type="button" data-a="sync">지금 동기화</button><button type="button" data-a="logout">로그아웃</button></div>`
+  return s?`<p class="lvm">${esc(s.email)} · ${esc(status||'로그인됨')}</p><div class="lvr"><button type="button" data-a="sync">지금 동기화</button><button type="button" data-a="logout">로그아웃</button></div>${consentHTML()}`
     :pendingEmail?`<form class="lvr" id="lv_code"><input inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required placeholder="메일의 인증 코드" aria-label="인증 코드"><button type="submit">코드로 로그인</button></form><p class="lvm" id="lv_msg">${esc(pendingEmail)}로 보냈어요. 메일에 코드가 있으면 입력하고, 링크를 열어도 됩니다.</p><div class="lvr"><button type="button" data-a="again">다른 이메일로</button></div>`
-    :`<form class="lvr" id="lv_login"><input type="email" required placeholder="이메일" aria-label="이메일"><button type="submit">로그인 링크 받기</button></form><p class="lvm" id="lv_msg">${esc(status||'로그인하면 완료한 인생이 서버에도 보관됩니다.')}</p>`;
+    :authHTML();
+}
+function authHTML(){
+  const email='<input type="email" name="email" autocomplete="email" required placeholder="이메일" aria-label="이메일">';
+  const msg=`<p class="lvm" id="lv_msg" role="status">${esc(status||'로그인하면 완료한 인생이 서버에도 보관됩니다.')}</p>`;
+  const to=(m,label)=>`<button type="button" data-a="mode" data-m="${m}">${label}</button>`;
+  if(authMode==='link')return `<form class="lvr" id="lv_login">${email}<button type="submit">로그인 링크 받기</button></form>${msg}<div class="lvr">${to('in','비밀번호로 로그인')}</div>`;
+  const up=authMode==='up';
+  return `<form class="lvr" id="lv_pw">${email}<input type="password" name="password" required ${up?'minlength="8" autocomplete="new-password" placeholder="비밀번호 (8자 이상)"':'autocomplete="current-password" placeholder="비밀번호"'} aria-label="비밀번호"><button type="submit">${up?'회원가입':'로그인'}</button></form>${msg}
+   <div class="lvr">${up?to('in','이미 계정이 있어요'):to('up','회원가입')}${to('link','비밀번호를 잊었어요 · 메일로 로그인')}<button type="button" id="lv_google" data-a="google" ${google?'':'hidden'}>Google로 계속하기</button></div>`;
+}
+function submitPassword(form){
+  const msg=$('lv_msg'),btn=form.querySelector('button'),email=form.elements.email.value.trim(),pw=form.elements.password.value,up=authMode==='up';
+  btn.disabled=true;msg.textContent='확인 중…';
+  (up?signup:signin)(email,pw).then(async j=>{
+    if(!j?.access_token){authMode='in';status='인증 메일을 확인한 뒤 로그인해 주세요. 이미 가입한 이메일이면 메일이 오지 않을 수 있어요.';return home_()}
+    await keep(j);status='';await Promise.all([sync(),loadConsent()]);home_();
+  }).catch(e=>{btn.disabled=false;
+    msg.textContent=e.status===429?'요청이 많아요. 잠시 뒤 다시 해 주세요.':up?'가입하지 못했어요. 입력을 확인하거나 로그인해 보세요.':'로그인하지 못했어요. 이메일과 비밀번호, 메일 인증 여부를 확인해 주세요.'});
 }
 function home_(){
   const a=list().sort((x,y)=>y.t-x.t);
@@ -124,24 +221,31 @@ function detail(id){
 }
 function bind(){
   const m=$('lvmask'),b=$('lvbtn');if(!m||!b)return;
-  b.onclick=()=>{home_();sync().then(()=>{if(m.classList.contains('on')&&$('lv_body').querySelector('.lva'))home_()})};
+  b.onclick=()=>{home_();if(on()&&!session())checkProviders();Promise.all([sync(),loadConsent()]).then(redraw)};
   $('lv_close').onclick=()=>m.classList.remove('on');
   m.addEventListener('click',e=>{if(e.target===m)return m.classList.remove('on');
     const x=e.target.closest('[data-id],[data-a]');if(!x)return;
-    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='logout'){logout();home_()}else if(x.dataset.a==='again'){pendingEmail='';home_()}else if(x.dataset.a==='sync')sync().then(home_)});
-  m.addEventListener('submit',e=>{e.preventDefault();const msg=$('lv_msg'),v=e.target.querySelector('input').value.trim();
+    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='logout'){x.disabled=true;logout().then(()=>{authMode='in';home_()})}else if(x.dataset.a==='mode'){authMode=x.dataset.m;status='';home_()}else if(x.dataset.a==='google')location.href=CLOUD.url+'/auth/v1/authorize?provider=google&'+back();else if(x.dataset.a==='again'){pendingEmail='';home_()}else if(x.dataset.a==='sync')sync().then(home_)});
+  m.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lv_pw')return submitPassword(e.target);const msg=$('lv_msg'),v=e.target.querySelector('input').value.trim();
     if(e.target.id==='lv_code'){msg.textContent='확인 중…';
-      return verify(pendingEmail,v).then(j=>keep(j)).then(()=>{pendingEmail='';return sync()}).then(home_,()=>msg.textContent='코드가 맞지 않거나 만료됐어요. 새 코드를 받아 다시 해 주세요.')}
+      return verify(pendingEmail,v).then(j=>keep(j)).then(()=>{pendingEmail='';return Promise.all([sync(),loadConsent()])}).then(home_,()=>msg.textContent='코드가 맞지 않거나 만료됐어요. 새 코드를 받아 다시 해 주세요.')}
     msg.textContent='보내는 중…';
     login(v).then(()=>{pendingEmail=v;home_()},()=>msg.textContent='메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.')});
-  m.addEventListener('change',e=>{const c=e.target,id=c.dataset.pub;if(id)setPublic(id,c.checked).catch(()=>{c.checked=!c.checked;alert('공개 설정을 바꾸지 못했어요.')})});
+  m.addEventListener('change',e=>{const c=e.target,id=c.dataset.pub;
+    if(c.hasAttribute('data-consent')){const agree=c.checked;c.disabled=true;
+      return setConsent(agree).then(redraw,()=>{c.disabled=false;c.checked=false;alert(agree?'동의를 저장하지 못했어요.':'이 화면의 기록은 중단했지만 서버에 저장하지 못했어요. 잠시 뒤 다시 동의했다가 해제해 주세요.')})}
+    if(id)setPublic(id,c.checked).catch(()=>{c.checked=!c.checked;alert('공개 설정을 바꾸지 못했어요.')})});
   /* 메일 링크로 돌아온 경우 */
   if(on()&&/access_token=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);
-    keep(Object.fromEntries(p)).then(sync).catch(()=>{status='로그인에 실패했어요'})}
+    keep(Object.fromEntries(p)).then(()=>Promise.all([sync(),loadConsent()])).catch(()=>{status='로그인에 실패했어요'})}
   else if(on()&&/error_code=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);
     status=p.get('error_code')==='otp_expired'?'메일 링크가 만료됐거나 이미 열렸어요(메일 보안 검사가 먼저 열었을 수 있어요). 이메일을 다시 넣고, 메일의 코드로 로그인해 보세요.':'로그인에 실패했어요. 다시 시도해 주세요.';
     $('lvmask')&&home_()}
-  else sync();
+  else{sync();loadConsent()}
+  setInterval(beat,BEAT);
+  document.addEventListener('visibilitychange',beat);
+  addEventListener('pagehide',()=>endVisit());
+  addEventListener('pageshow',e=>{if(e.persisted)startVisit()});
 }
-return{record,list,achievements,sync,bind,open:detail};
+return{record,list,achievements,sync,bind,trackAnalytics,open:detail};
 })();
