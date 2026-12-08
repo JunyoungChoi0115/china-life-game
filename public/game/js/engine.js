@@ -1029,7 +1029,7 @@ const COLD=(id,y0,y1)=>EV(id,y0,y1,s=>{const cp=curP(s);return cp&&s.rel[cp]&&s.
 /* 장면 배경 그림(실사판): 제목 → img/scene/<이름>_<주인공 성별>.jpg */
 const SCENE_BG={'졸업 시즌, 이별 시즌':'grad','하늘길 열차':'tibet','칠석의 문자 두 통':'qixi','광군절의 고백':'gg','설날, 누구를 데려갈까':'spring','5월 20일의 홍바오':'d520','중추절 밤의 월병':'zq','10년 만의 동창회':'reunion','두 개의 동심결':'txj','결발의 약속':'hair','백두의 맹세':'vow','문지기의 등불':'luli','끊어진 비파 줄':'pipa','약봉지 속 당귀':'danggui','출정 전의 버드나무 가지':'willow','평성에서 구운 유리잔':'glass','붉은 잎에 쓴 시':'leaf','서량의 노래':'xiliang','녹원의 활쏘기 내기':'archery','악삭 판 위의 내기':'wosuo','파교의 버들가지':'baqiao','호선무를 배우는 밤':'huxuan','이별 통보':'breakup','식어 가는 마음':'cooling','"휴대폰 좀 보여 줘"':'phonecheck'};
 /* 한쪽 성별 그림만 있는 장면 */
-const SCENE_ONLY={danggui:'m',willow:'f',glass:'f',xiliang:'m',archery:'m',wosuo:'f',breakup:'m',cooling:'m',phonecheck:'m'};
+const SCENE_ONLY={danggui:'m',willow:'f',glass:'f',xiliang:'m',archery:'m',wosuo:'f'};
 /* 시대극에 같은 제목이 있어 현대극에서만 쓰는 그림 */
 const SCENE_MODERN=['breakup','cooling','phonecheck'];
 function head(c){const key=STYLE==='real'&&SCENE_BG[c.t[0]],bg=key&&(!SCENE_MODERN.includes(key)||(GK(S)==='modern'&&!(key==='phonecheck'&&S.ldr&&S.ldr===curP(S))))&&(!SCENE_ONLY[key]||SCENE_ONLY[key]===S.p.g)&&key+'_'+S.p.g;return `<div class="hero play-hero${bg?' has-bg':''}">${bg?`<img class="scene-bg" data-k="${key}" src="img/scene/${bg}.jpg" alt="">`:''}<div class="hl"><span class="year">${c.y}</span><h2>${L(c.t)}</h2></div></div>`}
