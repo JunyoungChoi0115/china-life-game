@@ -286,3 +286,6 @@ body.noko .nm .nm-zh{font-size:15px;font-weight:800;color:var(--ui-ink)}
 .play-hero .scene-bg[src$="phone_m.jpg"]{object-position:center 90%}
 .play-hero .scene-bg[data-k="phone"][src$="_f.jpg"]{object-position:center 60%}
 .play-hero .scene-bg[data-k="moments"]{object-position:center 30%}
+.play-hero .scene-bg[data-k="newyear"]{object-position:center 30%}
+.play-hero .scene-bg[data-k="yearend"]{object-position:center 15%}
+.play-hero .scene-bg[data-k="tassel"]{object-position:center 30%}

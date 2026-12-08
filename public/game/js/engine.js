@@ -1027,12 +1027,14 @@ const COLD=(id,y0,y1)=>EV(id,y0,y1,s=>{const cp=curP(s);return cp&&s.rel[cp]&&s.
      {t:['처음 만난 곳을 함께 다시 찾아간다','一起回到初遇的地方'],fx:M?{bond:1}:{life:1},rel:{[cp]:1},r:['그곳은 그대로였다. 변한 건 우리뿐이었고, 그래서 다시 시작할 수 있었다.','那里还是老样子。变的只是我们，所以还能重新开始。']},
      {t:['"우리, 여기까지 하자." 헤어짐을 말한다','“我们，就到这里吧。”提出分手'],fx:M?{bond:-1}:{life:0},rel:{[cp]:-1},set:['brokeup'],run:dropAll,r:['서로를 탓하지 않고 헤어졌다. 그게 마지막 배려였다.','你们没有互相指责，就这样分开了。这是最后的体贴。']}]}});
 /* 장면 배경 그림(실사판): 제목 → img/scene/<이름>_<주인공 성별>.jpg */
-const SCENE_BG={'졸업 시즌, 이별 시즌':'grad','하늘길 열차':'tibet','칠석의 문자 두 통':'qixi','광군절의 고백':'gg','설날, 누구를 데려갈까':'spring','5월 20일의 홍바오':'d520','중추절 밤의 월병':'zq','10년 만의 동창회':'reunion','두 개의 동심결':'txj','결발의 약속':'hair','백두의 맹세':'vow','문지기의 등불':'luli','끊어진 비파 줄':'pipa','약봉지 속 당귀':'danggui','출정 전의 버드나무 가지':'willow','평성에서 구운 유리잔':'glass','붉은 잎에 쓴 시':'leaf','서량의 노래':'xiliang','녹원의 활쏘기 내기':'archery','악삭 판 위의 내기':'wosuo','파교의 버들가지':'baqiao','호선무를 배우는 밤':'huxuan','이별 통보':'breakup','식어 가는 마음':'cooling','"휴대폰 좀 보여 줘"':'phonecheck','엎어 놓은 휴대폰':'phone','"그냥 친구야"':'friend','전 연인의 청첩장':'wedding','나만 못 보는 모멘트':'moments'};
+const SCENE_BG={'졸업 시즌, 이별 시즌':'grad','하늘길 열차':'tibet','칠석의 문자 두 통':'qixi','광군절의 고백':'gg','설날, 누구를 데려갈까':'spring','5월 20일의 홍바오':'d520','중추절 밤의 월병':'zq','10년 만의 동창회':'reunion','두 개의 동심결':'txj','결발의 약속':'hair','백두의 맹세':'vow','문지기의 등불':'luli','끊어진 비파 줄':'pipa','약봉지 속 당귀':'danggui','출정 전의 버드나무 가지':'willow','평성에서 구운 유리잔':'glass','붉은 잎에 쓴 시':'leaf','서량의 노래':'xiliang','녹원의 활쏘기 내기':'archery','악삭 판 위의 내기':'wosuo','파교의 버들가지':'baqiao','호선무를 배우는 밤':'huxuan','이별 통보':'breakup','식어 가는 마음':'cooling','"휴대폰 좀 보여 줘"':'phonecheck','엎어 놓은 휴대폰':'phone','"그냥 친구야"':'friend','전 연인의 청첩장':'wedding','나만 못 보는 모멘트':'moments','설에 데려갈 사람':'newyear','어느 집에서 설을 쇨까':'whose','연말 회식 연회(年会)의 경품 추첨':'yearend','미디 음악제의 무대':'festival','학사모 술을 넘기는 순간':'tassel'};
+/* 연인 분위기 그림: 그 인물과 사귀거나 사귈 수 있을 때만 */
+const SCENE_COUPLE={newyear:'guyan',whose:'xiabei',yearend:'boss',festival:'chuhang',tassel:'anxi'};
 /* 한쪽 성별 그림만 있는 장면 */
-const SCENE_ONLY={danggui:'m',willow:'f',glass:'f',xiliang:'m',archery:'m',wosuo:'f'};
+const SCENE_ONLY={festival:'f',tassel:'m',danggui:'m',willow:'f',glass:'f',xiliang:'m',archery:'m',wosuo:'f'};
 /* 시대극에 같은 제목이 있어 현대극에서만 쓰는 그림 */
 const SCENE_MODERN=['breakup','cooling','phonecheck'];
-function head(c){const key=STYLE==='real'&&SCENE_BG[c.t[0]],bg=key&&(!SCENE_MODERN.includes(key)||(GK(S)==='modern'&&!(key==='phonecheck'&&S.ldr&&S.ldr===curP(S))))&&(!SCENE_ONLY[key]||SCENE_ONLY[key]===S.p.g)&&key+'_'+S.p.g;return `<div class="hero play-hero${bg?' has-bg':''}">${bg?`<img class="scene-bg" data-k="${key}" src="img/scene/${bg}.jpg" alt="">`:''}<div class="hl"><span class="year">${c.y}</span><h2>${L(c.t)}</h2></div></div>`}
+function head(c){const key=STYLE==='real'&&SCENE_BG[c.t[0]],bg=key&&(!SCENE_COUPLE[key]||canCommit(S,SCENE_COUPLE[key]))&&(!SCENE_MODERN.includes(key)||(GK(S)==='modern'&&!(key==='phonecheck'&&S.ldr&&S.ldr===curP(S))))&&(!SCENE_ONLY[key]||SCENE_ONLY[key]===S.p.g)&&key+'_'+S.p.g;return `<div class="hero play-hero${bg?' has-bg':''}">${bg?`<img class="scene-bg" data-k="${key}" src="img/scene/${bg}.jpg" alt="">`:''}<div class="hl"><span class="year">${c.y}</span><h2>${L(c.t)}</h2></div></div>`}
 /* 진행 트랙: 연도 기준. 범위 = 그 시대·파트 장면의 첫 해~마지막 해, 중간 핀 = 데이터의 segs 시작 해 */
 const PROG={modern:{k:['현대극','现代篇']},campus:{k:['교정','校园']},palace:{k:['1부 · 평성궁','第一部 · 平城宫'],D:()=>PALACE,end:['2부로','转入第二部']},tang:{k:['2부 · 장안','第二部 · 长安'],D:()=>TANG}};
 function progressHTML(year){
