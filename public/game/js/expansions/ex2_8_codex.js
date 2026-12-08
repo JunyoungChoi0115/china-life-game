@@ -1,7 +1,8 @@
 /* ═══ expansions/ex2_8_codex.js · 인물 도감 ═══
    추가:  DEX.add({id:'EX_foo', n:['이름','名'], era:'modern', role:['역할','角色'], from:['출신','出身'], tags:['태그'], img:'foo', game:true})
           game:true 면 해당 시대 people 에도 넣는다(g 기본 'opp'). id 는 NS 접두사(EX_ 등) 사용.
-   관리자 전용: ?admin=1 (끄기 ?admin=0) 또는 DEX.admin(true/false). 일반 플레이어는 버튼·패널·list/get/filter/open 모두 동작 안 함.
+   관리자 전용: 개발자 도구에서 DEX.admin(true/false)로 활성화.
+일반 플레이어는 버튼·패널·list/get/filter/open 모두 동작 안 함.
    조회:  DEX.list() · DEX.get(id) · DEX.filter({era, q, tag}) */
 (()=>{
 const ERAS={modern:['북표','北漂'],palace:['평성궁','平城宫'],tang:['장안','长安'],campus:['교정','校园']};
@@ -40,8 +41,7 @@ const $=id=>document.getElementById(id);
 const paint=()=>{const L=filter({era:$('dx_era').value,q:$('dx_q').value});$('dx_list').innerHTML=L.length?L.map(row).join(''):'—'};
 const open=()=>{if(!isAdmin())return;$('dexmask').classList.add('on');paint()},close=()=>$('dexmask').classList.remove('on');
 const bind=()=>{const b=$('dexbtn');if(!b)return;
- try{const a=new URLSearchParams(location.search).get('admin');if(a==='1'||a==='0')setAdmin(a==='1')}catch(e){}
- b.hidden=!isAdmin();
+b.hidden=!isAdmin();
  $('dx_era').innerHTML='<option value="">전체 全部</option>'+Object.entries(GROUPS).map(([g,{t,eras}])=>`<optgroup label="${t[0]} ${t[1]}"><option value="${g}">${t[0]} 전체 ${t[1]}全部</option>${eras.map(k=>`<option value="${k}">${ERAS[k][0]} ${ERAS[k][1]}</option>`).join('')}</optgroup>`).join('');
  b.onclick=open;$('dx_close').onclick=close;$('dx_era').onchange=$('dx_q').oninput=paint;
  $('dexmask').addEventListener('click',e=>{if(e.target.id==='dexmask')close()});
