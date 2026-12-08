@@ -951,7 +951,9 @@ const relLabel=(p,r)=>{
   if((p.love&&S.f.has(p.love))||S.partner===p.id)return['love','恋人','연인'];
   if(S.ex&&S.ex[p.id])return['ex','前任','전 연인'];
   const v=r.v;
-  if(v<=-2)return['neg','仇敌','원수'];if(v===-1)return['neg','提防','경계'];
+  /* 나쁜 관계 4단계: 점수제는 pt, 그 외는 단계값×10 */
+  if(v<0){const q=r.pt!=null&&lvOf(r.pt)===v?r.pt:v*10;
+    return q>=-8?['neg','生疏','서먹']:q>=-16?['neg','提防','경계']:q>=-24?['neg','交恶','불화']:['neg','仇敌','원수']}
   if(v===0)return['','一般','보통'];
   /* 연애 상대가 아닌 사람(동성·이성 친구, 동료, 동지)은 우정의 단계로 표시 */
   if(!['family','emperor','xuanzong'].includes(p.id)&&!cands(S).includes(p.id)){
