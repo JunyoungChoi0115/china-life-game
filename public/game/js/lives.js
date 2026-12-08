@@ -158,7 +158,8 @@ async function setConsent(agree){
   const uid=session()?.uid;
   if(!agree){visit=null;consent.on=false} /* 철회는 저장 성공을 기다리지 않고 바로 중단 */
   const s=await fresh();if(!s||s.uid!==uid)throw new Error('no session');
-  await req('/rest/v1/player_profiles?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:s.uid,analytics_consent:agree,updated_at:new Date().toISOString()})},s.access);
+  const now=new Date().toISOString();
+  await req('/rest/v1/player_profiles?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:s.uid,analytics_consent:agree,consent_updated_at:now,updated_at:now})},s.access);
   consent={uid:s.uid,on:agree,ready:true};startVisit();
 }
 function consentHTML(){
