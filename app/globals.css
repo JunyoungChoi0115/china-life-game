@@ -32,3 +32,55 @@ h2 { font-size: 15px; color: var(--mute); margin: 48px 0 14px; font-weight: 700;
 .vers li { padding: 14px 16px; border-radius: 12px; background: var(--soft); }
 .vers b { font: 700 21px 'Noto Serif SC', serif; display: block; }
 .vers span { color: var(--mute); font-size: 14px; }
+
+
+.login-gate {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-panel {
+  max-width: 480px;
+  margin: 36px auto 0;
+  padding: 28px;
+  width: 100%;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.login-panel h2 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 21px;
+}
+
+.login-panel p {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.google-login {
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.google-login:hover:not(:disabled) {
+  border-color: var(--acc);
+}
+
+.google-login:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
