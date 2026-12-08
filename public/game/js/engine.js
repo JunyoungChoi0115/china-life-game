@@ -948,8 +948,13 @@ const SOME_V=3;
 const isSome=(s,id)=>!curP(s)&&!(s.friendOnly||[]).includes(id)&&!!s.rel[id]&&s.rel[id].v>=SOME_V&&cands(s).includes(id);
 const relLabel=(p,r)=>{
   if(r.gone)return['gone','已故','세상을 떠남'];
-  if((p.love&&S.f.has(p.love))||S.partner===p.id)return['love','恋人','연인'];
-  if(S.ex&&S.ex[p.id])return['ex','前任','전 연인'];
+  if((p.love&&S.f.has(p.love))||S.partner===p.id){
+    if(S.spouse===p.id)return['love','夫妻','부부'];
+    if(S.fiance===p.id)return isFem(S,p.id)?['love','未婚妻','약혼자']:['love','未婚夫','약혼자'];
+    return['love','恋人','연인']}
+  if(S.ex&&S.ex[p.id]){
+    if(S.exSp&&S.exSp[p.id])return isFem(S,p.id)?['ex','前妻','전처']:['ex','前夫','전남편'];
+    return['ex','前任','전 연인']}
   const v=r.v;
   /* 나쁜 관계 4단계: 점수제는 pt, 그 외는 단계값×10 */
   if(v<0){const q=r.pt!=null&&lvOf(r.pt)===v?r.pt:v*10;
@@ -1175,6 +1180,9 @@ for(const k in (o.fx||{})){
   const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
   const preP=curP(S);
   (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;
+  /* 약혼·결혼한 상대를 기록 (호칭 표시용) */
+  if((o.set||[]).includes('engaged')&&curP(S))S.fiance=curP(S);
+  if((o.set||[]).includes('married_ok')&&curP(S)){S.spouse=curP(S);S.fiance=null}
 
 // 시대 전환 이후 적용할 경제 효과
 for(const k in (o.postRunFx||{})){
