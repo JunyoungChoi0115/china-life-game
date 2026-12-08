@@ -280,3 +280,5 @@ body.noko .nm .nm-zh{font-size:15px;font-weight:800;color:var(--ui-ink)}
 .play-hero .scene-bg[data-k="spring"]{object-position:center 35%}
 /* 위아래 두 사람이 모두 보여야 하는 계단 그림은 자르지 않음 */
 .play-hero .scene-bg[data-k="zq"]{object-fit:contain;background:#14181c}
+.play-hero .scene-bg[data-k="cooling"]{object-position:center 0}
+.play-hero .scene-bg[data-k="breakup"],.play-hero .scene-bg[data-k="phonecheck"]{object-position:center 45%}
