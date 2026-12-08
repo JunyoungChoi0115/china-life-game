@@ -276,7 +276,7 @@ function pick(){
   const ERA_CARDS=[
     {
       g:'modern',
-      eraTag:'现代 · 2008–2024',
+      eraTag:'现代 · 2005–2024',
       img:`img/thumb/${STYLE}_modern_f.jpg`,
       zh:'北京北漂篇',
       ko:'베이징 현대극',
