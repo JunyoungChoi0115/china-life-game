@@ -1603,7 +1603,8 @@ function flowchartHTML(endTitle) {
 
 /* ───────── 관리자 전용: 엔딩 / 세미엔딩 즉시 테스트 툴바 ───────── */
 (()=>{
-  const isAdm = () => !!(window.DEX && DEX.isAdmin && DEX.isAdmin()) || new URLSearchParams(location.search).get('admin') === '1';
+  const isAdm = () =>
+  !!(window.DEX && typeof DEX.isAdmin === 'function' && DEX.isAdmin());
   if (!isAdm()) return;
 
   const bar = document.createElement('div');
