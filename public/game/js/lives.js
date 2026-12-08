@@ -75,9 +75,13 @@ async function fresh(){const s=session();if(!s)return null;if(s.exp-Date.now()>6
 const back=()=>'redirect_to='+encodeURIComponent(location.origin+location.pathname);
 const signup=(email,password)=>req('/auth/v1/signup?'+back(),{method:'POST',body:JSON.stringify({email,password})});
 const signin=(email,password)=>req('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+/* 인증 메일을 보낼 도메인이 아직 없어 이메일 로그인 화면은 꺼 둔다. 메일 설정을 마치면 true 로 */
+const EMAIL_LOGIN=false;
 /* Google 은 Supabase 에서 Provider 를 켠 경우에만 보인다 */
-let google=false;
-const checkProviders=()=>req('/auth/v1/settings').then(j=>{google=!!j?.external?.google;const b=$('lv_google');if(b)b.hidden=!google},()=>{});
+let google=null; /* null: 확인 중 */
+const googleMsg=()=>google===null?'로그인 방법을 확인하는 중…':google?'Google 계정으로 로그인하면 완료한 인생이 서버에도 보관됩니다.':'지금은 로그인할 수 없어요. 기록은 이 기기에 보관됩니다.';
+const checkProviders=()=>req('/auth/v1/settings').then(j=>{google=!!j?.external?.google},()=>{google=false}).then(()=>{
+  const b=$('lv_google'),m=$('lv_gmsg');if(b)b.hidden=!google;if(m)m.textContent=status||googleMsg()});
 const login=email=>req('/auth/v1/otp?'+back(),{method:'POST',body:JSON.stringify({email,create_user:true})});
 /* 메일 속 6자리 코드로 로그인(메일 보안 검사가 링크를 먼저 열어 만료시키는 경우의 대안) */
 let pendingEmail='',authMode='in'; /* in: 로그인 · up: 회원가입 · link: 메일 링크 */
@@ -184,13 +188,16 @@ function cloudHTML(){
     :authHTML();
 }
 function authHTML(){
+  const gbtn=`<button type="button" id="lv_google" data-a="google" ${google?'':'hidden'}>Google로 계속하기</button>`;
+  if(google===null)checkProviders(); /* 창을 연 채 세션이 만료된 경우에도 버튼이 나오게 */
+  if(!EMAIL_LOGIN)return `<p class="lvm" id="lv_gmsg" role="status">${esc(status||googleMsg())}</p><div class="lvr">${gbtn}</div>`;
   const email='<input type="email" name="email" autocomplete="email" required placeholder="이메일" aria-label="이메일">';
   const msg=`<p class="lvm" id="lv_msg" role="status">${esc(status||'로그인하면 완료한 인생이 서버에도 보관됩니다.')}</p>`;
   const to=(m,label)=>`<button type="button" data-a="mode" data-m="${m}">${label}</button>`;
   if(authMode==='link')return `<form class="lvr" id="lv_login">${email}<button type="submit">로그인 링크 받기</button></form>${msg}<div class="lvr">${to('in','비밀번호로 로그인')}</div>`;
   const up=authMode==='up';
   return `<form class="lvr" id="lv_pw">${email}<input type="password" name="password" required ${up?'minlength="8" autocomplete="new-password" placeholder="비밀번호 (8자 이상)"':'autocomplete="current-password" placeholder="비밀번호"'} aria-label="비밀번호"><button type="submit">${up?'회원가입':'로그인'}</button></form>${msg}
-   <div class="lvr">${up?to('in','이미 계정이 있어요'):to('up','회원가입')}${to('link','비밀번호를 잊었어요 · 메일로 로그인')}<button type="button" id="lv_google" data-a="google" ${google?'':'hidden'}>Google로 계속하기</button></div>`;
+   <div class="lvr">${up?to('in','이미 계정이 있어요'):to('up','회원가입')}${to('link','비밀번호를 잊었어요 · 메일로 로그인')}${gbtn}</div>`;
 }
 function submitPassword(form){
   const msg=$('lv_msg'),btn=form.querySelector('button'),email=form.elements.email.value.trim(),pw=form.elements.password.value,up=authMode==='up';
@@ -225,7 +232,7 @@ function bind(){
   $('lv_close').onclick=()=>m.classList.remove('on');
   m.addEventListener('click',e=>{if(e.target===m)return m.classList.remove('on');
     const x=e.target.closest('[data-id],[data-a]');if(!x)return;
-    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='logout'){x.disabled=true;logout().then(()=>{authMode='in';home_()})}else if(x.dataset.a==='mode'){authMode=x.dataset.m;status='';home_()}else if(x.dataset.a==='google')location.href=CLOUD.url+'/auth/v1/authorize?provider=google&'+back();else if(x.dataset.a==='again'){pendingEmail='';home_()}else if(x.dataset.a==='sync')sync().then(home_)});
+    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='logout'){x.disabled=true;logout().then(()=>{authMode='in';home_();checkProviders()})}else if(x.dataset.a==='mode'){authMode=x.dataset.m;status='';home_()}else if(x.dataset.a==='google')location.href=CLOUD.url+'/auth/v1/authorize?provider=google&'+back();else if(x.dataset.a==='again'){pendingEmail='';home_()}else if(x.dataset.a==='sync')sync().then(home_)});
   m.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lv_pw')return submitPassword(e.target);const msg=$('lv_msg'),v=e.target.querySelector('input').value.trim();
     if(e.target.id==='lv_code'){msg.textContent='확인 중…';
       return verify(pendingEmail,v).then(j=>keep(j)).then(()=>{pendingEmail='';return Promise.all([sync(),loadConsent()])}).then(home_,()=>msg.textContent='코드가 맞지 않거나 만료됐어요. 새 코드를 받아 다시 해 주세요.')}
@@ -239,7 +246,7 @@ function bind(){
   if(on()&&/access_token=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);
     keep(Object.fromEntries(p)).then(()=>Promise.all([sync(),loadConsent()])).catch(()=>{status='로그인에 실패했어요'})}
   else if(on()&&/error_code=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);
-    status=p.get('error_code')==='otp_expired'?'메일 링크가 만료됐거나 이미 열렸어요(메일 보안 검사가 먼저 열었을 수 있어요). 이메일을 다시 넣고, 메일의 코드로 로그인해 보세요.':'로그인에 실패했어요. 다시 시도해 주세요.';
+    status=EMAIL_LOGIN&&p.get('error_code')==='otp_expired'?'메일 링크가 만료됐거나 이미 열렸어요(메일 보안 검사가 먼저 열었을 수 있어요). 이메일을 다시 넣고, 메일의 코드로 로그인해 보세요.':'로그인에 실패했어요. 다시 시도해 주세요.';
     $('lvmask')&&home_()}
   else{sync();loadConsent()}
   setInterval(beat,BEAT);
