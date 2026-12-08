@@ -54,6 +54,7 @@ async function recordAndGetEndingRate(era, endingId, endingTitle) {
 }
 
 function recordChoiceAnalytics(era, sceneId, choiceIdx) {
+  try { LIVES.trackAnalytics('choice', era, sceneId, choiceIdx); } catch (e) { console.warn(e); }
   fetch(`${SUPABASE_URL}/rest/v1/game_analytics`, {
     method: 'POST',
     headers: {
@@ -1367,6 +1368,7 @@ function ending(){clearSave();
   if (rateEl && typeof recordAndGetEndingRate === 'function') {
     const eraKey = S.D.key || S.g || 'unknown';
     const endingTitle = t[0];
+    try { LIVES.trackAnalytics('ending', eraKey, endingTitle, null); } catch (e) { console.warn(e); }
     rateEl.textContent = '통계 집계 중...';
     recordAndGetEndingRate(eraKey, endingTitle, endingTitle).then((rate) => {
       if (rate !== null) {
@@ -1409,6 +1411,7 @@ function semiEnd(){
     const eraKey = (S.D.key || S.g || 'unknown') + '_semi';
     const endingId = `${type}_${gr}`;
     const endingTitle = `${M.name[type][0]} — ${M.grade[gr][0]}`;
+    try { LIVES.trackAnalytics('ending', eraKey, endingId, null); } catch (e) { console.warn(e); }
     rateEl.textContent = '통계 집계 중...';
     recordAndGetEndingRate(eraKey, endingId, endingTitle).then((rate) => {
       if (rate !== null) {
