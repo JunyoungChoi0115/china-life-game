@@ -66,3 +66,22 @@ me_modern_m, me_modern_m_hs, me_modern_m_uni, me_modern_m_y (모두 `.jpg`)
 - 기존 원본은 정사각형(예: 2D 400×400, 실사 일부 200×200)이거나 다른 비율(예: me_modern_f 300×630)이라, 연결 시 표시 크기·잘라내기(`object-fit`)를 확인해야 함.
 - 실사 일반 8장은 해상도가 다른 이미지(1728×2304)의 절반(864×1152)임.
 - 일부 이미지 우측 하단에 작은 ✦ 마크가 보임. 이미지는 수정하지 않았음.
+
+### 파일명 변경 (게임 연결 전 정리, 이미지 내용은 그대로)
+코드가 실제로 읽는 이름에 맞추기 위한 이름 변경이며, `public/game/img/`와 게임 코드는 수정하지 않았음.
+
+| 기존 이름 | 새 이름 | 이유 |
+|---|---|---|
+| `real/general/blind_hi_f.jpg` | `real/general/blind_hi_f_adult.jpg` | 소개팅 화면은 `_adult`를 항상 먼저 읽음 |
+| `real/general/blind_hi_m.jpg` | `real/general/blind_hi_m_adult.jpg` | 위와 같음 |
+| `real/protagonist/me_modern_f_hs.jpg` | `real/protagonist/me_modern_west_f_hs.jpg` | 공용 `_hs`는 도달 불가, 서부 여자 고교 자리에 배치 |
+| `real/protagonist/me_modern_m_hs.jpg` | `real/protagonist/me_modern_sd_m_hs.jpg` | 공용 `_hs`는 도달 불가, 산둥 남자 고교 자리에 배치 |
+
+- `me_modern_f_y.jpg`는 어느 경로에서도 도달하지 않아 이름 변경 없이 보관.
+- 于甜甜(`cp_best_f`·`best_f_uni`·`best_f`)는 2D 기준으로 고교=앞머리·후드, 대학=긴 웨이브 머리, 성인=올림머리로 새로 제작 예정이며 고교·대학 파일 순서가 기존과 반대임.
+
+### 于甜甜(위톈톈) 2D 3장 확정 (나노바나나 생성, 임시 고정)
+- `2d/general/cp_best_f.jpg`(고교: 앞머리·낮은 포니테일·격자 후드), `best_f_uni.jpg`(대학: 긴 웨이브 머리·니트·밀크티), `best_f.jpg`(성인: 올림머리·앞치마·빵집). 1728×2304, PNG→JPG(품질 95, 4:4:4), 알파 전부 불투명.
+- **기존 2D 고교·대학 이미지와 순서가 반대임**: 기존 `cp_best_f`(긴 웨이브)는 대학 느낌, 기존 `best_f_uni`(앞머리·후드)는 고교 느낌이어서 새 이미지는 단계에 맞게 이름 배정.
+- 고교·성인 이미지 우측 하단에 ✦ 마크가 있음(수정하지 않음).
+- 실사(`real/`)는 생성 한도로 이번에는 교체하지 않음. 추후 수정 필요: `real/best_f.jpg`(교실·운동복, 성인 설정 불일치), `real/best_f_uni`(기존 파일, 다른 인상). `real/cp_best_f.jpg`(고교)는 유지.
