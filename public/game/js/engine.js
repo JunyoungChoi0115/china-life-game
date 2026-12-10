@@ -95,6 +95,8 @@ async function fetchChoiceRates(era) {
 // 현대극 나이 단계: hs 고교(고3의 여름 전) → uni 대학·20대 초반(첫 직장 전) → ad 성인
 const STAGE=s=>{const L=s.log||[],y=+((s.D.scenes[s.i]||{}).y||0),did=t=>L.some(l=>l.t&&l.t[0]===t);if(did('졸업, 그리고 첫 직장')||y>=2011)return 'ad';if(did('고3의 여름')||y>2007)return 'uni';return 'hs'};
 const AGI=(s,sch,adl,uni)=>{uni=uni||adl+'_uni';const st=STAGE(s),o=st==='hs'?[sch,uni,adl]:st==='uni'?[uni,adl,sch]:[adl,uni,sch];return o.find(n=>n&&HAS.has(n))||(st==='ad'?adl:sch)};
+/* 위톈톈(여주 단짝) 전용 그림: 실사·2D 가 서로 다른 파일을 쓴다. 세 장이 모두 등록돼 있을 때만 쓰고, 아니면 예전 cp_best_f·best_f_uni·best_f 로 돌아간다. */
+const YTT=s=>{const t=STYLE,h=`cp_best_f_${t}_hs`,u=`best_f_uni_${t}`,a=`best_f_${t}_adult`;if(!(HAS.has(h)&&HAS.has(u)&&HAS.has(a)))return AGI(s,'cp_best_f','best_f');return s&&s.D&&s.D.scenes?AGI(s,h,a,u):h};
 const GV=(f,m)=>s=>s.p.g==='m'?m:f;          // 按主角性别取文本
 const has=k=>s=>s.f.has(k);
 const R=(id,n)=>s=>s.rel[id]&&s.rel[id].met&&s.rel[id].v>=n;  // 关系达到某值

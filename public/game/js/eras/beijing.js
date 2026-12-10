@@ -51,7 +51,7 @@ const MODERN={
   {id:'zhao',img:'zhao',n:['자오레이','赵磊'],g:'m',role:['창업을 제안한 옛 동료','邀你创业的老同事']},
   {id:'fang',img:'fang',n:['팡야오','方瑶'],g:'f',role:['벤처 투자자','风险投资人']},
   {id:'rival',img:s=>{const g=s.p.g==='f'?'m':'f';return AGI(s,'cp_rival_'+g,'rival_'+g)},n:s=>s.p.g==='f'?['청처','程澈']:['바이루','白露'],g:'opp',role:['전교 1등 반장, 라이벌','全校第一的班长，对手'],love:'tog_rival'},
-  {id:'best',img:s=>AGI(s,'cp_best_'+s.p.g,'best_'+s.p.g),n:s=>s.p.g==='f'?['위톈톈','于甜甜']:['장펑','张鹏'],g:'same',role:['고교 단짝','高中死党']},
+  {id:'best',img:s=>s.p.g==='f'?YTT(s):AGI(s,'cp_best_m','best_m'),n:s=>s.p.g==='f'?['위톈톈','于甜甜']:['장펑','张鹏'],g:'same',role:['고교 단짝','高中死党']},
   {id:'sujin',img:'cp_sujin',n:['쓰진 선생님','苏瑾老师'],g:'f',role:['연애 단속에 엄한 고교 담임','严抓早恋的高中班主任']},
   {id:'wenyan',img:s=>AGI(s,'cp_wenyan','wenyan'),n:['원옌','温言'],g:'f',role:['방송부 선배, 훗날 베이징 출판사 편집자','广播站学姐，后来的北京出版社编辑']},
   {id:'chuhang',img:s=>AGI(s,'cp_chuhang','chuhang','cp_chuhang'),n:['추항','楚航'],g:'m',role:['대학 밴드 보컬 선배','大学乐队主唱学长'],love:'tog_ch'},
