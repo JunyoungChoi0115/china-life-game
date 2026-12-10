@@ -104,7 +104,7 @@ const cands=s=>{const opp=s.p.g==='f'?'m':'f';return (ROM[GK(s)]||[]).filter(id=
 /* 연애 사건 후보: '친구로 남은' 상대는 뺀다(현재 연인은 유지) */
 const romCands=s=>{const P=curP(s);return cands(s).filter(id=>id===P||!(s.friendOnly||[]).includes(id))};
 const pair=(s,m)=>{const c=romCands(s).filter(id=>s.rel[id].v>=m);return c.length>=2?[c[0],c[1]]:null};
-const NM=(s,id)=>val(s.D.people.find(x=>x.id===id).n,s);
+const NM=(s,id)=>{const p=s?.D?.people?.find(x=>x.id===id);return p&&p.n?val(p.n,s):['알 수 없는 인물','未知人物']};
 const choosePartner=id=>s=>{const old=curP(s);if(!isHistG(s)){if(s._cw&&old===s._cw&&id!==s._cw)return;if(old!==id)s.jeal=0}if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
 const dropAll=s=>{const P=curP(s);s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
 const tri=(cond,y0,y1,id,build)=>({id,y0,y1,cond:s=>!!cond(s),make:s=>{const[a,b]=cond(s),A=NM(s,a),B=NM(s,b),r=build(a,b,A,B);r.c.forEach(o=>{if(!o.norom)o.rom=1});return r}});
@@ -1151,7 +1151,10 @@ function show(c){
   scrollTo(0,0);
 }
 function dead(){return S.v[S.D.death]<=0||[...S.f].some(k=>k.startsWith('over_'))}
-function choose(c,o){S._chg={};
+function choose(c,o){
+  // 선택 효과가 관계·연인 상태를 바꾸기 전에 모든 선택지 문구를 보존한다.
+  const choiceHistory=c.c.map((opt,idx)=>({idx,t:ctext(opt),o:opt.o||null}));
+  S._chg={};
   const t=ctext(o),r=cheatText(o,S)||val(o.r,S),fx=[],cards=[];
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
   
@@ -1218,7 +1221,7 @@ for(const k in (o.postRunFx||{})){
   if (chosenIdx >= 0) {
     recordChoiceAnalytics(S.D.key || S.g, sceneKey, chosenIdx);
   }
-  const le={y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||'',sceneId:sceneKey,choiceIdx:chosenIdx,allChoices:c.c.map((opt,idx)=>({idx,t:ctext(opt),o:opt.o||null}))};
+  const le={y:c.y,t:c.t,h:c.h,c:t,r,loc:S.loc,k:c.k||'',sceneId:sceneKey,choiceIdx:chosenIdx,allChoices:choiceHistory};
   {const rc=cards.filter(x=>typeof x[0]==='object'&&x[2][1]!==x[3][1]).map(x=>[x[0].id,x[2],x[3]]);if(rc.length)le.rc=rc;if(curP(S)!==preP)le.pc=curP(S)}
   S.log.push(le);
   moveLoc(c,o);
