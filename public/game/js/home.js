@@ -87,7 +87,7 @@
   /* 고른 출신·성별에 맞는 주인공 그림 후보. 앞에서부터 시도하고 없으면 다음 것, 끝은 시대·성별 대표 그림.
      출신별 그림(me_modern_{출신}_{성별} 등)을 img/real, img/2d 에 같은 이름으로 넣으면 자동으로 연결된다. */
   function portrait(style, o) {
-    const gd = state.gd, d = 'img/' + style + '/', c = [];
+    const gd = state.gd, d = 'img/' + style + '/', c = [], available = new Set(IMGS[style] || []);
     if (state.era === 'modern') {
       c.push(`me_modern_${o.id}_${gd}`, `me_modern_${o.id}_${gd}_y`, `me_modern_${gd}_y`, `me_modern_${gd}`);
     } else {
@@ -96,7 +96,7 @@
       if (al) c.push(`me_palace_${al}_${gd}`);
       c.push(`me_palace_${gd}`);
     }
-    return [...c.map(k => d + k + '.jpg'), `img/thumb/${style}_${state.era}_${gd}.jpg`];
+    return [...c.filter(k => available.has(k)).map(k => d + k + '.jpg'), `img/thumb/${style}_${state.era}_${gd}.jpg`];
   }
 
   /* 시대를 고르면 다음 단계(출신 선택)로 내려간다 */
