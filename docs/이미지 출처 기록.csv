@@ -1,7 +1,437 @@
-﻿"게임 파일","화풍","인물","원본 파일","출처","처리","라이선스/권리 상태"
-"public/game/img/real/cp_zhou.jpg","실사","저우 선생님","Gemini_Generated_Image_19lema19lema19le.png","Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함)","200×200 정사각형 크롭, JPEG 변환","별도 확인 필요"
-"public/game/img/real/cp_wang.jpg","실사","왕 아저씨","Gemini_Generated_Image_b2pnmkb2pnmkb2pn (2).png","Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함)","200×200 정사각형 크롭, JPEG 변환","별도 확인 필요"
-"public/game/img/real/cp_liang.jpg","실사","량쓰위안","Gemini_Generated_Image_b2pnmkb2pnmkb2pn (1).png","Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함)","200×200 정사각형 크롭, JPEG 변환","별도 확인 필요"
-"public/game/img/2d/cp_zhou.jpg","수채화 2D","저우 선생님","Gemini_Generated_Image_19lema19lema19le.png","Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함)","200×200 정사각형 크롭, JPEG 변환","별도 확인 필요"
-"public/game/img/2d/cp_wang.jpg","수채화 2D","왕 아저씨","Gemini_Generated_Image_19lema19lema19le (1).png","Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함)","200×200 정사각형 크롭, JPEG 변환","별도 확인 필요"
-"public/game/img/2d/cp_liang.jpg","수채화 2D","량쓰위안","Gemini_Generated_Image_19lema19lema19le (2).png","Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함)","200×200 정사각형 크롭, JPEG 변환","별도 확인 필요"
+﻿게임 파일 경로,분류/화풍,파일명,출처 도구·제작 경위,원본 파일,처리 내용,라이선스/권리 상태,출처 확인 상태,추가 확인 항목,비고/근거
+public/game/img/2d/alan.jpg,수채화 2D,alan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/anu.jpg,수채화 2D,anu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/anxi.jpg,수채화 2D,anxi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/best_f.jpg,수채화 2D,best_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/best_f_2d_adult.jpg,수채화 2D,best_f_2d_adult.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/best_f_uni.jpg,수채화 2D,best_f_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/best_f_uni_2d.jpg,수채화 2D,best_f_uni_2d.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/best_m.jpg,수채화 2D,best_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/best_m_uni.jpg,수채화 2D,best_m_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/blind_hi_f.jpg,수채화 2D,blind_hi_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/blind_hi_m.jpg,수채화 2D,blind_hi_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/blind_lo_f.jpg,수채화 2D,blind_lo_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/blind_lo_m.jpg,수채화 2D,blind_lo_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/blind_mid_f.jpg,수채화 2D,blind_mid_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/blind_mid_m.jpg,수채화 2D,blind_mid_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/boss_f.jpg,수채화 2D,boss_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/boss_m.jpg,수채화 2D,boss_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/chang.jpg,수채화 2D,chang.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/chenmo.jpg,수채화 2D,chenmo.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/chuhang.jpg,수채화 2D,chuhang.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_anxi.jpg,수채화 2D,cp_anxi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_best_f.jpg,수채화 2D,cp_best_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_best_f_2d_hs.jpg,수채화 2D,cp_best_f_2d_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_best_m.jpg,수채화 2D,cp_best_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_chuhang.jpg,수채화 2D,cp_chuhang.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_desk_f.jpg,수채화 2D,cp_desk_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_desk_m.jpg,수채화 2D,cp_desk_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_liang.jpg,수채화 2D,cp_liang.jpg,Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함),Downloads/Gemini_Generated_Image_19lema19lema19le (2).png,"200×200 정사각형 크롭, JPEG 변환",별도 확인 필요,기록 확인(사용자 제공 확인; 메타데이터 미검증),원본 메타데이터 및 이용 권한 확인,량쓰위안 초상화; PR #67 기록
+public/game/img/2d/cp_rival_f.jpg,수채화 2D,cp_rival_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_rival_m.jpg,수채화 2D,cp_rival_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_sujin.jpg,수채화 2D,cp_sujin.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_wang.jpg,수채화 2D,cp_wang.jpg,Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함),Downloads/Gemini_Generated_Image_19lema19lema19le (1).png,"200×200 정사각형 크롭, JPEG 변환",별도 확인 필요,기록 확인(사용자 제공 확인; 메타데이터 미검증),원본 메타데이터 및 이용 권한 확인,왕 아저씨 초상화; PR #67 기록
+public/game/img/2d/cp_wenyan.jpg,수채화 2D,cp_wenyan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/cp_zhou.jpg,수채화 2D,cp_zhou.jpg,Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함),Downloads/Gemini_Generated_Image_19lema19lema19le.png,"200×200 정사각형 크롭, JPEG 변환",별도 확인 필요,기록 확인(사용자 제공 확인; 메타데이터 미검증),원본 메타데이터 및 이용 권한 확인,저우 선생님 초상화; PR #67 기록
+public/game/img/2d/cuihao.jpg,수채화 2D,cuihao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/dufu.jpg,수채화 2D,dufu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/dugu.jpg,수채화 2D,dugu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/emperor.jpg,수채화 2D,emperor.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/family.jpg,수채화 2D,family.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/family_tang.jpg,수채화 2D,family_tang.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/fang.jpg,수채화 2D,fang.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/gao_f.jpg,수채화 2D,gao_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/gao_m.jpg,수채화 2D,gao_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/gaolishi.jpg,수채화 2D,gaolishi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/gaoyuan.jpg,수채화 2D,gaoyuan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/gulnara.jpg,수채화 2D,gulnara.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/guoying.jpg,수채화 2D,guoying.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/guyan_f.jpg,수채화 2D,guyan_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/guyan_m.jpg,수채화 2D,guyan_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/hanbing.jpg,수채화 2D,hanbing.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/helian.jpg,수채화 2D,helian.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/jiangnian.jpg,수채화 2D,jiangnian.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/juqu.jpg,수채화 2D,juqu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/kangju.jpg,수채화 2D,kangju.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/kou.jpg,수채화 2D,kou.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/kzhe.jpg,수채화 2D,kzhe.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/libai.jpg,수채화 2D,libai.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/linfu.jpg,수채화 2D,linfu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/linzhi.jpg,수채화 2D,linzhi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/liu.jpg,수채화 2D,liu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/luli.jpg,수채화 2D,luli.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/luxiao.jpg,수채화 2D,luxiao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/ma.jpg,수채화 2D,ma.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/manto.jpg,수채화 2D,manto.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_campus_f.jpg,수채화 2D,me_campus_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_campus_m.jpg,수채화 2D,me_campus_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_f.jpg,수채화 2D,me_modern_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_f_hs.jpg,수채화 2D,me_modern_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_f_uni.jpg,수채화 2D,me_modern_f_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_f_y.jpg,수채화 2D,me_modern_f_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_m.jpg,수채화 2D,me_modern_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_m_hs.jpg,수채화 2D,me_modern_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_m_uni.jpg,수채화 2D,me_modern_m_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_m_y.jpg,수채화 2D,me_modern_m_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_ne_f_y.jpg,수채화 2D,me_modern_ne_f_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_ne_m_y.jpg,수채화 2D,me_modern_ne_m_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_sh_f_y.jpg,수채화 2D,me_modern_sh_f_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_sh_m_y.jpg,수채화 2D,me_modern_sh_m_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_west_f_y.jpg,수채화 2D,me_modern_west_f_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_west_m_y.jpg,수채화 2D,me_modern_west_m_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_zj_f_y.jpg,수채화 2D,me_modern_zj_f_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_modern_zj_m_y.jpg,수채화 2D,me_modern_zj_m_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_art_f.jpg,수채화 2D,me_palace_art_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_art_m.jpg,수채화 2D,me_palace_art_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_f.jpg,수채화 2D,me_palace_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_han_f.jpg,수채화 2D,me_palace_han_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_han_m.jpg,수채화 2D,me_palace_han_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_m.jpg,수채화 2D,me_palace_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_mer_f.jpg,수채화 2D,me_palace_mer_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_mer_m.jpg,수채화 2D,me_palace_mer_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_tu_f.jpg,수채화 2D,me_palace_tu_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_tu_m.jpg,수채화 2D,me_palace_tu_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_xb_f.jpg,수채화 2D,me_palace_xb_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_palace_xb_m.jpg,수채화 2D,me_palace_xb_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_tang_f.jpg,수채화 2D,me_tang_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/me_tang_m.jpg,수채화 2D,me_tang_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/mentor.jpg,수채화 2D,mentor.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/murong.jpg,수채화 2D,murong.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/murongjun.jpg,수채화 2D,murongjun.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/niannu.jpg,수채화 2D,niannu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/peijun.jpg,수채화 2D,peijun.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/prince.jpg,수채화 2D,prince.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/qinshi.jpg,수채화 2D,qinshi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_modern_f.jpg,수채화 2D,rake_modern_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_modern_f_in.jpg,수채화 2D,rake_modern_f_in.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_modern_m.jpg,수채화 2D,rake_modern_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_modern_m_in.jpg,수채화 2D,rake_modern_m_in.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_palace_f.jpg,수채화 2D,rake_palace_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_palace_f_in.jpg,수채화 2D,rake_palace_f_in.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_palace_m.jpg,수채화 2D,rake_palace_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_palace_m_in.jpg,수채화 2D,rake_palace_m_in.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_tang_f.jpg,수채화 2D,rake_tang_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_tang_f_in.jpg,수채화 2D,rake_tang_f_in.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_tang_m.jpg,수채화 2D,rake_tang_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rake_tang_m_in.jpg,수채화 2D,rake_tang_m_in.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rival_f.jpg,수채화 2D,rival_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rival_m.jpg,수채화 2D,rival_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rm_f.jpg,수채화 2D,rm_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/rm_m.jpg,수채화 2D,rm_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/shangguan.jpg,수채화 2D,shangguan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/shenhao.jpg,수채화 2D,shenhao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/suiqiu.jpg,수채화 2D,suiqiu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/suqi.jpg,수채화 2D,suqi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/suyue.jpg,수채화 2D,suyue.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/tangyu.jpg,수채화 2D,tangyu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/tanyao.jpg,수채화 2D,tanyao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/tcui_f.jpg,수채화 2D,tcui_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/tcui_m.jpg,수채화 2D,tcui_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/tli_f.jpg,수채화 2D,tli_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/tli_m.jpg,수채화 2D,tli_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/wang_f.jpg,수채화 2D,wang_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/wang_m.jpg,수채화 2D,wang_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/wang_m_y.jpg,수채화 2D,wang_m_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/wangpo.jpg,수채화 2D,wangpo.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/wenyan.jpg,수채화 2D,wenyan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/wenyan_uni.jpg,수채화 2D,wenyan_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/wuhui.jpg,수채화 2D,wuhui.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/xb_f.jpg,수채화 2D,xb_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/xb_m.jpg,수채화 2D,xb_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/xianyu.jpg,수채화 2D,xianyu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/xinger.jpg,수채화 2D,xinger.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/xuan.jpg,수채화 2D,xuan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/xuanzong.jpg,수채화 2D,xuanzong.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/yang.jpg,수채화 2D,yang.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/yifu.jpg,수채화 2D,yifu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/yuan.jpg,수채화 2D,yuan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/zhao.jpg,수채화 2D,zhao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/zhengkai.jpg,수채화 2D,zhengkai.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/zhoulin.jpg,수채화 2D,zhoulin.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/zhun.jpg,수채화 2D,zhun.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/2d/zong.jpg,수채화 2D,zong.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/hist_1.jpg,게임 이미지,hist_1.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/hist_2.jpg,게임 이미지,hist_2.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/hist_3.jpg,게임 이미지,hist_3.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/hist_4.jpg,게임 이미지,hist_4.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/map/base.svg,게임 이미지,base.svg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/map/ov_bj.svg,게임 이미지,ov_bj.svg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/map/ov_gd.svg,게임 이미지,ov_gd.svg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/map/ov_hist.svg,게임 이미지,ov_hist.svg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/map/ov_ne.svg,게임 이미지,ov_ne.svg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/map/ov_sc.svg,게임 이미지,ov_sc.svg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/map/ov_sd.svg,게임 이미지,ov_sd.svg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/map/ov_sh.svg,게임 이미지,ov_sh.svg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/map/ov_zj.svg,게임 이미지,ov_zj.svg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/modern_1.jpg,게임 이미지,modern_1.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/modern_2.jpg,게임 이미지,modern_2.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/modern_3.jpg,게임 이미지,modern_3.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/home/modern_4.jpg,게임 이미지,modern_4.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/alan.jpg,실사,alan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/anu.jpg,실사,anu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/anxi.jpg,실사,anxi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/anyan.jpg,실사,anyan.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/고대 시장의 푸른 서기관.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,안옌 장안편 초상화
+public/game/img/real/bailu.jpg,실사,bailu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/best_f.jpg,실사,best_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/best_f_real_adult.jpg,실사,best_f_real_adult.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/best_f_uni.jpg,실사,best_f_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/best_f_uni_real.jpg,실사,best_f_uni_real.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_hi_f.jpg,실사,blind_hi_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_hi_f_adult.jpg,실사,blind_hi_f_adult.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_hi_m.jpg,실사,blind_hi_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_hi_m_adult.jpg,실사,blind_hi_m_adult.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_lo_f.jpg,실사,blind_lo_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_lo_m.jpg,실사,blind_lo_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_mid_f.jpg,실사,blind_mid_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_mid_f_adult.jpg,실사,blind_mid_f_adult.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_mid_m.jpg,실사,blind_mid_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/blind_mid_m_adult.jpg,실사,blind_mid_m_adult.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/boss_f.jpg,실사,boss_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/boss_m.jpg,실사,boss_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/chang.jpg,실사,chang.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/chenmo.jpg,실사,chenmo.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cliu.jpg,실사,cliu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_anxi.jpg,실사,cp_anxi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_best_f.jpg,실사,cp_best_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_best_f_real_hs.jpg,실사,cp_best_f_real_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_best_m.jpg,실사,cp_best_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_chuhang.jpg,실사,cp_chuhang.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_desk_f.jpg,실사,cp_desk_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_desk_m.jpg,실사,cp_desk_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_liang.jpg,실사,cp_liang.jpg,Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함),Downloads/Gemini_Generated_Image_b2pnmkb2pnmkb2pn (1).png,"200×200 정사각형 크롭, JPEG 변환",별도 확인 필요,기록 확인(사용자 제공 확인; 메타데이터 미검증),원본 메타데이터 및 이용 권한 확인,량쓰위안 초상화; PR #67 기록
+public/game/img/real/cp_rival_f.jpg,실사,cp_rival_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_rival_m.jpg,실사,cp_rival_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_sujin.jpg,실사,cp_sujin.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_wang.jpg,실사,cp_wang.jpg,Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함),Downloads/Gemini_Generated_Image_b2pnmkb2pnmkb2pn (2).png,"200×200 정사각형 크롭, JPEG 변환",별도 확인 필요,기록 확인(사용자 제공 확인; 메타데이터 미검증),원본 메타데이터 및 이용 권한 확인,왕 아저씨 초상화; PR #67 기록
+public/game/img/real/cp_wenyan.jpg,실사,cp_wenyan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/cp_zhou.jpg,실사,cp_zhou.jpg,Google Gemini(사용자 제공 확인; 원본 메타데이터 독립 검증 안 함),Downloads/Gemini_Generated_Image_19lema19lema19le.png,"200×200 정사각형 크롭, JPEG 변환",별도 확인 필요,기록 확인(사용자 제공 확인; 메타데이터 미검증),원본 메타데이터 및 이용 권한 확인,저우 선생님 초상화; PR #67 기록
+public/game/img/real/cuihao.jpg,실사,cuihao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/dufu.jpg,실사,dufu.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/가을빛 속 고뇌하는 선비.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,두보 장안편 초상화
+public/game/img/real/dugu.jpg,실사,dugu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/emperor.jpg,실사,emperor.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/family.jpg,실사,family.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/family_tang.jpg,실사,family_tang.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/전통 정원 속 걱정스러운 부부.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,가족(장안편) 장안편 초상화
+public/game/img/real/fang.jpg,실사,fang.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/gao_f.jpg,실사,gao_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/gao_m.jpg,실사,gao_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/gaolishi.jpg,실사,gaolishi.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/자금성의 보랏빛 궁정 관리.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,고력사 장안편 초상화
+public/game/img/real/gaoyuan.jpg,실사,gaoyuan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/gulnara.jpg,실사,gulnara.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/guoying.jpg,실사,guoying.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/gushan.jpg,실사,gushan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/guyan_f.jpg,실사,guyan_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/guyan_m.jpg,실사,guyan_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/guyan_m_uni.jpg,실사,guyan_m_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/hanbing.jpg,실사,hanbing.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/helian.jpg,실사,helian.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/jiangnian.jpg,실사,jiangnian.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/juqu.jpg,실사,juqu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/kangju.jpg,실사,kangju.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/kou.jpg,실사,kou.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/kzhe.jpg,실사,kzhe.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/libai.jpg,실사,libai.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/정원에서 잔을 든 고대 선비.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,이백 장안편 초상화
+public/game/img/real/linfu.jpg,실사,linfu.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/자금성의 근엄한 궁정 관리.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,이임보 장안편 초상화
+public/game/img/real/linzhi.jpg,실사,linzhi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/liu.jpg,실사,liu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/luli.jpg,실사,luli.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/luxiao.jpg,실사,luxiao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/ma.jpg,실사,ma.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/manto.jpg,실사,manto.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/화려한 시장의 전통 의상 여인.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,캉만퉈 장안편 초상화
+public/game/img/real/me_modern_bj_f.jpg,실사,me_modern_bj_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_bj_f_hs.jpg,실사,me_modern_bj_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_bj_m.jpg,실사,me_modern_bj_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_bj_m_hs.jpg,실사,me_modern_bj_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_f.jpg,실사,me_modern_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_f_hs.jpg,실사,me_modern_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_f_trade.jpg,실사,me_modern_f_trade.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_f_uni.jpg,실사,me_modern_f_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_f_uni_city.jpg,실사,me_modern_f_uni_city.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_f_uni_local.jpg,실사,me_modern_f_uni_local.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_f_work.jpg,실사,me_modern_f_work.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_f_y.jpg,실사,me_modern_f_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_gd_f.jpg,실사,me_modern_gd_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_gd_f_hs.jpg,실사,me_modern_gd_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_gd_m.jpg,실사,me_modern_gd_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_gd_m_hs.jpg,실사,me_modern_gd_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_m.jpg,실사,me_modern_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_m_city.jpg,실사,me_modern_m_city.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_m_hs.jpg,실사,me_modern_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_m_trade.jpg,실사,me_modern_m_trade.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_m_uni.jpg,실사,me_modern_m_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_m_uni_city.jpg,실사,me_modern_m_uni_city.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_m_uni_local.jpg,실사,me_modern_m_uni_local.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_m_work.jpg,실사,me_modern_m_work.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_m_y.jpg,실사,me_modern_m_y.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_ne_f.jpg,실사,me_modern_ne_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_ne_f_hs.jpg,실사,me_modern_ne_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_ne_m.jpg,실사,me_modern_ne_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_ne_m_hs.jpg,실사,me_modern_ne_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sc_f.jpg,실사,me_modern_sc_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sc_f_hs.jpg,실사,me_modern_sc_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sc_m.jpg,실사,me_modern_sc_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sc_m_hs.jpg,실사,me_modern_sc_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sd_f.jpg,실사,me_modern_sd_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sd_f_hs.jpg,실사,me_modern_sd_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sd_m_hs.jpg,실사,me_modern_sd_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sh_f.jpg,실사,me_modern_sh_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sh_f_hs.jpg,실사,me_modern_sh_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sh_m.jpg,실사,me_modern_sh_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_sh_m_hs.jpg,실사,me_modern_sh_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_west_f.jpg,실사,me_modern_west_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_west_f_hs.jpg,실사,me_modern_west_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_west_m.jpg,실사,me_modern_west_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_west_m_city.jpg,실사,me_modern_west_m_city.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_west_m_hs.jpg,실사,me_modern_west_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_zj_f.jpg,실사,me_modern_zj_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_zj_f_hs.jpg,실사,me_modern_zj_f_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_zj_m.jpg,실사,me_modern_zj_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_modern_zj_m_hs.jpg,실사,me_modern_zj_m_hs.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_art_f.jpg,실사,me_palace_art_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_art_m.jpg,실사,me_palace_art_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_f.jpg,실사,me_palace_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_f_basic.jpg,실사,me_palace_f_basic.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_f_chief.jpg,실사,me_palace_f_chief.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_f_cold.jpg,실사,me_palace_f_cold.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_f_kitchen.jpg,실사,me_palace_f_kitchen.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_f_raised.jpg,실사,me_palace_f_raised.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_f_scribe.jpg,실사,me_palace_f_scribe.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_han_f.jpg,실사,me_palace_han_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_han_m.jpg,실사,me_palace_han_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_m.jpg,실사,me_palace_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_med_f.jpg,실사,me_palace_med_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_med_m.jpg,실사,me_palace_med_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_mer_f.jpg,실사,me_palace_mer_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_mer_m.jpg,실사,me_palace_mer_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_palace_f.jpg,실사,me_palace_palace_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_palace_m.jpg,실사,me_palace_palace_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_temple_f.jpg,실사,me_palace_temple_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_temple_m.jpg,실사,me_palace_temple_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_tu_f.jpg,실사,me_palace_tu_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_tu_m.jpg,실사,me_palace_tu_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_xb_f.jpg,실사,me_palace_xb_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_palace_xb_m.jpg,실사,me_palace_xb_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_tang_f.jpg,실사,me_tang_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/me_tang_m.jpg,실사,me_tang_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/mentor.jpg,실사,mentor.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/murong.jpg,실사,murong.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/murongjun.jpg,실사,murongjun.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/niannu.jpg,실사,niannu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/peijun.jpg,실사,peijun.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/prince.jpg,실사,prince.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/qinshi.jpg,실사,qinshi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rake_modern_f.jpg,실사,rake_modern_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rake_modern_m.jpg,실사,rake_modern_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rake_palace_f.jpg,실사,rake_palace_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rake_palace_m.jpg,실사,rake_palace_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rake_tang_f.jpg,실사,rake_tang_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rake_tang_m.jpg,실사,rake_tang_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rival_f.jpg,실사,rival_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rival_f_uni.jpg,실사,rival_f_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rival_m_uni.jpg,실사,rival_m_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rm_f.jpg,실사,rm_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/rm_m.jpg,실사,rm_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/shangguan.jpg,실사,shangguan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/shenhao.jpg,실사,shenhao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/shilang.jpg,실사,shilang.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/등불을 든 미소 짓는 야간 순찰자.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,스아랑 장안편 초상화
+public/game/img/real/suiqiu.jpg,실사,suiqiu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/sujin.jpg,실사,sujin.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/suqi.jpg,실사,suqi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/suyue.jpg,실사,suyue.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/tangyu.jpg,실사,tangyu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/tanyao.jpg,실사,tanyao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/tcui_m.jpg,실사,tcui_m.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/고전 사찰의 서생 초상.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,추이옌 장안편 초상화
+public/game/img/real/tli_f.jpg,실사,tli_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/tli_m.jpg,실사,tli_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/wang_f.jpg,실사,wang_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/wang_m.jpg,실사,wang_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/wangpo.jpg,실사,wangpo.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/전통 시장의 따뜻한 빵 장인.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,왕 할머니 장안편 초상화
+public/game/img/real/wenyan.jpg,실사,wenyan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/wenyan_o.jpg,실사,wenyan_o.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/wenyan_uni.jpg,실사,wenyan_uni.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/wuhui.jpg,실사,wuhui.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/촛불 궁전의 황금 여인.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,무혜비 장안편 초상화
+public/game/img/real/xb_f.jpg,실사,xb_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/xb_m.jpg,실사,xb_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/xia_zhiqiu_adult.png,실사,xia_zhiqiu_adult.png,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/xianyu.jpg,실사,xianyu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/xinger.jpg,실사,xinger.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/xuan.jpg,실사,xuan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/xuanzong.jpg,실사,xuanzong.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/고대 궁궐의 용무늬 관리.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,현종 장안편 초상화
+public/game/img/real/yang.jpg,실사,yang.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/고궁 정원의 우아한 한푸 여인.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,양옥환 장안편 초상화
+public/game/img/real/yifu.jpg,실사,yifu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/yuan.jpg,실사,yuan.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/zhao.jpg,실사,zhao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/zhengkai.jpg,실사,zhengkai.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/zhengyuan.jpg,실사,zhengyuan.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/두루마리를 든 떠돌이 학자.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,정위안 장안편 초상화
+public/game/img/real/zhoulin.jpg,실사,zhoulin.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/zhun.jpg,실사,zhun.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/zong.jpg,실사,zong.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/archery_m.jpg,게임 이미지,archery_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/baqiao_f.jpg,게임 이미지,baqiao_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/baqiao_m.jpg,게임 이미지,baqiao_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/breakup_f.jpg,게임 이미지,breakup_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/breakup_m.jpg,게임 이미지,breakup_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/cooling_f.jpg,게임 이미지,cooling_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/cooling_m.jpg,게임 이미지,cooling_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/d520_f.jpg,게임 이미지,d520_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/d520_m.jpg,게임 이미지,d520_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/danggui_m.jpg,게임 이미지,danggui_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/festival_f.jpg,게임 이미지,festival_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/friend_f.jpg,게임 이미지,friend_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/friend_m.jpg,게임 이미지,friend_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/gg_f.jpg,게임 이미지,gg_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/gg_m.jpg,게임 이미지,gg_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/glass_f.jpg,게임 이미지,glass_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/grad_f.jpg,게임 이미지,grad_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/grad_m.jpg,게임 이미지,grad_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/hair_f.jpg,게임 이미지,hair_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/hair_m.jpg,게임 이미지,hair_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/huxuan_f.jpg,게임 이미지,huxuan_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/huxuan_m.jpg,게임 이미지,huxuan_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/leaf_f.jpg,게임 이미지,leaf_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/leaf_m.jpg,게임 이미지,leaf_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/luli_f.jpg,게임 이미지,luli_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/luli_m.jpg,게임 이미지,luli_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/moments_f.jpg,게임 이미지,moments_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/moments_m.jpg,게임 이미지,moments_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/newyear_f.jpg,게임 이미지,newyear_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/newyear_m.jpg,게임 이미지,newyear_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/phone_f.jpg,게임 이미지,phone_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/phone_m.jpg,게임 이미지,phone_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/phonecheck_f.jpg,게임 이미지,phonecheck_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/phonecheck_m.jpg,게임 이미지,phonecheck_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/pipa_f.jpg,게임 이미지,pipa_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/pipa_m.jpg,게임 이미지,pipa_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/qixi_f.jpg,게임 이미지,qixi_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/qixi_m.jpg,게임 이미지,qixi_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/reunion_f.jpg,게임 이미지,reunion_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/reunion_m.jpg,게임 이미지,reunion_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/spring_f.jpg,게임 이미지,spring_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/spring_m.jpg,게임 이미지,spring_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/tassel_m.jpg,게임 이미지,tassel_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/tibet_f.jpg,게임 이미지,tibet_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/tibet_m.jpg,게임 이미지,tibet_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/txj_f.jpg,게임 이미지,txj_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/txj_m.jpg,게임 이미지,txj_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/vow_f.jpg,게임 이미지,vow_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/vow_m.jpg,게임 이미지,vow_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/wedding_f.jpg,게임 이미지,wedding_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/wedding_m.jpg,게임 이미지,wedding_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/whose_f.jpg,게임 이미지,whose_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/whose_m.jpg,게임 이미지,whose_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/willow_f.jpg,게임 이미지,willow_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/wosuo_f.jpg,게임 이미지,wosuo_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/xiliang_m.jpg,게임 이미지,xiliang_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/yearend_f.jpg,게임 이미지,yearend_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/yearend_m.jpg,게임 이미지,yearend_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/zq_f.jpg,게임 이미지,zq_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/scene/zq_m.jpg,게임 이미지,zq_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/2d_hist_f.jpg,썸네일,2d_hist_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/2d_hist_m.jpg,썸네일,2d_hist_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/2d_modern_f.jpg,썸네일,2d_modern_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/2d_modern_m.jpg,썸네일,2d_modern_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/real_hist_f.jpg,썸네일,real_hist_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/real_hist_m.jpg,썸네일,real_hist_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/real_modern_f.jpg,썸네일,real_modern_f.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/real_modern_m.jpg,썸네일,real_modern_m.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/style_2d.jpg,썸네일,style_2d.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/thumb/style_real.jpg,썸네일,style_real.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
