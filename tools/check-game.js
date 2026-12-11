@@ -93,7 +93,12 @@ for (const [gk, D] of Object.entries(G)) {
     const at = `${tag} scenes[${i}] ${sc && sc.y}`;
     if (!sc || sc.y === undefined) return E(`${at} y(연도) 없음`);
     if (!isText(sc.t)) E(`${at} t(제목) 은 [한국어, 中文]`);
-    if (Array.isArray(sc.c)) sc.c.forEach((o, j) => chkChoice(o, `${at} c[${j}]`));
+    if (Array.isArray(sc.c)) {
+      sc.c.forEach((o, j) => chkChoice(o, `${at} c[${j}]`));
+      const byText = {};
+      sc.c.forEach((o, j) => { const k = o && isText(o.t) && o.t[0]; if (k) (byText[k] = byText[k] || []).push(j); });
+      Object.keys(byText).forEach((k) => { if (byText[k].length > 1) W(`${at} 선택지 문구 중복 c[${byText[k].join('], c[')}] — 출신(o) 조건이 달라도 문구를 구분: '${k.slice(0, 24)}'`); });
+    }
   });
   // 사건
   const seen = new Set();

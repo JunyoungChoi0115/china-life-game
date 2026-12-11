@@ -52,7 +52,7 @@
   }
 
   function slots(k) {
-    return PH[k].map((t, i) => `<span class="hs${i ? '' : ' big'}"><img src="img/home/${k}_${i + 1}.jpg" alt="" decoding="async"><span class="hs-ph">PHOTO 0${i + 1} · 사진 삽입 자리</span><span class="hs-c">${t}</span></span>`).join('');
+    return PH[k].map((t, i) => `<span class="hs${i ? '' : ' big'}"><img src="img/home/${k}_${i + 1}.jpg" alt="" decoding="async"${i ? ' loading="lazy"' : ''}><span class="hs-ph">PHOTO 0${i + 1} · 사진 삽입 자리</span><span class="hs-c">${t}</span></span>`).join('');
   }
 
   function eraCard(k) {
