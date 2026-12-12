@@ -138,7 +138,8 @@ function modernLifePeriodEnd(s,reason,fx){
   const income=l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):0;
   const baseCost=l.housing==='family'?700:1100;
   const rent=l.rent||0;
-  const insuranceFee=l.insured?200:0;\n  const expense=baseCost+rent+insuranceFee;
+  const insuranceFee=l.insured?200:0;
+  const expense=baseCost+rent+insuranceFee;
   const before=Number(s.cash)||0;
   const net=income-expense;
   const deficit=Math.max(0,expense-income-before);
