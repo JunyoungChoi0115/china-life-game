@@ -479,6 +479,9 @@ function setup(g){
   };
 }
 
+/* '돈' 수치 1점이 현금 얼마인지 (고교·대학·사회인, 위안) */
+const CASH_PER_MONEY = { hs: 50, uni: 200, ad: 1000 };
+
 const CASH_START = {
   modern: {
     zj: 30000,
@@ -1200,8 +1203,15 @@ function show(c){
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
   RELUI.mark(S,[...(c.meet||[]),...(val(c.whoF,S)||[])]);
   for(const k in S.rel)syncOne(S.rel[k]);
-  if(!c.k&&S.D.slow){S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<3)S.v[dk]++}if(S.coldWar&&curP(S)){let g=3;if(!isHistG(S)){g=Math.max(0,3-(S.coldN||0));S.coldN=(S.coldN||0)+1}if(g)addRelPts(S,curP(S),-g)}else S.coldN=0}
+  if(!c.k&&S.D.slow){if(typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete');S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<3)S.v[dk]++}if(S.coldWar&&curP(S)){let g=3;if(!isHistG(S)){g=Math.max(0,3-(S.coldN||0));S.coldN=(S.coldN||0)+1}if(g)addRelPts(S,curP(S),-g)}else S.coldN=0}
   const opts=poolPick(c,c.c.map((o,j)=>[o,j]).filter(([o])=>ok(o,S)));
+  /* 연인이 있으면 바람이 아닌, 고를 수 있는 선택지를 반드시 하나 남긴다 */
+  const safe=o=>ok(o,S)&&!reqFail(o)&&!cheatWarn(o,S);
+  if(curP(S)&&!opts.some(([o])=>safe(o))){
+    let j=c.c.findIndex(safe);
+    if(j<0){c={...c,c:[...c.c,{t:['정중히 선을 긋고 거리를 둔다','礼貌地划清界限，保持距离'],nosus:1,trust:1,r:['"만나는 사람이 있어." 짧게 말하고 돌아섰다.','“我有对象了。”你简短地说完就转身走了。']}]};j=c.c.length-1}
+    opts.push([c.c[j],j]);
+  }
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
   const chips=o=>{const ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));
@@ -1232,6 +1242,11 @@ function choose(c,o){
   const t=ctext(o),r=cheatText(o,S)||val(o.r,S),fx=[],cards=[];
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
   
+/* 현대극: 현금 효과가 따로 없는 '돈' 선택지는 시기별 단가로 현금도 바꾼다 */
+  if(S.g==='modern'&&!(o.fx&&'cash' in o.fx)){
+    const d=(val(o.fx&&o.fx.money,S)||0)*CASH_PER_MONEY[STAGE(S)];
+    if(d){S.cash=(Number(S.cash)||0)+d;fx.push(`<span class="${d>0?'up':'down'}">现金 ${d>0?'+':''}${d.toLocaleString('ko-KR')} ${S.cashUnit||''}<span class="ko i">현금 ${d>0?'+':''}${d.toLocaleString('ko-KR')}</span></span>`)}
+  }
 for(const k in (o.fx||{})){
     let d=val(o.fx[k],S);
     if(!d)continue;
