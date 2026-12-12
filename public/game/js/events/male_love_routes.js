@@ -189,6 +189,36 @@ X(10,2024,2024,'dating',P('마지막 전시회','最后一场展览'),
     o(P('서로의 자유를 존중하는 동반자가 되자고 한다','做彼此自由的伴侣'),P('“각자의 열쇠, 같은 저녁.” 그가 웃었다.','“各有各的钥匙，晚饭一起吃。”他笑了。'),{set:['xy_partner']}),
     o(P('각자의 꿈을 위해 헤어지자고 한다','为了各自的梦想分开'),P('마지막 그림 옆에 ‘비매품’ 표가 붙었다.','最后那幅画旁贴上了“非卖品”。'),{set:['xy_break'],run:dropAll})]);
 
+
+/* ───────── 현대극 공통 후반부 연인 관계 이벤트 ─────────
+ * 특정 인물 루트에 묶이지 않고, 누구와 연애 중이든 2020년대 관계 선택을 제공한다.
+ */
+const partnerFuture=(id,y0,y1,cond,make)=>EV(id,y0,y1,s=>{
+  const P=curP(s);
+  return s.p.g!==undefined&&s.g==='modern'&&!!P&&!!s.rel[P]&&!s.rel[P].gone
+    &&!(s.spouse||s.fiance)&&!s.f.has('married_ok')&&cond(s,P);
+},s=>{const P=curP(s),N=NM(s,P);return make(s,P,N)});
+MODERN.inter.push(
+  partnerFuture('BJ_partner_living_together',2020,2022,(s,P)=>!s.modernLife?.partnerHomeResolved,
+    (s,P,N)=>({t:['함께 살 집을 구할까','要不要一起找个住处'],meet:[P],
+      h:['오래 만난 연인과 생활 반경을 합칠지 고민하게 됐다. 중국 대도시에서는 보증금과 월세, 출퇴근 거리, 집안일 분담까지 함께 따져야 한다.','交往已久的恋人开始考虑是否住在一起。在中国大城市，需要一起考虑押金、房租、通勤距离和家务分工。'],
+      x:[[`${N[0]}가 집을 알아보던 휴대폰 화면을 보여 주었다. “우리도 이제 같이 사는 걸 생각해 볼까?”`,`${N[1]}把正在看的租房页面递给你：“我们是不是也该考虑一起住了？”`]],
+      c:[
+        {t:['교통과 비용을 함께 따져 보고 동거를 시작한다','一起比较交通和费用，开始同居'],fx:{cash:-500,bond:2},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerHomeResolved=true;l.cohabitation='together'},r:['두 사람은 집세와 집안일을 나눌 기준부터 정했다. 함께 사는 일은 설렘만큼이나 현실적인 약속이었다.','你们先约定了房租和家务的分担方式。共同生活既令人期待，也意味着现实责任。']},
+        {t:['각자의 공간을 유지하되 자주 머물 수 있게 한다','保留各自的住处，但增加彼此留宿的时间'],fx:{cash:-150,bond:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerHomeResolved=true;l.cohabitation='separate'},r:['각자의 생활 리듬을 지키면서 함께 보내는 시간을 늘리기로 했다.','你们决定保留各自的生活节奏，同时增加相处时间。']},
+        {t:['당장은 서두르지 말고 저축과 계획부터 세운다','暂时不急，先储蓄并做好计划'],fx:{dream:1,hp:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerHomeResolved=true;l.cohabitation='later'},r:['집을 구하는 일은 미뤘지만, 필요한 예산과 시기를 함께 정리했다.','你们暂缓了找房，却一起整理了所需预算和时间安排。']}
+      ]})),
+  partnerFuture('BJ_partner_city_choice',2022,2024,(s,P)=>!!s.modernLife?.partnerHomeResolved&&!s.modernLife.partnerCityResolved,
+    (s,P,N)=>({t:['서로 다른 도시에서 일할 기회','在不同城市工作的机会'],meet:[P],
+      h:['경력이 쌓이면 더 좋은 일자리가 다른 도시에서 찾아오기도 한다. 연인의 직업과 자신의 기회, 주거와 가족 계획을 함께 고려해야 한다.','随着工作经验增加，更好的职位有时会出现在另一座城市。需要同时考虑恋人的职业、自己的机会、住房和家庭计划。'],
+      x:[[`${N[0]}에게 다른 도시의 일자리 제안이 왔다. 당신에게도 지금 도시에서 지켜 온 일과 관계가 있다. 어느 한쪽의 꿈만으로 결정하기는 어렵다.`,`${N[1]}收到了来自另一座城市的工作邀请。你在现在的城市也有工作和人际关系，很难只凭一方的梦想作决定。`]],
+      c:[
+        {t:['함께 이주해 새로운 생활을 시작한다','一起搬去新的城市，开始新生活'],fx:{cash:-400,dream:2,bond:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerCityResolved=true;l.partnerCity='move'},r:['두 사람은 집과 일자리를 다시 알아보기로 했다. 익숙한 곳을 떠나는 만큼 서로에게 의지하기로 했다.','你们决定重新寻找住处和工作。离开熟悉的地方后，也约定彼此扶持。']},
+        {t:['한동안 장거리 연애를 하며 각자의 경력을 지킨다','暂时维持异地恋，各自发展事业'],fx:{dream:1,hp:-1,bond:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerCityResolved=true;l.partnerCity='distance'},r:['만날 날짜와 연락 방식을 미리 정했다. 거리는 생겼지만 관계를 이어 갈 방법도 찾았다.','你们提前约定见面日期和联系方法。虽然有了距离，也找到了维系关系的方式。']},
+        {t:['각자의 우선순위를 다시 이야기하고 결정을 미룬다','重新讨论彼此的优先事项，暂缓决定'],fx:{hp:1,bond:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerCityResolved=true;l.partnerCity='review'},r:['당장 답을 내리지는 않았다. 대신 서로 포기할 수 없는 조건을 솔직하게 나눴다.','你们没有立刻做决定，而是坦诚说出了各自无法放弃的条件。']}
+      ]}))
+);
+ 
 const keep=MODERN.semi.keepP;
 [[ZM,['love','friend']],[XY,['love','career']]].forEach(([id,types])=>types.forEach(t=>{if(!keep[t].includes(id))keep[t].push(id)}));
 
