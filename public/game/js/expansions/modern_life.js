@@ -141,13 +141,11 @@ function modernLifePeriodEnd(s,reason,fx){
   const insuranceFee=l.insured?200:0;\n  const expense=baseCost+rent+insuranceFee;
   const before=Number(s.cash)||0;
   const net=income-expense;
-  s.cash=Math.max(0,before+net);
   const deficit=Math.max(0,expense-income-before);
   l.debt=(l.debt||0)+deficit;
-  if(income>0&&l.debt>0){
-    const paid=Math.min(l.debt,Math.max(0,net));
-    l.debt-=paid;
-  }
+  const debtPayment=income>0?Math.min(l.debt,Math.max(0,net)):0;
+  l.debt-=debtPayment;
+  s.cash=Math.max(0,before+net-debtPayment);
   l.lastIncome=income;l.lastExpense=expense;l.lastNet=net;
   const sign=net>=0?'+':'−';
   l.lastSummary=`생활 ${l.months}개월차 · 월수입 ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}`;
