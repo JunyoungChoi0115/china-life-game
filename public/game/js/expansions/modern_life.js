@@ -400,6 +400,37 @@ MODERN.daily.filter(e=>/^(BJ_)?ml_/.test(e.id)).forEach(e=>{
   };
 });
 
+
+/* ───────── 후반부 일·가족 생활 선택 확장 (2020~2024) ───────── */
+(()=>{
+  const adult=s=>s.g==='modern'&&STAGE(s)==='ad';
+  const life=s=>s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
+  MODERN.daily.push(
+    DE('ml_remote_work_choice',2020,2024,s=>adult(s)&&s.modernLife&&['employed','contract'].includes(s.modernLife.jobStatus)&&!s.modernLife.remoteWorkResolved,{
+      tz:['재택근무와 사무실 출근, 일하는 방식을 정해야 한다','需要决定采用远程办公还是到办公室上班'],
+      t:['유연근무와 일상 회복','灵活办公与生活调整'],
+      h:['화상회의와 온라인 협업 도구가 보편화되면서 일부 회사는 재택·하이브리드 근무를 도입했다. 통근 시간은 줄지만 업무와 휴식의 경계가 흐려질 수 있고, 직무에 따라 선택권도 다르다.','随着视频会议和线上协作工具普及，一些公司开始采用远程或混合办公。通勤时间减少了，但工作与休息的界限也可能变模糊，而且不同岗位的选择空间并不相同。'],
+      x:[['팀에서 근무 방식을 다시 논의하기 시작했다. 출근을 계속할지, 재택근무를 신청할지, 주중 며칠만 사무실에 나올지 선택해야 한다.','团队开始重新讨论办公方式。你需要决定继续到办公室上班、申请远程办公，还是每周只去几天。']],
+      c:[
+        {t:['주 2~3일 재택근무를 신청한다','申请每周两到三天远程办公'],fx:{hp:1,dream:1},run:s=>{const l=life(s);l.remoteWorkResolved=true;l.workMode='hybrid';l.stress=Math.max(0,l.stress-1)},r:['통근 시간이 줄어들어 생활에 여유가 생겼다. 대신 업무 진행 상황을 더 꼼꼼히 공유하기로 했다.','通勤时间减少，生活宽裕了一些。作为交换，你们约定更及时地同步工作进度。']},
+        {t:['사무실 출근을 유지하고 동료와 직접 협업한다','继续到办公室上班，保持面对面协作'],fx:{bond:1},run:s=>{const l=life(s);l.remoteWorkResolved=true;l.workMode='office';l.experience+=1},r:['동료와 바로 의견을 나누기 쉬워졌다. 다만 출퇴근 시간은 여전히 부담이었다。','与同事当面沟通更方便了，但通勤依旧占用了不少时间。']},
+        {t:['업무 성과를 근거로 출퇴근 시간을 조정해 달라고 요청한다','以工作成果为依据，申请调整上下班时间'],fx:{dream:1},run:s=>{const l=life(s);l.remoteWorkResolved=true;l.workMode='flex';l.skill+=1},r:['출근 시간을 늦추는 대신 결과물과 진행 상황을 정기적으로 보고하기로 했다.','你争取到了弹性上班时间，同时承诺定期汇报成果和进度。']}
+      ]
+    }),
+    DE('ml_parent_care_balance',2020,2024,s=>adult(s)&&s.modernLife&&(s.modernLife.parentSupport||s.modernLife.familySupport||0)>0&&!s.modernLife.careArrangementResolved,{
+      tz:['부모님의 돌봄과 자신의 생활을 어떻게 나눌까?','如何平衡父母照护与自己的生活？'],
+      t:['가족 돌봄과 생활의 균형','家庭照护与生活平衡'],
+      h:['부모가 나이가 들면 병원 동행, 정기 연락, 생활 지원이 필요해질 수 있다. 자녀 한 명에게 모든 책임을 맡기기보다 형제자매와 역할을 나누고, 지역의 돌봄 서비스도 함께 알아보는 편이 지속 가능하다.','父母年长后，可能需要陪诊、定期联系和生活协助。与其让一个子女承担全部责任，不如与兄弟姐妹分工，并了解当地照护服务，让安排更可持续。'],
+      x:[['고향 부모님이 병원 검진을 앞두고 연락했다. 일도 바쁘고 베이징에서 오가는 데 시간과 비용이 든다. 가족과 돌봄 방식을 의논해야 한다.','老家的父母联系你，说要去医院检查。工作很忙，从北京往返也需要时间和费用。你需要和家人商量照护安排。']],
+      c:[
+        {t:['정기적으로 고향을 방문하고 일정을 미리 조정한다','定期回老家探望，提前协调工作日程'],fx:{cash:-250,bond:2},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='visits';l.stress+=1},r:['방문 날짜를 달력에 먼저 적었다. 자주 찾아뵙는 일은 쉽지 않아도 약속을 지키기로 했다.','你先把探望日期写进日历。虽然常回家并不容易，但你决定尽量兑现承诺。']},
+        {t:['형제자매와 병원 동행과 생활비 부담을 나눈다','与兄弟姐妹分担陪诊和生活费用'],fx:{cash:-150,bond:2},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='siblings';l.familySupport=(l.familySupport||0)+150},r:['각자 가능한 일을 정리하니 부담이 한 사람에게 몰리지 않았다.','分清每个人能做的事后，照护责任不再集中到一个人身上。']},
+        {t:['지역 돌봄 서비스와 의료 지원 제도를 알아본다','了解当地照护服务和医疗援助政策'],fx:{cash:-60,dream:1},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='local_services';l.skill+=1},r:['이용할 수 있는 서비스와 신청 절차를 확인했다. 가족의 도움만으로 해결하지 않아도 된다는 사실을 알게 됐다.','你查清了可用服务和申请流程，也发现照护不必只依靠家人。']}
+      ]
+    })
+  );
+})();
+ 
 /* 현금은 0 아래로 내려가지 않는다. 모자란 금액은 생활 부채로 넘긴다. */
 function modernLifeCashFloor(s,fx){
   if(!s||s.g!=='modern'||!(s.cash<0))return;
