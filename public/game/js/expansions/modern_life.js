@@ -211,7 +211,7 @@ function modernLifeHTML(){
   const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사'}[l.housing]||'주거 미정';
   return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px">
     <b style="margin-right:4px">生活进度 <span class="ko i">생활·경력 기록</span></b>
-    ${bar('생활 경과 · 개월',l.months||0,999)}
+    ${bar('结算 · 정산 횟수',l.months||0,999)}
     ${bar('技能 · 직무 능력',l.skill,20)}
     ${bar('经验 · 실무 경험',l.experience,20)}
     ${bar('储蓄 · 누적 저축',l.savings,999999)}
@@ -236,7 +236,7 @@ function modernLifePeriodEnd(s,reason,fx){
   l.lastSettledAnc=s.anc;
   l.monthActionIds=[];
   l.months=(l.months||0)+1;
-  if(!l.started){l.lastSummary=`생활 경과 ${l.months}개월 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
+  if(!l.started){l.lastSummary=`${l.months}번째 시기 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
   const biz=l.jobStatus==='business'&&l.bizRange;
   const income=biz?Math.round(econRand(biz[0],biz[1])/100)*100:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:0;
   if(biz)l.salary=income;
@@ -254,7 +254,7 @@ function modernLifePeriodEnd(s,reason,fx){
   if(l.mortgageMonths>0&&mortgage){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
   l.lastIncome=income;l.lastExpense=expense;l.lastNet=net;
   const sign=net>=0?'+':'−';
-  l.lastSummary=`생활 ${l.months}개월차 · ${biz?'사업 손익':'월수입'} ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}<br>고정 지출: ${costs.map(([n,v])=>`${n} ${v.toLocaleString('ko-KR')}`).join(' · ')}`;
+  l.lastSummary=`${l.months}번째 정산 · ${biz?'사업 손익':'월수입'} ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}<br>고정 지출: ${costs.map(([n,v])=>`${n} ${v.toLocaleString('ko-KR')}`).join(' · ')}`;
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
 }
 
