@@ -299,3 +299,4 @@ body.noko .nm .nm-zh{font-size:15px;font-weight:800;color:var(--ui-ink)}
 .scene-intro .si-y{background:#fbe9e6;color:#b3261e;border-radius:6px;padding:2px 8px;margin-right:8px}
 .scene-intro .si-x{margin-bottom:14px}
 .scene-intro .si-go{width:100%}
+.scene-intro .si-go .ko{color:#fff}

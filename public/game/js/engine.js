@@ -148,6 +148,9 @@ const syncOne=R=>{if(R.pt==null||lvOf(R.pt)!==R.v)R.pt=R.v*10};
 function addRelPts(s,id,g){const R=s.rel[id];if(!R||!g)return;if(!s.D.slow){R.v=Math.max(-3,Math.min(3,R.v+Math.sign(g)));R.met=true;return}
   if(s._chg){const u=s._chg[id]||0,nu=Math.max(-20,Math.min(12,u+g));g=nu-u;if(!g)return;s._chg[id]=nu}
   syncOne(R);R.pt=Math.max(-30,Math.min(39,R.pt+g));R.v=lvOf(R.pt);R.met=true;s.touch[id]=s.anc;s.lastRel[id]=(s.lastRel[id]||0)+g;s.peak[id]=Math.max(s.peak[id]||0,R.v)}
+// 현대극에서 비중이 적은 상대(직장 상하관계 제외): 호감이 더 빨리 오르고, 고백 장면이 한 단계 일찍 열린다
+const MINOR_ROM=new Set(['anxi','chuhang','zhou','xuan','fang','gul','han','zhao','lu','zheng','shen','tang']);
+const MINOR_GAIN=1.5;
 function relApply(c,o,k,d){const R=S.rel[k];
   if(!S.D.slow){R.v=Math.max(-3,Math.min(3,R.v+d));return d}
   syncOne(R);let g;
@@ -157,6 +160,7 @@ function relApply(c,o,k,d){const R=S.rel[k];
     if(c.k&&!big){const used=S.gain[k]||0,cap=HG?14:8;g=Math.max(0,Math.min(g,cap-used));S.gain[k]=used+g}
     if(o.tag&&S.lastTag[k]===o.tag)g=Math.ceil(g/2)}
   if(o.tag)S.lastTag[k]=o.tag;
+  if(d>0&&S.g==='modern'&&MINOR_ROM.has(k))g=Math.ceil(g*MINOR_GAIN);
   if(d>0&&S.p.o==='sc'&&S.g==='modern'&&(ROM.modern||[]).includes(k))g+=2;
   R.pt=Math.max(-30,Math.min(39,R.pt+g));R.v=lvOf(R.pt);S.touch[k]=S.anc;return g}
 const progTxt=id=>{const R=S.rel[id];if(S.ex&&S.ex[id])return['헤어진 사이','已经分开了'];if(R.v>=3)return['가장 깊은 단계','已是最深的缘分'];const need=(R.v+1)*10-R.pt;return[`다음 단계까지 ${need}점`,`距离下一阶段还差${need}点`]};
@@ -778,6 +782,7 @@ function transitionHistoricalEconomy(s) {
 
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
+  INTRO_SEEN.clear(); // 새 인생에서는 장면 소개 팝업을 다시 보여 준다
   S={g,D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
   const pn=typed&&poolName(g,typed);const nm=pn?[pn[0],pn[1]]:typed?[esc(typed),esc(typed)]:D.defName[gd];S.nm=nm;
   D.stats.forEach(([k,,,n])=>S.v[k]=n);
@@ -1096,6 +1101,7 @@ function next(){
   const sc=S.D.scenes;
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
+  if(!dead()&&sc[j]){const fw=farewellDue(S,+sc[j].y);if(fw){fw.y=sc[j].y;return show(fw)}}
   if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S),elig=e=>!e.between&&!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
     {const py=S.i>=0?+sc[S.i].y:0,b=(S.D.inter||[]).find(e=>e.between&&!S.fired.has(e.id)&&e.y0>=py&&e.y0<y&&e.cond(S));if(b){S.fired.add(b.id);const ec=b.make(S);ec.y=String(b.y0);ec.k='event';return show(ec)}}
     if(S.evAt!==j){S.evAt=j;S.evN=0}
