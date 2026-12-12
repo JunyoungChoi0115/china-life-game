@@ -250,7 +250,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const rental=s.p.o==='bj'&&typeof payStage==='function'&&payStage(s)?round100(econRand(HUTONG_RENT[0],HUTONG_RENT[1])):0;
   if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
   l.loanNote=null;
-  if(l.loan?.bal>0){const due=Math.min(l.loan.pay,l.loan.bal);costs.push(['대출 상환',due]);l.loan.bal-=due;if(!l.loan.bal){l.loan.pay=0;l.familyLoan=0}}
+  if(l.loan?.bal>0){const due=Math.min(l.loan.pay,l.loan.bal);costs.push(['대출 상환',due])}
   const mortgage=l.mortgage||0;
   const expense=costs.reduce((a,c)=>a+c[1],0);
   const before=Number(s.cash)||0;
@@ -258,7 +258,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const paid=cut?round100(income*.85):income;
   const available=Math.max(0,before+paid+rental);
   /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
-  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
+  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'대출 상환':2.8,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
   let funds=available;
   const payments=costs.map(([name,amount])=>({name,amount,paid:0,unpaid:0}))
     .sort((a,b)=>(priority[a.name]||50)-(priority[b.name]||50))
@@ -294,6 +294,9 @@ function modernLifePeriodEnd(s,reason,fx){
   s.cash=Math.max(0,after-debtPayment);
   /* 대출 원금 상환 기간은 해당 월 주택대출을 전액 납부했을 때만 줄어든다. */
   if(l.mortgageMonths>0&&mortgage&&mortgageUnpaid===0){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
+  /* 대출 잔액은 실제로 낸 만큼만 줄인다. */
+  const loanPaid=payments.find(x=>x.name==='대출 상환')?.paid||0;
+  if(loanPaid){l.loan.bal=Math.max(0,l.loan.bal-loanPaid);if(!l.loan.bal){l.loan.pay=0;l.familyLoan=0}}
   l.lastIncome=paid;l.lastRental=rental;l.lastExpense=expense;l.lastNet=net;l.lastUnpaid=unpaid;
   l.lastRentUnpaid=rentUnpaid;l.lastMortgageUnpaid=mortgageUnpaid;
   l.lastUnpaidItems=payments.filter(x=>x.unpaid>0).map(x=>({name:x.name,amount:x.unpaid}));

@@ -17,7 +17,7 @@ const redMoney=s=>!!s&&s.g==='modern'&&(s.modernLife?.debt||0)>0;
 
 /* ── 대출 ── rate: 빌린 돈에 한 번 붙는 이자, 12번의 정산에 나눠 갚는다 */
 const LENDERS=[
-  {id:'bank',n:['은행 소비 대출','银行消费贷款'],rate:.06,ok:s=>['employed','contract','business'].includes(s.modernLife?.jobStatus),why:['재직 중이어야 빌릴 수 있어요','需要有工作才能申请']},
+  {id:'bank',n:['은행 소비 대출','银行消费贷款'],rate:.06,ok:s=>['employed','contract','business'].includes(s.modernLife?.jobStatus)&&(s.modernLife.creditScore??100)>=40,why:['재직 중이고 신용점수 40점 이상이어야 해요','需要有工作且信用分40以上']},
   {id:'jiebei',n:['알리페이 제베이','支付宝借呗'],rate:.15,ok:s=>(s.cal?.y||0)>=2015,why:['2015년부터 이용할 수 있어요','2015年以后才能使用']},
   {id:'family',n:['부모님께 빌리기','向父母借钱'],rate:0,ok:s=>!!s.rel?.family&&(s.modernLife?.familyLoan||0)<30000,why:['지금은 더 부탁드리기 어려워요','现在不好再开口了']}];
 const yuan=n=>Math.round(n).toLocaleString('ko-KR');

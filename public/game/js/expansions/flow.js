@@ -143,6 +143,7 @@
   layout=inner=>{
     stop();after=[];
     baseLayout(inner);
+    if(inner.includes('class="bp"'))return; /* 월 예산 화면에서는 시간이 흐르지 않는다 */
     const col=app.querySelector('.game>.col');if(!col||!S||!S.D)return;
     const isPlan=inner.includes('class="choice skip"'),isResult=inner.includes('id="nx"');
     sync();
