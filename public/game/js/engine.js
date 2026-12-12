@@ -187,8 +187,8 @@ function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
    <div class="hist"><b>日程 · 일정</b>${L([`다음 역사 사건 「${sc.t[0]}」까지, 이 시기에 남은 행동력은 ${ap}/${AP_MAX}. 일을 하나 고르면 1이 줄어요. 고르지 않은 일은 다른 회차에서 만날 수 있어요.`,`在下一个历史事件“${sc.t[1]}”之前，这个时期还剩${ap}/${AP_MAX}点行动力。做一件事减1；没选的事，换一局还能遇到。`])}</div>
    <div class="choices">${cards.map(e=>`<button class="choice plan" data-id="${e.id}" type="button">${L(e.tz)}${val(e.who,S).length?`<span class="chips"><span class="who">${who(e)}</span></span>`:''}</button>`).join('')}
    <button class="choice skip" type="button">${L(['이 시기는 조용히 보내고 다음 사건으로','这段日子平静度过，直接进入下一个事件'])}</button></div>`);
-  app.querySelectorAll('.choice.plan').forEach(b=>b.onclick=()=>{const e=el.find(x=>x.id===b.dataset.id);S.fired.add(e.id);S.ap[si]=ap-1;S.dN=(S.dN||0)+1;const ec=e.make(S);ec.y=sc.y;show(ec)});
-  app.querySelector('.choice.skip').onclick=()=>{S.dN=9;next()};
+  app.querySelectorAll('.choice.plan').forEach(b=>b.onclick=()=>{const e=el.find(x=>x.id===b.dataset.id);S.fired.add(e.id);S.ap[si]=ap-1;S.dN=(S.dN||0)+1;const ec=e.make(S);ec.y=sc.y;ec._lifePeriodAction=true;show(ec)});
+  app.querySelector('.choice.skip').onclick=()=>{S.dN=9;if(typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'skip');next()};
   scrollTo(0,0)}
 function dailyNext(j){if(!S.D.daily||S.i<0)return false;const sc=S.D.scenes,y=+sc[j].y,si=segOf(y),ap=S.ap[si]??AP_MAX;
   if((S.dN||0)>=2||ap<=0)return false;
@@ -1209,7 +1209,7 @@ for(const k in (o.fx||{})){
   S.D.people.forEach(p=>{const R=S.rel[p.id];if(R&&R.met&&!(o.rel&&p.id in o.rel))prePt[p.id]={pt:ptOf(R),l:relLabel(p,R)}});
   const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
   const preP=curP(S);
-  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;
+  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;if(c._lifePeriodAction&&S.g==='modern'&&S.dN>=2&&typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete',fx);
   /* 약혼·결혼한 상대를 기록 (호칭 표시용) */
   if((o.set||[]).includes('engaged')&&curP(S))S.fiance=curP(S);
   if((o.set||[]).includes('married_ok')&&curP(S)){S.spouse=curP(S);S.fiance=null}
