@@ -198,7 +198,7 @@ const partnerFuture=(id,y0,y1,cond,make)=>EV(id,y0,y1,s=>{
   return s.p.g!==undefined&&s.g==='modern'&&!!P&&!!s.rel[P]&&!s.rel[P].gone
     &&!(s.spouse||s.fiance)&&!s.f.has('married_ok')&&cond(s,P);
 },s=>{const P=curP(s),N=NM(s,P);return make(s,P,N)});
-MODERN.inter.push(
+MODERN.inter.unshift(
   partnerFuture('BJ_partner_living_together',2020,2022,(s,P)=>!s.modernLife?.partnerHomeResolved,
     (s,P,N)=>({t:['함께 살 집을 구할까','要不要一起找个住处'],meet:[P],
       h:['오래 만난 연인과 생활 반경을 합칠지 고민하게 됐다. 중국 대도시에서는 보증금과 월세, 출퇴근 거리, 집안일 분담까지 함께 따져야 한다.','交往已久的恋人开始考虑是否住在一起。在中国大城市，需要一起考虑押金、房租、通勤距离和家务分工。'],
