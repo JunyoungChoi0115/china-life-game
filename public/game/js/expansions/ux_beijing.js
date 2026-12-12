@@ -37,7 +37,7 @@
   const people = [
     {
       id: 'shenhao',
-      img: '',
+      img: 'shenhao',
       n: B('친하오', '秦昊'),
       g: 'opp',
       role: B('싼리툰 재벌 2세 한량', '三里屯的富二代浪荡子')

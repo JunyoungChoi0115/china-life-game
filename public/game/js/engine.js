@@ -168,7 +168,7 @@ function neglect(){for(const id of cands(S)){const R=S.rel[id];if(R.v>=1&&S.anc-
 const IMGDIR='img/'+STYLE,HAS=new Set(IMGS[STYLE]),ME_OK=HAS,imgOk=im=>im&&HAS.has(im)?im:'';
 const saveSeen=()=>{try{localStorage.setItem('cnlife_seen',JSON.stringify(SEEN))}catch(e){}};
 const skey=(c,j)=>S.g+':'+(c.id||c.t[0])+'#'+j;
-function reqFail(o){const q=o.req;if(!q)return null;
+function reqFail(o){if(o.cashLock)return o.cashLock;const q=o.req;if(!q)return null;
   for(const k in q.rel||{}){const R=S.rel[k];if(!R||!R.met||R.v<q.rel[k]){const n=NM(S,k);return[`${n[0]}${josa(n[0],'와')} 더 가까워져야 해요`,`需要和${n[1]}更亲近`]}}
   for(const k in q.st||{}){if(S.v[k]<q.st[k]){const t=STL(S,k);return[`${t[0]} ${q.st[k]} 이상이 필요해요`,`需要${t[1]}达到${q.st[k]}`]}}
   if(q.cul&&(S.cul||0)<q.cul)return[`중국 풍습을 더 알아야 해요 (문화 이해 ${q.cul})`,`需要更懂中国风俗（文化理解${q.cul}）`];
@@ -183,20 +183,20 @@ function poolPick(c,av){const n=c.pool;if(!n||av.length<=n)return av;
   return out.sort((a,b)=>a[1]-b[1])}
 const segOf=y=>{const i=(S.D.segs||[]).findIndex(([a,b])=>y>=a&&y<=b);return i<0?0:i};
 function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
-  if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));const rnd=a=>a.map(e=>[e,seen(e)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);const cu=rnd(el.filter(e=>e.q)),ot=rnd(el.filter(e=>!e.q));const cq=S.g==='modern'&&Math.random()<.5?0:1,pool=[...cu.slice(0,cq),...ot.slice(0,2)];for(const e of S.g==='modern'?[...ot.slice(2),...cu.slice(cq)]:[...cu.slice(1),...ot.slice(2)]){if(pool.length>=3)break;pool.push(e)}pool.sort(()=>Math.random()-.5);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}}
+  if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));const rnd=a=>a.map(e=>[e,seen(e)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);const cu=rnd(el.filter(e=>e.q)),ot=rnd(el.filter(e=>!e.q));const cq=S.g==='modern'&&Math.random()<.5?0:1,pool=[...cu.slice(0,cq),...ot.slice(0,2)];for(const e of S.g==='modern'?[...ot.slice(2),...cu.slice(cq)]:[...cu.slice(1),...ot.slice(2)]){if(pool.length>=3)break;pool.push(e)}if(S.g==='modern'){const recurring=el.filter(e=>e.repeat);if(recurring.length){const pick=recurring[(S.anc||0)%recurring.length];if(!pool.includes(pick)){if(pool.length>=3)pool[pool.length-1]=pick;else pool.push(pick)}}}pool.sort(()=>Math.random()-.5);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}}
   const cards=S.plan.ids.map(id=>el.find(e=>e.id===id)).filter(Boolean);
   const who=e=>val(e.who,S).filter(id=>S.rel[id]).map(id=>{const p=S.D.people.find(x=>x.id===id),n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('');
-  layout(`${statsHTML()}${head({y:sc.y,t:['이번 시기, 무엇을 할까?','这段日子，做点什么？']})}
+  layout(`${statsHTML()}${typeof modernLifeHTML==='function'?modernLifeHTML():''}${head({y:sc.y,t:['이번 시기, 무엇을 할까?','这段日子，做点什么？']})}
    ${fallK(S)?`<div class="hist fallnote"><b>${FL(fallK(S),'loc')[1]}<span class="ko i">${FL(fallK(S),'loc')[0]}에서</span></b>${L(FL(fallK(S),'line'))}</div>`:''}
    <div class="hist"><b>日程 · 일정</b>${L([`다음 역사 사건 「${sc.t[0]}」까지, 이 시기에 남은 행동력은 ${ap}/${AP_MAX}. 일을 하나 고르면 1이 줄어요. 고르지 않은 일은 다른 회차에서 만날 수 있어요.`,`在下一个历史事件“${sc.t[1]}”之前，这个时期还剩${ap}/${AP_MAX}点行动力。做一件事减1；没选的事，换一局还能遇到。`])}</div>
    <div class="choices">${cards.map(e=>`<button class="choice plan" data-id="${e.id}" type="button">${L(e.tz)}${val(e.who,S).length?`<span class="chips"><span class="who">${who(e)}</span></span>`:''}</button>`).join('')}
    <button class="choice skip" type="button">${L(['이 시기는 조용히 보내고 다음 사건으로','这段日子平静度过，直接进入下一个事件'])}</button></div>`);
-  app.querySelectorAll('.choice.plan').forEach(b=>b.onclick=()=>{const e=el.find(x=>x.id===b.dataset.id);S.fired.add(e.id);S.ap[si]=ap-1;S.dN=(S.dN||0)+1;const ec=e.make(S);ec.y=sc.y;show(ec)});
-  app.querySelector('.choice.skip').onclick=()=>{S.dN=9;next()};
+  app.querySelectorAll('.choice.plan').forEach(b=>b.onclick=()=>{const e=el.find(x=>x.id===b.dataset.id);if(!e.repeat)S.fired.add(e.id);else if(typeof modernLifeMarkAction==='function')modernLifeMarkAction(S,e.id);S.ap[si]=ap-1;S.dN=(S.dN||0)+1;const ec=e.make(S);ec.y=sc.y;ec._lifePeriodAction=true;show(ec)});
+  app.querySelector('.choice.skip').onclick=()=>{S.dN=9;if(typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'skip');next()};
   scrollTo(0,0)}
 function dailyNext(j){if(!S.D.daily||S.i<0)return false;const sc=S.D.scenes,y=+sc[j].y,si=segOf(y),ap=S.ap[si]??AP_MAX;
   if((S.dN||0)>=2||ap<=0)return false;
-  const el=S.D.daily.filter(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e)&&!(e.q&&S.g==='modern'&&S.cuA===S.anc));
+  const el=S.D.daily.filter(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e)&&!(e.repeat&&S.modernLife&&S.modernLife.monthActionIds&&S.modernLife.monthActionIds.includes(e.id))&&!(e.q&&S.g==='modern'&&S.cuA===S.anc));
   if(!el.length)return false;planner(j,el,si);return true}
 /* ───────── 引擎 ───────── */
 const app=document.getElementById('app'),htitle=document.getElementById('htitle'),home=document.getElementById('home'),kobtn=document.getElementById('kobtn');
@@ -816,7 +816,7 @@ function showIntro(){const D=S.D;
 function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']:v<=6?['보통','一般']:v<=8?['높음','较高']:['매우 높음','很高']}
 
 function cashHTML() {
-  if (!Number.isFinite(S.cash)) return '';
+  if (S.g === 'hist' || !Number.isFinite(S.cash)) return ''; // 시대극은 현물·동전 경제를 따로 표시
 
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
     <span style="white-space:nowrap">现金 <span class="ko i">현금</span></span>
@@ -925,6 +925,48 @@ return `<details class="econ"${S.econOpen ? ' open' : ''} ontoggle="if(S)S.econO
     ${heritageHTML}
     ${legacyDebtsHTML}
     <div class="culbar">声望 <b>${reputation}</b><span class="ko i">평판 · 가문 유산 ${legacyCount}종</span></div></details>`;
+}
+
+/* ── 경제 결과 요약(엔딩·인생 기록 공용) ── */
+/* 플레이 중 실제로 고른 생활·경제 선택을 모은다(같은 선택은 횟수로) */
+function econChoices(s){
+  const m=new Map();
+  (s.log||[]).forEach(l=>{if(!/^(ml_|PC_econ_|CA_econ_)/.test(l.sceneId||''))return;
+    const k=l.sceneId+'#'+l.choiceIdx,x=m.get(k)||{y:l.y,t:l.t,c:l.c,n:0};x.n++;m.set(k,x)});
+  return [...m.values()];
+}
+function econChoicesHTML(s){
+  const a=econChoices(s);if(!a.length)return'';
+  return `<details style="margin-top:10px"><summary>主要经济选择 <span class="ko i">주요 경제 선택 ${a.length}가지</span></summary><ul style="padding-left:20px">${a.map(x=>`<li><b>${x.y}</b> ${L(x.c)}${x.n>1?` ×${x.n}`:''}</li>`).join('')}</ul></details>`;
+}
+function histEconomySummary(s){
+  const e=s.economy;if(!e)return null;
+  const L2=e.legacy||{},num=n=>(Number(n)||0).toLocaleString('ko-KR');
+  const owned=ECON_BAR.flatMap(([,,key,list])=>list.map(([k,,ko])=>[ko,Number(e[key][k])||0])).filter(([,n])=>n>0);
+  const old=(L2.assets||[]).map(x=>{const hit=ECON_BAR.flatMap(g=>g[3]).find(i=>i[0]===x.name);return `${hit?hit[2]:x.name} ${num(x.amount)}`});
+  const debt=Number(e.debt.principal)||0,rep=Number(e.status.reputation)||0;
+  const rows=[];
+  if(e.era==='tang')rows.push(['보유 동전',num(e.currency.amount)+'문']);
+  rows.push(['보유 물자·자산',owned.length?owned.map(([k,n])=>`${k} ${num(n)}`).join(' · '):'없음']);
+  rows.push(['남은 부채',debt?`${num(debt)} ${e.debt.unit||''}`.trim():'없음']);
+  rows.push(['평판',num(rep)]);
+  if(old.length)rows.push(['선대의 재산(기록)',old.join(' · ')]);
+  if((L2.debts||[]).length)rows.push(['선대의 빚(기록)',L2.debts.map(d=>`${num(d.principal)} ${d.unit||''}`.trim()).join(' · ')]);
+  const notes=[];
+  if(e.assets.shop>0||e.assets.workshop>0)notes.push('점포나 공방에 투자해 산업 기반을 남겼다.');
+  if(e.assets.land>0)notes.push('가문의 토지를 지켜 냈다.');
+  if(debt>0)notes.push('갚지 못한 빚을 안은 채 이야기를 마쳤다.');
+  if(rep>0)notes.push('거래와 일처리로 평판을 쌓았다.');else if(rep<0)notes.push('경제적 결정 때문에 평판에 흠이 남았다.');
+  return{tags:[e.era==='tang'?'당 장안':'북위 평성',debt>0?'빚이 남은 살림':owned.length||e.currency.amount>0?'살림을 일군 상태':'빠듯한 살림'],rows,notes};
+}
+function histEconomyEndingHTML(s){
+  if(!s||s.g!=='hist')return'';
+  const d=histEconomySummary(s);if(!d)return'';
+  return `<section class="hist" style="margin:16px 0;padding:14px;border-radius:12px"><b>家计结果 · 살림의 결과</b>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;font-size:13px">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div style="font-size:13px">${d.rows.map(([k,v])=>`<div>${k} <b>${esc(v)}</b></div>`).join('')}</div>
+    ${d.notes.length?`<ul style="margin:10px 0 0;padding-left:20px">${d.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}
+    ${econChoicesHTML(s)}</section>`;
 }
 
 /* 시대극 보유 자산 바: 연표 아래에 항상 보이는 한 줄. 직전 화면에서 바뀐 값은 +n/-n 으로 표시 */
@@ -1199,6 +1241,7 @@ for(const k in (o.fx||{})){
     const st=S.D.stats.find(x=>x[0]===k);
     fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`);
 }
+  if(typeof modernLifeCashFloor==='function')modernLifeCashFloor(S,fx);
 
   S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};S.runAnc=S.runAnc||{};for(const[k]of S.D.stats){if(S.v[k]>=10){if(S.runAnc[k]!==S.anc){S.runAnc[k]=S.anc;S.maxRun[k]=(S.maxRun[k]||0)+1}}else{S.maxRun[k]=0;S.peakTier[k]=0}}
   {const dk=S.D.death,part=S.g==='modern'?'m':GK(S);S.rescued=S.rescued||{};
@@ -1215,7 +1258,7 @@ for(const k in (o.fx||{})){
   S.D.people.forEach(p=>{const R=S.rel[p.id];if(R&&R.met&&!(o.rel&&p.id in o.rel))prePt[p.id]={pt:ptOf(R),l:relLabel(p,R)}});
   const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
   const preP=curP(S);
-  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;
+  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;if(c._lifePeriodAction&&S.g==='modern'&&S.dN>=2&&typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete',fx);
   /* 약혼·결혼한 상대를 기록 (호칭 표시용) */
   if((o.set||[]).includes('engaged')&&curP(S))S.fiance=curP(S);
   if((o.set||[]).includes('married_ok')&&curP(S)){S.spouse=curP(S);S.fiance=null}
@@ -1375,6 +1418,7 @@ function ending(){clearSave();
   app.classList.add('wide');
   
   app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
+   ${typeof modernLifeEndingHTML==='function'?modernLifeEndingHTML(S):''}${histEconomyEndingHTML(S)}
    ${lastWords()}
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
    ${S.D.slow&&S.notes.length?`<h3>${L(['배운 중국 문화','学到的中国文化'],1)}</h3><ul class="notes">${[...new Map(S.notes.map(n=>[n.n[0],n])).values()].map(n=>`<li class="${n.ok?'ok':'ng'}"><b>${n.t[1]}<span class="ko i">${n.t[0]}</span></b>${L(n.n)}</li>`).join('')}</ul>`:''}
