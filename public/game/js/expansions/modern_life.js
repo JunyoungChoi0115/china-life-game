@@ -245,6 +245,8 @@ function modernLifePeriodEnd(s,reason,fx){
   const costs=modernFixedCosts(l,s);
   const rental=s.p.o==='bj'&&typeof payStage==='function'&&payStage(s)?round100(econRand(HUTONG_RENT[0],HUTONG_RENT[1])):0;
   if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
+  l.loanNote=null;
+  if(l.loan?.bal>0){const due=Math.min(l.loan.pay,l.loan.bal);costs.push(['대출 상환',due]);l.loan.bal-=due;if(!l.loan.bal){l.loan.pay=0;l.familyLoan=0}}
   const mortgage=l.mortgage||0;
   const expense=costs.reduce((a,c)=>a+c[1],0);
   const before=Number(s.cash)||0;
@@ -448,7 +450,7 @@ function modernLifeCashFloor(s,fx){
     [.10,6,300,['형편에 맞게','量力而行'],['어머니가 반찬값에 보태겠다며 웃는 이모티콘을 보냈다.','妈妈说正好添点菜钱，发来一个笑脸。']],
     [.20,9,600,['넉넉하게','多寄一些'],['아버지가 친척들에게 자식 자랑을 했다고 어머니가 전했다.','妈妈说，爸爸在亲戚面前夸了你一通。']],
     [.30,12,1000,['크게 마음먹고','咬牙多给'],['전화기 너머가 한참 조용했다. "…밥은 제대로 먹고 다니는 거지?"','电话那头安静了很久：“……你自己有好好吃饭吧？”']]];
-  const income=()=>(S.modernLife&&S.modernLife.salary>0?S.modernLife.salary:(S.pocket&&S.pocket.income)||0);
+  const income=()=>(typeof isJobless==='function'&&isJobless(S))?0:(S.modernLife&&S.modernLife.salary>0?S.modernLife.salary:(S.pocket&&S.pocket.income)||0);
   const amounts=()=>{const inc=income();return TIERS.map(t=>inc>0?Math.max(100,Math.round(inc*t[0]/100)*100):t[2])};
   const won=n=>Number(n).toLocaleString('ko-KR');
 

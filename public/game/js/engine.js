@@ -534,7 +534,7 @@ const MONEY_STEPS = {
 const syncMoney=s=>{
   if(!s||s.g!=='modern'||!s.v||!('money' in s.v))return 0;
   const old=Number(s.v.money)||0,stage=STAGE(s),steps=MONEY_STEPS[stage]||MONEY_STEPS.ad;
-  s.v.money=steps.filter(t=>(Number(s.cash)||0)>=t).length;
+  s.v.money=steps.filter(t=>(Number(s.cash)||0)-(s.modernLife?.loan?.bal||0)-(s.modernLife?.debt||0)>=t).length;
   return s.v.money-old;
 };
 
@@ -884,7 +884,7 @@ function cashHTML() {
 
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
     <span style="white-space:nowrap">现金 <span class="ko i">현금</span></span>
-    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${Math.floor(S.cash).toLocaleString('ko-KR')} ${S.cashUnit || ''}</b>
+    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${S.g==='modern'&&S.modernLife?.debt>0?'−'+Math.floor(S.modernLife.debt-S.cash).toLocaleString('ko-KR'):Math.floor(S.cash).toLocaleString('ko-KR')} ${S.cashUnit || ''}</b>
   </div>`;
 }
 
@@ -1192,7 +1192,8 @@ function layout(inner){
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
-  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
+  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${typeof debtHTML==='function'?debtHTML():''}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
+  if(typeof redMoney==='function')document.body.classList.toggle('in-debt',redMoney(S));
   const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
   app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
   const rb=document.getElementById('relbox'),gm=app.querySelector('.game');
@@ -1337,6 +1338,7 @@ for(const k in (o.fx||{})){
     fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`);
 }
   if(typeof modernLifeCashFloor==='function')modernLifeCashFloor(S,fx);
+  if(typeof debtRefresh==='function')setTimeout(debtRefresh,0);
   {const d=syncMoney(S);if(d){const st=S.D.stats.find(x=>x[0]==='money');fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}}
 
   S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};S.runAnc=S.runAnc||{};for(const[k]of S.D.stats){if(S.v[k]>=10){if(S.runAnc[k]!==S.anc){S.runAnc[k]=S.anc;S.maxRun[k]=(S.maxRun[k]||0)+1}}else{S.maxRun[k]=0;S.peakTier[k]=0}}
