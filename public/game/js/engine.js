@@ -810,7 +810,26 @@ function showIntro(){const D=S.D;
 }
 function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']:v<=6?['보통','一般']:v<=8?['높음','较高']:['매우 높음','很高']}
 
+/* 시대극의 돈: 북위(436~452)는 동전 대신 비단(匹)·곡식(斛), 당은 동전(贯·文; 1貫=1000文) */
+function histMoneyHTML(e) {
+  const n = v => (Number(v) || 0).toLocaleString('ko-KR');
+  let zh, ko, val;
+  if (e.era === 'tang') {
+    const c = Math.max(0, Math.floor(Number(e.currency.amount) || 0));
+    zh = '铜钱'; ko = '동전';
+    val = `${n(Math.floor(c / 1000))}贯 ${n(c % 1000)}文`;
+  } else {
+    zh = '绢·粟'; ko = '비단·곡식';
+    val = `绢 ${n(e.goods.silk)}匹 · 粟 ${n(e.goods.grain)}斛`;
+  }
+  return `<div class="cashbar" style="display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
+    <span style="white-space:nowrap">${zh} <span class="ko i">${ko}</span></span>
+    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${val}</b>
+  </div>`;
+}
+
 function cashHTML() {
+  if (S.economy) return histMoneyHTML(S.economy);
   if (!Number.isFinite(S.cash)) return '';
 
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
@@ -993,7 +1012,9 @@ function linksHTML(){
 }
 const inPalace=()=>GK(S)==='palace'&&S.log.some(l=>l.t&&l.t[0]==='평성궁으로');
 function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
-  if(g==='palace'){const F=S.f,o=F.has('coldpalace')?'cold':F.has('raised')||S.v.power>=8?(S.v.power>=8?'chief':'raised'):F.has('kitchen')?'kitchen':F.has('scribe')||F.has('archive')?'scribe':inPalace()?'basic':'';if(o){if(o==='chief')c.push(`me_palace_${gd}_chief`,`me_palace_${gd}_raised`);else c.push(`me_palace_${gd}_${o}`)}}
+  if(g==='palace'){const F=S.f,o=F.has('coldpalace')?'cold':F.has('raised')||S.v.power>=8?(S.v.power>=8?'chief':'raised'):F.has('kitchen')?'kitchen':F.has('scribe')||F.has('archive')?'scribe':inPalace()?'basic':'';if(o){if(o==='chief')c.push(`me_palace_${gd}_chief`,`me_palace_${gd}_raised`);else c.push(`me_palace_${gd}_${o}`);
+    /* 남성 신분 상승: 전용 그림(me_palace_m_raised)이 생기기 전까지 비단옷 그림을 쓴다 */
+    if(gd==='m'&&(o==='raised'||o==='chief'))c.push('me_palace_m_raised',S.p.o==='palace'?'me_palace_med_m':'me_palace_palace_m')}}
   if(g==='palace'&&!inPalace()){c.push(`me_palace_${S.p.o}_${gd}`);const al={med:'han',temple:'han',palace:'art'}[S.p.o];if(al)c.push(`me_palace_${al}_${gd}`)}
   const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
   const inCity=g==='modern'&&!yg&&!['home','kaogong','teacher'].some(f=>S.f.has(f));
@@ -1459,7 +1480,7 @@ function toMain(){
   saveGame();next();
 }
 const PD=(id,y0,y1,ex,o)=>DE(id,y0,y1,s=>hasP(s)&&ex(s),{...o,who:s=>[romTarget(s)]});
-const PE=(id,y0,y1,ex,o)=>EV(id,y0,y1,s=>hasP(s)&&ex(s),s=>({k:'event',kl:o.q?['恋人 · 文化','연인 · 중국 문화']:['恋人','연인과의 시간'],pool:3,t:o.t,h:o.h,x:val(o.x,s),c:val(o.c,s)}));
+const PE=(id,y0,y1,ex,o)=>EV(id,y0,y1,s=>hasP(s)&&ex(s),s=>({k:'event',kl:curP(s)?(o.q?['恋人 · 文化','연인 · 중국 문화']:['恋人','연인과의 시간']):(o.q?['心动 · 文化','설렘 · 중국 문화']:['心动','마음이 가는 사람']),pool:3,t:o.t,h:o.h,x:val(o.x,s),c:val(o.c,s)}));
 /* ───────── 평성궁 추가: 마음에 둔 사람 이벤트 · 궁중 암투 ───────── */
 const romTarget=s=>{const P=curP(s);if(P&&s.rel[P]&&!s.rel[P].gone)return P;const c=romCands(s).filter(id=>s.rel[id].v>=(id==='gao'&&GK(s)==='palace'?0:1)).sort((a,b)=>(b==='gao')-(a==='gao')||s.rel[b].v-s.rel[a].v);return c[0]||null};
 home.onclick=pick;
