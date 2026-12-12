@@ -18,7 +18,7 @@
       h:['취업 이후에도 경력은 저절로 쌓이지 않는다. 이력서 관리, 실무 경험, 직무 교육과 인맥 형성에 시간을 써야 한다. 구직 중이라면 작은 일거리와 지원 기회를 꾸준히 찾는 것이 중요하다.','工作之后，职业发展不会自动发生。简历维护、实践经验、职业培训和人脉都需要投入时间。求职期间，也要持续寻找零工和新的申请机会。'],
       x:[['이번 달 일정표를 펼쳤다. 업무와 구직, 공부 중 어디에 시간을 써야 할지 정해야 한다.','你摊开这个月的日程表，得决定把时间花在工作、求职还是学习上。']],
       c:[
-        {t:['채용 공고를 확인하고 이력서를 보낸다','查看招聘信息并投递简历'],fx:{cash:-40,dream:1},run:s=>{const l=life(s);l.applications+=1;if(!l.jobStatus)l.career='구직 중'},r:['지원서를 한 곳 더 보냈다. 답이 올지는 알 수 없지만 가능성은 남겨 두었다.','又投出了一份简历。虽然不知道会不会有回音，但至少留下了一个机会。']},
+        {t:['채용 공고를 확인하고 이력서를 보낸다','查看招聘信息并投递简历'],fx:{cash:-40,dream:1},run:s=>{const l=life(s);l.applications+=1;if(!l.jobStatus||l.jobStatus==='unemployed')l.career='구직 중'},r:['지원서를 한 곳 더 보냈다. 답이 올지는 알 수 없지만 가능성은 남겨 두었다.','又投出了一份简历。虽然不知道会不会有回音，但至少留下了一个机会。']},
         {t:['단기 프로젝트나 부업을 맡아 경험과 수입을 얻는다','接短期项目或兼职，积累经验并增加收入'],fx:{cash:450,hp:-1},run:s=>{const l=life(s);l.experience+=1;l.stress+=1},r:['일은 고됐지만 포트폴리오에 넣을 결과물이 하나 생겼다.','工作很辛苦，但作品集里终于多了一项成果。']},
         {t:['직무 관련 기술을 공부한다','学习与岗位相关的技能'],fx:{cash:-120,dream:1},run:s=>{const l=life(s);l.skill+=1;l.stress+=1},r:['퇴근 후 한 시간씩 공부했다. 바로 달라지진 않아도 조금씩 익숙해졌다.','你下班后每天学一个小时。虽然没有立刻见效，却渐渐熟练起来。']},
         {t:['동료나 업계 사람과 식사하며 정보를 나눈다','和同事或业内人士吃饭交流信息'],fx:{cash:-100,bond:1},run:s=>{const l=life(s);l.experience+=1;l.stress=Math.max(0,l.stress-1)},r:['업계의 소식과 조언을 들었다. 다음 기회를 보는 눈이 조금 넓어졌다.','你听到了行业消息和建议，对下一次机会有了更开阔的认识。']}
@@ -62,7 +62,7 @@
         {t:['우선 아르바이트나 계약직부터 시작한다','先从兼职或合同工做起'],fx:{cash:500,hp:-1},run:s=>{const l=life(s);l.experience+=1;l.career='초기 실무 경험'},r:['작은 경력 한 줄이 생겼다. 다음 지원서에는 쓸 말이 조금 늘었다.','简历上多了一段工作经历，下次求职时终于有了更多可写的内容。']}
       ]
     }),
-    DE('ml_job_offer',2011,2018,s=>adult(s)&&s.modernLife&&s.modernLife.applications>=3&&s.modernLife.career==='구직 중'&&!s.modernLife.jobStatus,{
+    DE('ml_job_offer',2011,2018,s=>adult(s)&&s.modernLife&&s.modernLife.applications>=3&&(s.modernLife.career==='구직 중'||s.modernLife.jobStatus==='unemployed')&&(!s.modernLife.jobStatus||s.modernLife.jobStatus==='unemployed'),{
       tz:['면접 결과가 왔다, 첫 직장을 선택할까?','面试结果来了，要接受第一份工作吗？'],
       t:['첫 직장 제안','第一份工作邀约'],
       h:['중국의 신입 채용에서는 정규직뿐 아니라 계약직과 수습 기간을 거치는 자리도 흔했다. 첫 직장은 급여만이 아니라 근무 시간, 사회보험(社保), 통근 거리와 성장 가능성까지 따져야 했다.','中国应届生求职时，除了正式岗位，也常会遇到合同工和试用期岗位。第一份工作不只要看工资，还要考虑工时、社保、通勤距离和成长空间。'],
@@ -248,7 +248,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const debtPayment=income>0?Math.min(l.debt,Math.max(0,net)):0;
   l.debt-=debtPayment;
   s.cash=Math.max(0,before+net-debtPayment);
-  if(l.mortgageMonths>0&&mortgage)l.mortgageMonths=Math.max(0,l.mortgageMonths-1);
+  if(l.mortgageMonths>0&&mortgage){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
   l.lastIncome=income;l.lastExpense=expense;l.lastNet=net;
   const sign=net>=0?'+':'−';
   l.lastSummary=`생활 ${l.months}개월차 · 월수입 ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}`;
