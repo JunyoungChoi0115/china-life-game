@@ -35,7 +35,8 @@ const route=(id,key)=>(n,y0,y1,stage,t,h,x,c,extra)=>{
     if(n===1)return true;
     if(!s.fired.has(`BJ_${key}_${n-1}`)||!(s.mlOpen||{})[id]||pts(s,id)<0||(s.friendOnly||[]).includes(id))return false;
     if(s.ex&&s.ex[id])return false;
-    if(stage==='dating'?curP(s)!==id:other(s,id))return false;
+    /* 고백을 미루고 아직 연인이 아니어도, 다른 연인과 교제 중이 아니며 충분히 가까워졌다면 후반부 관계 장면을 계속 볼 수 있다. */
+    if(stage==='dating'?(curP(s)!==id&&(!!curP(s)||pts(s,id)<10)):other(s,id))return false;
     return !extra||extra(s);
   },s=>({k:'event',kl:curP(s)===id?['恋人','연인과의 시간']:['心动','마음이 가는 사람'],t,h,meet:[id],x:[x],c:c(opt(id),s)})));
 };
