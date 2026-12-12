@@ -10,7 +10,7 @@ const ERAS={modern:['북표','北漂'],palace:['평성궁','平城宫'],tang:['�
 const GROUPS={g_modern:{t:['현대','现代'],eras:['modern','campus']},g_hist:{t:['시대극','时代剧'],eras:['palace','tang']}};
 const custom=[],dups=[];
 const isPair=v=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string');
-const demo=()=>({p:{g:'f'},f:new Set(),v:{},rel:{}}); /* 도감은 이름·역할·그림을 같은 가상 상태(여성 주인공)로 계산해 서로 어긋나지 않게 한다 */
+const demo=()=>({p:{g:'f'},f:new Set(),v:{},rel:{},log:[],i:-1,D:{scenes:[]}}); /* 도감은 이름·역할·그림을 같은 가상 상태(여성 주인공)로 계산해 서로 어긋나지 않게 한다 */
 const nameOf=(f,i)=>{try{const v=typeof f==='function'?f(demo()):f;return isPair(v)?v:[String(v&&v[0]||i),String(v&&v[1]||i)]}catch(e){return[i,i]}};
 const add=o=>{
  if(!o||!o.id||custom.some(x=>x.id===o.id)){dups.push(o&&o.id);return false}

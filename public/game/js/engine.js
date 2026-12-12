@@ -1122,6 +1122,18 @@ function moveLoc(c,o){
   if(fl.includes('retake')||fl.includes('home')||fl.includes('kaogong'))S.loc=home;
   else for(const f of fl)if(LOC_FLAG[f])S.loc=LOC_FLAG[f];
 }
+/* 배경 사진이 있는 장면은 선택지 전에 사진 전체와 상황을 먼저 팝업으로 보여 준다(사진이 배너에서 잘려 보이는 문제) */
+const INTRO_SEEN=new Set();
+function introPop(c){
+  const img=app.querySelector('.play-hero .scene-bg');if(!img)return;
+  const key=(S&&S.i)+'|'+c.t[0];if(INTRO_SEEN.has(key))return;INTRO_SEEN.add(key);
+  const ov=document.createElement('div');ov.className='scene-intro';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.innerHTML=`<div class="si-card"><img src="${img.getAttribute('src')}" alt=""><div class="si-body"><div class="si-t"><span class="si-y">${c.y}</span>${L(c.t)}</div><div class="si-x">${c.x.map(P).join('')}</div><button type="button" class="btn si-go">${L(['선택하러 가기','进入选择'])}</button></div></div>`;
+  const close=()=>{ov.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape'||e.key==='Enter')close()};
+  ov.querySelector('.si-go').onclick=close;document.addEventListener('keydown',esc);
+  document.body.appendChild(ov);ov.querySelector('.si-go').focus();
+}
 function show(c){
   if(curP(S)&&c.k!=='fall'){const cc=susAvoid(c.c);if(cc!==c.c)c={...c,c:cc}}
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
@@ -1148,6 +1160,7 @@ function show(c){
    <div class="story play-story">${c.x.map(P).join('')}</div>
    <div class="choices play-choices ${gridCls}">${opts.map(([o,j])=>{const lk=reqFail(o),sk=SEEN[skey(c,j)];return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}<div class="ch-main">${L(ctext(o))}</div>${o.obg?obgCard(o):''}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk===2&&!lk?'<span class="seen">✓ 上一局选过<span class="ko i">지난 판에 고름</span></span>':''}</button>`}).join('')}</div>`);
   app.querySelectorAll('.choice:not(.locked)').forEach(b=>b.onclick=()=>choose(c,c.c[+b.dataset.j]));
+  introPop(c);
   scrollTo(0,0);
 }
 function dead(){return S.v[S.D.death]<=0||[...S.f].some(k=>k.startsWith('over_'))}
