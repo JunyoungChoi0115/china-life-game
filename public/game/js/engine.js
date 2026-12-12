@@ -164,7 +164,7 @@ function neglect(){for(const id of cands(S)){const R=S.rel[id];if(R.v>=1&&S.anc-
 const IMGDIR='img/'+STYLE,HAS=new Set(IMGS[STYLE]),ME_OK=HAS,imgOk=im=>im&&HAS.has(im)?im:'';
 const saveSeen=()=>{try{localStorage.setItem('cnlife_seen',JSON.stringify(SEEN))}catch(e){}};
 const skey=(c,j)=>S.g+':'+(c.id||c.t[0])+'#'+j;
-function reqFail(o){const q=o.req;if(!q)return null;
+function reqFail(o){if(o.cashLock)return o.cashLock;const q=o.req;if(!q)return null;
   for(const k in q.rel||{}){const R=S.rel[k];if(!R||!R.met||R.v<q.rel[k]){const n=NM(S,k);return[`${n[0]}${josa(n[0],'와')} 더 가까워져야 해요`,`需要和${n[1]}更亲近`]}}
   for(const k in q.st||{}){if(S.v[k]<q.st[k]){const t=STL(S,k);return[`${t[0]} ${q.st[k]} 이상이 필요해요`,`需要${t[1]}达到${q.st[k]}`]}}
   if(q.cul&&(S.cul||0)<q.cul)return[`중국 풍습을 더 알아야 해요 (문화 이해 ${q.cul})`,`需要更懂中国风俗（文化理解${q.cul}）`];
@@ -811,7 +811,7 @@ function showIntro(){const D=S.D;
 function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']:v<=6?['보통','一般']:v<=8?['높음','较高']:['매우 높음','很高']}
 
 function cashHTML() {
-  if (!Number.isFinite(S.cash)) return '';
+  if (S.g === 'hist' || !Number.isFinite(S.cash)) return ''; // 시대극은 현물·동전 경제를 따로 표시
 
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
     <span style="white-space:nowrap">现金 <span class="ko i">현금</span></span>
@@ -920,6 +920,48 @@ return `<details class="econ"${S.econOpen ? ' open' : ''} ontoggle="if(S)S.econO
     ${heritageHTML}
     ${legacyDebtsHTML}
     <div class="culbar">声望 <b>${reputation}</b><span class="ko i">평판 · 가문 유산 ${legacyCount}종</span></div></details>`;
+}
+
+/* ── 경제 결과 요약(엔딩·인생 기록 공용) ── */
+/* 플레이 중 실제로 고른 생활·경제 선택을 모은다(같은 선택은 횟수로) */
+function econChoices(s){
+  const m=new Map();
+  (s.log||[]).forEach(l=>{if(!/^(ml_|PC_econ_|CA_econ_)/.test(l.sceneId||''))return;
+    const k=l.sceneId+'#'+l.choiceIdx,x=m.get(k)||{y:l.y,t:l.t,c:l.c,n:0};x.n++;m.set(k,x)});
+  return [...m.values()];
+}
+function econChoicesHTML(s){
+  const a=econChoices(s);if(!a.length)return'';
+  return `<details style="margin-top:10px"><summary>主要经济选择 <span class="ko i">주요 경제 선택 ${a.length}가지</span></summary><ul style="padding-left:20px">${a.map(x=>`<li><b>${x.y}</b> ${L(x.c)}${x.n>1?` ×${x.n}`:''}</li>`).join('')}</ul></details>`;
+}
+function histEconomySummary(s){
+  const e=s.economy;if(!e)return null;
+  const L2=e.legacy||{},num=n=>(Number(n)||0).toLocaleString('ko-KR');
+  const owned=ECON_BAR.flatMap(([,,key,list])=>list.map(([k,,ko])=>[ko,Number(e[key][k])||0])).filter(([,n])=>n>0);
+  const old=(L2.assets||[]).map(x=>{const hit=ECON_BAR.flatMap(g=>g[3]).find(i=>i[0]===x.name);return `${hit?hit[2]:x.name} ${num(x.amount)}`});
+  const debt=Number(e.debt.principal)||0,rep=Number(e.status.reputation)||0;
+  const rows=[];
+  if(e.era==='tang')rows.push(['보유 동전',num(e.currency.amount)+'문']);
+  rows.push(['보유 물자·자산',owned.length?owned.map(([k,n])=>`${k} ${num(n)}`).join(' · '):'없음']);
+  rows.push(['남은 부채',debt?`${num(debt)} ${e.debt.unit||''}`.trim():'없음']);
+  rows.push(['평판',num(rep)]);
+  if(old.length)rows.push(['선대의 재산(기록)',old.join(' · ')]);
+  if((L2.debts||[]).length)rows.push(['선대의 빚(기록)',L2.debts.map(d=>`${num(d.principal)} ${d.unit||''}`.trim()).join(' · ')]);
+  const notes=[];
+  if(e.assets.shop>0||e.assets.workshop>0)notes.push('점포나 공방에 투자해 산업 기반을 남겼다.');
+  if(e.assets.land>0)notes.push('가문의 토지를 지켜 냈다.');
+  if(debt>0)notes.push('갚지 못한 빚을 안은 채 이야기를 마쳤다.');
+  if(rep>0)notes.push('거래와 일처리로 평판을 쌓았다.');else if(rep<0)notes.push('경제적 결정 때문에 평판에 흠이 남았다.');
+  return{tags:[e.era==='tang'?'당 장안':'북위 평성',debt>0?'빚이 남은 살림':owned.length||e.currency.amount>0?'살림을 일군 상태':'빠듯한 살림'],rows,notes};
+}
+function histEconomyEndingHTML(s){
+  if(!s||s.g!=='hist')return'';
+  const d=histEconomySummary(s);if(!d)return'';
+  return `<section class="hist" style="margin:16px 0;padding:14px;border-radius:12px"><b>家计结果 · 살림의 결과</b>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;font-size:13px">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div style="font-size:13px">${d.rows.map(([k,v])=>`<div>${k} <b>${esc(v)}</b></div>`).join('')}</div>
+    ${d.notes.length?`<ul style="margin:10px 0 0;padding-left:20px">${d.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}
+    ${econChoicesHTML(s)}</section>`;
 }
 
 /* 시대극 보유 자산 바: 연표 아래에 항상 보이는 한 줄. 직전 화면에서 바뀐 값은 +n/-n 으로 표시 */
@@ -1193,6 +1235,7 @@ for(const k in (o.fx||{})){
     const st=S.D.stats.find(x=>x[0]===k);
     fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`);
 }
+  if(typeof modernLifeCashFloor==='function')modernLifeCashFloor(S,fx);
 
   S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};S.runAnc=S.runAnc||{};for(const[k]of S.D.stats){if(S.v[k]>=10){if(S.runAnc[k]!==S.anc){S.runAnc[k]=S.anc;S.maxRun[k]=(S.maxRun[k]||0)+1}}else{S.maxRun[k]=0;S.peakTier[k]=0}}
   {const dk=S.D.death,part=S.g==='modern'?'m':GK(S);S.rescued=S.rescued||{};
@@ -1369,7 +1412,7 @@ function ending(){clearSave();
   app.classList.add('wide');
   
   app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
-   ${typeof modernLifeEndingHTML==='function'?modernLifeEndingHTML(S):''}
+   ${typeof modernLifeEndingHTML==='function'?modernLifeEndingHTML(S):''}${histEconomyEndingHTML(S)}
    ${lastWords()}
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
    ${S.D.slow&&S.notes.length?`<h3>${L(['배운 중국 문화','学到的中国文化'],1)}</h3><ul class="notes">${[...new Map(S.notes.map(n=>[n.n[0],n])).values()].map(n=>`<li class="${n.ok?'ok':'ng'}"><b>${n.t[1]}<span class="ko i">${n.t[0]}</span></b>${L(n.n)}</li>`).join('')}</ul>`:''}

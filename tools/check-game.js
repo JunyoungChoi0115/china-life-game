@@ -131,12 +131,14 @@ for (const f of files) {
   const key = m && { beijing: 'modern', pingcheng: 'palace', changan: 'tang', campus: 'campus', hist: 'hist' }[m[1]];
   ERA_STATS[f] = key && G[key] ? new Set(G[key].stats.map((s) => s[0])) : allStats;
 }
+// 시대극 경제 효과 키는 능력치가 아니라 engine.js 의 applyHistoricalEconomyEffect 가 처리한다
+const ECON_KEYS = new Set([...SRC['js/engine.js'].matchAll(/^\s*(econ_\w+): \[/gm)].map((m) => m[1]));
 const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 const setFlags = new Set(), readFlags = [];
 for (const f of files) {
   const s = SRC[f];
   for (const m of s.matchAll(/\bfx:\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
-    if (!ERA_STATS[f].has(k[1]) && k[1] !== 'cash') E(`[${f}:${lineOf(s, m.index)}] fx 에 없는 스탯 '${k[1]}'${ERA_STATS[f] === allStats ? '' : ' (이 시대 스탯: ' + [...ERA_STATS[f]].join('·') + ')'}`);
+    if (!ERA_STATS[f].has(k[1]) && k[1] !== 'cash' && !(f === 'js/eras/hist.js' && ECON_KEYS.has(k[1]))) E(`[${f}:${lineOf(s, m.index)}] fx 에 없는 스탯 '${k[1]}'${ERA_STATS[f] === allStats ? '' : ' (이 시대 스탯: ' + [...ERA_STATS[f]].join('·') + ')'}`);
     for (const m of s.matchAll(/\bst:\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
     if (!ERA_STATS[f].has(k[1])) E(`[${f}:${lineOf(s, m.index)}] req.st 에 없는 스탯 '${k[1]}'`);
   for (const m of s.matchAll(/\b(?:rel|rl):\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))

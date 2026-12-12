@@ -13,6 +13,11 @@ const pair=p=>{p=val(p,S);return p?[raw(tp(p[0],'ko')),raw(tp(p[1],'zh'))]:['','
 const person=id=>S.D.people.find(p=>p.id===id);
 const nameOf=id=>{const p=person(id);return p?pair(p.n):[id,id]};
 
+function economyRecord(){
+  const d=S.g==='modern'&&typeof modernLifeSummary==='function'?modernLifeSummary(S):S.g==='hist'?histEconomySummary(S):null;
+  return d?{...d,choices:econChoices(S).map(x=>({y:x.y,c:pair(x.c),n:x.n}))}:null;
+}
+
 /* ── 결말 시점 스냅샷 ── ending() 에서만 부른다 */
 function snapshot(t,endKind){
   const last=[...S.log].reverse().find(l=>l.y&&!isNaN(+l.y));
@@ -30,7 +35,8 @@ function snapshot(t,endKind){
     log:S.log.map(l=>({y:l.y,t:pair(l.t),c:pair(l.c),k:l.k||'',loc:l.loc?pair(l.loc):null,
       rc:(l.rc||[]).map(([id,a,b])=>({name:nameOf(id),from:a,to:b})),
       pc:l.pc!==undefined?{name:l.pc?nameOf(l.pc):null}:null})),
-    fired:[...S.fired],flags:[...S.f]
+    fired:[...S.fired],flags:[...S.f],
+    economy:economyRecord()
   }};
 }
 function record(t,endKind){
@@ -223,6 +229,7 @@ function detail(id){
    <div class="lvs">${d.stats.map(x=>`<span>${esc(x.ko)} <b>${+x.v}</b></span>`).join('')}</div>
    <h4>인물 관계</h4><p class="lvm">${d.partner?'결말 때 연인: '+esc(d.partner.name[0]):'결말 때 연인 없음'}</p>
    <ul>${d.relations.map(p=>`<li>${T(p.name)} — ${esc(p.label[0])}${p.ex?' (전 연인)':''}${p.gone?' (사망)':''}</li>`).join('')}</ul>
+   ${d.economy?`<h4>경제와 생활</h4><p class="lvm">${d.economy.tags.map(esc).join(' · ')}</p><ul>${d.economy.rows.map(([k,v])=>`<li>${esc(k)} <b>${esc(v)}</b></li>`).join('')}${d.economy.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${d.economy.choices.length?`<p class="lvm">주요 경제 선택</p><ul>${d.economy.choices.map(x=>`<li><b>${esc(x.y)}</b> ${esc(x.c[0])}${x.n>1?` ×${+x.n}`:''}</li>`).join('')}</ul>`:''}`:''}
    <h4>인생 연대기</h4><ol class="lvt">${d.log.map(l=>`<li><b>${esc(l.y)}</b> ${T(l.t)}<div>선택: ${esc(l.c[0])}</div>${l.pc?`<div class="lvc">♥ ${l.pc.name?esc(l.pc.name[0])+'와(과) 연인이 됨':'연인 관계가 끝남'}</div>`:''}${(l.rc||[]).map(c=>`<div class="lvc">${esc(c.name[0])}: ${esc(c.from[2])} → ${esc(c.to[2])}</div>`).join('')}</li>`).join('')}</ol>
    ${on()&&s&&r.owner===s.uid?`<label class="lvr"><input type="checkbox" data-pub="${esc(r.id)}" ${r.pub?'checked':''}> 이 인생 기록 공개하기</label>`:''}`);
 }
