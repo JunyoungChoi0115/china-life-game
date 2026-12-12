@@ -73,3 +73,19 @@
     })
   );
 })();
+
+
+/* 생활 선택을 한 번이라도 한 뒤 진행 상황을 일정 화면에 표시한다. */
+function modernLifeHTML(){
+  if(!S||S.g!=='modern'||!S.modernLife)return '';
+  const l=S.modernLife;
+  const bar=(label,value,max)=>`<span style="display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:7px;background:rgba(120,100,70,.08)">${label} <b>${Math.max(0,Math.min(max,value||0))}</b></span>`;
+  return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px">
+    <b style="margin-right:4px">生活进度 <span class="ko i">생활·경력 기록</span></b>
+    ${bar('技能 · 직무 능력',l.skill,20)}
+    ${bar('经验 · 실무 경험',l.experience,20)}
+    ${bar('储蓄 · 누적 저축',l.savings,999999)}
+    ${bar('压力 · 스트레스',l.stress,20)}
+    <span style="color:var(--muted)">${l.career||'진로 미정'}</span>
+  </div>`;
+}
