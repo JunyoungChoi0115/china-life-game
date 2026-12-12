@@ -233,6 +233,8 @@ const SCENES=[
  [['따뜻한 물을 건넨다','递上一杯热水'],['컵을 비우는 동안 고향 이야기가 나왔다.','一杯水的工夫，聊起了老家。']],
  [['수고하라며 문을 닫는다','说声辛苦，关了门'],['계단을 내려가는 발소리가 무거웠다.','下楼的脚步声很沉。']]]
 ];
+/* 주인공이 졸업한 뒤에는 학생 시절 지문 대신 쓰는 문장 [문화 설명, 장면] */
+const AFTER_GRAD={'시험 감독이 끝난 밤':[['중국의 새내기 교사는 공개수업(公开课)으로 수업 실력을 평가받곤 한다.','中国的新教师常要通过公开课接受教学评价。'],['{n}{이} 첫 공개수업을 망쳤다며 학교 운동장 계단에 앉아 있었다.','{n}说第一次公开课搞砸了，一个人坐在学校操场的台阶上。']]};
 SCENES.forEach(([id,y0,y1,cond,t,h,x,love,friend,cold],i)=>{
   const key='BJ_mr_'+id+'_'+i;
   // 사건이 몰린 시기의 장면은 뒤에 붙이면 차례가 오지 않는다. 절반 남짓의 플레이에서만 앞에 세운다.
@@ -240,8 +242,8 @@ SCENES.forEach(([id,y0,y1,cond,t,h,x,love,friend,cold],i)=>{
     turn=s=>!early||((s.mrRoll??={})[key]??=Math.random()<UNI_RATE);
   MODERN.inter[early?'unshift':'push'](EV(key,y0,y1,s=>turn(s)&&!!s.rel[id]&&!s.rel[id].gone&&!curP(s)&&opposite(s,id)&&ageOK(id)&&focusAllows(s,id,key)&&(!cond||cond(s))&&(!s.farewell||s.farewell.id!==id),s=>{
     const o=([t,r],extra)=>({t:fill(s,id,t),r:fill(s,id,r),...extra});
-    const R=s.rel[id];
-    return{k:'event',t,h,meet:[id],x:[fill(s,id,x)],c:[
+    const R=s.rel[id],G2=after(s,'졸업, 그리고 첫 직장')&&AFTER_GRAD[t[0]];
+    return{k:'event',t,h:G2?G2[0]:h,meet:[id],x:[fill(s,id,G2?G2[1]:x)],c:[
       o(love,{rom:1,rel:{[id]:1}}),
       o(friend,{rel:{[id]:1},fx:{bond:1}}),
       o(cold,{rel:{[id]:-1}}),

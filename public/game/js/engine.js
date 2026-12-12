@@ -1060,7 +1060,8 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   const inCity=g==='modern'&&!yg&&!['home','kaogong','teacher'].some(f=>S.f.has(f));
   const ownHs=g==='modern'&&yg&&STAGE(S)==='hs'&&ME_OK.has(`me_modern_${o}_${gd}_hs`);
   /* 고교 졸업 후 청년기: 지방대(_uni_local)·대도시 대학(_uni_city)·장사(_trade)·그 밖의 비진학(_work) */
-  if(g==='modern'&&yg&&STAGE(S)==='uni'){const u=S.f.has('nouni')?(S.f.has('trade')?'trade':'work'):S.f.has('local')?'uni_local':S.f.has('beijing')?'uni_city':'',k=u&&`me_modern_${gd}_${u}`;if(k&&ME_OK.has(k))return `${IMGDIR}/${k}.jpg`}
+  /* 대학생 사진은 두 장을 반씩 쓴다: 1~2학년(2007~2008)은 지방대·대도시 대학 사진, 3학년부터 졸업 장면까지는 _uni 사진 */
+  if(g==='modern'&&yg&&STAGE(S)!=='hs'){const u=S.f.has('nouni')?(S.f.has('trade')?'trade':'work'):S.f.has('local')?'uni_local':S.f.has('beijing')?'uni_city':'',late=`me_modern_${gd}_uni`,k=u&&(u.startsWith('uni_')&&y>=2009&&ME_OK.has(late)?late:`me_modern_${gd}_${u}`);if(k&&ME_OK.has(k))return `${IMGDIR}/${k}.jpg`}
   const rk=regionMe(g,o,gd);if(STYLE==='2d'){if(rk&&yg&&STAGE(S)==='hs')return `${IMGDIR}/${rk}.jpg`}else if(rk&&!ownHs&&!(o==='west'&&inCity))return `${IMGDIR}/${rk}.jpg`;
   if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
