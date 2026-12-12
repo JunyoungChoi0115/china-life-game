@@ -230,31 +230,36 @@ function modernLifeMarkAction(s,id){
   if(!l.monthActionIds.includes(id))l.monthActionIds.push(id);
 }
 function modernLifePeriodEnd(s,reason,fx){
-  if(!s||s.g!=='modern'||STAGE(s)!=='ad')return;
+  if(!s||s.g!=='modern')return;
+  if(STAGE(s)!=='ad'){if(typeof pocketSettle==='function')pocketSettle(s,fx);return;}
   const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,applications:0,career:'미정',debt:0,months:0});
   if(l.lastSettledAnc===s.anc)return;
   l.lastSettledAnc=s.anc;
   l.monthActionIds=[];
   l.months=(l.months||0)+1;
+  if(typeof applyPay==='function')applyPay(s);
   if(!l.started){l.lastSummary=`${l.months}번째 시기 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
   const biz=l.jobStatus==='business'&&l.bizRange;
   const income=biz?Math.round(econRand(biz[0],biz[1])/100)*100:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:0;
   if(biz)l.salary=income;
-  const costs=modernFixedCosts(l);
+  const costs=modernFixedCosts(l,s);
+  const rental=s.p.o==='bj'&&typeof payStage==='function'&&payStage(s)?round100(econRand(HUTONG_RENT[0],HUTONG_RENT[1])):0;
   if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
   const mortgage=l.mortgage||0;
   const expense=costs.reduce((a,c)=>a+c[1],0);
   const before=Number(s.cash)||0;
-  const net=income-expense;
+  const cut=['tech','finance'].includes(TRACK[l.storyJob])&&+((s.D.scenes[s.i]||{}).y||0)>=2022&&!biz; /* 2022년 이후 감봉 */
+  const paid=cut?round100(income*.85):income;
+  const net=paid+rental-expense;
   const after=before+net;
   l.debt=(l.debt||0)+Math.max(0,-after);
-  const debtPayment=income>0?Math.min(l.debt,Math.max(0,net),Math.max(0,after)):0;
+  const debtPayment=paid+rental>0?Math.min(l.debt,Math.max(0,net),Math.max(0,after)):0;
   l.debt-=debtPayment;
   s.cash=Math.max(0,after-debtPayment);
   if(l.mortgageMonths>0&&mortgage){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
-  l.lastIncome=income;l.lastExpense=expense;l.lastNet=net;
+  l.lastIncome=paid;l.lastRental=rental;l.lastExpense=expense;l.lastNet=net;
   const sign=net>=0?'+':'−';
-  l.lastSummary=`${l.months}번째 정산 · ${biz?'사업 손익':'월수입'} ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}<br>고정 지출: ${costs.map(([n,v])=>`${n} ${v.toLocaleString('ko-KR')}`).join(' · ')}`;
+  l.lastSummary=`${l.months}번째 정산 · ${biz?'사업 손익':'월수입'} ${paid.toLocaleString('ko-KR')}위안${rental?` + 임대 수입 ${rental.toLocaleString('ko-KR')}위안`:''} / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}<br>고정 지출: ${costs.map(([n,v])=>`${n} ${v.toLocaleString('ko-KR')}`).join(' · ')}`;
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
 }
 

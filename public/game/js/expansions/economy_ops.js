@@ -131,22 +131,76 @@ function storyJobOf(s){
   if(f.has('factory'))return J('factory','공장 노동자',3500,{housing:'dorm'});
   return null;
 }
+/* ───────── 현대극 월 소득표 (단위: 위안/월) · 2005~2024 배경별 자료 기준 ───────── */
+/* 고등학생 용돈, 대학생 생활비(알바·장학금 포함) */
+const POCKET={zj:[[800,1500],[2500,5000]],ne:[[150,300],[600,1000]],west:[[50,100],[400,800]],sh:[[600,1200],[2000,3500]],
+  bj:[[400,800],[1200,2000]],gd:[[500,1000],[1500,3000]],sc:[[300,600],[1200,2200]],sd:[[250,500],[1000,1500]]};
+/* 직업 계열별 [사회초년생(~2015), 경력직(2016~)] */
+const PAY={tech:[[6500,11000],[25000,60000]],finance:[[7000,12000],[25000,50000]],public:[[3500,5500],[8000,14000]],
+  media:[[4000,6500],[10000,20000]],factory:[[2800,4200],[5500,9000]],home:[[2500,3800],[4500,7500]],
+  office:[[4000,6000],[6000,10000]],sales:[[3000,12000],[8000,25000]],postgrad:[[6500,11000],[12000,25000]]};
+/* 사업: 손해도 날 수 있다. 이우 상인 집안은 표의 가업·크로스보더 규모 */
+const BIZ_PAY={startup:[[-5000,15000],[-10000,60000]],homeshop:[[-1500,7000],[-3000,14000]],trade:[[1000,8000],[-3000,20000]],zj:[[-4000,15000],[-20000,100000]]};
+const TRACK={bigtech:'tech',shenzhen:'tech',beipiao:'tech',big4:'finance',adco:'finance',bank:'public',soe:'public',civil:'public',teacher:'public',
+  media:'media',factory:'factory',home:'home',sales:'sales',postgrad:'postgrad'};
+const HUTONG_RENT=[4000,10000];  /* 베이징 토박이의 후퉁 임대 수입 (2016~) */
+const LOCAL_HOME=['sh','bj','gd']; /* 부모 집이 있어 월세가 없는 출신 */
+const RENT_RATE={shared:.4,solo:.5,outer:.3}; /* 급여 대비 월세 */
+
+const payStage=s=>+((s.D.scenes[s.i]||{}).y||0)>=2016?1:0;
+const round100=n=>Math.round(n/100)*100;
+
+/* 직업·연차에 맞는 급여를 정한다. 승진·이직으로 오른 금액은 연차가 바뀌어도 유지 */
+function applyPay(s){
+  const l=s&&s.modernLife;if(!l||s.g!=='modern'||STAGE(s)!=='ad')return;
+  const st=payStage(s),job=l.storyJob;
+  if(l.jobStatus==='unemployed'){delete l.payKey;return}
+  if(l.jobStatus==='business'){
+    const range=job==='sales'?PAY.sales:BIZ_PAY[s.p.o==='zj'?'zj':BIZ_PAY[job]?job:'trade'];l.bizRange=range[st];return;
+  }
+  if(l.jobStatus!=='employed'&&l.jobStatus!=='contract')return;
+  const track=TRACK[job]||'office',key=track+'|'+st+'|'+l.jobStatus;
+  if(l.payKey===key)return;
+  if(l.payPos===undefined)l.payPos=Math.random();
+  const [lo,hi]=PAY[track][st],base=round100((lo+(hi-lo)*l.payPos)*(l.jobStatus==='contract'?.8:1));
+  const raised=l.payKey?Math.max(0,(l.salary||0)-l.payBase):0;
+  l.payKey=key;l.payBase=base;l.salary=base+raised;
+}
+
+/* 학생 때의 용돈·생활비: 시기마다 받고 대부분 쓴다 */
+function pocketSettle(s,fx){
+  const stage=STAGE(s),range=(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1];
+  if(!s||s.pocket?.anc===s.anc)return;
+  const income=Math.round(econRand(range[0],range[1])/10)*10;
+  const expense=Math.round(income*(econRand(60,90)/100)/10)*10,net=income-expense;
+  s.cash=(Number(s.cash)||0)+net;
+  s.pocket={anc:s.anc,stage,income,expense};
+  if(fx&&net)fx.push(`<span class="up">零花钱结余 +${net.toLocaleString('ko-KR')}元<span class="ko i">용돈 남은 돈 +${net.toLocaleString('ko-KR')}위안</span></span>`);
+}
+
 function syncStoryJob(s){
   if(!s||s.g!=='modern'||STAGE(s)!=='ad')return;
-  const job=storyJobOf(s);if(!job||s.modernLife?.storyJob===job.key)return;
+  const job=storyJobOf(s);if(!job||s.modernLife?.storyJob===job.key){applyPay(s);return}
   const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
   l.storyJob=job.key;l.career=job.career;l.jobStatus=job.status;l.started=true;
   l.bizRange=Array.isArray(job.pay)?job.pay:null;l.salary=Array.isArray(job.pay)?0:job.pay;
   if(!l.homeOwned){l.housing=job.housing;l.rent={shared:900,dorm:200,family:0}[job.housing]||0}
   l.reemploy=job.status==='unemployed';
   if(l.reemploy){l.applications=0;s.fired.delete('BJ_ml_job_reoffer')}
+  delete l.payKey;delete l.payPos;applyPay(s);
 }
 
-/* 고정 지출 [이름, 금액] */
-function modernFixedCosts(l){
-  const family=l.housing==='family';
-  const list=[['식비',family?400:700],['교통',family?150:200],['통신',100],['공과금',family?50:200],['경조사·잡비',family?100:200]];
-  if(l.rent)list.push(['월세',l.rent]);
+/* 고정 지출 [이름, 금액]. 2016년부터 생활비는 두 배. 월세는 급여에 비례 */
+function modernFixedCosts(l,s){
+  const family=l.housing==='family',k=s&&payStage(s)?2:1;
+  const list=[['식비',family?400:700],['교통',family?150:200],['통신',100],['공과금',family?50:200],['경조사·잡비',family?100:200]].map(([n,v])=>[n,v*k]);
+  let rent=l.rent||0;
+  if(s&&!l.homeOwned&&RENT_RATE[l.housing]){
+    if(LOCAL_HOME.includes(s.p.o)&&l.housing==='shared')rent=0; /* 부모 집에서 다님 */
+    else if(['employed','contract'].includes(l.jobStatus))rent=round100((l.salary||0)*RENT_RATE[l.housing]);
+    else rent*=k;
+  }
+  if(rent)list.push(['월세',rent]);
   if(l.mortgage)list.push(['주택대출',l.mortgage]);
   if(l.children)list.push(['자녀 양육',1200*l.children]);
   if(l.childcare==='daycare')list.push(['보육비',450]);
