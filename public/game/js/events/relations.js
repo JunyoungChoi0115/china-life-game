@@ -249,7 +249,9 @@ const TOP_GEN={
 const TOP_EV=[];
 [['modern',MODERN],['palace',PALACE],['tang',TANG]].forEach(([g,D])=>D.people.forEach(p=>{if(p.id==='family'&&g!=='modern'&&!TOP_SPEC[g].family)return;
   if(['emperor','xuanzong','murong','zong','linfu','wuhui','gaolishi','helian','prince','zhun','kou','chang','cui','tan','anu','blind','yang','libai','dufu','sujin','ma','liu','sui'].includes(p.id))return;
-  const id=p.id;TOP_EV.push({id:`top_${g}_${id}`,y0:0,y1:9999,k:'event',g,cond:s=>GK(s)===g&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone&&s.rel[id].v>=(g==='modern'&&MINOR_ROM.has(id)?2:3)&&!s.f.has('top_'+id),
+  const id=p.id;TOP_EV.push({id:`top_${g}_${id}`,y0:0,y1:9999,k:'event',g,cond:s=>GK(s)===g&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone&&s.rel[id].v>=(g==='modern'&&MINOR_ROM.has(id)?2:3)&&!s.f.has('top_'+id)
+   /* 현대극 공통 '사진 한 장' 장면은 연애 상대 같은 분위기라 동성 친구에게는 띄우지 않는다 */
+   &&!(g==='modern'&&!TOP_SPEC.modern[id]&&sexOf(p)[0]===s.p.g),
    make:s=>{const sp=TOP_SPEC[g][id],e=sp?sp(s):TOP_GEN[g](s,id);if(typeof e.x[0]==='string')e.x=[e.x];return{kl:['缘分 · 最深之时','인연 · 최고 단계'],meet:[id],...e,c:e.c.map(o=>o.rel?o:{...o,rel:{[id]:0}})}}})}));
 [G.modern,G.palace,G.tang,G.hist].forEach(D=>{if(!D)return;D.inter=D.inter||[];const k=D===G.modern?['modern']:D===G.palace?['palace']:D===G.tang?['tang']:['palace','tang'];D.inter.push(...TOP_EV.filter(e=>k.includes(e.g)))});
 /* ───────── 궁의 후보별 고백·연인 확정 장면 ───────── */
