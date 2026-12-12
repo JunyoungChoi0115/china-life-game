@@ -256,7 +256,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const paid=cut?round100(income*.85):income;
   const available=Math.max(0,before+paid+rental);
   /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
-  const priority={'월세':1,'주택대출':2,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
+  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
   let funds=available;
   const payments=costs.map(([name,amount])=>({name,amount,paid:0,unpaid:0}))
     .sort((a,b)=>(priority[a.name]||50)-(priority[b.name]||50))
@@ -264,6 +264,8 @@ function modernLifePeriodEnd(s,reason,fx){
   const unpaid=payments.reduce((sum,item)=>sum+item.unpaid,0);
   const rentUnpaid=payments.find(x=>x.name==='월세')?.unpaid||0;
   const mortgageUnpaid=payments.find(x=>x.name==='주택대출')?.unpaid||0;
+  const rentArrearsPaid=payments.find(x=>x.name==='월세 연체 상환')?.paid||0;
+  const mortgageArrearsPaid=payments.find(x=>x.name==='주택대출 연체 상환')?.paid||0;
   const net=paid+rental-expense;
   const after=before+net;
   l.debt=(l.debt||0)+Math.max(0,-after);
@@ -279,10 +281,12 @@ function modernLifePeriodEnd(s,reason,fx){
   }
   l.rentMissStreak=rentUnpaid>0?(l.rentMissStreak||0)+1:0;
   l.mortgageMissStreak=mortgageUnpaid>0?(l.mortgageMissStreak||0)+1:0;
-  l.rentArrears=Math.max(0,(l.rentArrears||0)+rentUnpaid);
-  l.mortgageArrears=Math.max(0,(l.mortgageArrears||0)+mortgageUnpaid);
+  l.rentArrears=Math.max(0,(l.rentArrears||0)+rentUnpaid-rentArrearsPaid);
+  l.mortgageArrears=Math.max(0,(l.mortgageArrears||0)+mortgageUnpaid-mortgageArrearsPaid);
   if(l.rentMissStreak>=2)l.housingRisk=true;
   if(l.mortgageMissStreak>=2)l.mortgageRisk=true;
+  if(l.rentArrears===0){l.housingRisk=false;l.rentMissStreak=0}
+  if(l.mortgageArrears===0){l.mortgageRisk=false;l.mortgageMissStreak=0}
   const debtPayment=paid+rental>0?Math.min(l.debt,Math.max(0,net),Math.max(0,after)):0;
   l.debt-=debtPayment;
   s.cash=Math.max(0,after-debtPayment);
