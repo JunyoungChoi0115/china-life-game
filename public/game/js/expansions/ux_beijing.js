@@ -592,6 +592,25 @@
     ending: [B(item.ending[0], item.ending[1]), B(item.ending[2][0], item.ending[2][1])]
   }));
 
+
+  // 문화 이벤트 중 선택지가 두 개뿐인 경우에만 보완한다. 3개 이상인 이벤트는 그대로 둔다.
+  const cultureChoicePadding = [
+    { t: B('주변 사람에게 관습의 배경을 물어보고 서로의 입장을 존중한다', '向身边的人询问习俗背景，并尊重彼此的立场'), fx: { wit: 1, bond: 1 }, r: B('서로의 경험을 들으며 상황을 더 넓게 이해하게 되었다.', '听取彼此的经历后，你对眼前的情况有了更全面的理解。') },
+    { t: B('관련 제도와 정보를 확인한 뒤 장기적으로 도움이 될 방법을 찾는다', '先了解相关制度与信息，再寻找长远可行的办法'), fx: { wit: 1, hp: 1 }, r: B('충분히 알아본 뒤 내린 결정이라 한결 마음이 놓였다.', '经过充分了解后再作决定，心里踏实了许多。') }
+  ];
+  events.forEach(ev => {
+    if (!ev || typeof ev.make !== 'function') return;
+    const originalMake = ev.make;
+    ev.make = function (s) {
+      const data = originalMake.call(this, s);
+      const label = Array.isArray(data?.kl) ? data.kl.join(' ') : String(data?.kl || '');
+      if (Array.isArray(data?.c) && data.c.length === 2 && /文化点滴|중국 문화|文化事件/.test(label)) {
+        data.c.push(...cultureChoicePadding.map(option => ({ ...option })));
+      }
+      return data;
+    };
+  });
+
   window.GameContract.registerModule('BJ', {
     label: '현대 베이징 (2010s)',
     era: 'modern',
