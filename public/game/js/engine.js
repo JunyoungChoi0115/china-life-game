@@ -523,11 +523,19 @@ function setup(g){
   };
 }
 
-/* '돈' 수치 1점이 현금 얼마인지 (고교·대학·사회인, 위안) */
+/* 현대극 경제력: 현금 잔액을 시기별 기준표에 대입해 돈(0~10)을 항상 산출한다. */
 const CASH_PER_MONEY = { hs: 50, uni: 200, ad: 1000 };
-/* 사회인이 된 뒤에는 '돈' 수치가 가진 현금을 따라간다. 넘긴 금액의 개수가 곧 수치(0~10) */
-const MONEY_STEPS=[3000,10000,25000,80000,160000,300000,500000,800000,1200000,2000000];
-const syncMoney=s=>{if(!s||s.g!=='modern'||!s.v||!('money' in s.v)||STAGE(s)!=='ad')return 0;const old=s.v.money;s.v.money=MONEY_STEPS.filter(t=>(Number(s.cash)||0)>=t).length;return s.v.money-old};
+const MONEY_STEPS = {
+  hs: [100,250,500,1000,2000,4000,7000,10000,15000,25000],
+  uni: [300,800,1500,3000,6000,10000,18000,30000,50000,80000],
+  ad: [3000,10000,25000,80000,160000,300000,500000,800000,1200000,2000000]
+};
+const syncMoney=s=>{
+  if(!s||s.g!=='modern'||!s.v||!('money' in s.v))return 0;
+  const old=Number(s.v.money)||0,stage=STAGE(s),steps=MONEY_STEPS[stage]||MONEY_STEPS.ad;
+  s.v.money=steps.filter(t=>(Number(s.cash)||0)>=t).length;
+  return s.v.money-old;
+};
 
 const CASH_START = {
   modern: {
@@ -854,6 +862,8 @@ function start(g,gd,oi,typed){
     if (applyHistoricalEconomyEffect(k, d, S, [])) continue;
     if (k in S.v) S.v[k] = clamp(S.v[k] + d);
   }
+  // 현대극 시작 자금과 출신 배경 효과를 반영한 뒤 경제력 등급을 맞춘다.
+  syncMoney(S);
   const t=D.tok(S);
   S.tok={ko:{...t.ko,name:nm[0],home:O.n[0],od:O.d[0]},zh:{...t.zh,name:nm[1],home:O.n[1],od:O.d[1]}};
   S.seen={};S.fired=new Set();S.partner=null;S.jeal=0;S.jealStage=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
@@ -1296,7 +1306,7 @@ function choose(c,o){
   const t=ctext(o),r=cheatText(o,S)||val(o.r,S),fx=[],cards=[];
   S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
   
-/* 현대극: 현금 효과가 따로 없는 '돈' 선택지는 시기별 단가로 현금도 바꾼다 */
+/* 현대극: '돈'은 현금에서 계산한다. 현금 효과가 없는 기존 money 효과만 현금으로 환산한다. */
   if(S.g==='modern'&&!(o.fx&&'cash' in o.fx)){
     const d=(val(o.fx&&o.fx.money,S)||0)*CASH_PER_MONEY[STAGE(S)];
     if(d){S.cash=(Number(S.cash)||0)+d;fx.push(`<span class="${d>0?'up':'down'}">现金 ${d>0?'+':''}${d.toLocaleString('ko-KR')} ${S.cashUnit||''}<span class="ko i">현금 ${d>0?'+':''}${d.toLocaleString('ko-KR')}</span></span>`)}
@@ -1312,8 +1322,8 @@ for(const k in (o.fx||{})){
       continue;
     }
 
-    // 사회인의 돈 수치는 현금에서 계산하므로 따로 더하지 않는다
-    if(k==='money'&&S.g==='modern'&&STAGE(S)==='ad')continue;
+    // 현대극의 돈 수치는 모든 시기에서 현금으로부터 계산하므로 직접 가감하지 않는다.
+    if(k==='money'&&S.g==='modern')continue;
 
     // 기존 능력치 처리: 원래 로직 유지
     if(applyHistoricalEconomyEffect(k,d,S,fx))continue;
@@ -1646,6 +1656,8 @@ if (S.g === 'hist') {
   S.cash=ci.amount;
   S.cashUnit=ci.unit;
 }
+  // 기존 저장 데이터도 불러오는 즉시 현금 잔액 기준으로 경제력 등급을 보정한다.
+  syncMoney(S);
   ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.D.people.forEach(p=>{if(!S.rel[p.id])S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});S.lastRel={};S.focus=new Set();RELUI.ensure(S);
   document.body.classList.remove('palace','tang','campus');document.body.classList.add(S.part2?'tang':(D.theme||(S.g==='palace'?'palace':'modern')));
   setTitle(S.part2&&D.title2?D.title2:D.title);home.hidden=false;
