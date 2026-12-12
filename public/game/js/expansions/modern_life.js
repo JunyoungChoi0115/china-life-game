@@ -9,7 +9,46 @@
     applications:0, career:'미정'
   }));
   const adult=s=>s.g==='modern'&&STAGE(s)==='ad';
+  const repeatDE=(...args)=>{const ev=DE(...args);ev.repeat=true;return ev;};
 
+  MODERN.daily.push(
+    repeatDE('ml_monthly_career',2011,2024,s=>adult(s),{
+      tz:['이번 달, 일과 경력을 위해 무엇을 할까?','这个月，为工作和职业做点什么？'],
+      t:['월간 경력 관리','每月职业安排'],
+      h:['취업 이후에도 경력은 저절로 쌓이지 않는다. 이력서 관리, 실무 경험, 직무 교육과 인맥 형성에 시간을 써야 한다. 구직 중이라면 작은 일거리와 지원 기회를 꾸준히 찾는 것이 중요하다.','工作之后，职业发展不会自动发生。简历维护、实践经验、职业培训和人脉都需要投入时间。求职期间，也要持续寻找零工和新的申请机会。'],
+      x:[['이번 달 일정표를 펼쳤다. 업무와 구직, 공부 중 어디에 시간을 써야 할지 정해야 한다.','你摊开这个月的日程表，得决定把时间花在工作、求职还是学习上。']],
+      c:[
+        {t:['채용 공고를 확인하고 이력서를 보낸다','查看招聘信息并投递简历'],fx:{cash:-40,dream:1},run:s=>{const l=life(s);l.applications+=1;if(!l.jobStatus)l.career='구직 중'},r:['지원서를 한 곳 더 보냈다. 답이 올지는 알 수 없지만 가능성은 남겨 두었다.','又投出了一份简历。虽然不知道会不会有回音，但至少留下了一个机会。']},
+        {t:['단기 프로젝트나 부업을 맡아 경험과 수입을 얻는다','接短期项目或兼职，积累经验并增加收入'],fx:{cash:450,hp:-1},run:s=>{const l=life(s);l.experience+=1;l.stress+=1},r:['일은 고됐지만 포트폴리오에 넣을 결과물이 하나 생겼다.','工作很辛苦，但作品集里终于多了一项成果。']},
+        {t:['직무 관련 기술을 공부한다','学习与岗位相关的技能'],fx:{cash:-120,dream:1},run:s=>{const l=life(s);l.skill+=1;l.stress+=1},r:['퇴근 후 한 시간씩 공부했다. 바로 달라지진 않아도 조금씩 익숙해졌다.','你下班后每天学一个小时。虽然没有立刻见效，却渐渐熟练起来。']},
+        {t:['동료나 업계 사람과 식사하며 정보를 나눈다','和同事或业内人士吃饭交流信息'],fx:{cash:-100,bond:1},run:s=>{const l=life(s);l.experience+=1;l.stress=Math.max(0,l.stress-1)},r:['업계의 소식과 조언을 들었다. 다음 기회를 보는 눈이 조금 넓어졌다.','你听到了行业消息和建议，对下一次机会有了更开阔的认识。']}
+      ]
+    }),
+    repeatDE('ml_monthly_budget',2011,2024,s=>adult(s),{
+      tz:['이번 달 수입과 지출을 어떻게 조정할까?','这个月如何安排收入与支出？'],
+      t:['월간 가계 관리','每月家庭预算'],
+      h:['월세와 공과금, 교통비, 식비처럼 반복되는 지출을 먼저 계산하고 남은 돈을 저축하거나 가족에게 보낼 수 있다. 소비를 줄이는 일과 삶의 질을 지키는 일 사이에서 균형을 찾아야 한다.','房租、水电、交通和餐饮等固定支出需要优先安排。剩下的钱可以储蓄或寄给家人，也要在节省开支和维持生活质量之间寻找平衡。'],
+      x:[['급여일이 다가온다. 자동이체 내역과 카드 명세서를 확인하니 생각보다 작은 지출이 많았다.','发薪日快到了。查看自动扣款和信用卡账单后，你发现零碎开销比想象中多。']],
+      c:[
+        {t:['이번 달 300위안을 비상금으로 따로 둔다','这个月先存下300元作为应急金'],fx:{cash:-300},run:s=>{const l=life(s);l.savings+=300},r:['비상금 통장에 돈을 넣었다. 당장 쓸 수 있는 돈은 줄었지만 마음은 조금 편해졌다.','你把钱存进了应急账户。手头能花的钱少了些，心里却踏实了一点。']},
+        {t:['고향의 부모님께 생활비를 보낸다','给老家的父母寄生活费'],fx:{cash:-200,bond:1},run:s=>{const l=life(s);l.familySupport=(l.familySupport||0)+200},r:['부모님은 돈보다 네가 잘 지내는지가 더 궁금하다고 하셨다.','父母说，比起钱，他们更关心你过得好不好。']},
+        {t:['배달과 충동구매를 줄여 생활비를 아낀다','减少外卖和冲动消费，节省生活费'],fx:{cash:150,money:1},run:s=>{const l=life(s);l.savings+=150},r:['작은 지출을 줄인 덕분에 월말에 숨통이 트였다.','减少零碎开销后，月底总算没那么紧张了。']},
+        {t:['친구들과 외식하며 한 달의 수고를 풀어낸다','和朋友聚餐，犒劳一个月的辛苦'],fx:{cash:-180,hp:1,bond:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['통장 잔액은 줄었지만 오랜만에 친구들과 웃었다.','存款少了一点，但你久违地和朋友们开怀大笑。']}
+      ]
+    }),
+    repeatDE('ml_monthly_wellbeing',2011,2024,s=>adult(s),{
+      tz:['일과 생활의 균형을 위해 시간을 낸다','为工作与生活的平衡留出时间'],
+      t:['월간 건강과 관계','每月健康与人际关系'],
+      h:['장시간 노동과 통근은 수면, 운동, 친구와 가족을 만나는 시간에 영향을 준다. 쉬는 시간을 확보하는 것도 장기적으로는 일과 생활을 지키는 선택이다.','长时间工作和通勤会影响睡眠、运动以及与亲友相处的时间。主动留出休息时间，也是长期维持工作与生活的重要选择。'],
+      x:[['이번 달도 일정이 빽빽하다. 몸과 마음을 돌볼 시간을 따로 만들지 않으면 다음 달도 똑같을 것 같다.','这个月的日程依旧排得很满。如果不专门留出时间照顾身心，下个月恐怕还是一样。']],
+      c:[
+        {t:['주말 하루는 아무 약속 없이 푹 쉰다','周末留出一天，不安排任何事情，好好休息'],fx:{hp:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-2)},r:['밀린 잠을 자고 천천히 밥을 먹었다. 아무것도 하지 않은 하루가 필요했다.','你补了觉，慢慢吃了顿饭。原来有时真的需要这样无所事事的一天。']},
+        {t:['퇴근 후 걷기나 운동을 꾸준히 한다','下班后坚持散步或锻炼'],fx:{cash:-50,hp:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['몸은 조금 피곤했지만 밤에는 오히려 잠이 잘 왔다.','身体有些累，但晚上反而睡得更踏实。']},
+        {t:['친구를 만나 근황을 나눈다','和朋友见面，聊聊近况'],fx:{cash:-120,bond:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['각자 바쁘게 살았지만 만나면 예전처럼 이야기가 이어졌다.','大家各自忙碌，但见面后仍像从前一样聊个不停。']},
+        {t:['업무를 더 맡아 추가 수입과 성과를 노린다','多承担一些工作，争取额外收入和业绩'],fx:{cash:250,hp:-1},run:s=>{const l=life(s);l.experience+=1;l.stress+=2},r:['성과는 남았지만 쉬는 시간은 더 줄어들었다.','业绩留下了，休息时间却变得更少了。']}
+      ]
+    })
+  );
   MODERN.daily.push(
     DE('ml_job_search',2011,2015,s=>adult(s),{
       tz:['첫 취업 준비, 이력서를 어디에 낼까?','第一次求职，该把简历投向哪里？'],
@@ -128,11 +167,18 @@ function modernLifeHTML(){
 }
 
 /* 기존 planner의 두 행동 선택을 한 달로 보고 월급·주거비·생활비를 정산한다. */
+function modernLifeMarkAction(s,id){
+  if(!s||s.g!=='modern')return;
+  const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
+  l.monthActionIds=l.monthActionIds||[];
+  if(!l.monthActionIds.includes(id))l.monthActionIds.push(id);
+}
 function modernLifePeriodEnd(s,reason,fx){
   if(!s||s.g!=='modern'||STAGE(s)!=='ad')return;
   const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,applications:0,career:'미정',debt:0,months:0});
   if(l.lastSettledAnc===s.anc)return;
   l.lastSettledAnc=s.anc;
+  l.monthActionIds=[];
   l.months=(l.months||0)+1;
   if(!l.started){l.lastSummary=`생활 경과 ${l.months}개월 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
   const income=l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):0;
