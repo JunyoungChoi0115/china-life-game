@@ -29,6 +29,25 @@ const focusAllows=(s,id,key)=>{
   return rolls[rk];
 };
 
+/* ── 이번 생의 인연 ──
+ * 판마다 비중이 적은 상대 중 이성 3명을 뽑는다. 뽑힌 인물의 장면은 시대 흐름의 사건 2칸과 별도로
+ * 시기마다 최대 1개씩 먼저 보여 준다(engine.js next). 뽑히지 않은 인물은 이전과 같다. */
+const PICK_N=3,MINOR_IDS=['rival','anxi','chuhang','zhou','xuan','han','shen','fang','tang','zheng','gul','zhao','lu'];
+const picks=s=>{
+  if(!s.mrPick){
+    const pool=MINOR_IDS.filter(id=>s.D.people.some(p=>p.id===id)&&opposite(s,id));
+    s.mrPick=pool.map(id=>[Math.random(),id]).sort((a,b)=>a[0]-b[0]).slice(0,PICK_N).map(x=>x[1]);
+  }
+  return s.mrPick;
+};
+window.mrSlot={
+  owns:(s,e)=>!!e.mr&&picks(s).includes(e.mr),
+  /* 기한이 먼저 끝나는 장면부터 */
+  next(s,elig){return (s.D.inter||[]).filter(e=>this.owns(s,e)&&elig(e)).sort((a,b)=>a.y1-b.y1)[0]},
+};
+/* 뽑힌 인물은 전반부 결산에서 호감이 초기화돼도 이미 만난 사이로 본다 */
+const knows=(s,id)=>s.rel[id].met||(picks(s).includes(id)&&[...s.fired].some(k=>k.startsWith('BJ_mr_'+id+'_')));
+
 /* ── 작별 (성인이 되기 직전, 가끔) ── */
 const FAREWELL_RATE=0.1;                                     // 조건이 맞는 연인이 있을 때 작별이 일어날 확률
 const FAREWELL_PTS={warm:10,promise:6,silent:-6,bitter:-18}; // 다시 만났을 때 작별 방식이 더하는 호감 점수
@@ -239,24 +258,24 @@ SCENES.forEach(([id,y0,y1,cond,t,h,x,love,friend,cold],i)=>{
   const key='BJ_mr_'+id+'_'+i;
   // 사건이 몰린 시기의 장면은 뒤에 붙이면 차례가 오지 않는다. 절반 남짓의 플레이에서만 앞에 세운다.
   const early=cond===uni||['BJ_mr_zhou_19','BJ_mr_gul_24','BJ_mr_lu_26'].includes(key),   // 차례가 거의 안 오던 장면
-    turn=s=>!early||((s.mrRoll??={})[key]??=Math.random()<UNI_RATE);
-  MODERN.inter[early?'unshift':'push'](EV(key,y0,y1,s=>turn(s)&&!!s.rel[id]&&!s.rel[id].gone&&!curP(s)&&opposite(s,id)&&ageOK(id)&&focusAllows(s,id,key)&&(!cond||cond(s))&&(!s.farewell||s.farewell.id!==id),s=>{
+    turn=s=>!early||picks(s).includes(id)||((s.mrRoll??={})[key]??=Math.random()<UNI_RATE);
+  MODERN.inter[early?'unshift':'push'](Object.assign(EV(key,y0,y1,s=>turn(s)&&!!s.rel[id]&&!s.rel[id].gone&&!curP(s)&&opposite(s,id)&&ageOK(id)&&focusAllows(s,id,key)&&(!cond||cond(s))&&(!s.farewell||s.farewell.id!==id),s=>{
     const o=([t,r],extra)=>({t:fill(s,id,t),r:fill(s,id,r),...extra});
     const R=s.rel[id],G2=after(s,'졸업, 그리고 첫 직장')&&AFTER_GRAD[t[0]];
     return{k:'event',t,h:G2?G2[0]:h,meet:[id],x:[fill(s,id,G2?G2[1]:x)],c:[
       o(love,{rom:1,rel:{[id]:1}}),
       o(friend,{rel:{[id]:1},fx:{bond:1}}),
       o(cold,{rel:{[id]:-1}}),
-      ...(R.met&&R.v>=2&&canCommit(s,id)?[o([['"좋아해요. 우리 만나 볼래요?"','“我喜欢你，要不要在一起？”'],['{n}{이} 잠시 숨을 고르고 고개를 끄덕였다.','{n}深吸一口气，点了点头。']],{rom:1,rel:{[id]:1},run:choosePartner(id)})]:[])
+      ...(R.met&&R.v>=3&&canCommit(s,id)?[o([['"좋아해요. 우리 만나 볼래요?"','“我喜欢你，要不要在一起？”'],['{n}{이} 잠시 숨을 고르고 고개를 끄덕였다.','{n}深吸一口气，点了点头。']],{rom:1,rel:{[id]:1},run:choosePartner(id)})]:[])
     ]};
-  }));
+  }),{mr:id}));
 });
 /* 고유 이벤트 추가기: 기존 장면을 보존하고 인물별 부족분만 보충한다. */
 const registerMinorExpansion=events=>events.forEach(e=>{
  const key='BJ_mr6_'+e.id+'_'+e.no;
- MODERN.inter.push(EV(key,e.y,e.y,s=>{
+ MODERN.inter.push(Object.assign(EV(key,e.y,e.y,s=>{
   const r=s.rel[e.id];
-  return !!r&&r.met&&!r.gone&&!curP(s)&&opposite(s,e.id)&&ageOK(e.id)
+  return !!r&&knows(s,e.id)&&!r.gone&&!curP(s)&&opposite(s,e.id)&&ageOK(e.id)
    &&!(s.friendOnly||[]).includes(e.id)&&focusAllows(s,e.id,key);
  },s=>{
   const history=e.no==='06'?(MINOR_HISTORY[e.id]||[]).filter(h=>s.f.has(h[0])):[];
@@ -270,7 +289,7 @@ const registerMinorExpansion=events=>events.forEach(e=>{
   if(o[5])v.run=x=>{x.friendOnly=x.friendOnly||[];if(!x.friendOnly.includes(e.id))x.friendOnly.push(e.id)};
   return v;
  })};
- }));
+ }),{mr:e.id}));
 });
 
 const MINOR_HISTORY={
