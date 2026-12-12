@@ -254,3 +254,36 @@ function modernLifePeriodEnd(s,reason,fx){
   l.lastSummary=`생활 ${l.months}개월차 · 월수입 ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}`;
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
 }
+
+/* 현대극 엔딩에 경제·직업·가족 선택의 누적 결과를 요약한다. */
+function modernLifeEndingHTML(s){
+  if(!s||s.g!=='modern'||!s.modernLife)return '';
+  const l=s.modernLife;
+  const money=n=>Math.max(0,Number(n)||0).toLocaleString('ko-KR')+'위안';
+  const work=l.jobStatus==='employed'?'정규직 재직':l.jobStatus==='contract'?'계약직 재직':l.jobStatus==='unemployed'?'구직·실직 상태':l.career||'진로 탐색';
+  const home=l.homeOwned?'자가 마련':({shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주'}[l.housing]||'주거 미정');
+  const stability=(l.debt||0)>=5000?'부채 부담이 큰 상태':(l.debt||0)>0?'부채를 상환 중':(s.cash||0)>=10000?'비상자금을 확보한 상태':'생활비를 관리하는 상태';
+  const notes=[];
+  if(l.homeOwned)notes.push('주택 마련에 성공했지만 대출 상환을 감당해야 했던 시기가 있었다.');
+  else if(l.homeDecision==='later')notes.push('무리한 주택 대출을 피하고 자금 여력을 우선했다.');
+  if(l.promoted)notes.push('승진 또는 역할 조정을 통해 직장 내 책임과 보상을 바꾸었다.');
+  if(l.jobChangeResolved&&String(l.career||'').includes('이직'))notes.push('새로운 직장에 도전하며 경력의 방향을 바꾸었다.');
+  if(l.layoffResolved)notes.push('고용 불안을 겪었고, 재취업 또는 생활 재정비를 경험했다.');
+  if((l.familySupport||0)>0)notes.push('가족에게 생활비를 보내거나 어려운 시기에 도움을 주었다.');
+  if(l.weddingBudgetResolved)notes.push(l.weddingDelayed?'결혼 비용 문제를 두고 충분히 논의하기 위해 결혼을 미뤘다.':'가족과 상의해 결혼 비용과 예식 규모를 결정했다.');
+  if((l.stress||0)>=8)notes.push('일과 생활의 균형이 흔들려 휴식과 건강 관리가 중요한 과제로 남았다.');
+  if(!notes.length)notes.push('큰 전환보다 일상의 선택을 쌓으며 자신만의 생활 기반을 만들어 갔다.');
+  return `<section class="hist" style="margin:16px 0;padding:14px;border-radius:12px">
+    <b>成年生活 · 성인기 생활의 결과</b>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;font-size:13px">
+      <span class="tag">${work}</span><span class="tag">${home}</span><span class="tag">${stability}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;font-size:13px">
+      <div>현재 현금 <b>${money(s.cash)}</b></div><div>누적 저축 <b>${money(l.savings)}</b></div>
+      <div>미상환 부채 <b>${money(l.debt)}</b></div><div>월급 <b>${money(l.salary)}</b></div>
+      <div>직무 능력 <b>${l.skill||0}</b></div><div>실무 경험 <b>${l.experience||0}</b></div>
+      <div>가족 지원 누계 <b>${money(l.familySupport)}</b></div><div>생활 경과 <b>${l.months||0}개월</b></div>
+    </div>
+    <ul style="margin:10px 0 0;padding-left:20px">${notes.map(n=>`<li style="margin:4px 0">${n}</li>`).join('')}</ul>
+  </section>`;
+}
