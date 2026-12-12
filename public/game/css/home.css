@@ -30,8 +30,8 @@ body.home-v2 #app{max-width:1440px!important;width:100%!important;margin:0 auto!
 .hv2-ph{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:repeat(3,84px);gap:6px;padding:6px 6px 0}
 .hs{position:relative;background:var(--tone);color:var(--tx);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-size:12px}
 .hs.big{grid-row:1/span 3;padding:14px;font-size:13px}
-.hs img{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs.ok img{display:block}
+.hs img{display:block;opacity:0;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hs.ok img{opacity:1}
 .hs-ph{font-size:10px;font-weight:700;letter-spacing:.14em;display:block}
 .hs.ok .hs-ph{display:none}
 .hs-c{position:relative}

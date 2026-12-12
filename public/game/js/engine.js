@@ -213,7 +213,7 @@ const L=(p,i)=>{
 };
 const P=p=>`<p>${L(p)}</p>`;
 const ctext=o=>{if(o.tt)return o.tt(S);if(o.tv&&S){if(o.tv.tired&&S.D.slow&&S.v[S.D.death]<=2)return o.tv.tired;if(o.tv.close){const[id,n,t]=o.tv.close;if(S.rel[id]&&S.rel[id].v>=n)return t}}return val(o.t,S)};
-function setLang(m){document.body.classList.toggle('noko',m==='zh');document.body.classList.toggle('komode',m==='ko');kobtn.dataset.m=m;kobtn.textContent=LANGT[m];kobtn.setAttribute('aria-pressed',m!=='zh');kobtn.title='눌러서 바꾸기: 중·한 병기 → 한국어판 → 中文版';try{localStorage.setItem('lang',m)}catch(e){}}
+function setLang(m){document.body.classList.toggle('noko',m==='zh');document.body.classList.toggle('komode',m==='ko');document.documentElement.lang=m==='ko'?'ko':'zh-CN';kobtn.dataset.m=m;kobtn.textContent=LANGT[m];kobtn.setAttribute('aria-pressed',m!=='zh');kobtn.title='눌러서 바꾸기: 중·한 병기 → 한국어판 → 中文版';try{localStorage.setItem('lang',m)}catch(e){}}
 function setKo(on){setLang(on?'bi':'zh')}
 kobtn.onclick=()=>setLang(LANGS[(LANGS.indexOf(kobtn.dataset.m||'bi')+1)%3]);
 try{const m=localStorage.getItem('lang')||(localStorage.getItem('ko')==='0'?'zh':'bi');setLang(LANGS.includes(m)?m:'bi')}catch(e){setLang('bi')}
