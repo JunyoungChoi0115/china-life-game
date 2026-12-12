@@ -1369,6 +1369,7 @@ function ending(){clearSave();
   app.classList.add('wide');
   
   app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
+   ${typeof modernLifeEndingHTML==='function'?modernLifeEndingHTML(S):''}
    ${lastWords()}
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
    ${S.D.slow&&S.notes.length?`<h3>${L(['배운 중국 문화','学到的中国文化'],1)}</h3><ul class="notes">${[...new Map(S.notes.map(n=>[n.n[0],n])).values()].map(n=>`<li class="${n.ok?'ok':'ng'}"><b>${n.t[1]}<span class="ko i">${n.t[0]}</span></b>${L(n.n)}</li>`).join('')}</ul>`:''}
