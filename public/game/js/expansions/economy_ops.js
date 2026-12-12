@@ -1,0 +1,155 @@
+/* economy_ops.js · 경제 운영
+ * 1) 점포·공방·대상·가축의 시기별 무작위 손익  2) 월간 일정 화면의 거래
+ * 3) 빚 상환 시점  4) 본편 진로에 따른 월급
+ * 수량·금액은 게임 밸런스용 추상 단위다. 조정은 아래 표만 바꾸면 된다.
+ */
+const BIZ_PROFIT={ /* 당: 보유 1개·한 시기당 동전(문) [최소,최대]. 순서: 개원(~741) · 천보(742~754) · 안사의 난(755~) */
+  shop:[[-300,900],[-600,900],[-1200,400]],
+  workshop:[[-150,500],[-300,600],[-600,200]],
+  caravan:[[-600,1500],[-900,1600],[-1800,700]]};
+const BIZ_NAME={shop:['商铺','점포'],workshop:['作坊','공방'],caravan:['商队','대상']};
+const HERD_MODE={graze:['放养','방목'],breed:['喂粮繁育','곡식 먹여 번식'],hire:['出租干活','빌려주기']};
+const econRand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+/* 빚이 생긴 시기를 기록한다. 다음 시기부터 상환 사건이 열린다. */
+function syncDebt(s){
+  const e=s&&s.economy;if(!e)return;
+  if(!(e.debt.principal>0))delete e.debtSince;
+  else if(e.debtSince===undefined)e.debtSince=s.i;
+}
+const debtDue=s=>!!s.economy&&s.economy.debt.principal>0&&s.economy.debtSince!==undefined&&s.i>s.economy.debtSince&&s.economy.repayI!==s.i;
+
+/* 본편 장면을 하나 지날 때마다 한 번 정산한다. */
+function histPeriodSettle(s,fx){
+  const e=s&&s.g==='hist'&&s.economy;if(!e||e.settledI===s.i)return;
+  e.settledI=s.i;
+  const tang=e.era==='tang',y=+((s.D.scenes[s.i]||{}).y||0),phase=y<742?0:y<755?1:2;
+  const line=(n,zh,ko,unit)=>{if(!n||!fx)return;const t=(n>0?'+':'−')+Math.abs(n).toLocaleString('ko-KR')+unit;
+    fx.push(`<span class="${n>0?'up':'down'}">${zh} ${t}<span class="ko i">${ko} ${t}</span></span>`)};
+  if(tang){
+    for(const k in BIZ_PROFIT){
+      const count=e.assets[k]||0;if(!count)continue;
+      const [lo,hi]=BIZ_PROFIT[k][phase],n=Math.round(econRand(lo,hi)/10)*10*count,[zh,ko]=BIZ_NAME[k];
+      const after=e.currency.amount+n;
+      e.currency.amount=Math.max(0,after);
+      line(n,zh+(n<0?'亏损':'收益'),ko+(n<0?' 손실':' 수익'),'文');
+      if(after<0){e.debt.principal+=-after;e.debt.unit='文';e.debt.creditor=e.debt.creditor||'거래처';line(-after,'欠款','모자라 진 빚','文')}
+    }
+  }else if(e.assets.caravan>0){
+    const before=e.goods.silk,n=econRand(-1,2)*e.assets.caravan;
+    e.goods.silk=Math.max(0,before+n);line(e.goods.silk-before,'商队绢帛','대상 거래 비단','匹');
+  }
+  const herd=e.goods.livestock||0;
+  if(herd>0){
+    let mode=e.herdMode||'graze';
+    if(mode==='breed'){if(e.goods.grain>0){e.goods.grain-=1;line(-1,'饲料粮','사료 곡식','斛')}else mode='graze'}
+    let born=0,grain=0,coin=0;
+    for(let i=Math.min(3,Math.ceil(herd/3));i>0;i--){
+      const r=Math.random();
+      if(mode==='graze'){if(r<.30)born++;else if(r<.50)born--}
+      else if(mode==='breed'){if(r<.45)born++;else if(r<.53)born--}
+      else{if(tang)coin+=Math.round(econRand(150,400)/10)*10;else grain+=econRand(1,2);if(r<.25)born--}
+    }
+    const before=herd;e.goods.livestock=Math.max(0,herd+born);
+    line(e.goods.livestock-before,born>0?'牲畜产仔':'牲畜病损',born>0?'가축 새끼':'가축 병·손실','');
+    if(grain){e.goods.grain+=grain;line(grain,'出租所得粮','품삯 곡식','斛')}
+    if(coin){e.currency.amount+=coin;line(coin,'出租所得','품삯','文')}
+  }
+  syncDebt(s);
+}
+
+/* ───── 월간 거래 ───── [id, 중, 한, 내는 것, 받는 것] */
+const TRADES={
+  northern_wei:[
+    ['s2g','一匹绢换三斛粮','비단 1필 → 곡식 3',{silk:1},{grain:3}],
+    ['g2s','四斛粮换一匹绢','곡식 4 → 비단 1필',{grain:4},{silk:1}],
+    ['s2l','三匹绢换一头牲畜','비단 3필 → 가축 1',{silk:3},{livestock:1}],
+    ['l2s','卖一头牲畜得两匹绢','가축 1 → 비단 2필',{livestock:1},{silk:2}],
+    ['v2s','贵重物品换两匹绢','귀중품 1 → 비단 2필',{valuables:1},{silk:2}],
+    ['m2g','药材换两斛粮','약재 1 → 곡식 2',{medicinal:1},{grain:2}]],
+  tang:[
+    ['bs','一千文买绢','1,000문 → 비단 1',{coin:1000},{silk:1}],
+    ['ss','卖绢得八百文','비단 1 → 800문',{silk:1},{coin:800}],
+    ['bg','四百文买粮','400문 → 곡식 1',{coin:400},{grain:1}],
+    ['sg','卖粮得三百文','곡식 1 → 300문',{grain:1},{coin:300}],
+    ['bl','一千五百文买牲畜','1,500문 → 가축 1',{coin:1500},{livestock:1}],
+    ['sl','卖牲畜得一千一百文','가축 1 → 1,100문',{livestock:1},{coin:1100}],
+    ['bm','五百文买药材','500문 → 약재 1',{coin:500},{medicinal:1}],
+    ['sm','卖药材得三百五十文','약재 1 → 350문',{medicinal:1},{coin:350}]]};
+const econHave=(e,k)=>k==='coin'?e.currency.amount:e.goods[k]||0;
+function doTrade(s,id){
+  const e=s&&s.economy;if(!e||e.tradeI===s.i)return false;
+  const t=(TRADES[e.era]||[]).find(x=>x[0]===id);if(!t||Object.entries(t[3]).some(([k,n])=>econHave(e,k)<n))return false;
+  const move=(o,sign)=>{for(const k in o){if(k==='coin')e.currency.amount+=sign*o[k];else e.goods[k]=(e.goods[k]||0)+sign*o[k]}};
+  move(t[3],-1);move(t[4],1);
+  e.tradeI=s.i;e.lastTrade=[t[1],t[2]];return true;
+}
+function tradePanelHTML(){
+  const e=S&&S.g==='hist'&&S.economy;if(!e)return'';
+  const grid='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px';
+  const btn=(attr,zh,ko,on)=>`<button type="button" class="choice"${attr} aria-pressed="${!!on}" style="margin:0;padding:8px 10px;font-size:13px${on?';border-color:var(--acc);border-width:2px':''}">${on?'✓ ':''}${zh}<span class="ko i" style="display:block">${ko}</span></button>`;
+  const can=(TRADES[e.era]||[]).filter(t=>Object.entries(t[3]).every(([k,n])=>econHave(e,k)>=n));
+  const body=e.tradeI===S.i?`<div>${L([`이번 시기 거래를 마쳤어요 (${e.lastTrade[1]}).`,`这段日子的买卖已经做完（${e.lastTrade[0]}）。`])}</div>`
+    :can.length?`<div style="${grid}">${can.map(t=>btn(` data-trade="${t[0]}"`,t[1],t[2])).join('')}</div>`
+    :`<div>${L(['지금 가진 것으로는 할 수 있는 거래가 없어요.','手头的东西还做不成买卖。'])}</div>`;
+  const herd=e.goods.livestock>0?`<b style="display:block;margin-top:10px">牲畜经营<span class="ko i">가축 운영 방식 · 시기마다 결과가 달라져요</span></b><div style="${grid};grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(HERD_MODE).map(([k,[zh,ko]])=>btn(` data-herd="${k}"`,zh,ko,(e.herdMode||'graze')===k)).join('')}</div>`:'';
+  return `<details class="hist tradebox" style="margin-top:12px"${S.tradeOpen?' open':''} ontoggle="if(S)S.tradeOpen=this.open"><summary><b>交易<span class="ko i">거래 · 시기마다 한 번, 행동력은 줄지 않아요</span></b></summary>${body}${herd}</details>`;
+}
+function bindTradePanel(redraw){
+  app.querySelectorAll('[data-trade]').forEach(b=>b.onclick=()=>{if(doTrade(S,b.dataset.trade)){syncDebt(S);saveGame();redraw()}});
+  app.querySelectorAll('[data-herd]').forEach(b=>b.onclick=()=>{S.economy.herdMode=b.dataset.herd;saveGame();redraw()});
+}
+
+/* 당의 기존 상환 사건: 빚이 남아 있으면 시기마다 다시 찾아온다. */
+(()=>{
+  const ev=HIST.daily.find(e=>e.id==='CA_econ_repayment'),make=ev.make;
+  ev.repeat=true;ev.force=debtDue;ev.cond=s=>!!s.part2&&debtDue(s);
+  ev.make=s=>{const card=make(s);return{...card,c:card.c.map(o=>({...o,run:x=>{if(o.run)o.run(x);x.economy.repayI=x.i;x.economy.debtSince=x.i}}))}};
+})();
+
+/* ───── 현대극: 본편 진로별 월급 ───── 값이 배열이면 그 범위에서 시기마다 무작위(사업·성과급) */
+function storyJobOf(s){
+  const f=s.f,y=+((s.D.scenes[s.i]||{}).y||0),J=(key,career,pay,extra)=>({key,career,pay,status:Array.isArray(pay)?'business':'employed',housing:'shared',...extra});
+  if(f.has('sold'))return J('sold','회사 매각 후 휴식',0,{status:'unemployed'});
+  if(f.has('startup'))return J('startup','창업 · 사업 운영',[-3000,15000]);
+  if(f.has('homeshop'))return J('homeshop','고향 가게 운영',[-1500,7000],{housing:'family'});
+  if(f.has('home')&&!f.has('kaogong'))return J('home','고향에서 재취업',5000,{housing:'family'});
+  if(f.has('quitad'))return J('quitad','퇴사 · 구직 중',0,{status:'unemployed'});
+  if(f.has('bigtech'))return J('bigtech','IT 대기업 개발자',9500);
+  if(f.has('big4'))return J('big4','회계법인',8000);
+  if(f.has('shenzhen'))return J('shenzhen','선전 하드웨어 스타트업',7500);
+  if(f.has('adco'))return J('adco','외국계 광고회사',7000);
+  if(f.has('bank'))return J('bank','국유은행 창구',5500);
+  if(f.has('teacher'))return J('teacher','중학교 교사',4500,{housing:'family'});
+  if(f.has('soe'))return J('soe','국영기업',5500,{housing:'family'});
+  if(f.has('kaogong'))return J('civil','공무원',5000,{housing:'family'});
+  if(f.has('media'))return J('media','잡지사 기자',4800);
+  if(f.has('sales'))return J('sales','영업직 · 성과급',[3000,12000]);
+  if(f.has('grad'))return y<2014?J('grad','대학원생 · 장학금',1500,{status:'student',housing:'dorm'}):J('postgrad','대학원 졸업 후 취업',8000);
+  if(f.has('beipiao'))return J('beipiao','베이징 인터넷 회사',6500);
+  if(f.has('nouni')&&f.has('trade'))return J('trade','이우 장사',[1000,8000]);
+  if(f.has('factory'))return J('factory','공장 노동자',3500,{housing:'dorm'});
+  return null;
+}
+function syncStoryJob(s){
+  if(!s||s.g!=='modern'||STAGE(s)!=='ad')return;
+  const job=storyJobOf(s);if(!job||s.modernLife?.storyJob===job.key)return;
+  const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
+  l.storyJob=job.key;l.career=job.career;l.jobStatus=job.status;l.started=true;
+  l.bizRange=Array.isArray(job.pay)?job.pay:null;l.salary=Array.isArray(job.pay)?0:job.pay;
+  if(!l.homeOwned){l.housing=job.housing;l.rent={shared:900,dorm:200,family:0}[job.housing]||0}
+  l.reemploy=job.status==='unemployed';
+  if(l.reemploy){l.applications=0;s.fired.delete('BJ_ml_job_reoffer')}
+}
+
+/* 고정 지출 [이름, 금액] */
+function modernFixedCosts(l){
+  const family=l.housing==='family';
+  const list=[['식비',family?400:700],['교통',family?150:200],['통신',100],['공과금',family?50:200],['경조사·잡비',family?100:200]];
+  if(l.rent)list.push(['월세',l.rent]);
+  if(l.mortgage)list.push(['주택대출',l.mortgage]);
+  if(l.children)list.push(['자녀 양육',1200*l.children]);
+  if(l.childcare==='daycare')list.push(['보육비',450]);
+  if(l.parentSupport)list.push(['부모 생활비',300]);
+  return list;
+}

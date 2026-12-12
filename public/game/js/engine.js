@@ -183,18 +183,19 @@ function poolPick(c,av){const n=c.pool;if(!n||av.length<=n)return av;
   return out.sort((a,b)=>a[1]-b[1])}
 const segOf=y=>{const i=(S.D.segs||[]).findIndex(([a,b])=>y>=a&&y<=b);return i<0?0:i};
 function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
-  if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));const rnd=a=>a.map(e=>[e,seen(e)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);const cu=rnd(el.filter(e=>e.q)),ot=rnd(el.filter(e=>!e.q));const cq=S.g==='modern'&&Math.random()<.5?0:1,pool=[...cu.slice(0,cq),...ot.slice(0,2)];for(const e of S.g==='modern'?[...ot.slice(2),...cu.slice(cq)]:[...cu.slice(1),...ot.slice(2)]){if(pool.length>=3)break;pool.push(e)}if(S.g==='modern'){const recurring=el.filter(e=>e.repeat);if(recurring.length){const pick=recurring[(S.anc||0)%recurring.length];if(!pool.includes(pick)){if(pool.length>=3)pool[pool.length-1]=pick;else pool.push(pick)}}}pool.sort(()=>Math.random()-.5);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}}
+  if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));const rnd=a=>a.map(e=>[e,seen(e)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);const cu=rnd(el.filter(e=>e.q)),ot=rnd(el.filter(e=>!e.q));const cq=S.g==='modern'&&Math.random()<.5?0:1,pool=[...cu.slice(0,cq),...ot.slice(0,2)];for(const e of S.g==='modern'?[...ot.slice(2),...cu.slice(cq)]:[...cu.slice(1),...ot.slice(2)]){if(pool.length>=3)break;pool.push(e)}if(S.g==='modern'){const recurring=el.filter(e=>e.repeat);if(recurring.length){const pick=recurring[(S.anc||0)%recurring.length];if(!pool.includes(pick)){if(pool.length>=3)pool[pool.length-1]=pick;else pool.push(pick)}}}const due=el.find(e=>e.force&&e.force(S));if(due&&!pool.includes(due)){pool.length=Math.min(pool.length,2);pool.push(due)}pool.sort(()=>Math.random()-.5);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}}
   const cards=S.plan.ids.map(id=>el.find(e=>e.id===id)).filter(Boolean);
   const who=e=>val(e.who,S).filter(id=>S.rel[id]).map(id=>{const p=S.D.people.find(x=>x.id===id),n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('');
   layout(`${statsHTML()}${typeof modernLifeHTML==='function'?modernLifeHTML():''}${head({y:sc.y,t:['이번 시기, 무엇을 할까?','这段日子，做点什么？']})}
    ${fallK(S)?`<div class="hist fallnote"><b>${FL(fallK(S),'loc')[1]}<span class="ko i">${FL(fallK(S),'loc')[0]}에서</span></b>${L(FL(fallK(S),'line'))}</div>`:''}
    <div class="hist"><b>日程 · 일정</b>${L([`다음 역사 사건 「${sc.t[0]}」까지, 이 시기에 남은 행동력은 ${ap}/${AP_MAX}. 일을 하나 고르면 1이 줄어요. 고르지 않은 일은 다른 회차에서 만날 수 있어요.`,`在下一个历史事件“${sc.t[1]}”之前，这个时期还剩${ap}/${AP_MAX}点行动力。做一件事减1；没选的事，换一局还能遇到。`])}</div>
    <div class="choices">${cards.map(e=>`<button class="choice plan" data-id="${e.id}" type="button">${L(e.tz)}${val(e.who,S).length?`<span class="chips"><span class="who">${who(e)}</span></span>`:''}</button>`).join('')}
-   <button class="choice skip" type="button">${L(['이 시기는 조용히 보내고 다음 사건으로','这段日子平静度过，直接进入下一个事件'])}</button></div>`);
+   <button class="choice skip" type="button">${L(['이 시기는 조용히 보내고 다음 사건으로','这段日子平静度过，直接进入下一个事件'])}</button></div>${typeof tradePanelHTML==='function'?tradePanelHTML():''}`);
+  if(typeof bindTradePanel==='function')bindTradePanel(()=>planner(j,el,si));
   app.querySelectorAll('.choice.plan').forEach(b=>b.onclick=()=>{const e=el.find(x=>x.id===b.dataset.id);if(!e.repeat)S.fired.add(e.id);else if(typeof modernLifeMarkAction==='function')modernLifeMarkAction(S,e.id);S.ap[si]=ap-1;S.dN=(S.dN||0)+1;const ec=e.make(S);ec.y=sc.y;ec._lifePeriodAction=true;show(ec)});
   app.querySelector('.choice.skip').onclick=()=>{S.dN=9;if(typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'skip');next()};
   scrollTo(0,0)}
-function dailyNext(j){if(!S.D.daily||S.i<0)return false;const sc=S.D.scenes,y=+sc[j].y,si=segOf(y),ap=S.ap[si]??AP_MAX;
+function dailyNext(j){if(!S.D.daily||S.i<0)return false;if(typeof syncDebt==='function'){syncDebt(S);syncStoryJob(S)}const sc=S.D.scenes,y=+sc[j].y,si=segOf(y),ap=S.ap[si]??AP_MAX;
   if((S.dN||0)>=2||ap<=0)return false;
   const el=S.D.daily.filter(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e)&&!(e.repeat&&S.modernLife&&S.modernLife.monthActionIds&&S.modernLife.monthActionIds.includes(e.id))&&!(e.q&&S.g==='modern'&&S.cuA===S.anc));
   if(!el.length)return false;planner(j,el,si);return true}
@@ -1267,7 +1268,7 @@ for(const k in (o.fx||{})){
   S.D.people.forEach(p=>{const R=S.rel[p.id];if(R&&R.met&&!(o.rel&&p.id in o.rel))prePt[p.id]={pt:ptOf(R),l:relLabel(p,R)}});
   const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
   const preP=curP(S);
-  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;if(c._lifePeriodAction&&S.g==='modern'&&S.dN>=2&&typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete',fx);
+  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;if(typeof syncStoryJob==='function')syncStoryJob(S);if(c._lifePeriodAction&&S.g==='modern'&&S.dN>=2&&typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete',fx);
   /* 약혼·결혼한 상대를 기록 (호칭 표시용) */
   if((o.set||[]).includes('engaged')&&curP(S))S.fiance=curP(S);
   if((o.set||[]).includes('married_ok')&&curP(S)){S.spouse=curP(S);S.fiance=null}
@@ -1279,6 +1280,7 @@ for(const k in (o.postRunFx||{})){
   if(!d)continue;
   applyHistoricalEconomyEffect(k,d,S,fx);
 }
+  if(typeof syncDebt==='function'){if(!c.k)histPeriodSettle(S,fx);syncDebt(S)}
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
     {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&romCands(S).includes(k)&&romCands(S).some(x=>x!==k&&S.rel[x].v>=2&&S.romT.includes(x))){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
