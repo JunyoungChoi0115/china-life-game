@@ -200,8 +200,15 @@ function modernFixedCosts(l,s){
     else if(['employed','contract'].includes(l.jobStatus))rent=round100((l.salary||0)*RENT_RATE[l.housing]);
     else rent*=k;
   }
+  const plans=new Set(l.costPlans||[]);
+  if(plans.has('meal_prep'))list[0][1]=Math.round(list[0][1]*.8);
+  if(plans.has('phone_plan'))list[2][1]=Math.round(list[2][1]*.6);
+  if(plans.has('transit_pass'))list[1][1]=Math.round(list[1][1]*.75);
   if(rent)list.push(['월세',rent]);
   if(l.mortgage)list.push(['주택대출',l.mortgage]);
+  /* 과거 미납금은 당월 주거비를 낸 뒤 소액 분할 상환한다. */
+  if(l.rentArrears>0)list.push(['월세 연체 상환',Math.min(l.rentArrears,Math.max(100,Math.round((rent||400)*.25)))]);
+  if(l.mortgageArrears>0)list.push(['주택대출 연체 상환',Math.min(l.mortgageArrears,Math.max(100,Math.round((l.mortgage||400)*.25)))]);
   if(l.children)list.push(['자녀 양육',1200*l.children]);
   if(l.childcare==='daycare')list.push(['보육비',450]);
   if(l.parentSupport)list.push(['부모 생활비',300]);

@@ -34,7 +34,9 @@
       c:[
         {t:['이번 달 300위안을 비상금으로 따로 둔다','这个月先存下300元作为应急金'],fx:{cash:-300},run:s=>{const l=life(s);l.savings+=300},r:['비상금 통장에 돈을 넣었다. 당장 쓸 수 있는 돈은 줄었지만 마음은 조금 편해졌다.','你把钱存进了应急账户。手头能花的钱少了些，心里却踏实了一点。']},
         {t:['고향의 부모님께 생활비를 보낸다','给老家的父母寄生活费'],fx:{bond:1},sendHome:1,r:['송금 화면을 열었다. 이번 달 형편에 맞춰 얼마를 보낼지 정해야 한다.','你打开了转账页面，得按这个月的情况决定寄多少。']},
-        {t:['배달과 충동구매를 줄여 생활비를 아낀다','减少外卖和冲动消费，节省生活费'],fx:{cash:150,money:1},run:s=>{const l=life(s);l.savings+=150},r:['작은 지출을 줄인 덕분에 월말에 숨통이 트였다.','减少零碎开销后，月底总算没那么紧张了。']},
+        {t:['식단을 계획하고 직접 요리해 식비를 줄인다','规划饮食并自己做饭，减少餐饮开支'],run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('meal_prep'))l.costPlans.push('meal_prep')},r:['장을 계획적으로 보고 직접 요리하기 시작했다. 매달 식비가 조금씩 줄어들 것이다.','你开始有计划地采购并自己做饭，每月餐饮支出会逐渐减少。']},
+        {t:['통신 요금제를 저렴한 것으로 바꾼다','更换为更便宜的手机套餐'],run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('phone_plan'))l.costPlans.push('phone_plan')},r:['데이터 사용량을 확인하고 요금제를 낮췄다. 통신비를 매달 아낄 수 있게 됐다.','你检查了流量使用情况并降低套餐，每个月都能省下一笔通信费。']},
+        {t:['대중교통 정기권을 이용한다','使用公共交通月票'],run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('transit_pass'))l.costPlans.push('transit_pass')},r:['출퇴근 경로에 맞춰 정기권을 끊었다. 매달 교통비를 아낄 수 있게 됐다.','你根据通勤路线购买了月票，每个月都能节省交通费。']},
         {t:['친구들과 외식하며 한 달의 수고를 풀어낸다','和朋友聚餐，犒劳一个月的辛苦'],fx:{cash:-180,hp:1,bond:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['통장 잔액은 줄었지만 오랜만에 친구들과 웃었다.','存款少了一点，但你久违地和朋友们开怀大笑。']}
       ]
     }),
@@ -111,10 +113,10 @@
     DE('ml_home_purchase',2015,2024,s=>adult(s)&&s.modernLife&&s.modernLife.started&&!s.modernLife.homeOwned&&(Number(s.cash)||0)>=15000,{
       tz:['집을 사는 것이 가능할까?','现在有能力买房了吗？'],
       t:['买房 · 내 집 마련','买房 · 购置住房'],
-      h:['중국의 주택 구입은 계약금, 주택담보대출, 지역별 주택 가격과 호적·교육 여건 등 여러 요소가 얽힌 큰 결정이다. 아래 금액은 게임용 단순화 수치이며 실제 지역별 가격을 뜻하지 않는다.','在中国买房涉及首付、住房贷款、地区房价以及户籍和教育等因素。这些金额是游戏简化数值，并不代表现实地区房价。'],
+      h:['중국의 주택 구입은 계약금, 주택담보대출, 지역별 주택 가격과 호적·교육 여건 등 여러 요소가 얽힌 큰 결정이다. 아래 금액은 게임용 단순화 수치이며 실제 지역별 가격을 뜻하지 않는다. 신용점수가 40점 미만이면 대출 심사가 까다로워져 계약을 진행하기 어렵다.','在中国买房涉及首付、住房贷款、地区房价以及户籍和教育等因素。这些金额是游戏简化数值，并不代表现实地区房价。信用评分低于40分时，贷款审核会更加严格，购房流程也会更困难。'],
       x:[['저축과 월급을 계산해 보니 작은 집의 계약금을 마련할 수 있을 것 같다. 하지만 대출을 받으면 매달 부담이 생긴다.','算过存款和工资后，你觉得似乎凑得出一套小房子的首付。但贷款意味着每个月都有固定压力。']],
       c:[
-        {t:['계약금 15,000위안을 내고 주택담보대출을 시작한다','支付15,000元首付，开始偿还住房贷款'],if:s=>(Number(s.cash)||0)>=15000,fx:{cash:-15000},run:s=>{const l=life(s);l.homeOwned=true;l.housing='owned';l.rent=0;l.mortgage=1800;l.mortgageMonths=240;l.career=(l.career||'')+' · 주택 마련'},r:['내 집 열쇠를 받았다. 월세는 사라졌지만 매달 대출금을 갚아야 한다.','你拿到了新家的钥匙。房租不再需要支付，但每个月都要偿还房贷。']},
+        {t:['계약금 15,000위안을 내고 주택담보대출을 시작한다','支付15,000元首付，开始偿还住房贷款'],if:s=>(Number(s.cash)||0)>=15000&&(Number(s.modernLife?.creditScore===undefined?100:s.modernLife.creditScore)>=40),fx:{cash:-15000},run:s=>{const l=life(s);l.homeOwned=true;l.housing='owned';l.rent=0;l.mortgage=1800;l.mortgageMonths=240;l.career=(l.career||'')+' · 주택 마련'},r:['내 집 열쇠를 받았다. 월세는 사라졌지만 매달 대출금을 갚아야 한다.','你拿到了新家的钥匙。房租不再需要支付，但每个月都要偿还房贷。']},
         {t:['아직은 집을 사지 않고 저축을 더 늘린다','暂时不买房，继续增加储蓄'],run:s=>{const l=life(s);l.homeDecision='later'},r:['무리한 대출보다 조금 더 준비하기로 했다.','你决定再准备一段时间，而不是勉强背上贷款。']}
       ]
     }),
@@ -217,6 +219,8 @@ function modernLifeHTML(){
     ${bar('储蓄 · 누적 저축',l.savings,999999)}
     ${bar('压力 · 스트레스',l.stress,20)}
     ${bar('债务 · 부채',l.debt,999999)}
+    ${bar('信用 · 신용',l.creditScore===undefined?100:l.creditScore,100)}
+    ${l.costPlans?.length?`<span style="color:var(--muted)">절약 적용: ${l.costPlans.map(k=>({meal_prep:'직접 요리(식비 −20%)',phone_plan:'저가 통신(통신비 −40%)',transit_pass:'교통 정기권(교통비 −25%)'}[k]||k)).join(' · ')}</span>`:''}
     <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}${l.jobStatus?` · ${l.jobStatus==='business'?'최근 사업 손익':'월급'} ${Number(l.salary||0).toLocaleString('ko-KR')}위안`:''}${l.jobStatus?` · 社保 ${l.insured?'가입':'미가입'}`:''}${l.mortgage?` · 주택대출 ${l.mortgage.toLocaleString('ko-KR')}위안/월`:''}</span>
     ${l.lastSummary?`<div style="width:100%;color:var(--muted)">${l.lastSummary}</div>`:''}
   </div>`;
@@ -252,16 +256,57 @@ function modernLifePeriodEnd(s,reason,fx){
   const before=Number(s.cash)||0;
   const cut=['tech','finance'].includes(TRACK[l.storyJob])&&+((s.D.scenes[s.i]||{}).y||0)>=2022&&!biz; /* 2022년 이후 감봉 */
   const paid=cut?round100(income*.85):income;
+  const available=Math.max(0,before+paid+rental);
+  /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
+  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
+  let funds=available;
+  const payments=costs.map(([name,amount])=>({name,amount,paid:0,unpaid:0}))
+    .sort((a,b)=>(priority[a.name]||50)-(priority[b.name]||50))
+    .map(item=>{const amountPaid=Math.min(funds,item.amount);funds-=amountPaid;return{...item,paid:amountPaid,unpaid:item.amount-amountPaid}});
+  const unpaid=payments.reduce((sum,item)=>sum+item.unpaid,0);
+  const rentUnpaid=payments.find(x=>x.name==='월세')?.unpaid||0;
+  const mortgageUnpaid=payments.find(x=>x.name==='주택대출')?.unpaid||0;
+  const rentArrearsPaid=payments.find(x=>x.name==='월세 연체 상환')?.paid||0;
+  const mortgageArrearsPaid=payments.find(x=>x.name==='주택대출 연체 상환')?.paid||0;
   const net=paid+rental-expense;
   const after=before+net;
   l.debt=(l.debt||0)+Math.max(0,-after);
+  if(unpaid>0){
+    l.missedPaymentStreak=(l.missedPaymentStreak||0)+1;
+    l.stress=Math.min(20,(l.stress||0)+1);
+    l.creditScore=Math.max(0,(l.creditScore===undefined?100:l.creditScore)-5);
+    l.lastLateFee=Math.max(10,Math.ceil(unpaid*.05));
+    l.debt+=l.lastLateFee;
+  }else{
+    l.missedPaymentStreak=0;l.lastLateFee=0;
+    l.creditScore=Math.min(100,(l.creditScore===undefined?100:l.creditScore)+1);
+  }
+  l.rentMissStreak=rentUnpaid>0?(l.rentMissStreak||0)+1:0;
+  l.mortgageMissStreak=mortgageUnpaid>0?(l.mortgageMissStreak||0)+1:0;
+  l.rentArrears=Math.max(0,(l.rentArrears||0)+rentUnpaid-rentArrearsPaid);
+  l.mortgageArrears=Math.max(0,(l.mortgageArrears||0)+mortgageUnpaid-mortgageArrearsPaid);
+  if(l.rentMissStreak>=2)l.housingRisk=true;
+  if(l.mortgageMissStreak>=2)l.mortgageRisk=true;
+  if(l.rentArrears===0){l.housingRisk=false;l.rentMissStreak=0}
+  if(l.mortgageArrears===0){l.mortgageRisk=false;l.mortgageMissStreak=0}
   const debtPayment=paid+rental>0?Math.min(l.debt,Math.max(0,net),Math.max(0,after)):0;
   l.debt-=debtPayment;
   s.cash=Math.max(0,after-debtPayment);
-  if(l.mortgageMonths>0&&mortgage){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
-  l.lastIncome=paid;l.lastRental=rental;l.lastExpense=expense;l.lastNet=net;
+  /* 대출 원금 상환 기간은 해당 월 주택대출을 전액 납부했을 때만 줄어든다. */
+  if(l.mortgageMonths>0&&mortgage&&mortgageUnpaid===0){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
+  l.lastIncome=paid;l.lastRental=rental;l.lastExpense=expense;l.lastNet=net;l.lastUnpaid=unpaid;
+  l.lastRentUnpaid=rentUnpaid;l.lastMortgageUnpaid=mortgageUnpaid;
+  l.lastUnpaidItems=payments.filter(x=>x.unpaid>0).map(x=>({name:x.name,amount:x.unpaid}));
   const sign=net>=0?'+':'−';
   l.lastSummary=`${l.months}번째 정산 · ${biz?'사업 손익':'월수입'} ${paid.toLocaleString('ko-KR')}위안${rental?` + 임대 수입 ${rental.toLocaleString('ko-KR')}위안`:''} / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}<br>고정 지출: ${costs.map(([n,v])=>`${n} ${v.toLocaleString('ko-KR')}`).join(' · ')}`;
+  if(unpaid>0){
+    const detail=(l.lastUnpaidItems||[]).map(x=>`${x.name} ${x.amount.toLocaleString('ko-KR')}위안`).join(' · ');
+    l.lastSummary+=` · 미납 ${unpaid.toLocaleString('ko-KR')}위안 (${detail}) · 연체료 ${(l.lastLateFee||0).toLocaleString('ko-KR')}위안`;
+  }
+  if((l.rentArrears||0)>0)l.lastSummary+=`<br>월세 미납 누계 ${l.rentArrears.toLocaleString('ko-KR')}위안 · 연속 ${l.rentMissStreak||0}개월`;
+  if((l.mortgageArrears||0)>0)l.lastSummary+=`<br>주택대출 미납 누계 ${l.mortgageArrears.toLocaleString('ko-KR')}위안 · 연속 ${l.mortgageMissStreak||0}개월`;
+  if(l.housingRisk)l.lastSummary+='<br>⚠ 월세 연체가 누적되어 임대인과 퇴거 협의가 필요할 수 있습니다.';
+  if(l.mortgageRisk)l.lastSummary+='<br>⚠ 주택대출 연체가 누적되어 금융기관의 상환 독촉·담보 조치 위험이 있습니다.';
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
 }
 
@@ -509,4 +554,24 @@ function modernLifeCashFloor(s,fx){
           {t:[`우편 수령으로 갱신한다 (수수료와 택배비 ${FEE+POST}위안)`,`办理邮寄签注（工本费加快递费${FEE+POST}元）`],fx:{cash:-(FEE+POST)},run:s=>{s.permit.issued=ym(s);s.permit.late=0},r:['며칠 뒤 택배로 새 거주증이 도착했다.','几天后，新的居住证快递到了。']},
           {t:['아직 급하지 않다며 미룬다','觉得不急，先拖着'],run:later(12),r:['만료 안내 문자를 읽고 그대로 닫았다.','你看了一眼到期提醒短信，关掉了。']}]}});
   MODERN.inter.unshift(apply,renew);
+})();
+
+
+/* 신용 회복: 낮은 신용점수는 주택담보대출 심사에도 불리하게 작용한다. */
+(()=>{
+  const ev=DE('ml_credit_repair',2011,2024,
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)<=40),
+    {
+      tz:['연체가 쌓였다. 신용을 어떻게 회복할까?','逾期记录增加了，该如何修复信用？'],
+      t:['신용 관리와 채무 조정','信用管理与债务调整'],
+      h:['납부 지연이 반복되면서 신용점수가 낮아졌다. 대출이나 주택 구입 심사에서 불리해질 수 있다. 당장의 현금 흐름을 지키면서 연체를 줄일 방법을 찾아야 한다.','连续逾期让信用评分下降，这可能影响贷款和购房审核。你需要在维持眼前现金流的同时，寻找减少逾期的方法。'],
+      x:[['은행 알림과 납부 안내가 쌓였다. 지금 정리하지 않으면 다음에 대출이 필요할 때 더 큰 제약을 받을 수 있다.','银行提醒和缴款通知不断累积。如果现在不处理，将来需要贷款时可能会遇到更多限制。']],
+      c:[
+        {t:['현금 1,000위안으로 연체 채무를 먼저 갚는다','拿出1,000元现金，优先偿还逾期债务'],if:s=>(Number(s.cash)||0)>=1000,fx:{cash:-1000},run:s=>{const l=s.modernLife;l.debt=Math.max(0,(l.debt||0)-1000);l.creditScore=Math.min(100,(l.creditScore||0)+10);l.stress=Math.max(0,(l.stress||0)-1)},r:['일부 채무를 갚고 상환 기록을 정리했다. 신용점수가 조금 회복됐다.','你偿还了部分债务并整理了还款记录，信用评分有所恢复。']},
+        {t:['지출 계획을 다시 세우고 자동 납부를 설정한다','重新制定支出计划，并设置自动扣款'],if:s=>(Number(s.cash)||0)>=200,fx:{cash:-200},run:s=>{const l=s.modernLife;l.creditScore=Math.min(100,(l.creditScore||0)+5);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('phone_plan'))l.costPlans.push('phone_plan');l.stress=Math.max(0,(l.stress||0)-1)},r:['작은 비용을 들여 납부일을 정리하고 통신비도 낮췄다. 다음 달부터 연체를 막을 여지가 생겼다.','你花了一点费用整理还款日期，也降低了通信费。从下个月起，减少逾期的可能性提高了。']},
+        {t:['당장은 추가 지출을 감당하기 어려워 상담을 미룬다','目前难以承担额外支出，暂缓处理'],run:s=>{s.modernLife.creditReviewDeferred=true},r:['문제를 알고 있지만 당장 손댈 여력이 없다. 다음 정산 때 다시 살펴보기로 했다.','你知道问题所在，但眼下没有余力处理，只能等下次结算时再考虑。']}
+      ]
+    });
+  ev.repeat=true;
+  MODERN.daily.push(ev);
 })();
