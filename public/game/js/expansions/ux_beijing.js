@@ -632,8 +632,9 @@
     const originalMake = ev.make;
     ev.make = function (s) {
       const data = originalMake.call(this, s);
-      if (Array.isArray(data?.c) && data.c.length < 4) {
-        data.c.push(...additions.slice(0, 4 - data.c.length));
+      if (Array.isArray(data?.c)) {
+        const visibleCount = data.c.filter(option => typeof option.show !== 'function' || option.show(s)).length;
+        if (visibleCount < 4) data.c.push(...additions.slice(0, 4 - visibleCount));
       }
       return data;
     };
