@@ -10,7 +10,7 @@
   }));
   const adult=s=>s.g==='modern'&&STAGE(s)==='ad';
   const covered=s=>s.modernLife.insured&&['employed','contract'].includes(s.modernLife.jobStatus);
-  const reopenJobOffer=(s,l)=>{s.fired.delete('ml_job_offer');l.applications=0};
+  const reopenJobOffer=(s,l)=>{s.fired.delete('BJ_ml_job_reoffer');l.reemploy=true;l.applications=0};
   const repeatDE=(...args)=>{const ev=DE(...args);ev.repeat=true;return ev;};
 
   MODERN.daily.push(
@@ -70,9 +70,9 @@
       h:['중국의 신입 채용에서는 정규직뿐 아니라 계약직과 수습 기간을 거치는 자리도 흔했다. 첫 직장은 급여만이 아니라 근무 시간, 사회보험(社保), 통근 거리와 성장 가능성까지 따져야 했다.','中国应届生求职时，除了正式岗位，也常会遇到合同工和试用期岗位。第一份工作不只要看工资，还要考虑工时、社保、通勤距离和成长空间。'],
       x:[['며칠 전 면접을 본 회사에서 연락이 왔다. 제시한 급여는 기대보다 조금 낮지만, 당장 경력을 시작할 수 있다.','前几天面试的公司来消息了。薪资比预期略低，但你可以马上开始积累工作经验。']],
       c:[
-        {t:['사회보험과 수습 조건을 확인하고 정규직 제안을 수락한다','确认社保和试用期条件，接受正式岗位'],fx:{dream:1},run:s=>{const l=life(s);l.jobStatus='employed';l.salary=6500;l.career='첫 직장 재직';l.started=true;l.housing=l.housing||'family';l.rent=l.rent||0;l.experience+=2},r:['첫 출근 날짜가 정해졌다. 월급이 생기는 대신, 이제 매달 지켜야 할 생활비도 생겼다.','入职日期定下来了。有了工资，也意味着每个月都有必须承担的生活开支。']},
-        {t:['급여는 낮지만 경력을 위해 계약직으로 시작한다','薪资较低也先从合同工做起，积累经验'],fx:{cash:300,hp:-1},run:s=>{const l=life(s);l.jobStatus='contract';l.salary=4800;l.career='계약직 재직';l.started=true;l.housing=l.housing||'family';l.rent=l.rent||0;l.experience+=1},r:['계약 기간은 짧지만 실무를 배울 기회는 생겼다.','合同期限不长，但总算有了学习实际业务的机会。']},
-        {t:['조건이 맞지 않아 제안을 거절하고 더 찾아본다','条件不合适，拒绝邀约继续寻找'],fx:{dream:1},run:s=>{const l=life(s);l.applications+=1;l.career='구직 중'},r:['불안하긴 해도 첫 직장이라고 무조건 붙잡을 필요는 없다고 생각했다.','虽然有些不安，但你觉得没必要因为这是第一份工作就勉强接受。']}
+        {t:['사회보험과 수습 조건을 확인하고 정규직 제안을 수락한다','确认社保和试用期条件，接受正式岗位'],fx:{dream:1},run:s=>{const l=life(s);l.jobStatus='employed';l.salary=6500;l.reemploy=false;l.career='첫 직장 재직';l.started=true;l.housing=l.housing||'family';l.rent=l.rent||0;l.experience+=2},r:['첫 출근 날짜가 정해졌다. 월급이 생기는 대신, 이제 매달 지켜야 할 생활비도 생겼다.','入职日期定下来了。有了工资，也意味着每个月都有必须承担的生活开支。']},
+        {t:['급여는 낮지만 경력을 위해 계약직으로 시작한다','薪资较低也先从合同工做起，积累经验'],fx:{cash:300,hp:-1},run:s=>{const l=life(s);l.jobStatus='contract';l.salary=4800;l.reemploy=false;l.career='계약직 재직';l.started=true;l.housing=l.housing||'family';l.rent=l.rent||0;l.experience+=1},r:['계약 기간은 짧지만 실무를 배울 기회는 생겼다.','合同期限不长，但总算有了学习实际业务的机会。']},
+        {t:['조건이 맞지 않아 제안을 거절하고 더 찾아본다','条件不合适，拒绝邀约继续寻找'],fx:{dream:1},run:s=>{const l=life(s);l.applications+=1;l.career='구직 중';if(l.reemploy)reopenJobOffer(s,l)},r:['불안하긴 해도 첫 직장이라고 무조건 붙잡을 필요는 없다고 생각했다.','虽然有些不安，但你觉得没必要因为这是第一份工作就勉强接受。']}
       ]
     }),
     DE('ml_promotion',2014,2024,s=>adult(s)&&s.modernLife&&s.modernLife.jobStatus==='employed'&&(s.modernLife.experience||0)>=3&&!s.modernLife.promoted,{
@@ -118,15 +118,15 @@
         {t:['아직은 집을 사지 않고 저축을 더 늘린다','暂时不买房，继续增加储蓄'],run:s=>{const l=life(s);l.homeDecision='later'},r:['무리한 대출보다 조금 더 준비하기로 했다.','你决定再准备一段时间，而不是勉强背上贷款。']}
       ]
     }),
-    DE('ml_family_wedding',2014,2024,s=>adult(s)&&s.modernLife&&(s.spouse||s.fiance)&&!s.modernLife.weddingBudgetResolved,{
+    DE('ml_family_wedding',2014,2024,s=>adult(s)&&s.modernLife&&(s.spouse||s.fiance)&&(!s.modernLife.weddingBudgetResolved||(s.modernLife.weddingDelayed&&s.anc>s.modernLife.weddingDelayedAnc)),{
       tz:['결혼을 앞두고 양가가 비용을 이야기한다','婚礼临近，双方家庭开始讨论费用'],
       t:['결혼 비용과 彩礼','婚礼开支与彩礼'],
       h:['중국의 결혼 준비에는 예식·연회·사진·주거 비용이 들 수 있고, 일부 지역과 가정에서는 彩礼(신부 측에 전달하는 예물·금전)와 嫁妆(신부 측 혼수) 관습을 두고 의견 차이가 생기기도 한다. 관습과 금액은 지역·가정마다 크게 다르며 모든 가정에 동일하게 적용되지는 않는다.','中国婚礼可能涉及仪式、宴席、摄影和住房费用。在部分地区和家庭，彩礼与嫁妆也可能引发意见分歧。习俗和金额因地区与家庭差异很大，并非所有家庭都一样。'],
       x:[['양가 부모님이 식사 자리에 모였다. 예식 규모와 집 마련, 彩礼 이야기가 조심스럽게 오간다.','双方父母坐在一起吃饭，婚礼规模、住房和彩礼的话题被谨慎地提起。']],
       c:[
-        {t:['양가가 감당할 수 있는 선에서 소박하게 준비한다','在双方家庭都能承担的范围内简办婚礼'],fx:{cash:-2500,bond:1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingCost=2500},r:['규모는 크지 않았지만 서로의 의견을 존중하며 준비를 마쳤다.','婚礼规模不大，但双方尊重彼此意见，顺利完成了准备。']},
-        {t:['가족의 체면과 손님을 고려해 연회를 크게 연다','考虑家庭面子和宾客，举办较大规模的宴席'],fx:{cash:-6000,bond:1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingCost=6000;l.stress+=2},r:['많은 친척과 지인이 축하해 주었다. 다만 한동안 지출을 줄여야 한다.','许多亲友前来祝贺，但接下来一段时间必须减少开支。']},
-        {t:['비용과 彩礼 문제를 다시 논의하고 날짜를 미룬다','重新讨论费用和彩礼问题，推迟婚期'],fx:{dream:-1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=true},r:['서로 서운한 마음은 남았지만, 감당하기 어려운 부담을 억지로 떠안지는 않기로 했다.','虽然彼此仍有些失落，但你们决定不勉强承担无法承受的负担。']}
+        {t:['양가가 감당할 수 있는 선에서 소박하게 준비한다','在双方家庭都能承担的范围内简办婚礼'],fx:{cash:-2500,bond:1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=false;l.weddingCost=2500},r:['규모는 크지 않았지만 서로의 의견을 존중하며 준비를 마쳤다.','婚礼规模不大，但双方尊重彼此意见，顺利完成了准备。']},
+        {t:['가족의 체면과 손님을 고려해 연회를 크게 연다','考虑家庭面子和宾客，举办较大规模的宴席'],fx:{cash:-6000,bond:1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=false;l.weddingCost=6000;l.stress+=2},r:['많은 친척과 지인이 축하해 주었다. 다만 한동안 지출을 줄여야 한다.','许多亲友前来祝贺，但接下来一段时间必须减少开支。']},
+        {t:['비용과 彩礼 문제를 다시 논의하고 날짜를 미룬다','重新讨论费用和彩礼问题，推迟婚期'],fx:{dream:-1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;s.fired.delete('ml_family_wedding')},r:['서로 서운한 마음은 남았지만, 감당하기 어려운 부담을 억지로 떠안지는 않기로 했다.','虽然彼此仍有些失落，但你们决定不勉强承担无法承受的负担。']}
       ]
     }),
     DE('ml_social_insurance',2011,2024,s=>adult(s)&&s.modernLife&&['employed','contract'].includes(s.modernLife.jobStatus)&&!s.modernLife.insuranceReviewed,{
@@ -374,8 +374,16 @@ function modernLifeEndingHTML(s){
   });
 })();
 
+/* 실직·퇴사 뒤 재취업: '첫 직장 제안'의 선택지를 그대로 쓰고 제목만 바꾼다. */
+(()=>{
+  const first=MODERN.daily.find(e=>e.id==='ml_job_offer'),title=['새 직장 제안','新的工作邀约'];
+  MODERN.daily.push({...first,id:'BJ_ml_job_reoffer',y0:2014,y1:2024,tz:['면접 결과가 왔다, 새 직장을 받아들일까?','面试结果来了，要接受新工作吗？'],
+    cond:s=>s.g==='modern'&&STAGE(s)==='ad'&&!!s.modernLife?.reemploy&&s.modernLife.jobStatus==='unemployed'&&s.modernLife.applications>=3,
+    make:s=>({...first.make(s),id:'BJ_ml_job_reoffer',t:title,x:[['지원했던 회사에서 연락이 왔다. 제시한 조건을 보고 다시 일을 시작할지 정해야 한다.','投过简历的公司来消息了。看过条件后，你得决定是否重新开始工作。']]})});
+})();
+
 /* 현금보다 비싼 생활 선택은 잠근다. 모두 살 수 없으면 가장 싼 선택은 열어 두어 진행이 막히지 않는다(부족분은 부채). */
-MODERN.daily.filter(e=>e.id.startsWith('ml_')).forEach(e=>{
+MODERN.daily.filter(e=>/^(BJ_)?ml_/.test(e.id)).forEach(e=>{
   const make=e.make;
   e.make=s=>{
     const card=make(s),have=Math.max(0,Number(s.cash)||0);

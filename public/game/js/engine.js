@@ -926,7 +926,7 @@ return `<details class="econ"${S.econOpen ? ' open' : ''} ontoggle="if(S)S.econO
 /* 플레이 중 실제로 고른 생활·경제 선택을 모은다(같은 선택은 횟수로) */
 function econChoices(s){
   const m=new Map();
-  (s.log||[]).forEach(l=>{if(!/^(ml_|PC_econ_|CA_econ_)/.test(l.sceneId||''))return;
+  (s.log||[]).forEach(l=>{if(!/^(ml_|BJ_ml_|PC_econ_|CA_econ_)/.test(l.sceneId||''))return;
     const k=l.sceneId+'#'+l.choiceIdx,x=m.get(k)||{y:l.y,t:l.t,c:l.c,n:0};x.n++;m.set(k,x)});
   return [...m.values()];
 }
