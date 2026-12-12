@@ -256,5 +256,24 @@
       ])
   ];
 
+
+  // 문화 이벤트가 2지선다인 경우에만 두 선택지를 보충한다. 3지선다는 유지한다.
+  const cultureChoicePadding = [
+    { t: B('주변의 경험자에게 풍습의 배경을 묻고 예를 갖춰 참여한다', '向熟悉此事的人请教习俗背景，再依礼参与'), fx: { wit: 1, favor: 1 }, r: B('서두르지 않고 유래를 확인한 덕분에 장안 사람들과 자연스럽게 어울렸다.', '先弄清来历再行动，让你自然地融入长安人的生活。') },
+    { t: B('관련 기록과 현장의 관행을 대조해 신중하게 판단한다', '对照相关记载与眼前的做法，谨慎作出判断'), fx: { wit: 1, life: 1 }, r: B('기록과 현실을 함께 살핀 판단은 실수를 줄이고 신뢰를 얻었다.', '兼顾记载与现实的判断减少了失误，也赢得了信任。') }
+  ];
+  events.forEach(ev => {
+    if (!ev || typeof ev.make !== 'function') return;
+    const originalMake = ev.make;
+    ev.make = function (s) {
+      const data = originalMake.call(this, s);
+      const label = Array.isArray(data?.kl) ? data.kl.join(' ') : String(data?.kl || '');
+      if (Array.isArray(data?.c) && data.c.length === 2 && /文化点滴|당나라 문화|중국 문화|文化事件/.test(label)) {
+        data.c.push(...cultureChoicePadding.map(option => ({ ...option })));
+      }
+      return data;
+    };
+  });
+
   window.GameContract.registerModule('CA', { era: 'tang', events });
 })();
