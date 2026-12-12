@@ -5,7 +5,7 @@
  */
 (()=>{
   const life=s=>(s.modernLife||(s.modernLife={
-    version:1, skill:0, experience:0, savings:0, stress:0,
+    version:1, skill:0, experience:0, savings:0, stress:0, debt:0, months:0,
     applications:0, career:'미정'
   }));
   const adult=s=>s.g==='modern'&&STAGE(s)==='ad';
@@ -32,6 +32,28 @@
         {t:['사회보험과 수습 조건을 확인하고 정규직 제안을 수락한다','确认社保和试用期条件，接受正式岗位'],fx:{dream:1},run:s=>{const l=life(s);l.jobStatus='employed';l.salary=6500;l.career='첫 직장 재직';l.started=true;l.experience+=2},r:['첫 출근 날짜가 정해졌다. 월급이 생기는 대신, 이제 매달 지켜야 할 생활비도 생겼다.','入职日期定下来了。有了工资，也意味着每个月都有必须承担的生活开支。']},
         {t:['급여는 낮지만 경력을 위해 계약직으로 시작한다','薪资较低也先从合同工做起，积累经验'],fx:{cash:300,hp:-1},run:s=>{const l=life(s);l.jobStatus='contract';l.salary=4800;l.career='계약직 재직';l.started=true;l.experience+=1},r:['계약 기간은 짧지만 실무를 배울 기회는 생겼다.','合同期限不长，但总算有了学习实际业务的机会。']},
         {t:['조건이 맞지 않아 제안을 거절하고 더 찾아본다','条件不合适，拒绝邀约继续寻找'],fx:{dream:1},run:s=>{const l=life(s);l.applications+=1;l.career='구직 중'},r:['불안하긴 해도 첫 직장이라고 무조건 붙잡을 필요는 없다고 생각했다.','虽然有些不安，但你觉得没必要因为这是第一份工作就勉强接受。']}
+      ]
+    }),
+    DE('ml_social_insurance',2011,2024,s=>adult(s)&&s.modernLife&&['employed','contract'].includes(s.modernLife.jobStatus)&&!s.modernLife.insuranceReviewed,{
+      tz:['첫 직장 계약서, 사회보험(社保) 항목을 확인한다','检查第一份工作合同中的社保条款'],
+      t:['사회보험과 복지','社会保险与福利'],
+      h:['중국의 직장 사회보험(社保)은 양로·의료·실업·산재·출산보험 등으로 구성된다. 회사와 개인이 부담하는 항목과 실제 가입 여부를 계약서와 급여명세서에서 확인하는 것이 중요하다.','中国职工社保包括养老、医疗、失业、工伤、生育等保险。确认公司和个人的缴费项目，以及是否实际参保，十分重要。'],
+      x:[['인사 담당자가 계약서를 내밀었다. 급여 숫자 아래 작은 글씨로 사회보험과 수습 기간이 적혀 있다.','人事递来合同。工资数字下面的小字，写着社保和试用期安排。']],
+      c:[
+        {t:['사회보험 가입을 확인하고 정식 절차를 밟는다','确认社保缴纳，按正规流程办理'],fx:{cash:-150},run:s=>{const l=life(s);l.insuranceReviewed=true;l.insured=true},r:['당장 손에 쥐는 돈은 조금 줄지만, 의료와 노후를 위한 안전망을 마련했다.','眼前到手的钱少了一点，但你为医疗和养老建立了保障。']},
+        {t:['급여와 보험 조건을 다시 협의한다','重新协商薪资与保险条件'],run:s=>{const l=life(s);l.insuranceReviewed=true;l.insured=false;l.salary=(l.salary||0)+300;l.career+=' · 조건 협의'},r:['인사 담당자는 답을 미뤘다. 계약서에 적히지 않은 약속은 다시 확인하기로 했다.','人事没有马上答应。你决定以后不再轻信合同之外的口头承诺。']},
+        {t:['일단 서명하고 나중에 확인한다','先签字，以后再确认'],fx:{dream:-1},run:s=>{const l=life(s);l.insuranceReviewed=true;l.insured=false},r:['입사는 빨라졌지만, 확인하지 못한 조항이 마음에 남았다.','入职手续办得很快，但那些没确认的条款仍让你有些不安。']}
+      ]
+    }),
+    DE('ml_medical_cost',2012,2024,s=>adult(s)&&s.modernLife&&s.modernLife.started&&s.v.hp<=4,{
+      tz:['갑작스러운 병원비, 보험이 얼마나 도움이 될까?','突如其来的医疗费，保险能帮上多少？'],
+      t:['예상치 못한 의료비','意外医疗支出'],
+      h:['대도시에서 생활할 때 갑작스러운 진료비와 약값은 저축을 흔들 수 있다. 직장 사회보험의 의료보험 적용 범위와 개인 부담금은 병원·지역·진료 항목에 따라 달라진다.','在大城市生活，突发的诊疗费和药费可能打乱储蓄计划。职工医保的报销范围和个人自付金额，会因医院、地区和诊疗项目而不同。'],
+      x:[['며칠째 몸이 좋지 않다. 병원에 가야 할 것 같은데, 이번 달 카드값과 월세도 아직 남아 있다.','你已经不舒服好几天了。似乎该去医院，但这个月的账单和房租还没付完。']],
+      c:[
+        {t:['진료를 받고 보험 적용 여부를 확인한다','接受诊疗，并确认医保报销范围'],fx:{cash:s=>s.modernLife.insured?-180:-650,hp:2},run:s=>{const l=life(s);l.medicalEventDone=true},r:s=>s.modernLife.insured?['보험 적용으로 부담이 줄었다. 그래도 건강을 미루지 않기로 했다.','医保减轻了一些负担。你决定以后不再拖延就医。']:['보험이 없어 진료비가 예상보다 컸다. 다음 직장에서는 가입 여부부터 확인해야겠다.','因为没有医保，费用比预想高。下份工作一定要先确认参保情况。']},
+        {t:['약국에서 약만 사고 며칠 더 지켜본다','先去药店买药，再观察几天'],fx:{cash:-120,hp:1},r:['증상은 조금 나아졌지만, 완전히 회복된 것은 아니다.','症状稍有好转，却还没有完全恢复。']},
+        {t:['가족에게 사정을 말하고 도움을 청한다','告诉家人情况，寻求帮助'],fx:{cash:-100,bond:1,hp:2},r:['부모님은 걱정부터 하셨다. "돈 걱정 말고 몸부터 챙겨."','父母先担心起来：“别操心钱，先把身体照顾好。”']}
       ]
     }),
     DE('ml_first_rent',2011,2024,s=>adult(s),{
@@ -116,7 +138,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const income=l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):0;
   const baseCost=l.housing==='family'?700:1100;
   const rent=l.rent||0;
-  const expense=baseCost+rent;
+  const insuranceFee=l.insured?200:0;\n  const expense=baseCost+rent+insuranceFee;
   const before=Number(s.cash)||0;
   const net=income-expense;
   s.cash=Math.max(0,before+net);
