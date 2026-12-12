@@ -257,21 +257,29 @@
   ];
 
 
-  // 문화 이벤트가 2지선다인 경우에만 두 선택지를 보충한다. 3지선다는 유지한다.
-  const cultureChoicePadding = [
-    { t: B('주변의 경험자에게 풍습의 배경을 묻고 예를 갖춰 참여한다', '向熟悉此事的人请教习俗背景，再依礼参与'), fx: { wit: 1, favor: 1 }, r: B('서두르지 않고 유래를 확인한 덕분에 장안 사람들과 자연스럽게 어울렸다.', '先弄清来历再行动，让你自然地融入长安人的生活。') },
-    { t: B('관련 기록과 현장의 관행을 대조해 신중하게 판단한다', '对照相关记载与眼前的做法，谨慎作出判断'), fx: { wit: 1, life: 1 }, r: B('기록과 현실을 함께 살핀 판단은 실수를 줄이고 신뢰를 얻었다.', '兼顾记载与现实的判断减少了失误，也赢得了信任。') }
-  ];
+  // 당나라 문화 이벤트는 각 사건의 역사적 맥락에 맞는 고유 선택지를 보충한다.
+  const cultureChoiceAdds = {
+    CA_cult_wenjuan: [
+      { t: B('문인 모임에서 시문을 낭독하고 여러 선비의 평을 구한다', '在文人雅集中朗诵诗文，听取众位士子的评议'), fx: { wit: 2, favor: 1 }, set: ['ev_wenjuan'], r: B('권세가 한 사람에게 기대기보다 여러 문인의 평가를 얻어 작품을 다듬었다.', '你没有只依靠一位权贵，而是听取多位文人的意见打磨作品。') },
+      { t: B('서시의 서점과 필사师를 찾아 작품을 널리 알릴 방법을 모색한다', '前往西市书肆寻找抄书人，另谋传播作品的途径'), fx: { money: -1, wit: 1, dream: 1 }, set: ['ev_wenjuan'], r: B('큰 후원은 얻지 못했지만 작품을 읽는 사람이 늘며 새로운 인연이 생겼다.', '虽然没有得到显贵的提携，读到作品的人却多了起来，也结识了新的朋友。') }
+    ],
+    CA_cult_huxuan: [
+      { t: B('무희와 악사에게 춤의 유래와 악기 연주법을 배우며 교류한다', '向舞姬与乐师请教舞蹈来历和乐器技法，深入交流'), fx: { wit: 1, favor: 1 }, set: ['ev_huxuan'], r: B('구경에 그치지 않고 서역 예술가들의 사연과 기예를 가까이에서 배웠다.', '你没有止步于观赏，而是近距离了解了西域艺人的经历与技艺。') },
+      { t: B('연회 뒤편에서 공연을 감상하고 무희들에게 정당한 사례를 보탠다', '在宴席一侧欣赏演出，并给舞姬应有的酬谢'), fx: { money: -1, favor: 2, life: 1 }, set: ['ev_huxuan'], r: B('사치 경쟁에는 뛰어들지 않으면서도 예술가들의 수고를 존중했다.', '你没有卷入奢华攀比，却尊重了艺人们的辛劳。') }
+    ],
+    CA_cult_fanzhen: [
+      { t: B('변방의 군사 보고를 교차 확인하고 조정에 정식으로 대비를 건의한다', '交叉核实边镇军情，向朝廷正式提出戒备建议'), fx: { wit: 2, favor: -1 }, set: ['ev_fanzhen'], r: B('소문을 퍼뜨리는 대신 확인된 정보와 근거를 갖춰 위험을 알렸다.', '你没有散播传闻，而是带着核实过的信息与依据提醒众人风险。') },
+      { t: B('가족과 가까운 이웃의 피난·식량 분담 계획을 미리 마련한다', '提前安排家人与邻里的避难路线及粮食互助'), fx: { money: -1, life: 2 }, set: ['ev_fanzhen', 'war_ready'], r: B('큰 혼란이 닥치기 전, 주변 사람들과 물자와 피난 계획을 나눠 두었다.', '大乱到来之前，你已与身边的人商量好物资与避难安排。') }
+    ]
+  };
   events.forEach(ev => {
-    if (!ev || typeof ev.make !== 'function') return;
+    const additions = cultureChoiceAdds[ev?.id];
+    if (!additions || typeof ev.make !== 'function') return;
     const originalMake = ev.make;
     ev.make = function (s) {
       const data = originalMake.call(this, s);
-      const label = Array.isArray(data?.kl) ? data.kl.join(' ') : String(data?.kl || '');
-      if (Array.isArray(data?.c) && data.c.length === 2 && (/_cult_/.test(ev.id) || /文化点滴|당나라 문화|중국 문화|文化事件/.test(label))) {
-        // 원래 두 선택지가 공통으로 세우는 플래그는 보충 선택지도 세운다
-        const set = (data.c[0].set || []).filter(flag => (data.c[1].set || []).includes(flag));
-        data.c.push(...cultureChoicePadding.map(option => ({ ...option, ...(set.length ? { set: [...set] } : {}) })));
+      if (Array.isArray(data?.c) && data.c.length < 4) {
+        data.c.push(...additions.slice(0, 4 - data.c.length));
       }
       return data;
     };
