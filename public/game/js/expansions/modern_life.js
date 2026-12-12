@@ -73,6 +73,17 @@
         {t:['조건이 맞지 않아 제안을 거절하고 더 찾아본다','条件不合适，拒绝邀约继续寻找'],fx:{dream:1},run:s=>{const l=life(s);l.applications+=1;l.career='구직 중'},r:['불안하긴 해도 첫 직장이라고 무조건 붙잡을 필요는 없다고 생각했다.','虽然有些不安，但你觉得没必要因为这是第一份工作就勉强接受。']}
       ]
     }),
+    DE('ml_promotion',2014,2024,s=>adult(s)&&s.modernLife&&s.modernLife.jobStatus==='employed'&&(s.modernLife.experience||0)>=3&&!s.modernLife.promoted,{
+      tz:['팀장에게 승진과 역할 확대 제안을 받았다','主管提出了晋升和扩大职责的机会'],
+      t:['승진과 연봉 협상','晋升与薪资协商'],
+      h:['중국 기업에서도 승진은 직급뿐 아니라 업무량과 책임의 증가를 동반한다. 연봉 인상 폭, 성과 평가 기준, 야근과 관리 책임을 함께 확인해야 한다.','在中国企业，晋升不仅意味着职级提高，也常伴随工作量和责任增加。需要同时确认加薪幅度、绩效标准、加班和管理职责。'],
+      x:[['최근 맡은 프로젝트가 좋은 평가를 받았다. 팀장은 다음 분기부터 작은 팀을 맡아 보지 않겠느냐고 제안했다.','最近负责的项目评价不错。主管问你，下个季度是否愿意开始带一个小团队。']],
+      c:[
+        {t:['승진을 받아들이고 팀을 이끈다','接受晋升，开始带领团队'],fx:{dream:1,bond:1},run:s=>{const l=life(s);l.promoted=true;l.salary=(l.salary||6500)+900;l.career='승진 · 팀 리더';l.stress+=2;l.experience+=2},r:['직함과 급여가 올랐다. 이제 팀원들의 일정과 결과까지 책임져야 한다.','职务和薪资都提高了。现在，你还要对团队成员的进度和成果负责。']},
+        {t:['업무 범위를 조정하고 소폭의 연봉 인상을 협의한다','协商调整职责范围，并争取适度加薪'],fx:{dream:1},run:s=>{const l=life(s);l.promoted=true;l.salary=(l.salary||6500)+500;l.career='시니어 실무자';l.experience+=1},r:['관리 업무를 과하게 떠안지 않으면서 보상도 조금 개선했다.','你没有承担过多管理工作，待遇也得到了一定改善。']},
+        {t:['당장은 승진을 미루고 현재 생활의 균형을 지킨다','暂缓晋升，先维持目前的生活平衡'],fx:{hp:1},run:s=>{const l=life(s);l.promoted=true;l.stress=Math.max(0,l.stress-1)},r:['팀장은 아쉬워했지만, 지금은 일과 생활의 균형이 더 중요하다고 판단했다.','主管有些遗憾，但你认为现阶段工作与生活的平衡更重要。']}
+      ]
+    }),
     DE('ml_social_insurance',2011,2024,s=>adult(s)&&s.modernLife&&['employed','contract'].includes(s.modernLife.jobStatus)&&!s.modernLife.insuranceReviewed,{
       tz:['첫 직장 계약서, 사회보험(社保) 항목을 확인한다','检查第一份工作合同中的社保条款'],
       t:['사회보험과 복지','社会保险与福利'],
