@@ -243,13 +243,23 @@ header button:hover, header a:hover { border-color: var(--ui-primary) !important
 /* ─── 4. 태블릿 & 모바일 반응형 ─── */
 /* 생활·경력 기록: 좁은 화면에서는 초상화 아래, 넓은 화면에서는 초상화·지표 왼쪽의 별도 박스 */
 .side-main { display: contents; }
+.lifebox { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 9px; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
+.lb-title { font-weight: 800; margin-bottom: 2px; }
+.lb-cell { display: flex; flex: 1 0 auto; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 7px; background: rgba(120,100,70,.08); }
+.lb-cell span { white-space: nowrap; }
+.lb-cell small { margin-left: 5px; font-size: 10.5px; color: var(--muted); }
+.lb-cell b { text-align: right; word-break: keep-all; }
+.lb-cell.neg b { color: #c0392b; }
+.lb-sec { margin-top: 4px; font-size: 11px; font-weight: 800; color: var(--muted); }
+.lb-more summary { cursor: pointer; font-size: 11px; color: var(--muted); }
+.lb-more div { margin-top: 4px; font-size: 11px; line-height: 1.5; color: var(--muted); }
 @media (min-width: 1280px) {
   #app.wide .game:has(.side .lifebox) { grid-template-columns: 450px minmax(0, 1fr) minmax(220px, 17%) !important; }
   #app.wide .game.rel-collapsed:has(.side .lifebox) { grid-template-columns: 450px minmax(0, 1fr) auto !important; }
-  #app.wide .game .side:has(.lifebox) { display: grid !important; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: start; }
-  #app.wide .game .side:has(.lifebox) .side-main { display: block; grid-column: 2; grid-row: 1; min-width: 0; }
-  #app.wide .game .side .lifebox { grid-column: 1; grid-row: 1; margin: 0 !important; align-content: flex-start; }
-  #app.wide .game .side .lifebox > span { grid-column: 1 / -1; flex: 1 0 100%; justify-content: space-between; }
+  #app.wide .game .side:has(.lifebox) { display: grid !important; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+  #app.wide .game .side:has(.lifebox) .side-main { display: flex; flex-direction: column; grid-column: 2; grid-row: 1; min-width: 0; }
+  #app.wide .game .side:has(.lifebox) .side-main .stats { flex: 1 0 auto; grid-auto-rows: 1fr; margin: 0 !important; }
+  #app.wide .game .side .lifebox { grid-column: 1; grid-row: 1; margin: 0 !important; }
 }
 @media (max-width: 1120px) { .era-grid-4 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 1080px) {

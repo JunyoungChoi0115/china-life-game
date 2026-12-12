@@ -209,20 +209,36 @@
 function modernLifeHTML(){
   if(!S||S.g!=='modern'||!S.modernLife)return '';
   const l=S.modernLife;
-  const bar=(label,value,max)=>`<span style="display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:7px;background:rgba(120,100,70,.08)">${label} <b>${Math.max(0,Math.min(max,value||0)).toLocaleString('ko-KR')}</b></span>`;
+  const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
+  const cell=(zh,ko,value,cls='')=>`<div class="lb-cell${cls}"><span>${zh}<small>${ko}</small></span><b>${value}</b></div>`;
+  const stat=(zh,ko,value,max)=>cell(zh,ko,num(Math.max(0,Math.min(max,value||0))));
   const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사'}[l.housing]||'주거 미정';
-  return `<div class="lifebox" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px">
-    <b style="margin-right:4px">生活进度 <span class="ko i">생활·경력 기록</span></b>
-    ${bar('结算 · 정산 횟수',l.months||0,999)}
-    ${bar('技能 · 직무 능력',l.skill,20)}
-    ${bar('经验 · 실무 경험',l.experience,20)}
-    ${bar('储蓄 · 누적 저축',l.savings,999999)}
-    ${bar('压力 · 스트레스',l.stress,20)}
-    ${bar('债务 · 부채',l.debt,999999)}
-    ${bar('信用 · 신용',l.creditScore===undefined?100:l.creditScore,100)}
-    ${l.costPlans?.length?`<span style="color:var(--muted)">절약 적용: ${l.costPlans.map(k=>({meal_prep:'직접 요리(식비 −20%)',phone_plan:'저가 통신(통신비 −40%)',transit_pass:'교통 정기권(교통비 −25%)'}[k]||k)).join(' · ')}</span>`:''}
-    <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}${l.jobStatus?` · ${l.jobStatus==='business'?'최근 사업 손익':'월급'} ${Number(l.salary||0).toLocaleString('ko-KR')}위안`:''}${l.jobStatus?` · 社保 ${l.insured?'가입':'미가입'}`:''}${l.mortgage?` · 주택대출 ${l.mortgage.toLocaleString('ko-KR')}위안/월`:''}</span>
-    ${l.lastSummary?`<div style="width:100%;color:var(--muted)">${l.lastSummary}</div>`:''}
+  const status={employed:'재직',contract:'계약직',unemployed:'구직 중',business:'사업',student:'학생'}[l.jobStatus];
+  const biz=l.jobStatus==='business';
+  const plans=(l.costPlans||[]).map(k=>({meal_prep:'직접 요리',phone_plan:'저가 통신',transit_pass:'교통 정기권'}[k]||k)).join(' · ');
+  const settled=l.lastExpense!==undefined;
+  return `<div class="lifebox">
+    <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
+    ${cell('职业','직업',`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
+    ${cell('居住','거주',housing)}
+    ${cell(biz?'经营损益':'月薪',biz?'사업 손익':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
+    ${cell('社保','보험',l.insured?'가입':'미가입')}
+    ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안`):''}
+    ${plans?cell('节省','절약 적용',plans):''}
+    <div class="lb-sec">能力·状态</div>
+    ${stat('结算','정산 횟수',l.months,999)}
+    ${stat('技能','직무 능력',l.skill,20)}
+    ${stat('经验','실무 경험',l.experience,20)}
+    ${stat('储蓄','누적 저축',l.savings,999999)}
+    ${stat('压力','스트레스',l.stress,20)}
+    ${stat('债务','부채',l.debt,999999)}
+    ${stat('信用','신용',l.creditScore===undefined?100:l.creditScore,100)}
+    ${settled?`<div class="lb-sec">最近结算 · 최근 정산</div>
+    ${cell('收入','수입',`${num((l.lastIncome||0)+(l.lastRental||0))}위안`)}
+    ${cell('支出','지출',`${num(l.lastExpense)}위안`)}
+    ${cell('变化','잔액 변화',`${l.lastNet>0?'+':''}${num(l.lastNet)}위안`,l.lastNet<0?' neg':'')}
+    ${l.lastUnpaid?cell('欠款','미납',`${num(l.lastUnpaid)}위안`,' neg'):''}`:''}
+    ${l.lastSummary?`<details class="lb-more"><summary>정산 상세</summary><div>${l.lastSummary}</div></details>`:''}
   </div>`;
 }
 
