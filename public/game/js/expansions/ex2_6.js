@@ -189,6 +189,25 @@ CU('cult_hist_fanzhen',751,755,true,'ev_fanzhen',['渔阳鼙鼓','안사의 난 
  {t:P('불안해하는 정인과 벗들을 다독이며 신의를 다진다','安抚不安的爱人与朋友，巩固信义'),fx:{favor:1,life:1},set:['ev_fanzhen'],r:P('폭풍전야의 도성 속에서도 굳건한 믿음을 지켰다.','安抚亲友，共度时艰。')})
 );
 
+
+/* 문화 이벤트 선택지 보완: 정확히 2개인 문화 이벤트만 4개로 맞춘다. */
+const padCultureChoices=(list)=>list.forEach(ev=>{
+ if(!ev||typeof ev.make!=='function')return;
+ const original=ev.make;
+ ev.make=function(s){
+  const data=original.call(this,s);
+  const label=Array.isArray(data?.kl)?data.kl.join(' '):String(data?.kl||'');
+  if(Array.isArray(data?.c)&&data.c.length===2&&/文化点滴|당나라 문화|중국 문화|文化事件/.test(label)){
+   data.c.push(
+    {t:P('주변의 경험자에게 풍습의 배경을 묻고 예를 갖춰 행동한다','向熟悉此事的人请教习俗背景，再依礼行事'),fx:{wit:1,favor:1},r:P('서두르지 않고 유래를 확인한 덕분에 상황을 더 정확히 이해했다.','先弄清来历再行动，你对眼前的情况理解得更加准确。')},
+    {t:P('관련 기록과 현장의 관행을 대조해 신중하게 판단한다','对照相关记载与现实做法，谨慎作出判断'),fx:{wit:1,life:1},r:P('기록과 현실을 함께 살핀 판단은 실수를 줄여 주었다.','兼顾记载与现实的判断帮你减少了失误。')}
+   );
+  }
+  return data;
+ };
+});
+padCultureChoices(MOD);padCultureChoices(HIS);
+
 /* ── 엔딩 ── */
 const XEND={
  mod_ruin:{c:s=>has(s,'pb_ruined')&&s.v.money<=2,e:[P('신기루 같은 사랑에 바친 청춘','虚幻爱情耗尽的青春'),P('위험한 매력과 달콤한 거짓말에 휘둘려 청춘의 시간과 재산, 인맥까지 모두 소진했습니다. 화려했던 연인이 떠난 자리에는 감당할 수 없는 빚과 후회만이 남았습니다.','轻信甜言蜜语，耗尽积蓄与人脉，只留下无尽悔恨。')]},
