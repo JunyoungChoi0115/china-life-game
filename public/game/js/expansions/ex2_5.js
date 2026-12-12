@@ -126,7 +126,9 @@ hist:[
  {tag:P('🥁 장안 모고 소리','🥁 长安暮鼓声'),fb:1,ck:(s,y)=>y>=725,t:s=>P('「해가 저물며 통금을 알리는 북소리가 108방에 울려 퍼진다. 천하의 도읍 장안의 하루가 또다시 저문다.」','「日暮时分，宵禁的鼓声响遍一百零八坊。天下之都长安的一天，又落幕了。」')}]
 };
 function rumorOf(s,y){
- const pool=RUMOR[isHistG(s)?'hist':'modern'];
+ /* 현대극의 뒷말은 시기에 맞춘다: 고교에는 없고, 대학에는 캠퍼스 이야기만 */
+ const stg=isHistG(s)?'':STAGE(s);if(stg==='hs')return null;
+ const pool=RUMOR[isHistG(s)?'hist':'modern'].filter(r=>stg!=='uni'||r.tag[0].includes('캠퍼스'));
  let m=pool.filter(r=>!r.fb&&r.ck(s,y));if(!m.length)m=pool.filter(r=>r.fb&&r.ck(s,y));
  const nr=m.filter(r=>r.tag[0]!==s.lastRumor);if(nr.length)m=nr;
  const r=m[Math.floor(Math.random()*m.length)];if(!r)return null;

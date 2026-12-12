@@ -4,6 +4,7 @@
  */
 (()=>{
   const TELL_ODDS={tell:{p:[.05,.4],up:[1,2]},hide:{p:[.35,.85],up:[1,3]}};
+  const HS_ODDS={tell:{p:[.2,.6],up:[1,2]},hide:{p:[.55,.95],up:[2,3]}};   // 고교 시절
   const rand=(a,b)=>a+Math.random()*(b-a);
   const randInt=(a,b)=>Math.floor(rand(a,b+1));
 
@@ -22,7 +23,7 @@
   }
 
   function answer(kind,P){
-    const odds=TELL_ODDS[kind],N=NM(S,P),before=S.susT||0;
+    const odds=(hsSus(S)?HS_ODDS:TELL_ODDS)[kind],N=NM(S,P),before=S.susT||0;
     let delta=0;
     if(Math.random()<rand(...odds.p))delta=randInt(...odds.up);
     else if(kind==='tell'&&Math.random()<.5)delta=-1;
@@ -69,7 +70,7 @@
     const P=curP(s);
     if(!P||GK(s)!==g||!s.rel[P]||s.rel[P].gone||(adultOnly&&STAGE(s)!=='ad'))return false;
     susSync(s);
-    return s.susT>=lvl&&!(s.susDone||{})[id];
+    return s.susT>=(hsSus(s)&&lvl===5?4:lvl)&&!(s.susDone||{})[id];
   },s=>{
     s.fired.delete(id);
     const P=susSync(s),N=NM(s,P);

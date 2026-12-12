@@ -2,7 +2,7 @@
  * 문구는 초안입니다. 검토 후 교체하세요. */
 (()=>{
 const fill=(s,id,[ko,zh])=>{const N=NM(s,id),ta=sexOf(s.D.people.find(p=>p.id===id))[0]==='f'?'她':'他';
-  return[ko.replaceAll('{n}',N[0]).replace(/\{(이|은|을|와)\}/g,(_,j)=>josa(N[0],j)),zh.replaceAll('{n}',N[1]).replaceAll('{ta}',ta)]};
+  return[ko.replaceAll('{n}',N[0]).replace(/\{(이|은|을|와)\}/g,(_,j)=>josa(N[0],j)),zh.replaceAll('{n}',N[1]).replaceAll('{ta}',ta).replaceAll('{me}',s.p.g==='f'?'她':'他')]};
 const opposite=(s,id)=>sexOf(s.D.people.find(p=>p.id===id))[0]===(s.p.g==='f'?'m':'f');
 const inCity=s=>['beijing','beipiao','adco'].some(f=>s.f.has(f));
 
@@ -198,7 +198,7 @@ const SCENES=[
  [['운동은 싫다며 사양한다','说不爱运动，推辞了'],['{n}{은} 라켓 두 개를 도로 챙겼다.','{n}把两只球拍又收了回去。']]],
 ['zhou',2012,2016,null,['첫 담임 반','第一次当班主任'],['새내기 교사는 담임을 맡으면 학부모 연락까지 챙기느라 바빠진다.','新老师当上班主任，连联系家长也要操心。'],
  ['{n}{이} 고향에서 전화를 걸었다. "우리 반 애가 나더러 좋아하는 사람 있냐고 물었어."','{n}从老家打来电话：“班上学生问我有没有喜欢的人。”'],
- [['"뭐라고 대답했어?"','“那你怎么回答的？”'],['한참 뒤에 "지금 통화 중이라고"라는 답이 돌아왔다.','过了好一会儿，{ta}说：“我说，正在跟{ta}打电话。”']],
+ [['"뭐라고 대답했어?"','“那你怎么回答的？”'],['한참 뒤에 "지금 통화 중이라고"라는 답이 돌아왔다.','过了好一会儿，{ta}说：“我说，正在跟{me}打电话。”']],
  [['학생들 이야기를 더 들려 달라고 한다','让{ta}多讲讲学生的事'],['배터리가 다 될 때까지 이야기가 이어졌다.','一直讲到手机没电。']],
  [['일이 있다며 끊는다','说有事，挂了'],['"응, 다음에." 그 다음은 한참 뒤였다.','“嗯，下次。”下次过了很久。']]],
 ['xuan',2013,2018,null,['그림값','画钱'],['신인 작가는 작품값을 정하는 일부터 어려워한다.','新人画家连给作品定价都很为难。'],
@@ -262,7 +262,9 @@ SCENES.forEach(([id,y0,y1,cond,t,h,x,love,friend,cold],i)=>{
   MODERN.inter[early?'unshift':'push'](Object.assign(EV(key,y0,y1,s=>turn(s)&&!!s.rel[id]&&!s.rel[id].gone&&!curP(s)&&opposite(s,id)&&ageOK(id)&&focusAllows(s,id,key)&&(!cond||cond(s))&&(!s.farewell||s.farewell.id!==id),s=>{
     const o=([t,r],extra)=>({t:fill(s,id,t),r:fill(s,id,r),...extra});
     const R=s.rel[id],G2=after(s,'졸업, 그리고 첫 직장')&&AFTER_GRAD[t[0]];
-    return{k:'event',t,h:G2?G2[0]:h,meet:[id],x:[fill(s,id,G2?G2[1]:x)],c:[
+    const body=fill(s,id,G2?G2[1]:x),who=s.D.people.find(p=>p.id===id),N=NM(s,id),role=val(who.role,s);
+    const intro=!R.met&&role?[`${role[0]} ${N[0]}. 오가며 몇 번 인사를 나누다 어느새 자주 마주치는 사이가 되었다. `,`${role[1]}${N[1]}——打过几次招呼，不知不觉就常常碰面了。`]:['',''];
+    return{k:'event',t,h:G2?G2[0]:h,meet:[id],x:[[intro[0]+body[0],intro[1]+body[1]]],c:[
       o(love,{rom:1,rel:{[id]:1}}),
       o(friend,{rel:{[id]:1},fx:{bond:1}}),
       o(cold,{rel:{[id]:-1}}),
