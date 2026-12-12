@@ -225,11 +225,14 @@ header #home{font-weight:700!important}
 }
 
 /* ── 7. 시대극 보유 자산 바 ── */
-.econbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;margin:0 0 8px;padding:4px 14px;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:12px;font-size:12.5px;line-height:1.6}
-.eb-g{display:flex;flex-wrap:wrap;align-items:center;gap:2px 11px}
+.econbar{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;padding:8px 10px;background:color-mix(in srgb,#c9971f 13%,var(--ui-surface));border:1px solid color-mix(in srgb,#c9971f 45%,var(--ui-line));border-radius:10px;font-size:12.5px;line-height:1.45}
+.eb-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:1px 8px}
+.eb-g strong{grid-column:1/-1}
+.eb-g:empty{display:none}
 .eb-g strong{color:var(--ui-primary);font-size:12px}
 .econbar .ko{display:inline;margin:0 0 0 3px;font-size:10.5px}
-.eb-i{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.eb-i{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 4px}
+.eb-i.wide{grid-column:1/-1}
 .eb-i b{font-variant-numeric:tabular-nums}
 .eb-i.zero{opacity:.55}
 .eb-i em{font-style:normal;font-weight:800;font-size:11px;padding:0 4px;border-radius:5px}
@@ -237,14 +240,14 @@ header #home{font-weight:700!important}
 .eb-i em.down{color:#b91c1c;background:rgba(185,28,28,.12)}
 .eb-more{position:relative}
 .eb-more>summary{cursor:pointer;list-style:none;font-weight:700}
-.eb-more>div{position:absolute;right:0;top:100%;z-index:80;width:280px;max-height:60vh;overflow:auto;padding:8px;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:10px;box-shadow:var(--ui-shadow)}
+.eb-more>div{margin-top:6px;max-height:40vh;overflow:auto}
 #app.wide .col>.econ{display:none}
-/* 좁거나 낮은 화면: 한 가지 언어만 보여 줄을 얇게 */
-@media (max-width:1700px), (max-height:820px){
-  body:not(.noko) .eb-i .eb-n>.zh{display:none}
-  body:not(.noko) .eb-i .eb-n>.ko{margin:0;font-size:12px}
-  .eb-g strong .ko{display:none}
-}
+/* 패널이 좁아 물자 이름은 한 가지 언어만 */
+body:not(.noko) .eb-i .eb-n>.zh{display:none}
+body:not(.noko) .eb-i .eb-n>.ko{margin:0;font-size:12px}
+.eb-g strong .ko{display:none}
+
+@media (max-width:680px){.col>.econbar{margin:0 0 12px}.col>.econbar .eb-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ── 8. 인물 관계표: 가운데 정렬 카드 + 상세 창 ── */
 #app.wide .game .relbox .rel-item .rb,#app.wide .game .relbox .rel-item .top,#relpop .rb,#relpop .top{display:flex!important;flex-direction:column;align-items:center!important;text-align:center;gap:4px;width:100%}

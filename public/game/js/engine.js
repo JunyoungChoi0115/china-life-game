@@ -964,7 +964,7 @@ function histEconomyEndingHTML(s){
     ${econChoicesHTML(s)}</section>`;
 }
 
-/* 시대극 보유 자산 바: 연표 아래에 항상 보이는 한 줄. 직전 화면에서 바뀐 값은 +n/-n 으로 표시 */
+/* 시대극 보유 자산: 연표와 떨어뜨려 왼쪽 캐릭터 패널 안에 보여 준다(휴대폰은 능력치 접기 안). 직전 화면에서 바뀐 값은 +n/-n 으로 표시 */
 const ECON_BAR=[
   ['物资','물자','goods',[['silk','绢帛','비단'],['grain','粮食','곡물'],['livestock','牲畜','가축'],['valuables','贵重物品','귀중품'],['medicinal','药材','약재'],['instruments','乐器','악기']]],
   ['产业','산업','assets',[['land','田地','토지'],['residence','宅院','거처'],['shop','商铺','점포'],['workshop','作坊','공방'],['caravan','商队','대상']]]
@@ -972,9 +972,14 @@ const ECON_BAR=[
 function econBarHTML(){
   const e=S.economy;if(!e)return'';
   const prev=S.econPrev&&S.econPrev.era===e.era?S.econPrev.v:null,now={};
+  /* 시대의 단위: 당 동전은 贯·文(1贯=1000文), 북위(동전 없음)의 비단·곡식은 匹·斛 */
+  const guan=n=>n>=1000?`${Math.floor(n/1000).toLocaleString('ko-KR')}贯${n%1000?` ${n%1000}文`:''}`:`${n}文`;
+  const amount=(k,n)=>k==='coin'?guan(n):n.toLocaleString('ko-KR')+(e.era!=='tang'&&{'goods.silk':'匹','goods.grain':'斛'}[k]||'');
   const item=(k,zh,ko,n)=>{n=Number(n)||0;now[k]=n;const d=prev&&k in prev?n-prev[k]:0;
-    return `<span class="eb-i${n?'':' zero'}"><span class="eb-n"><span class="zh">${zh}</span><span class="ko i">${ko}</span></span><b>${n.toLocaleString('ko-KR')}</b>${d?`<em class="${d>0?'up':'down'}">${d>0?'+':''}${d.toLocaleString('ko-KR')}</em>`:''}</span>`};
-  const groups=ECON_BAR.map(([zh,ko,key,list])=>`<span class="eb-g"><strong>${zh}<span class="ko i">${ko}</span></strong>${list.map(([k,z,n])=>item(key+'.'+k,z,n,e[key][k])).join('')}</span>`).join('');
+    /* 가진 것만 보여 준다(동전·빚·평판과 방금 바뀐 값은 0이어도 표시) */
+    if(!n&&!d&&k.includes('.'))return'';
+    return `<span class="eb-i${n?'':' zero'}${k==='coin'?' wide':''}"><span class="eb-n"><span class="zh">${zh}</span><span class="ko i">${ko}</span></span><b>${amount(k,n)}</b>${d?`<em class="${d>0?'up':'down'}">${d>0?'+':''}${d.toLocaleString('ko-KR')}</em>`:''}</span>`};
+  const groups=ECON_BAR.map(([zh,ko,key,list])=>`<span class="eb-g"><strong>${zh}<span class="ko i">${ko}</span></strong>${list.map(([k,z,n])=>item(key+'.'+k,z,n,e[key][k])).join('')||'<span class="eb-i zero">없음</span>'}</span>`).join('');
   const coin=e.era==='tang'?item('coin','铜钱','동전',e.currency.amount):'';
   const debt=Number(e.debt.principal)>0?item('debt','债务','부채',e.debt.principal):'';
   const rep=item('rep','声望','평판',e.status.reputation);
@@ -1035,7 +1040,9 @@ function linksHTML(){
 }
 const inPalace=()=>GK(S)==='palace'&&S.log.some(l=>l.t&&l.t[0]==='평성궁으로');
 function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
-  if(g==='palace'){const F=S.f,o=F.has('coldpalace')?'cold':F.has('raised')||S.v.power>=8?(S.v.power>=8?'chief':'raised'):F.has('kitchen')?'kitchen':F.has('scribe')||F.has('archive')?'scribe':inPalace()?'basic':'';if(o){if(o==='chief')c.push(`me_palace_${gd}_chief`,`me_palace_${gd}_raised`);else c.push(`me_palace_${gd}_${o}`)}}
+  if(g==='palace'){const F=S.f,o=F.has('coldpalace')?'cold':F.has('raised')||S.v.power>=8?(S.v.power>=8?'chief':'raised'):F.has('kitchen')?'kitchen':F.has('scribe')||F.has('archive')?'scribe':inPalace()?'basic':'';if(o){if(o==='chief')c.push(`me_palace_${gd}_chief`,`me_palace_${gd}_raised`);else c.push(`me_palace_${gd}_${o}`);
+    /* 남성 신분 상승: 전용 그림(me_palace_m_raised)이 생기기 전까지 비단옷 그림을 쓴다 */
+    if(gd==='m'&&(o==='raised'||o==='chief'))c.push('me_palace_m_raised',S.p.o==='palace'?'me_palace_med_m':'me_palace_palace_m')}}
   if(g==='palace'&&!inPalace()){c.push(`me_palace_${S.p.o}_${gd}`);const al={med:'han',temple:'han',palace:'art'}[S.p.o];if(al)c.push(`me_palace_${al}_${gd}`)}
   const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
   const inCity=g==='modern'&&!yg&&!['home','kaogong','teacher'].some(f=>S.f.has(f));
@@ -1105,14 +1112,15 @@ function layout(inner){
   app.classList.remove('mid','home-launcher');app.classList.add('wide');
   const n=RELUI.people(S).length,rt=(RELUI.cfg(S)||{}).title||['관계표','关系表'];
   const isMob=matchMedia('(max-width:680px)').matches;
-  const sideInner=`${meHTML()}${statsHTML(true)}`;
+  /* 휴대폰에서는 캐릭터 패널이 화면에 나오지 않으므로, 자산은 이야기 카드 위쪽에 넣는다 */
+  const sideShown=!isMob,econ=econBarHTML();
+  const sideInner=`${meHTML()}${statsHTML(true)}${sideShown?econ:''}`;
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
-  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
+  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
   const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
   app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
-  const gm0=app.querySelector('.game');gm0.insertAdjacentHTML('beforebegin',econBarHTML());
   const rb=document.getElementById('relbox'),gm=app.querySelector('.game');
   rb.ontoggle=()=>{S.relOpen=rb.open;if(gm)gm.classList.toggle('rel-collapsed',!rb.open)};
   fitPlay();requestAnimationFrame(fitPlay);
@@ -1502,7 +1510,7 @@ function toMain(){
   saveGame();next();
 }
 const PD=(id,y0,y1,ex,o)=>DE(id,y0,y1,s=>hasP(s)&&ex(s),{...o,who:s=>[romTarget(s)]});
-const PE=(id,y0,y1,ex,o)=>EV(id,y0,y1,s=>hasP(s)&&ex(s),s=>({k:'event',kl:o.q?['恋人 · 文化','연인 · 중국 문화']:['恋人','연인과의 시간'],pool:3,t:o.t,h:o.h,x:val(o.x,s),c:val(o.c,s)}));
+const PE=(id,y0,y1,ex,o)=>EV(id,y0,y1,s=>hasP(s)&&ex(s),s=>({k:'event',kl:curP(s)?(o.q?['恋人 · 文化','연인 · 중국 문화']:['恋人','연인과의 시간']):(o.q?['心动 · 文化','설렘 · 중국 문화']:['心动','마음이 가는 사람']),pool:3,t:o.t,h:o.h,x:val(o.x,s),c:val(o.c,s)}));
 /* ───────── 평성궁 추가: 마음에 둔 사람 이벤트 · 궁중 암투 ───────── */
 const romTarget=s=>{const P=curP(s);if(P&&s.rel[P]&&!s.rel[P].gone)return P;const c=romCands(s).filter(id=>s.rel[id].v>=(id==='gao'&&GK(s)==='palace'?0:1)).sort((a,b)=>(b==='gao')-(a==='gao')||s.rel[b].v-s.rel[a].v);return c[0]||null};
 home.onclick=pick;
