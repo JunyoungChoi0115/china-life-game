@@ -271,6 +271,12 @@ function modernLifeEndingHTML(s){
   if(l.layoffResolved)notes.push('고용 불안을 겪었고, 재취업 또는 생활 재정비를 경험했다.');
   if((l.familySupport||0)>0)notes.push('가족에게 생활비를 보내거나 어려운 시기에 도움을 주었다.');
   if(l.weddingBudgetResolved)notes.push(l.weddingDelayed?'결혼 비용 문제를 두고 충분히 논의하기 위해 결혼을 미뤘다.':'가족과 상의해 결혼 비용과 예식 규모를 결정했다.');
+  if(l.coupleBudgetResolved)notes.push(l.coupleFinance==='shared'?'배우자와 공동 가계를 운영하며 큰 지출과 저축 계획을 함께 결정했다.':l.coupleFinance==='separate'?'서로의 경제적 자율성을 존중하며 공동 지출을 분담했다.':'한 사람의 소득을 중심으로 생활하며 가계 부담을 조정했다.');
+  if(l.childDecision==='yes')notes.push('자녀를 맞이해 보육시설, 조부모의 도움 또는 근무 조정 등 현실적인 돌봄 방식을 선택했다.');
+  if(l.childDecision==='later')notes.push('출산을 서두르지 않고 주거와 경제 기반을 먼저 다지기로 했다.');
+  if(l.childDecision==='no')notes.push('자녀 없이 두 사람의 삶에 집중하는 가족 형태를 선택했다.');
+  if(l.parentCareResolved)notes.push(l.parentCarePlan==='benefits'?'부모님의 연금·의료 보장과 지역 복지 제도를 확인해 노후 부담을 나눴다.':l.parentCarePlan==='limited'?'부모님과 가능한 지원 범위를 솔직하게 논의했다.':'부모님의 노후 생활비를 살피고 감당할 수 있는 범위에서 지원했다.');
+  if(l.retirementPlan)notes.push(l.retirementPlan==='steady'?'사회보험 납부 내역을 확인하고 장기 저축으로 노후를 준비했다.':l.retirementPlan==='family'?'가족과 노후 주거 및 돌봄 계획을 미리 논의했다.':'현재 형편을 고려해 노후 준비 계획을 점검했다.');
   if((l.stress||0)>=8)notes.push('일과 생활의 균형이 흔들려 휴식과 건강 관리가 중요한 과제로 남았다.');
   if(!notes.length)notes.push('큰 전환보다 일상의 선택을 쌓으며 자신만의 생활 기반을 만들어 갔다.');
   return `<section class="hist" style="margin:16px 0;padding:14px;border-radius:12px">
@@ -282,7 +288,7 @@ function modernLifeEndingHTML(s){
       <div>현재 현금 <b>${money(s.cash)}</b></div><div>누적 저축 <b>${money(l.savings)}</b></div>
       <div>미상환 부채 <b>${money(l.debt)}</b></div><div>월급 <b>${money(l.salary)}</b></div>
       <div>직무 능력 <b>${l.skill||0}</b></div><div>실무 경험 <b>${l.experience||0}</b></div>
-      <div>가족 지원 누계 <b>${money(l.familySupport)}</b></div><div>생활 경과 <b>${l.months||0}개월</b></div>
+      <div>가족 지원 누계 <b>${money(l.familySupport)}</b></div><div>생활 경과 <b>${l.months||0}개월</b></div>${l.childDecision?`<div>가족 계획 <b>${l.childDecision==='yes'?'자녀 '+(l.children||1)+'명':l.childDecision==='no'?'무자녀 선택':'출산 보류'}</b></div>`:''}${l.parentSupport?`<div>부모 노후 지원 <b>${money(l.parentSupport)}</b></div>`:''}
     </div>
     <ul style="margin:10px 0 0;padding-left:20px">${notes.map(n=>`<li style="margin:4px 0">${n}</li>`).join('')}</ul>
   </section>`;
