@@ -566,7 +566,7 @@ function modernLifeCashFloor(s,fx){
       x:[['은행 알림과 납부 안내가 쌓였다. 지금 정리하지 않으면 다음에 대출이 필요할 때 더 큰 제약을 받을 수 있다.','银行提醒和缴款通知不断累积。如果现在不处理，将来需要贷款时可能会遇到更多限制。']],
       c:[
         {t:['현금 1,000위안으로 연체 채무를 먼저 갚는다','拿出1,000元现金，优先偿还逾期债务'],if:s=>(Number(s.cash)||0)>=1000,fx:{cash:-1000},run:s=>{const l=s.modernLife;l.debt=Math.max(0,(l.debt||0)-1000);l.creditScore=Math.min(100,(l.creditScore||0)+10);l.stress=Math.max(0,(l.stress||0)-1)},r:['일부 채무를 갚고 상환 기록을 정리했다. 신용점수가 조금 회복됐다.','你偿还了部分债务并整理了还款记录，信用评分有所恢复。']},
-        {t:['지출 계획을 다시 세우고 자동 납부를 설정한다','重新制定支出计划，并设置自动扣款'],fx:{cash:-200},run:s=>{const l=s.modernLife;l.creditScore=Math.min(100,(l.creditScore||0)+5);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('phone_plan'))l.costPlans.push('phone_plan');l.stress=Math.max(0,(l.stress||0)-1)},r:['작은 비용을 들여 납부일을 정리하고 통신비도 낮췄다. 다음 달부터 연체를 막을 여지가 생겼다.','你花了一点费用整理还款日期，也降低了通信费。从下个月起，减少逾期的可能性提高了。']},
+        {t:['지출 계획을 다시 세우고 자동 납부를 설정한다','重新制定支出计划，并设置自动扣款'],if:s=>(Number(s.cash)||0)>=200,fx:{cash:-200},run:s=>{const l=s.modernLife;l.creditScore=Math.min(100,(l.creditScore||0)+5);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('phone_plan'))l.costPlans.push('phone_plan');l.stress=Math.max(0,(l.stress||0)-1)},r:['작은 비용을 들여 납부일을 정리하고 통신비도 낮췄다. 다음 달부터 연체를 막을 여지가 생겼다.','你花了一点费用整理还款日期，也降低了通信费。从下个月起，减少逾期的可能性提高了。']},
         {t:['당장은 추가 지출을 감당하기 어려워 상담을 미룬다','目前难以承担额外支出，暂缓处理'],run:s=>{s.modernLife.creditReviewDeferred=true},r:['문제를 알고 있지만 당장 손댈 여력이 없다. 다음 정산 때 다시 살펴보기로 했다.','你知道问题所在，但眼下没有余力处理，只能等下次结算时再考虑。']}
       ]
     });
