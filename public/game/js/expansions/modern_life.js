@@ -301,8 +301,8 @@ function modernLifePeriodEnd(s,reason,fx){
     const detail=(l.lastUnpaidItems||[]).map(x=>`${x.name} ${x.amount.toLocaleString('ko-KR')}위안`).join(' · ');
     l.lastSummary+=` · 미납 ${unpaid.toLocaleString('ko-KR')}위안 (${detail}) · 연체료 ${(l.lastLateFee||0).toLocaleString('ko-KR')}위안`;
   }
-  if(l.rentMissStreak>0)l.lastSummary+=`<br>월세 미납 누계 ${(l.rentArrears||0).toLocaleString('ko-KR')}위안 · 연속 ${l.rentMissStreak}개월`;
-  if(l.mortgageMissStreak>0)l.lastSummary+=`<br>주택대출 미납 누계 ${(l.mortgageArrears||0).toLocaleString('ko-KR')}위안 · 연속 ${l.mortgageMissStreak}개월`;
+  if((l.rentArrears||0)>0)l.lastSummary+=`<br>월세 미납 누계 ${l.rentArrears.toLocaleString('ko-KR')}위안 · 연속 ${l.rentMissStreak||0}개월`;
+  if((l.mortgageArrears||0)>0)l.lastSummary+=`<br>주택대출 미납 누계 ${l.mortgageArrears.toLocaleString('ko-KR')}위안 · 연속 ${l.mortgageMissStreak||0}개월`;
   if(l.housingRisk)l.lastSummary+='<br>⚠ 월세 연체가 누적되어 임대인과 퇴거 협의가 필요할 수 있습니다.';
   if(l.mortgageRisk)l.lastSummary+='<br>⚠ 주택대출 연체가 누적되어 금융기관의 상환 독촉·담보 조치 위험이 있습니다.';
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
