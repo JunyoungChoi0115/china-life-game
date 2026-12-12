@@ -432,7 +432,7 @@ function modernLifeCashFloor(s,fx){
       const i=+b.dataset.send;
       if(i<0){box.innerHTML='';next.style.display='';return}
       const amt=A[i],t=TIERS[i],R=S.rel.family;
-      S.cash=Math.max(0,(Number(S.cash)||0)-amt);
+      S.cash=Math.max(0,(Number(S.cash)||0)-amt);syncMoney(S);
       if(S.modernLife)S.modernLife.familySupport=(S.modernLife.familySupport||0)+amt;
       let gain=0;
       if(R){const before=R.pt??R.v*10;delete S._chg;addRelPts(S,'family',t[1]);gain=(R.pt??R.v*10)-before}
@@ -443,4 +443,37 @@ function modernLifeCashFloor(s,fx){
   }
   const baseChoose=choose;
   choose=(c,o)=>{baseChoose(c,o);if(o.sendHome&&!dead())ask()};
+})();
+
+/* ───── 거주증(居住证): 타지에서 6개월을 살면 첫 신청, 1년마다 만료 ─────
+ * 첫 신청은 무료. 만료된 뒤 다시 살리려면 수수료를 낸다. 유예 기간(6개월)을 넘기면 처음부터. */
+(()=>{
+  const FEE=20,POST=18,ym=s=>s.cal?s.cal.y*12+s.cal.m:0;
+  const city=s=>s.f.has('shenzhen')?'sz':'bj';
+  /* 호적지에 사는 사람(베이징 토박이가 베이징에 있는 경우)은 대상이 아니다 */
+  const permit=s=>{
+    if(s.g!=='modern'||STAGE(s)!=='ad'||(s.p.o==='bj'&&city(s)==='bj'))return null;
+    if(!s.permit||s.permit.city!==city(s))s.permit={city:city(s),since:ym(s),issued:null,next:0};
+    return s.permit;
+  };
+  const H=['거주증(居住证)은 호적지가 아닌 도시에 사는 사람이 받는 증명서다. 거주등록을 하고 6개월이 지나면 신청할 수 있고, 유효기간은 1년이라 해마다 갱신(签注)해야 한다.','居住证是在户籍地以外的城市生活的人领取的证件。办理居住登记满半年后可以申领，有效期一年，需要每年签注。'];
+  const KL=['생활 행정','办事 · '];
+  const card=(id,t,x,c)=>s=>{s.fired.delete(id);return{k:'event',kl:KL,t,h:H,x:[x],c}};
+  const later=n=>s=>{s.permit.next=ym(s)+n;s.permit.late=1};
+  /* 한 번 미룬 뒤 6개월 넘게 지났을 때만 효력이 완전히 끊긴다 */
+  const lapsed=s=>!!s.permit.late&&ym(s)-s.permit.issued>=18;
+  const apply=EV('BJ_permit_apply',2011,2024,s=>{const p=permit(s);return !!p&&p.issued==null&&ym(s)-p.since>=6&&ym(s)>=p.next&&(s.permitAsk||0)<2},
+    (s=>{s.permitAsk=(s.permitAsk||0)+1;return card('BJ_permit_apply',['거주증 첫 신청','首次申领居住证'],
+      ['거주등록을 한 지 반년이 지났다. 이제 거주증을 신청할 수 있다. 신분증과 임대차 계약서를 챙기면 된다.','办完居住登记已经半年了，可以申领居住证了。带上身份证和租房合同就行。'],
+      [{t:['파출소에 가서 신청한다 (무료)','去派出所申领（免费）'],fx:{dream:1},run:s=>{s.permit.issued=ym(s);s.f.add('permit')},r:['보름 뒤 새 거주증이 나왔다. 이 도시에 발을 붙였다는 실감이 났다.','半个月后，新的居住证办下来了。你第一次觉得自己在这座城市站住了脚。']},
+       {t:['바쁘니 다음에 신청한다','太忙了，下次再办'],run:later(12),r:['서류 봉투를 서랍에 넣었다.','你把材料袋塞进了抽屉。']}])(s)}));
+  const renew=EV('BJ_permit_renew',2011,2024,s=>{const p=permit(s);return !!p&&p.issued!=null&&ym(s)-p.issued>=12&&ym(s)>=p.next&&(s.permitRenews||0)<2},
+    s=>{s.fired.delete('BJ_permit_renew');s.permitRenews=(s.permitRenews||0)+1;const gone=lapsed(s);
+      return{k:'event',kl:KL,t:['만료된 거주증','过期的居住证'],h:H,
+        x:[gone?['거주증 기한을 훌쩍 넘겼다. 창구 직원이 고개를 젓는다. "유예 기간이 지났어요. 거주등록부터 다시 하셔야 합니다."','居住证早就过了期限。窗口工作人员摇摇头：“宽限期已过，得从居住登记重新办起。”']:['거주증이 만료되었다. 유예 기간 안에 보충 갱신을 해야 지금까지 쌓은 거주 연한이 이어진다.','居住证过期了。必须在宽限期内补办签注，之前累计的居住年限才能接上。']],
+        c:gone?[{t:['거주등록부터 다시 한다','从居住登记重新办起'],fx:{hp:-1},run:s=>{s.permit={city:city(s),since:ym(s),issued:null,next:0};s.permitAsk=0;s.f.delete('permit')},r:['쌓아 둔 거주 연한이 처음으로 돌아갔다.','累计的居住年限归零了。']}]
+        :[{t:[`창구에 가서 보충 갱신한다 (수수료 ${FEE}위안)`,`去窗口补办签注（工本费${FEE}元）`],fx:{cash:-FEE,hp:-1},run:s=>{s.permit.issued=ym(s);s.permit.late=0},r:['반나절을 줄 서서 새 도장을 받았다.','排了半天队，盖上了新的签注。']},
+          {t:[`우편 수령으로 갱신한다 (수수료와 택배비 ${FEE+POST}위안)`,`办理邮寄签注（工本费加快递费${FEE+POST}元）`],fx:{cash:-(FEE+POST)},run:s=>{s.permit.issued=ym(s);s.permit.late=0},r:['며칠 뒤 택배로 새 거주증이 도착했다.','几天后，新的居住证快递到了。']},
+          {t:['아직 급하지 않다며 미룬다','觉得不急，先拖着'],run:later(12),r:['만료 안내 문자를 읽고 그대로 닫았다.','你看了一眼到期提醒短信，关掉了。']}]}});
+  MODERN.inter.unshift(apply,renew);
 })();
