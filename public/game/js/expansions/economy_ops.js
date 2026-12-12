@@ -96,8 +96,8 @@ function tradePanelHTML(){
   return `<details class="hist tradebox" style="margin-top:12px"${S.tradeOpen?' open':''} ontoggle="if(S)S.tradeOpen=this.open"><summary><b>交易<span class="ko i">거래 · 시기마다 한 번, 행동력은 줄지 않아요</span></b></summary>${body}${herd}</details>`;
 }
 function bindTradePanel(redraw){
-  app.querySelectorAll('[data-trade]').forEach(b=>b.onclick=()=>{if(doTrade(S,b.dataset.trade)){syncDebt(S);saveGame();redraw()}});
-  app.querySelectorAll('[data-herd]').forEach(b=>b.onclick=()=>{S.economy.herdMode=b.dataset.herd;saveGame();redraw()});
+  app.querySelectorAll('[data-trade]').forEach(b=>b.onclick=()=>{if(doTrade(S,b.dataset.trade)){syncDebt(S);saveGame();const y=scrollY;redraw();scrollTo(0,y)}});
+  app.querySelectorAll('[data-herd]').forEach(b=>b.onclick=()=>{S.economy.herdMode=b.dataset.herd;saveGame();const y=scrollY;redraw();scrollTo(0,y)});
 }
 
 /* 당의 기존 상환 사건: 빚이 남아 있으면 시기마다 다시 찾아온다. */
