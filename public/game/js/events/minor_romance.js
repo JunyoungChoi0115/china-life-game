@@ -32,7 +32,7 @@ const focusAllows=(s,id,key)=>{
 /* ── 이번 생의 인연 ──
  * 판마다 비중이 적은 상대 중 이성 3명을 뽑는다. 뽑힌 인물의 장면은 시대 흐름의 사건 2칸과 별도로
  * 시기마다 최대 1개씩 먼저 보여 준다(engine.js next). 뽑히지 않은 인물은 이전과 같다. */
-const PICK_N=3,MINOR_IDS=['rival','anxi','chuhang','zhou','xuan','han','shen','fang','tang','zheng','gul','zhao','lu'];
+const PICK_N=5,MINOR_IDS=['rival','anxi','chuhang','zhou','xuan','han','shen','fang','tang','zheng','gul','zhao','lu'];
 const picks=s=>{
   if(!s.mrPick){
     const pool=MINOR_IDS.filter(id=>s.D.people.some(p=>p.id===id)&&opposite(s,id));
