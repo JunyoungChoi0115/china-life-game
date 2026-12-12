@@ -36,6 +36,7 @@
         {t:['고향의 부모님께 생활비를 보낸다','给老家的父母寄生活费'],fx:{bond:1},sendHome:1,r:['송금 화면을 열었다. 이번 달 형편에 맞춰 얼마를 보낼지 정해야 한다.','你打开了转账页面，得按这个月的情况决定寄多少。']},
         {t:['식단을 계획하고 직접 요리해 식비를 줄인다','规划饮食并自己做饭，减少餐饮开支'],run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('meal_prep'))l.costPlans.push('meal_prep')},r:['장을 계획적으로 보고 직접 요리하기 시작했다. 매달 식비가 조금씩 줄어들 것이다.','你开始有计划地采购并自己做饭，每月餐饮支出会逐渐减少。']},
         {t:['통신 요금제를 저렴한 것으로 바꾼다','更换为更便宜的手机套餐'],run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('phone_plan'))l.costPlans.push('phone_plan')},r:['데이터 사용량을 확인하고 요금제를 낮췄다. 통신비를 매달 아낄 수 있게 됐다.','你检查了流量使用情况并降低套餐，每个月都能省下一笔通信费。']},
+        {t:['대중교통 정기권을 이용한다','使用公共交通月票'],run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('transit_pass'))l.costPlans.push('transit_pass')},r:['출퇴근 경로에 맞춰 정기권을 끊었다. 매달 교통비를 아낄 수 있게 됐다.','你根据通勤路线购买了月票，每个月都能节省交通费。']},
         {t:['친구들과 외식하며 한 달의 수고를 풀어낸다','和朋友聚餐，犒劳一个月的辛苦'],fx:{cash:-180,hp:1,bond:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['통장 잔액은 줄었지만 오랜만에 친구들과 웃었다.','存款少了一点，但你久违地和朋友们开怀大笑。']}
       ]
     }),
@@ -219,6 +220,7 @@ function modernLifeHTML(){
     ${bar('压力 · 스트레스',l.stress,20)}
     ${bar('债务 · 부채',l.debt,999999)}
     ${bar('信用 · 신용',l.creditScore===undefined?100:l.creditScore,100)}
+    ${l.costPlans?.length?`<span style="color:var(--muted)">절약 적용: ${l.costPlans.map(k=>({meal_prep:'직접 요리(식비 −20%)',phone_plan:'저가 통신(통신비 −40%)',transit_pass:'교통 정기권(교통비 −25%)'}[k]||k)).join(' · ')}</span>`:''}
     <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}${l.jobStatus?` · ${l.jobStatus==='business'?'최근 사업 손익':'월급'} ${Number(l.salary||0).toLocaleString('ko-KR')}위안`:''}${l.jobStatus?` · 社保 ${l.insured?'가입':'미가입'}`:''}${l.mortgage?` · 주택대출 ${l.mortgage.toLocaleString('ko-KR')}위안/월`:''}</span>
     ${l.lastSummary?`<div style="width:100%;color:var(--muted)">${l.lastSummary}</div>`:''}
   </div>`;
@@ -252,8 +254,16 @@ function modernLifePeriodEnd(s,reason,fx){
   const before=Number(s.cash)||0;
   const cut=['tech','finance'].includes(TRACK[l.storyJob])&&+((s.D.scenes[s.i]||{}).y||0)>=2022&&!biz; /* 2022년 이후 감봉 */
   const paid=cut?round100(income*.85):income;
-  const available=before+paid+rental;
-  const unpaid=Math.max(0,expense-available);
+  const available=Math.max(0,before+paid+rental);
+  /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
+  const priority={'월세':1,'주택대출':2,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
+  let funds=available;
+  const payments=costs.map(([name,amount])=>({name,amount,paid:0,unpaid:0}))
+    .sort((a,b)=>(priority[a.name]||50)-(priority[b.name]||50))
+    .map(item=>{const amountPaid=Math.min(funds,item.amount);funds-=amountPaid;return{...item,paid:amountPaid,unpaid:item.amount-amountPaid}});
+  const unpaid=payments.reduce((sum,item)=>sum+item.unpaid,0);
+  const rentUnpaid=payments.find(x=>x.name==='월세')?.unpaid||0;
+  const mortgageUnpaid=payments.find(x=>x.name==='주택대출')?.unpaid||0;
   const net=paid+rental-expense;
   const after=before+net;
   l.debt=(l.debt||0)+Math.max(0,-after);
@@ -267,22 +277,30 @@ function modernLifePeriodEnd(s,reason,fx){
     l.missedPaymentStreak=0;l.lastLateFee=0;
     l.creditScore=Math.min(100,(l.creditScore===undefined?100:l.creditScore)+1);
   }
-  const rentDue=costs.find(x=>x[0]==='월세')?.[1]||0;
-  const mortgageDue=costs.find(x=>x[0]==='주택대출')?.[1]||0;
-  l.rentMissStreak=unpaid>0&&rentDue>0?(l.rentMissStreak||0)+1:0;
-  l.mortgageMissStreak=unpaid>0&&mortgageDue>0?(l.mortgageMissStreak||0)+1:0;
+  l.rentMissStreak=rentUnpaid>0?(l.rentMissStreak||0)+1:0;
+  l.mortgageMissStreak=mortgageUnpaid>0?(l.mortgageMissStreak||0)+1:0;
+  l.rentArrears=Math.max(0,(l.rentArrears||0)+rentUnpaid);
+  l.mortgageArrears=Math.max(0,(l.mortgageArrears||0)+mortgageUnpaid);
   if(l.rentMissStreak>=2)l.housingRisk=true;
   if(l.mortgageMissStreak>=2)l.mortgageRisk=true;
   const debtPayment=paid+rental>0?Math.min(l.debt,Math.max(0,net),Math.max(0,after)):0;
   l.debt-=debtPayment;
   s.cash=Math.max(0,after-debtPayment);
-  if(l.mortgageMonths>0&&mortgage){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
+  /* 대출 원금 상환 기간은 해당 월 주택대출을 전액 납부했을 때만 줄어든다. */
+  if(l.mortgageMonths>0&&mortgage&&mortgageUnpaid===0){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
   l.lastIncome=paid;l.lastRental=rental;l.lastExpense=expense;l.lastNet=net;l.lastUnpaid=unpaid;
+  l.lastRentUnpaid=rentUnpaid;l.lastMortgageUnpaid=mortgageUnpaid;
+  l.lastUnpaidItems=payments.filter(x=>x.unpaid>0).map(x=>({name:x.name,amount:x.unpaid}));
   const sign=net>=0?'+':'−';
   l.lastSummary=`${l.months}번째 정산 · ${biz?'사업 손익':'월수입'} ${paid.toLocaleString('ko-KR')}위안${rental?` + 임대 수입 ${rental.toLocaleString('ko-KR')}위안`:''} / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}<br>고정 지출: ${costs.map(([n,v])=>`${n} ${v.toLocaleString('ko-KR')}`).join(' · ')}`;
-  if(unpaid>0)l.lastSummary+=` · 미납 ${unpaid.toLocaleString('ko-KR')}위안 · 연체료 ${(l.lastLateFee||0).toLocaleString('ko-KR')}위안`;
-  if(l.housingRisk)l.lastSummary+='<br>⚠ 월세 연체가 누적되어 퇴거 위험이 있습니다.';
-  if(l.mortgageRisk)l.lastSummary+='<br>⚠ 주택대출 연체가 누적되어 담보 위험이 있습니다.';
+  if(unpaid>0){
+    const detail=(l.lastUnpaidItems||[]).map(x=>`${x.name} ${x.amount.toLocaleString('ko-KR')}위안`).join(' · ');
+    l.lastSummary+=` · 미납 ${unpaid.toLocaleString('ko-KR')}위안 (${detail}) · 연체료 ${(l.lastLateFee||0).toLocaleString('ko-KR')}위안`;
+  }
+  if(l.rentMissStreak>0)l.lastSummary+=`<br>월세 미납 누계 ${(l.rentArrears||0).toLocaleString('ko-KR')}위안 · 연속 ${l.rentMissStreak}개월`;
+  if(l.mortgageMissStreak>0)l.lastSummary+=`<br>주택대출 미납 누계 ${(l.mortgageArrears||0).toLocaleString('ko-KR')}위안 · 연속 ${l.mortgageMissStreak}개월`;
+  if(l.housingRisk)l.lastSummary+='<br>⚠ 월세 연체가 누적되어 임대인과 퇴거 협의가 필요할 수 있습니다.';
+  if(l.mortgageRisk)l.lastSummary+='<br>⚠ 주택대출 연체가 누적되어 금융기관의 상환 독촉·담보 조치 위험이 있습니다.';
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
 }
 
