@@ -52,7 +52,7 @@
     })
   );
   MODERN.daily.push(
-    DE('ml_job_search',2011,2015,s=>adult(s),{
+    DE('ml_job_search',2011,2015,s=>adult(s)&&!s.modernLife?.storyJob,{
       tz:['첫 취업 준비, 이력서를 어디에 낼까?','第一次求职，该把简历投向哪里？'],
       t:['첫 취업 준비','第一次求职'],
       h:['대학 졸업 뒤 중국 청년들은 학교 취업박람회(校园招聘), 온라인 채용 사이트, 지인 소개 등을 통해 일자리를 찾았다. 공무원 시험(考公)이나 대학원 시험(考研)을 준비하며 취업을 미루는 경우도 있었다.','大学毕业后，中国年轻人会通过校园招聘、招聘网站和熟人介绍找工作。也有人准备公务员考试（考公）或研究生考试（考研），暂缓就业。'],
@@ -208,16 +208,16 @@ function modernLifeHTML(){
   if(!S||S.g!=='modern'||!S.modernLife)return '';
   const l=S.modernLife;
   const bar=(label,value,max)=>`<span style="display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:7px;background:rgba(120,100,70,.08)">${label} <b>${Math.max(0,Math.min(max,value||0)).toLocaleString('ko-KR')}</b></span>`;
-  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주'}[l.housing]||'주거 미정';
+  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사'}[l.housing]||'주거 미정';
   return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px">
     <b style="margin-right:4px">生活进度 <span class="ko i">생활·경력 기록</span></b>
-    ${bar('생활 경과 · 개월',l.months||0,999)}
+    ${bar('结算 · 정산 횟수',l.months||0,999)}
     ${bar('技能 · 직무 능력',l.skill,20)}
     ${bar('经验 · 실무 경험',l.experience,20)}
     ${bar('储蓄 · 누적 저축',l.savings,999999)}
     ${bar('压力 · 스트레스',l.stress,20)}
     ${bar('债务 · 부채',l.debt,999999)}
-    <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}${l.jobStatus?` · 월급 ${Number(l.salary||0).toLocaleString('ko-KR')}위안`:''}${l.jobStatus?` · 社保 ${l.insured?'가입':'미가입'}`:''}${l.mortgage?` · 주택대출 ${l.mortgage.toLocaleString('ko-KR')}위안/월`:''}</span>
+    <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}${l.jobStatus?` · ${l.jobStatus==='business'?'최근 사업 손익':'월급'} ${Number(l.salary||0).toLocaleString('ko-KR')}위안`:''}${l.jobStatus?` · 社保 ${l.insured?'가입':'미가입'}`:''}${l.mortgage?` · 주택대출 ${l.mortgage.toLocaleString('ko-KR')}위안/월`:''}</span>
     ${l.lastSummary?`<div style="width:100%;color:var(--muted)">${l.lastSummary}</div>`:''}
   </div>`;
 }
@@ -236,13 +236,14 @@ function modernLifePeriodEnd(s,reason,fx){
   l.lastSettledAnc=s.anc;
   l.monthActionIds=[];
   l.months=(l.months||0)+1;
-  if(!l.started){l.lastSummary=`생활 경과 ${l.months}개월 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
-  const income=l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):0;
-  const baseCost=l.housing==='family'?700:1100;
-  const rent=l.rent||0;
-  const insuranceFee=income>0&&l.insured?200:0;
+  if(!l.started){l.lastSummary=`${l.months}번째 시기 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
+  const biz=l.jobStatus==='business'&&l.bizRange;
+  const income=biz?Math.round(econRand(biz[0],biz[1])/100)*100:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:0;
+  if(biz)l.salary=income;
+  const costs=modernFixedCosts(l);
+  if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
   const mortgage=l.mortgage||0;
-  const expense=baseCost+rent+insuranceFee+mortgage;
+  const expense=costs.reduce((a,c)=>a+c[1],0);
   const before=Number(s.cash)||0;
   const net=income-expense;
   const after=before+net;
@@ -253,7 +254,7 @@ function modernLifePeriodEnd(s,reason,fx){
   if(l.mortgageMonths>0&&mortgage){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
   l.lastIncome=income;l.lastExpense=expense;l.lastNet=net;
   const sign=net>=0?'+':'−';
-  l.lastSummary=`생활 ${l.months}개월차 · 월수입 ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}`;
+  l.lastSummary=`${l.months}번째 정산 · ${biz?'사업 손익':'월수입'} ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}<br>고정 지출: ${costs.map(([n,v])=>`${n} ${v.toLocaleString('ko-KR')}`).join(' · ')}`;
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
 }
 
@@ -261,8 +262,8 @@ function modernLifePeriodEnd(s,reason,fx){
 function modernLifeSummary(s){
   const l=s.modernLife||{};
   const money=n=>Math.max(0,Number(n)||0).toLocaleString('ko-KR')+'위안';
-  const work=l.jobStatus==='employed'?'정규직 재직':l.jobStatus==='contract'?'계약직 재직':l.jobStatus==='unemployed'?'구직·실직 상태':l.career||'진로 탐색';
-  const home=l.homeOwned?'자가 마련':({shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주'}[l.housing]||'주거 미정');
+  const work=l.jobStatus==='employed'?'정규직 재직':l.jobStatus==='contract'?'계약직 재직':l.jobStatus==='unemployed'?'구직·실직 상태':l.jobStatus==='business'?'사업 운영':l.jobStatus==='student'?'대학원 재학':l.career||'진로 탐색';
+  const home=l.homeOwned?'자가 마련':({shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',dorm:'기숙사'}[l.housing]||'주거 미정');
   const loan=(Number(l.mortgage)||0)*(Number(l.mortgageMonths)||0);
   const stability=(l.debt||0)>=5000?'부채 부담이 큰 상태':(l.debt||0)>0?'부채를 상환 중':loan>0?'주택대출을 상환 중':(s.cash||0)>=10000?'비상자금을 확보한 상태':'생활비를 관리하는 상태';
   const family=s.spouse?'기혼':s.fiance?(l.weddingDelayed?'약혼 · 결혼 연기':l.weddingBudgetResolved?'결혼 준비를 마친 사이':'약혼'):curP(s)?'연애 중':'미혼';
@@ -282,7 +283,7 @@ function modernLifeSummary(s){
   if(l.retirementPlan)notes.push(l.retirementPlan==='steady'?'사회보험 납부 내역을 확인하고 장기 저축으로 노후를 준비했다.':l.retirementPlan==='family'?'가족과 노후 주거 및 돌봄 계획을 미리 논의했다.':'현재 형편을 고려해 노후 준비 계획을 점검했다.');
   if((l.stress||0)>=8)notes.push('일과 생활의 균형이 흔들려 휴식과 건강 관리가 중요한 과제로 남았다.');
   if(!notes.length)notes.push('큰 전환보다 일상의 선택을 쌓으며 자신만의 생활 기반을 만들어 갔다.');
-  const rows=[['현재 현금',money(s.cash)],['누적 저축',money(l.savings)],['미상환 부채',money(l.debt)],['월급',money(l.salary)],
+  const rows=[['현재 현금',money(s.cash)],['누적 저축',money(l.savings)],['미상환 부채',money(l.debt)],[l.jobStatus==='business'?'최근 사업 손익':'월급',l.jobStatus==='business'&&l.salary<0?'−'+money(-l.salary):money(l.salary)],
     ['직무 능력',String(l.skill||0)],['실무 경험',String(l.experience||0)],['가족 지원 누계',money(l.familySupport)],['생활 경과',(l.months||0)+'개월']];
   if(loan>0)rows.push(['주택대출 잔여',money(loan)]);
   if(l.childDecision)rows.push(['가족 계획',l.childDecision==='yes'?'자녀 '+(l.children||1)+'명':l.childDecision==='no'?'무자녀 선택':'출산 보류']);
