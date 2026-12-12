@@ -417,7 +417,7 @@ const poolName=(g,zh)=>{for(const gd of ['f','m'])for(const e of NAMEPOOL[NPk(g)
 const OSUM={modern:{zj:['장사 감각과 초기 자금','生意头脑与启动资金'],ne:['정과 뚝심의 동북 가정','重情义、有韧劲'],west:['공부로 운명을 바꾸기','靠读书改变命运'],sh:['넉넉하게 자란 도시 외동','优渥的都市独生子女'],bj:['후커우와 집 걱정 없는 토박이','户口安居无忧'],gd:['IT에 밝은 실용파','懂科技的务实派'],sc:['감수성 풍부한 로맨티스트','共情力强的文艺派'],sd:['규율 속의 안정된 진로','家教严、路子稳']},hist:{han:['글과 역사로 판을 읽기','以诗文史识破局'],xb:['전란에도 살아남는 무예','乱世求生的武艺'],tu:['눈에 띄지 않는 서민의 삶','不惹眼的市井生活'],mer:['재력과 상단 정보망','财力与商队消息'],med:['약과 독을 아는 의술','识药辨毒的医术'],art:['가무로 얻는 총애','以歌舞得恩宠'],temple:['난세의 은신과 비밀 통로','乱世隐遁与秘道'],palace:['궁중 법도와 파벌에 밝음','熟知宫规与派系']}};
 const OTAG=/^\s*(?:\[([^\]]*)\]|【([^】]*)】)\s*/;
 const oParts=d=>{const m=d.match(OTAG);return{tags:m?(m[1]||m[2]).split('·').map(t=>t.trim()):[],body:d.replace(OTAG,'')}};
-const regionMe=(g,o,gd)=>{const k=`me_modern_${o}_${gd}`;return g==='modern'&&['ne','sh','west','zj'].includes(o)&&ME_OK.has(k)?k:''};
+const regionMe=(g,o,gd)=>{if(g!=='modern')return '';/* 2D판: 출신별 고교생 그림(_y) 8곳 전부 */if(STYLE==='2d'){const k=`me_modern_${o}_${gd}_y`;return ME_OK.has(k)?k:''}const k=`me_modern_${o}_${gd}`;return ['ne','sh','west','zj'].includes(o)&&ME_OK.has(k)?k:''};
 function originImg(g,o,gd){
   const box=document.getElementById('odetail');box.querySelector('.opic')?.remove();
   const pic=document.createElement('div');pic.className='opic';box.appendChild(pic);
@@ -999,7 +999,7 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   const ownHs=g==='modern'&&yg&&STAGE(S)==='hs'&&ME_OK.has(`me_modern_${o}_${gd}_hs`);
   /* 고교 졸업 후 청년기: 지방대(_uni_local)·대도시 대학(_uni_city)·장사(_trade)·그 밖의 비진학(_work) */
   if(g==='modern'&&yg&&STAGE(S)==='uni'){const u=S.f.has('nouni')?(S.f.has('trade')?'trade':'work'):S.f.has('local')?'uni_local':S.f.has('beijing')?'uni_city':'',k=u&&`me_modern_${gd}_${u}`;if(k&&ME_OK.has(k))return `${IMGDIR}/${k}.jpg`}
-  const rk=regionMe(g,o,gd);if(rk&&!ownHs&&!(o==='west'&&inCity))return `${IMGDIR}/${rk}.jpg`;
+  const rk=regionMe(g,o,gd);if(STYLE==='2d'){if(rk&&yg&&STAGE(S)==='hs')return `${IMGDIR}/${rk}.jpg`}else if(rk&&!ownHs&&!(o==='west'&&inCity))return `${IMGDIR}/${rk}.jpg`;
   if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
   else if(g==='modern'&&!['home','kaogong','teacher'].some(f=>S.f.has(f))){
