@@ -154,6 +154,8 @@ const MINOR_GAIN=1.5;
 function relApply(c,o,k,d){const R=S.rel[k];
   if(!S.D.slow){R.v=Math.max(-3,Math.min(3,R.v+d));return d}
   syncOne(R);let g;
+  /* o.pts: 원고의 호감 점수를 배율 없이 그대로 더한다(10점 = 한 단계) */
+  if(o.pts&&k in o.pts){const b=R.pt;addRelPts(S,k,o.pts[k]);return R.pt-b}
   const HG=isHistG(S);
   if(d<0)g=d*(o.soft?[8,8,6,4][Math.max(0,R.v)]:HG?6:8);  // soft: 인연 단계가 오를수록 감점 완화
   else{const big=!!(o.run||o.rom);g=d*(big?10:c.k?(HG?4:3):(HG?6:5));
