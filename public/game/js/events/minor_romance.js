@@ -10,10 +10,11 @@ const inCity=s=>['beijing','beipiao','adco'].some(f=>s.f.has(f));
  * 아직 누구와도 가까워지지 않았다면 모든 가능성을 그대로 열어 둔다.
  * 관계 점수 차이가 작으면 복수의 인연을 계속 탐색할 수 있다. */
 const focusAllows=(s,id,key)=>{
+  const candidates=ROM[GK(s)]||[];
   const pool=(s.D.people||[]).filter(p=>{
     const r=s.rel&&s.rel[p.id];
-    return p.id!==id&&opposite(s,p.id)&&r&&r.met&&!r.gone
-      &&!(s.friendOnly||[]).includes(p.id)
+    return p.id!==id&&candidates.includes(p.id)&&opposite(s,p.id)&&ageOK(p.id)
+      &&r&&r.met&&!r.gone&&!(s.friendOnly||[]).includes(p.id)
       &&!(s.links||[]).some(l=>l[0]===p.id||l[1]===p.id);
   });
   const score=r=>r?(r.pt==null?r.v*10:r.pt):0;
