@@ -810,26 +810,9 @@ function showIntro(){const D=S.D;
 }
 function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']:v<=6?['보통','一般']:v<=8?['높음','较高']:['매우 높음','很高']}
 
-/* 시대극의 돈: 북위(436~452)는 동전 대신 비단(匹)·곡식(斛), 당은 동전(贯·文; 1貫=1000文) */
-function histMoneyHTML(e) {
-  const n = v => (Number(v) || 0).toLocaleString('ko-KR');
-  let zh, ko, val;
-  if (e.era === 'tang') {
-    const c = Math.max(0, Math.floor(Number(e.currency.amount) || 0));
-    zh = '铜钱'; ko = '동전';
-    val = `${n(Math.floor(c / 1000))}贯 ${n(c % 1000)}文`;
-  } else {
-    zh = '绢·粟'; ko = '비단·곡식';
-    val = `绢 ${n(e.goods.silk)}匹 · 粟 ${n(e.goods.grain)}斛`;
-  }
-  return `<div class="cashbar" style="display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
-    <span style="white-space:nowrap">${zh} <span class="ko i">${ko}</span></span>
-    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${val}</b>
-  </div>`;
-}
-
 function cashHTML() {
-  if (S.economy) return histMoneyHTML(S.economy);
+  /* 시대극의 돈·물자는 자산 바(econBarHTML)에서만 보여 준다 */
+  if (S.economy) return '';
   if (!Number.isFinite(S.cash)) return '';
 
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
@@ -949,8 +932,11 @@ const ECON_BAR=[
 function econBarHTML(){
   const e=S.economy;if(!e)return'';
   const prev=S.econPrev&&S.econPrev.era===e.era?S.econPrev.v:null,now={};
+  /* 시대의 단위: 당 동전은 贯·文(1贯=1000文), 북위(동전 없음)의 비단·곡식은 匹·斛 */
+  const guan=n=>n>=1000?`${Math.floor(n/1000).toLocaleString('ko-KR')}贯${n%1000?` ${n%1000}文`:''}`:`${n}文`;
+  const amount=(k,n)=>k==='coin'?guan(n):n.toLocaleString('ko-KR')+(e.era!=='tang'&&{'goods.silk':'匹','goods.grain':'斛'}[k]||'');
   const item=(k,zh,ko,n)=>{n=Number(n)||0;now[k]=n;const d=prev&&k in prev?n-prev[k]:0;
-    return `<span class="eb-i${n?'':' zero'}"><span class="eb-n"><span class="zh">${zh}</span><span class="ko i">${ko}</span></span><b>${n.toLocaleString('ko-KR')}</b>${d?`<em class="${d>0?'up':'down'}">${d>0?'+':''}${d.toLocaleString('ko-KR')}</em>`:''}</span>`};
+    return `<span class="eb-i${n?'':' zero'}"><span class="eb-n"><span class="zh">${zh}</span><span class="ko i">${ko}</span></span><b>${amount(k,n)}</b>${d?`<em class="${d>0?'up':'down'}">${d>0?'+':''}${d.toLocaleString('ko-KR')}</em>`:''}</span>`};
   const groups=ECON_BAR.map(([zh,ko,key,list])=>`<span class="eb-g"><strong>${zh}<span class="ko i">${ko}</span></strong>${list.map(([k,z,n])=>item(key+'.'+k,z,n,e[key][k])).join('')}</span>`).join('');
   const coin=e.era==='tang'?item('coin','铜钱','동전',e.currency.amount):'';
   const debt=Number(e.debt.principal)>0?item('debt','债务','부채',e.debt.principal):'';
