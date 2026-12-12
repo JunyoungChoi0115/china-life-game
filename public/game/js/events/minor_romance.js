@@ -21,7 +21,7 @@ const focusAllows=(s,id,key)=>{
   const strongest=pool.reduce((m,p)=>Math.max(m,score(s.rel[p.id])),0);
   const own=score(s.rel[id]);
   if(strongest<10||own>=strongest-6)return true; // 아직 미약하거나 두 인연이 비슷하면 제한하지 않음
-  const rate=strongest>=30?0.18:strongest>=20?0.35:0.55;
+  const rate=strongest>=30?0.45:strongest>=20?0.65:0.8;
   const rolls=s.mrFocusRoll||(s.mrFocusRoll={});
   const turn=s.i??s.anc??0;
   const rk=key+'@'+turn;
@@ -257,9 +257,9 @@ const registerMinorExpansion=events=>events.forEach(e=>{
   return !!r&&r.met&&!r.gone&&!curP(s)&&opposite(s,e.id)&&ageOK(e.id)
    &&!(s.friendOnly||[]).includes(e.id)&&focusAllows(s,e.id,key);
  },s=>({k:'event',t:e.t,h:e.h,meet:[e.id],x:[fill(s,e.id,e.x)],c:e.c.map((o,j)=>{
-  const v={t:o[0],r:o[1],rel:{[e.id]:o[4]}};
-  if(j===0)v.rom=1;if(o[5])v.fx=o[5];if(o[6])v.set=[o[6]];
-  if(o[7])v.run=x=>{x.friendOnly=x.friendOnly||[];if(!x.friendOnly.includes(e.id))x.friendOnly.push(e.id)};
+  const v={t:o[0],r:o[1],rel:{[e.id]:o[2]}};
+  if(j===0)v.rom=1;if(o[3])v.fx=o[3];if(o[4])v.set=[o[4]];
+  if(o[5])v.run=x=>{x.friendOnly=x.friendOnly||[];if(!x.friendOnly.includes(e.id))x.friendOnly.push(e.id)};
   return v;
  })})));
 });
@@ -416,7 +416,7 @@ registerMinorExpansion([
 [['집에서 일하니 편한 것 아니냐고 말한다','说在家工作不是挺轻松吗'],['{n}{은} 설명을 포기하고 화면을 다시 켰다.','{n}不再解释，重新打开了屏幕。'],-1,{hp:-1}]
 ]},
 {id:'tang',no:'06',y:2024,t:['작은 기술 회사','小型科技公司'],h:['초기 기술 회사에 합류하면 지분을 얻을 수 있지만 월급과 안정성은 불확실하다.','加入早期科技公司可能获得股份，但工资和稳定性都不确定。'],x:['중관춘의 사무실에서 {n}{이} 물었다. “안정적인 월급과 불확실한 기회 중 무엇을 택해야 할까?”','在中关村办公室里，{n}问：“稳定工资和不确定的机会，该选哪一个？”'],c:[
-[['생활비와 위험을 계산하고 함께 결정한다','计算生活费和风险，再一起决定'],['{n}{은} 지분과工资条件을 협의한 뒤 합류했다.','{n}协商了股份和薪酬条件后加入了公司。'],2,{dream:1},'BJ_R6_tang_startup'],
+[['생활비와 위험을 계산하고 함께 결정한다','计算生活费和风险，再一起决定'],['{n}{은} 지분과 보수 조건을 협의한 뒤 합류했다.','{n}协商了股份和薪酬条件后加入了公司。'],2,{dream:1},'BJ_R6_tang_startup'],
 [['현 직장을 유지하며 기회를 더 관찰한다','保留现职，继续观察机会'],['개인 프로젝트를 이어 가며 더 나은 시기를 기다렸다.','{n}继续个人项目，等待更合适的时机。'],1,{money:1},null,true],
 [['불확실한 회사는 무조건 거절하라고 한다','劝{ta}无论如何都拒绝不稳定的公司'],['{n}{은} 제안을 거절했지만 아쉬움은 남았다.','{n}拒绝了邀请，心里仍有些遗憾。'],-1,{dream:-1}]
 ]}
