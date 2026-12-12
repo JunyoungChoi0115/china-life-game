@@ -209,20 +209,36 @@
 function modernLifeHTML(){
   if(!S||S.g!=='modern'||!S.modernLife)return '';
   const l=S.modernLife;
-  const bar=(label,value,max)=>`<span style="display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:7px;background:rgba(120,100,70,.08)">${label} <b>${Math.max(0,Math.min(max,value||0)).toLocaleString('ko-KR')}</b></span>`;
+  const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
+  const cell=(zh,ko,value,cls='')=>`<div class="lb-cell${cls}"><span>${zh}<small>${ko}</small></span><b>${value}</b></div>`;
+  const stat=(zh,ko,value,max)=>cell(zh,ko,num(Math.max(0,Math.min(max,value||0))));
   const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사'}[l.housing]||'주거 미정';
-  return `<div class="lifebox" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px">
-    <b style="margin-right:4px">生活进度 <span class="ko i">생활·경력 기록</span></b>
-    ${bar('结算 · 정산 횟수',l.months||0,999)}
-    ${bar('技能 · 직무 능력',l.skill,20)}
-    ${bar('经验 · 실무 경험',l.experience,20)}
-    ${bar('储蓄 · 누적 저축',l.savings,999999)}
-    ${bar('压力 · 스트레스',l.stress,20)}
-    ${bar('债务 · 부채',l.debt,999999)}
-    ${bar('信用 · 신용',l.creditScore===undefined?100:l.creditScore,100)}
-    ${l.costPlans?.length?`<span style="color:var(--muted)">절약 적용: ${l.costPlans.map(k=>({meal_prep:'직접 요리(식비 −20%)',phone_plan:'저가 통신(통신비 −40%)',transit_pass:'교통 정기권(교통비 −25%)'}[k]||k)).join(' · ')}</span>`:''}
-    <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}${l.jobStatus?` · ${l.jobStatus==='business'?'최근 사업 손익':'월급'} ${Number(l.salary||0).toLocaleString('ko-KR')}위안`:''}${l.jobStatus?` · 社保 ${l.insured?'가입':'미가입'}`:''}${l.mortgage?` · 주택대출 ${l.mortgage.toLocaleString('ko-KR')}위안/월`:''}</span>
-    ${l.lastSummary?`<div style="width:100%;color:var(--muted)">${l.lastSummary}</div>`:''}
+  const status={employed:'재직',contract:'계약직',unemployed:'구직 중',business:'사업',student:'학생'}[l.jobStatus];
+  const biz=l.jobStatus==='business';
+  const plans=(l.costPlans||[]).map(k=>({meal_prep:'직접 요리',phone_plan:'저가 통신',transit_pass:'교통 정기권'}[k]||k)).join(' · ');
+  const settled=l.lastExpense!==undefined;
+  return `<div class="lifebox">
+    <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
+    ${cell('职业','직업',`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
+    ${cell('居住','거주',housing)}
+    ${cell(biz?'经营损益':'月薪',biz?'사업 손익':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
+    ${cell('社保','보험',l.insured?'가입':'미가입')}
+    ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안`):''}
+    ${plans?cell('节省','절약 적용',plans):''}
+    <div class="lb-sec">能力·状态</div>
+    ${stat('结算','정산 횟수',l.months,999)}
+    ${stat('技能','직무 능력',l.skill,20)}
+    ${stat('经验','실무 경험',l.experience,20)}
+    ${stat('储蓄','누적 저축',l.savings,999999)}
+    ${stat('压力','스트레스',l.stress,20)}
+    ${stat('债务','부채',l.debt,999999)}
+    ${stat('信用','신용',l.creditScore===undefined?100:l.creditScore,100)}
+    ${settled?`<div class="lb-sec">最近结算 · 최근 정산</div>
+    ${cell('收入','수입',`${num((l.lastIncome||0)+(l.lastRental||0))}위안`)}
+    ${cell('支出','지출',`${num(l.lastExpense)}위안`)}
+    ${cell('变化','잔액 변화',`${l.lastNet>0?'+':''}${num(l.lastNet)}위안`,l.lastNet<0?' neg':'')}
+    ${l.lastUnpaid?cell('欠款','미납',`${num(l.lastUnpaid)}위안`,' neg'):''}`:''}
+    ${l.lastSummary?`<details class="lb-more"><summary>정산 상세</summary><div>${l.lastSummary}</div></details>`:''}
   </div>`;
 }
 
@@ -249,6 +265,8 @@ function modernLifePeriodEnd(s,reason,fx){
   const costs=modernFixedCosts(l,s);
   const rental=s.p.o==='bj'&&typeof payStage==='function'&&payStage(s)?round100(econRand(HUTONG_RENT[0],HUTONG_RENT[1])):0;
   if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
+  l.loanNote=null;
+  if(l.loan?.bal>0){const due=Math.min(l.loan.pay,l.loan.bal);costs.push(['대출 상환',due])}
   const mortgage=l.mortgage||0;
   const expense=costs.reduce((a,c)=>a+c[1],0);
   const before=Number(s.cash)||0;
@@ -256,7 +274,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const paid=cut?round100(income*.85):income;
   const available=Math.max(0,before+paid+rental);
   /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
-  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
+  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'대출 상환':2.8,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
   let funds=available;
   const payments=costs.map(([name,amount])=>({name,amount,paid:0,unpaid:0}))
     .sort((a,b)=>(priority[a.name]||50)-(priority[b.name]||50))
@@ -292,6 +310,9 @@ function modernLifePeriodEnd(s,reason,fx){
   s.cash=Math.max(0,after-debtPayment);
   /* 대출 원금 상환 기간은 해당 월 주택대출을 전액 납부했을 때만 줄어든다. */
   if(l.mortgageMonths>0&&mortgage&&mortgageUnpaid===0){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
+  /* 대출 잔액은 실제로 낸 만큼만 줄인다. */
+  const loanPaid=payments.find(x=>x.name==='대출 상환')?.paid||0;
+  if(loanPaid){l.loan.bal=Math.max(0,l.loan.bal-loanPaid);if(!l.loan.bal){l.loan.pay=0;l.familyLoan=0}}
   l.lastIncome=paid;l.lastRental=rental;l.lastExpense=expense;l.lastNet=net;l.lastUnpaid=unpaid;
   l.lastRentUnpaid=rentUnpaid;l.lastMortgageUnpaid=mortgageUnpaid;
   l.lastUnpaidItems=payments.filter(x=>x.unpaid>0).map(x=>({name:x.name,amount:x.unpaid}));
@@ -493,7 +514,7 @@ function modernLifeCashFloor(s,fx){
     [.10,6,300,['형편에 맞게','量力而行'],['어머니가 반찬값에 보태겠다며 웃는 이모티콘을 보냈다.','妈妈说正好添点菜钱，发来一个笑脸。']],
     [.20,9,600,['넉넉하게','多寄一些'],['아버지가 친척들에게 자식 자랑을 했다고 어머니가 전했다.','妈妈说，爸爸在亲戚面前夸了你一通。']],
     [.30,12,1000,['크게 마음먹고','咬牙多给'],['전화기 너머가 한참 조용했다. "…밥은 제대로 먹고 다니는 거지?"','电话那头安静了很久：“……你自己有好好吃饭吧？”']]];
-  const income=()=>(S.modernLife&&S.modernLife.salary>0?S.modernLife.salary:(S.pocket&&S.pocket.income)||0);
+  const income=()=>(typeof isJobless==='function'&&isJobless(S))?0:(S.modernLife&&S.modernLife.salary>0?S.modernLife.salary:(S.pocket&&S.pocket.income)||0);
   const amounts=()=>{const inc=income();return TIERS.map(t=>inc>0?Math.max(100,Math.round(inc*t[0]/100)*100):t[2])};
   const won=n=>Number(n).toLocaleString('ko-KR');
 

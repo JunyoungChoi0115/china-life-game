@@ -118,12 +118,13 @@ const names=(s,ids,l)=>ids.map(id=>NM(s,id)[l]).join(l?'、':', ');
 const linkEv=(id,a,b,y0,y1,t,txt,res)=>EV(id,y0,y1,s=>s.rel[a]&&s.rel[b]&&s.rel[a].met&&s.rel[b].met&&!s.rel[a].gone&&!s.rel[b].gone&&s.partner!==a&&s.partner!==b&&s.rel[a].v>=1&&s.rel[b].v>=1,s=>{const A=NM(s,a),B=NM(s,b);return{t:['인연을 잇다','牵线'],h:t,x:[txt(A,B)],
  c:[{t:['두 사람을 서로 소개해 준다',`把${A[1]}和${B[1]}介绍给彼此`],nj:1,run:s=>s.links.push([a,b,res]),fx:!s.D.anc?{bond:1}:{power:1},rel:{[a]:1,[b]:1},r:[`두 사람은 금세 말이 통했다. 이제 당신 없이도 서로를 찾는다.`,`两人很快就聊到了一起。如今，没有你他们也会去找彼此。`]},
     {t:['괜히 엮지 않고 지켜본다','不去牵线，静静看着'],r:['각자의 길이 그대로 흘러갔다.','各自的路，照旧向前。']}]}});
-const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>!!curP(s)&&s.jeal>=(hsSus(s)?2:3)&&romCands(s).filter(id=>!(s.ex&&s.ex[id])).length>=2,s=>{const[a,b]=romCands(s).filter(id=>!(s.ex&&s.ex[id])),A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
+const jealRivals=s=>romCands(s).filter(id=>id!==curP(s)&&!(s.ex&&s.ex[id]));
+const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>!!curP(s)&&s.jeal>=(hsSus(s)?2:3)&&jealRivals(s).length>0,s=>{const a=curP(s),b=jealRivals(s)[0],A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
  x:[P?[`회랑 끝에서 ${A[0]}가 굳은 얼굴로 비단 손수건 하나를 내밀었다. 당신이 늘 지니던 손수건이 ${B[0]}의 처소 앞에 떨어져 있었다고 했다. ${FV(s,a,'"이것이 왜 거기 있었어요?"','"이것이 왜 거기 있었소?"')}`,`回廊尽头，${A[1]}沉着脸递来一方丝帕。那是你随身带的帕子，却落在了${B[1]}的住处门口：“它怎么会在那里？”`]:yr&&yr<2012?[`굳은 얼굴의 ${A[0]}. 내민 노트북 화면에는 ${B[0]}의 QQ 공간(QQ空间)에 올라온 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把笔记本推过来，屏幕上是${B[1]}QQ空间里的照片，你就站在旁边笑着：“解释一下吧。”`]:[`굳은 얼굴의 ${A[0]}. 내민 휴대폰에는 ${B[0]}가 위챗 모멘트(朋友圈)에 올린 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把手机递过来，${B[1]}发的朋友圈里，你就在旁边笑着：“解释一下吧。”`]],
  c:[{t:[`"오해야." ${A[0]}의 마음을 달랜다`,`“是误会。”安抚${A[1]}`],run:s=>{s.jeal=0},soft:1,rel:{[a]:1,[b]:-1},r:['말은 통했지만, 마음 한구석에 작은 금이 남았다.','话是说通了，可心里还是留下了一道小小的裂痕。']},
     P?{t:['"그대가 상관할 일이 아니오." 차갑게 돌아선다','“这不是你该管的事。”冷冷转身'],run:s=>{s.jeal=0},fx:{life:-1},set:['rumor'],rel:{[a]:-2},r:['주렴이 거칠게 흔들렸다. 다음 날, 그 손수건 이야기가 귀비전에서 흘러나왔다.','珠帘被狠狠甩开。第二天，那方丝帕的事从贵妃殿里传了出来。']}:{soft:1,t:['"내 사생활이야!" 화를 낸다','“这是我的私事！”发了火'],run:s=>{s.jeal=0},fx:{hp:-1},rel:{[a]:-2},r:['문이 쾅 닫혔다.','门“砰”地一声关上了。']},
     {t:[`이참에 ${A[0]}에게 마음을 정했다고 말한다`,`趁这个机会，告诉${A[1]}你已经想清楚了`],rom:1,cr:5,run:s=>{s.jeal=0;choosePartner(a)(s)},rel:{[a]:2,[b]:-2},r:['식초 냄새가 사라지고, 오래 참았던 웃음이 터졌다.','醋味散了，憋了很久的笑终于绷不住了。']},
-    {t:[`솔직히 말한다. 마음은 ${B[0]}에게 있다고`,`坦白说，你心里的人是${B[1]}`],rom:1,cr:5,run:s=>{s.jeal=0;choosePartner(b)(s)},rel:{[b]:2,[a]:-3},r:['돌아서는 뒷모습에, 미안하다는 말밖에 할 수 없었다.','望着那转身离去的背影，你只说得出一句“对不起”。']}]}});
+    {t:[`솔직히 말한다. 마음은 ${B[0]}에게 있다고`,`坦白说，你心里的人是${B[1]}`],honest:1,cr:5,run:s=>{s.jeal=0;choosePartner(b)(s)},rel:{[b]:2,[a]:-3},r:['돌아서는 뒷모습에, 미안하다는 말밖에 할 수 없었다.','望着那转身离去的背影，你只说得出一句“对不起”。']}]}});
 /* 정식 연인이 없는 삼각관계: 질투 3·6·9 단계 이벤트 */
 const singleJealEvent=s=>{
   if(curP(s)||(s.jeal||0)<1)return null;
@@ -139,7 +140,7 @@ const singleJealEvent=s=>{
       hist?`${A[1]}的话明显少了。即使见面，也不像从前那样主动靠近。自从看见你和${B[1]}在一起之后，便是如此。`:`${A[1]}的回复突然变短了。以前总会主动发来的消息，如今也要等很久。自从看见你和${B[1]}的合照之后，便是如此。`]
     :stage===2
     ?[hist?`${A[0]}는 일부러 당신을 피하는 듯했다. ${B[0]}와 가까워지는 모습을 더는 모른 척할 수 없다는 기색이었다.`:`${A[0]}는 일부러 아무렇지 않은 척했다. 단체 대화방에서는 평소처럼 웃었지만, 당신에게만 먼저 말을 걸지 않았다. ${B[0]}와 가까워지는 모습을 의식하고 있는 게 분명했다.`,
-      hist?`${A[1]}似乎刻意避开你。看着你与${B[1]}越来越亲近，已经无法继续装作毫不在意。`:`${A[1]}故意装作若无其事。在群聊里照常说笑，却唯独不再主动找你。显然，他/她很在意你和${B[1]}越来越亲近。`]
+      hist?`${A[1]}似乎刻意避开你。看着你与${B[1]}越来越亲近，已经无法继续装作毫不在意。`:`${A[1]}故意装作若无其事。在群聊里照常说笑，却唯独不再主动找你。显然，${sexOf(s.D.people.find(p=>p.id===a))[0]==='f'?'她':'他'}很在意你和${B[1]}越来越亲近。`]
     :[hist?`두 사람이 마침내 같은 말을 꺼냈다. 더는 애매한 관계로 기다릴 수 없다고 한다. 오늘, 당신의 대답을 듣고 싶어 한다.`:`두 사람에게서 거의 동시에 연락이 왔다. 더는 애매한 관계로 기다릴 수 없다고 한다. 오늘, 당신의 대답을 듣고 싶어 한다.`,
       hist?`两人终于说出了同样的话：不想再这样不明不白地等下去。今天，他们要听你的答复。`:`几乎同时收到了两人的消息。他们都说不想再维持暧昧关系，今天就要听到你的答复。`];
   const choice=(who,other,idx)=>({
@@ -160,7 +161,7 @@ const singleJealEvent=s=>{
     id,y0:0,y1:9999,k:'event',
     t:stage===1?['갑자기 짧아진 답장','突然变短的回复']:stage===2?['일부러 무심한 척','故意装作若无其事']:['더는 기다릴 수 없어','不能再等下去了'],
     h:stage===3?['애매한 관계가 길어질수록 누군가는 상처를 입는다. 이번에는 누구도 대답을 미루려 하지 않는다.','暧昧拖得越久，就越有人受伤。这一次，谁也不愿再等一个模糊的答案。']:['서로에게 마음을 열어 둔 사람이 둘이다. 질투는 말하지 않은 마음까지 드러내기 시작했다.','你同时向两个人敞开了心扉。醋意开始揭开那些一直没有说出口的心事。'],
-    x:[x[0],x[1]],
+    x:[[x[0],x[1]]],
     c:stage===3?[choice(A,b,a),choice(B,a,b)]:[choice(A,b,a),choice(B,a,b)]
   };
 };
@@ -533,7 +534,7 @@ const MONEY_STEPS = {
 const syncMoney=s=>{
   if(!s||s.g!=='modern'||!s.v||!('money' in s.v))return 0;
   const old=Number(s.v.money)||0,stage=STAGE(s),steps=MONEY_STEPS[stage]||MONEY_STEPS.ad;
-  s.v.money=steps.filter(t=>(Number(s.cash)||0)>=t).length;
+  s.v.money=steps.filter(t=>(Number(s.cash)||0)-(s.modernLife?.loan?.bal||0)-(s.modernLife?.debt||0)>=t).length;
   return s.v.money-old;
 };
 
@@ -883,7 +884,7 @@ function cashHTML() {
 
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
     <span style="white-space:nowrap">现金 <span class="ko i">현금</span></span>
-    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${Math.floor(S.cash).toLocaleString('ko-KR')} ${S.cashUnit || ''}</b>
+    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${S.g==='modern'&&S.modernLife?.debt>0?'−'+Math.floor(S.modernLife.debt-S.cash).toLocaleString('ko-KR'):Math.floor(S.cash).toLocaleString('ko-KR')} ${S.cashUnit || ''}</b>
   </div>`;
 }
 
@@ -1187,11 +1188,12 @@ function layout(inner){
   const isMob=matchMedia('(max-width:680px)').matches;
   /* 휴대폰에서는 캐릭터 패널이 화면에 나오지 않으므로, 자산은 이야기 카드 위쪽에 넣는다 */
   const sideShown=!isMob,econ=econBarHTML();
-  const sideInner=`${meHTML()}${statsHTML(true)}${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}${sideShown?econ:''}`;
+  const sideInner=`<div class="side-main">${meHTML()}${statsHTML(true)}${sideShown?econ:''}</div>${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}`;
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
-  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
+  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${typeof debtHTML==='function'?debtHTML():''}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
+  if(typeof redMoney==='function')document.body.classList.toggle('in-debt',redMoney(S));
   const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
   app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
   const rb=document.getElementById('relbox'),gm=app.querySelector('.game');
@@ -1336,6 +1338,7 @@ for(const k in (o.fx||{})){
     fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`);
 }
   if(typeof modernLifeCashFloor==='function')modernLifeCashFloor(S,fx);
+  if(typeof debtRefresh==='function')setTimeout(debtRefresh,0);
   {const d=syncMoney(S);if(d){const st=S.D.stats.find(x=>x[0]==='money');fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}}
 
   S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};S.runAnc=S.runAnc||{};for(const[k]of S.D.stats){if(S.v[k]>=10){if(S.runAnc[k]!==S.anc){S.runAnc[k]=S.anc;S.maxRun[k]=(S.maxRun[k]||0)+1}}else{S.maxRun[k]=0;S.peakTier[k]=0}}
@@ -1368,7 +1371,7 @@ for(const k in (o.postRunFx||{})){
   if(typeof syncDebt==='function'){if(!c.k)histPeriodSettle(S,fx);syncDebt(S)}
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
-    {const romish=o.rom||o.flirt;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=2&&closeOnes(S).includes(k)&&closeOnes(S).length>=2){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
+    {const romish=o.rom||o.flirt||o.spark;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=1&&closeOnes(S).some(x=>x!==k)){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
   /* 썸·호감이 깊은 인연이 둘 이상이면 질투 수치가 뜬다 */
   {const two=closeOnes(S).length>=2;if(two&&!S.jeal){S.jeal=1;cards.push(['jeal'])}else if(!two&&S.jeal===1)S.jeal=0}
   if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;if(!isHistG(S))(S.betrayLog=S.betrayLog||[]).push({id:cw,with:ow,by:'player'});S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}

@@ -19,7 +19,7 @@ const other=(s,id)=>{const c=curP(s);return !!c&&c!==id};
 const trustOf=(s,id)=>(s.mlTrust||{})[id]||0;
 
 /* 선택지: o(문구, 결과, {pt 호감, trust 신뢰, fx, set, run, rom}) */
-const opt=id=>(t,r,{pt=0,trust=0,run,rom,...rest}={})=>({t,r,...rest,...(rom?{rom:1}:{}),...(pt?{rel:{[id]:Math.sign(pt)},pts:{[id]:pt}}:{}),run:s=>{
+const opt=id=>(t,r,{pt=0,trust=0,run,rom,...rest}={})=>({t,r,...rest,...(rom?{rom:1}:{}),...(pt>0?{spark:1}:{}),...(pt?{rel:{[id]:Math.sign(pt)},pts:{[id]:pt}}:{}),run:s=>{
   s.rel[id].met=true;
   if(trust){(s.mlTrust??={})[id]=trustOf(s,id)+trust}
   if(pt>0&&!s.fired.has(`BJ_${id===ZM?'zmy':'xy'}_2`))(s.mlOpen??={})[id]=1;
