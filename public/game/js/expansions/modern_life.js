@@ -209,7 +209,7 @@ function modernLifeHTML(){
   const l=S.modernLife;
   const bar=(label,value,max)=>`<span style="display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:7px;background:rgba(120,100,70,.08)">${label} <b>${Math.max(0,Math.min(max,value||0)).toLocaleString('ko-KR')}</b></span>`;
   const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사'}[l.housing]||'주거 미정';
-  return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px">
+  return `<div class="lifebox" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px">
     <b style="margin-right:4px">生活进度 <span class="ko i">생활·경력 기록</span></b>
     ${bar('结算 · 정산 횟수',l.months||0,999)}
     ${bar('技能 · 직무 능력',l.skill,20)}

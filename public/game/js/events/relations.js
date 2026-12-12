@@ -602,7 +602,16 @@ const COMP_EV=[
 // S.susT: 연인이 나를 의심하는 정도, S.susM: 내가 연인을 의심하는 정도 (0~10)
 const susSync=s=>{const P=curP(s);if(s.susP!==P){s.susP=P;s.susT=0;s.susM=0;s.coldWar=false;s.susDone={}}return P};
 const clampS=v=>Math.max(0,Math.min(10,v));
-const susOf=(o,s)=>{const P=curP(s);if(!P||o.nosus)return 0;if(o.sus!=null)return val(o.sus,s)||0;
+/* 고교 시절은 좁은 교실이라 소문이 빨리 돈다: 의심이 더 잘 오르고, 따지는 사건·냉전도 더 일찍 온다 */
+const hsSus=s=>GK(s)==='modern'&&mStage(s)==='hs';
+const susTH=s=>hsSus(s)?[3,5,10]:[4,7,10];
+const susOf=(o,s)=>{const P=curP(s);if(!P||o.nosus)return 0;
+  if(hsSus(s)){
+    let n=o.sus!=null?val(o.sus,s)||0:0;if(n<0)return n;if(n>0)n+=1;
+    /* 연인이 아닌 이성과 조금만 가까워져도 눈에 띈다 */
+    const cs=cands(s),d=Math.max(0,...Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)).map(k=>val(o.rel[k],s)||0));
+    return Math.max(n,d>=2?2:d>0?1:0)}
+  if(o.sus!=null)return val(o.sus,s)||0;
   const cs=cands(s),others=Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)&&val(o.rel[k],s)>=2&&s.rel[k].v>=2);
   return others.length&&!o.rom&&!o.flirt?1:0};
 /* 모든 선택지가 오해 소지면, 선을 긋는 선택지를 하나 더 */
@@ -619,7 +628,7 @@ function susApply(o,c,pre){const P0=S.susP,P=susSync(S);if(!P)return[];const sam
   if(S.susT>t0)out.push(`<div class="rc susc"><div><b>🟡 疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`])])}</div></div></div>`);
   if(S.susM<m0)out.push(`<div class="rc up"><div><b>我的疑心 −${m0-S.susM}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`${N[0]}에 대한 의심이 풀렸다.`,`你对${N[1]}的疑心解开了。`])}</div></div></div>`);
   if(S.susM>m0)out.push(`<div class="rc susc"><div><b>🟡 我的疑心 +${S.susM-m0}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`나도 ${N[0]}를 온전히 믿지 못하게 되었다. 10이 되면 내가 먼저 끝을 말하게 된다.`,`你也开始没法完全相信${N[1]}了。到了10，就会由你先说出分手。`])}</div></div></div>`);
-  {const lv=[4,7,10].find(v=>t0<v&&S.susT>=v);if(lv){const ch=S.cheat>0&&S.cheatWith;const txt=lv===4?[`${N[0]}가 곧 "휴대폰(서신)을 보여 달라"고 할 것이다.`,`${N[1]}很快就会要你“把手机（书信）拿出来看看”。`]:lv===7?(ch?[`이제 숨긴 일이 들통나는 건 시간문제다.`,`瞒着的事败露，只是时间问题了。`]:[`${N[0]}와의 냉전이 시작된다. 그동안 정이 조금씩 식는다.`,`你和${N[1]}的冷战要开始了，感情会一点点变冷。`]):[`${N[0]}가 이별을 꺼낼 것이다.`,`${N[1]}要提分手了。`];
+  {const TH=susTH(S),lv=TH.find(v=>t0<v&&S.susT>=v);if(lv){const ch=S.cheat>0&&S.cheatWith;const txt=lv===TH[0]?[`${N[0]}가 곧 "휴대폰(서신)을 보여 달라"고 할 것이다.`,`${N[1]}很快就会要你“把手机（书信）拿出来看看”。`]:lv===TH[1]?(ch?[`이제 숨긴 일이 들통나는 건 시간문제다.`,`瞒着的事败露，只是时间问题了。`]:[`${N[0]}와의 냉전이 시작된다. 그동안 정이 조금씩 식는다.`,`你和${N[1]}的冷战要开始了，感情会一点点变冷。`]):[`${N[0]}가 이별을 꺼낼 것이다.`,`${N[1]}要提分手了。`];
     out.push(`<div class="rc susc"><div><b>⤷ 分岔点<span class="ko i">분기점 · 의심 ${lv} 도달</span></b><div class="chg">${L(txt)}</div></div></div>`)}}
   if(S.susT>t0){}else if(S.susT<t0)out.push(`<div class="rc up"><div><b>疑心 −${t0-S.susT}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L(['함께한 시간만큼 믿음이 쌓였다.','一起度过的时间，换来了信任。'])}</div></div></div>`);
   return out}
@@ -703,7 +712,7 @@ const SUS_EV=[
   realAsk:N=>[`${N[0]}가 한숨을 쉬었다. "답장은 하지 않았어. 앞으로도 안 할게."`,`${N[1]}叹了口气：“我没回过。以后也不会。”`],
   realSpy:N=>[`서랍 깊은 곳에 답장 초고가 있었다.`,`抽屉深处，藏着一份回信的草稿。`]})];
 /* ③ 의심이 쌓이면 터지는 사건 */
-const SUSTH=(id,g,lvl,who,make)=>({id,y0:0,y1:9999,k:'event',g,cond:s=>{const P=curP(s);if(!P||GK(s)!==g||s.rel[P].gone)return false;susSync(s);if(who==='T'&&lvl>=7&&s.cheat>0&&s.cheatWith)return false;return (who==='T'?s.susT:s.susM)>=lvl&&!(s.susDone||{})[id]},
+const SUSTH=(id,g,lvl,who,make)=>({id,y0:0,y1:9999,k:'event',g,cond:s=>{const P=curP(s);if(!P||GK(s)!==g||s.rel[P].gone)return false;susSync(s);if(who==='T'&&lvl>=7&&s.cheat>0&&s.cheatWith)return false;const need=who==='T'&&hsSus(s)?({4:3,7:5}[lvl]||lvl):lvl;return (who==='T'?s.susT:s.susM)>=need&&!(s.susDone||{})[id]},
  make:s=>{s.fired.delete(id);s.susDone=s.susDone||{};s.susDone[id]=1;const P=curP(s),N=NM(s,P);return{kl:['疑心 · 爆发','의심 · 터진 순간'],meet:[P],...make(s,P,N)}}});
 const breakUp=(s,P)=>{dropAll(s);s.rel[P].v=Math.min(s.rel[P].v,0);s.rel[P].pt=Math.min(s.rel[P].pt||0,0);s.f.add('sus_break');s.coldWar=false};
 const TH_TXT={
