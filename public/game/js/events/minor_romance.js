@@ -260,7 +260,7 @@ const registerMinorExpansion=events=>events.forEach(e=>{
   const history=e.no==='06'?(MINOR_HISTORY[e.id]||[]).filter(h=>s.f.has(h[0])):[];
   const baseX=typeof e.x==='function'?e.x(s):e.x;
   const storyX=history.length?[baseX[0]+' '+history.map(h=>h[1]).join(' '),baseX[1]+' '+history.map(h=>h[2]).join(' ')]:baseX;
-  return{k:'event',t:e.t,h:e.h,meet:[e.id],x:[fill(s,e.id,storyX)],c:e.c.map((o,j)=>{
+  return{k:'event',t:e.t,h:fill(s,e.id,e.h),meet:[e.id],x:[fill(s,e.id,storyX)],c:e.c.map((o,j)=>{
   const baseR=typeof o[1]==='function'?o[1](s):o[1];
   const storyR=j===0&&history.length?[baseR[0]+' '+history.map(h=>h[1]).join(' '),baseR[1]+' '+history.map(h=>h[2]).join(' ')]:baseR;
   const v={t:fill(s,e.id,o[0]),r:fill(s,e.id,storyR),rel:{[e.id]:o[2]}};
