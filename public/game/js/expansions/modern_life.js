@@ -437,6 +437,7 @@ function modernLifeCashFloor(s,fx){
       let gain=0;
       if(R){const before=R.pt??R.v*10;delete S._chg;addRelPts(S,'family',t[1]);gain=(R.pt??R.v*10)-before}
       box.innerHTML=`<div class="rc up"><div><b>现金 −${won(amt)}元<span class="ko i">현금 ${won(S.cash)}위안 남음</span></b><div class="chg">${L(t[4])}</div><div class="chg">${L([gain?`부모님 호감 +${gain}점`:'부모님 호감은 이미 가장 높다.',gain?`父母好感 +${gain}`:'父母对你的好感已经到顶了。'])}</div></div></div>`;
+      app.querySelectorAll('.cashbar b').forEach(e=>e.textContent=`${won(Math.floor(S.cash))} ${S.cashUnit||''}`);
       next.style.display='';saveGame();
     });
   }
