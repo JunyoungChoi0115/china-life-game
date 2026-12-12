@@ -200,6 +200,10 @@ function modernFixedCosts(l,s){
     else if(['employed','contract'].includes(l.jobStatus))rent=round100((l.salary||0)*RENT_RATE[l.housing]);
     else rent*=k;
   }
+  const plans=new Set(l.costPlans||[]);
+  if(plans.has('meal_prep'))list[0][1]=Math.round(list[0][1]*.8);
+  if(plans.has('phone_plan'))list[2][1]=Math.round(list[2][1]*.6);
+  if(plans.has('transit_pass'))list[1][1]=Math.round(list[1][1]*.75);
   if(rent)list.push(['월세',rent]);
   if(l.mortgage)list.push(['주택대출',l.mortgage]);
   if(l.children)list.push(['자녀 양육',1200*l.children]);
