@@ -6,6 +6,28 @@ const fill=(s,id,[ko,zh])=>{const N=NM(s,id),ta=sexOf(s.D.people.find(p=>p.id===
 const opposite=(s,id)=>sexOf(s.D.people.find(p=>p.id===id))[0]===(s.p.g==='f'?'m':'f');
 const inCity=s=>['beijing','beipiao','adco'].some(f=>s.f.has(f));
 
+/* 한 사람과의 관계가 깊어질수록 다른 인물의 개별 로맨스 장면은 덜 자주 노출한다.
+ * 아직 누구와도 가까워지지 않았다면 모든 가능성을 그대로 열어 둔다.
+ * 관계 점수 차이가 작으면 복수의 인연을 계속 탐색할 수 있다. */
+const focusAllows=(s,id,key)=>{
+  const pool=(s.D.people||[]).filter(p=>{
+    const r=s.rel&&s.rel[p.id];
+    return p.id!==id&&opposite(s,p.id)&&r&&r.met&&!r.gone
+      &&!(s.friendOnly||[]).includes(p.id)
+      &&!(s.links||[]).some(l=>l[0]===p.id||l[1]===p.id);
+  });
+  const score=r=>r?(r.pt==null?r.v*10:r.pt):0;
+  const strongest=pool.reduce((m,p)=>Math.max(m,score(s.rel[p.id])),0);
+  const own=score(s.rel[id]);
+  if(strongest<10||own>=strongest-6)return true; // 아직 미약하거나 두 인연이 비슷하면 제한하지 않음
+  const rate=strongest>=30?0.18:strongest>=20?0.35:0.55;
+  const rolls=s.mrFocusRoll||(s.mrFocusRoll={});
+  const turn=s.i??s.anc??0;
+  const rk=key+'@'+turn;
+  if(rolls[rk]==null)rolls[rk]=Math.random()<rate;
+  return rolls[rk];
+};
+
 /* ── 작별 (성인이 되기 직전, 가끔) ── */
 const FAREWELL_RATE=0.1;                                     // 조건이 맞는 연인이 있을 때 작별이 일어날 확률
 const FAREWELL_PTS={warm:10,promise:6,silent:-6,bitter:-18}; // 다시 만났을 때 작별 방식이 더하는 호감 점수
@@ -215,7 +237,7 @@ SCENES.forEach(([id,y0,y1,cond,t,h,x,love,friend,cold],i)=>{
   // 사건이 몰린 시기의 장면은 뒤에 붙이면 차례가 오지 않는다. 절반 남짓의 플레이에서만 앞에 세운다.
   const early=cond===uni||['BJ_mr_zhou_19','BJ_mr_gul_24','BJ_mr_lu_26'].includes(key),   // 차례가 거의 안 오던 장면
     turn=s=>!early||((s.mrRoll??={})[key]??=Math.random()<UNI_RATE);
-  MODERN.inter[early?'unshift':'push'](EV(key,y0,y1,s=>turn(s)&&!!s.rel[id]&&!s.rel[id].gone&&!curP(s)&&opposite(s,id)&&ageOK(id)&&(!cond||cond(s))&&(!s.farewell||s.farewell.id!==id),s=>{
+  MODERN.inter[early?'unshift':'push'](EV(key,y0,y1,s=>turn(s)&&!!s.rel[id]&&!s.rel[id].gone&&!curP(s)&&opposite(s,id)&&ageOK(id)&&focusAllows(s,id,key)&&(!cond||cond(s))&&(!s.farewell||s.farewell.id!==id),s=>{
     const o=([t,r],extra)=>({t:fill(s,id,t),r:fill(s,id,r),...extra});
     const R=s.rel[id];
     return{k:'event',t,h,meet:[id],x:[fill(s,id,x)],c:[
