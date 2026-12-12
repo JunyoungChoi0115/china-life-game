@@ -172,7 +172,7 @@ function modernLifeHTML(){
     ${bar('储蓄 · 누적 저축',l.savings,999999)}
     ${bar('压力 · 스트레스',l.stress,20)}
     ${bar('债务 · 부채',l.debt,999999)}
-    <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}</span>
+    <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}${l.jobStatus?` · 월급 ${Number(l.salary||0).toLocaleString('ko-KR')}위안`:''}${l.jobStatus?` · 社保 ${l.insured?'가입':'미가입'}`:''}</span>
     ${l.lastSummary?`<div style="width:100%;color:var(--muted)">${l.lastSummary}</div>`:''}
   </div>`;
 }
