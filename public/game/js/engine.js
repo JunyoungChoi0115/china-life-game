@@ -1047,7 +1047,7 @@ function linksHTML(){
 const inPalace=()=>GK(S)==='palace'&&S.log.some(l=>l.t&&l.t[0]==='평성궁으로');
 function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   if(g==='palace'){const F=S.f,o=F.has('coldpalace')?'cold':F.has('raised')||S.v.power>=8?(S.v.power>=8?'chief':'raised'):F.has('kitchen')?'kitchen':F.has('scribe')||F.has('archive')?'scribe':inPalace()?'basic':'';if(o){if(o==='chief')c.push(`me_palace_${gd}_chief`,`me_palace_${gd}_raised`);else c.push(`me_palace_${gd}_${o}`);
-    /* 남성 신분 상승: 전용 그림(me_palace_m_raised)이 생기기 전까지 비단옷 그림을 쓴다 */
+    /* 남성 신분 상승: 전용 관복 그림. 없으면 비단옷 그림으로 대신한다 */
     if(gd==='m'&&(o==='raised'||o==='chief'))c.push('me_palace_m_raised',S.p.o==='palace'?'me_palace_med_m':'me_palace_palace_m')}}
   if(g==='palace'&&!inPalace()){c.push(`me_palace_${S.p.o}_${gd}`);const al={med:'han',temple:'han',palace:'art'}[S.p.o];if(al)c.push(`me_palace_${al}_${gd}`)}
   const o=S.p.o,yg=S.D.meY&&(S.i<0||y&&(g==='modern'?!S.log.some(l=>l.t&&l.t[0]==='졸업, 그리고 첫 직장'):y<S.D.meY));
