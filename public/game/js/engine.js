@@ -118,12 +118,52 @@ const names=(s,ids,l)=>ids.map(id=>NM(s,id)[l]).join(l?'、':', ');
 const linkEv=(id,a,b,y0,y1,t,txt,res)=>EV(id,y0,y1,s=>s.rel[a]&&s.rel[b]&&s.rel[a].met&&s.rel[b].met&&!s.rel[a].gone&&!s.rel[b].gone&&s.partner!==a&&s.partner!==b&&s.rel[a].v>=1&&s.rel[b].v>=1,s=>{const A=NM(s,a),B=NM(s,b);return{t:['인연을 잇다','牵线'],h:t,x:[txt(A,B)],
  c:[{t:['두 사람을 서로 소개해 준다',`把${A[1]}和${B[1]}介绍给彼此`],nj:1,run:s=>s.links.push([a,b,res]),fx:!s.D.anc?{bond:1}:{power:1},rel:{[a]:1,[b]:1},r:[`두 사람은 금세 말이 통했다. 이제 당신 없이도 서로를 찾는다.`,`两人很快就聊到了一起。如今，没有你他们也会去找彼此。`]},
     {t:['괜히 엮지 않고 지켜본다','不去牵线，静静看着'],r:['각자의 길이 그대로 흘러갔다.','各自的路，照旧向前。']}]}});
-const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>s.jeal>=(hsSus(s)?2:3)&&romCands(s).filter(id=>!(s.ex&&s.ex[id])).length>=2,s=>{const[a,b]=romCands(s).filter(id=>!(s.ex&&s.ex[id])),A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
+const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>!!curP(s)&&s.jeal>=(hsSus(s)?2:3)&&romCands(s).filter(id=>!(s.ex&&s.ex[id])).length>=2,s=>{const[a,b]=romCands(s).filter(id=>!(s.ex&&s.ex[id])),A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
  x:[P?[`회랑 끝에서 ${A[0]}가 굳은 얼굴로 비단 손수건 하나를 내밀었다. 당신이 늘 지니던 손수건이 ${B[0]}의 처소 앞에 떨어져 있었다고 했다. ${FV(s,a,'"이것이 왜 거기 있었어요?"','"이것이 왜 거기 있었소?"')}`,`回廊尽头，${A[1]}沉着脸递来一方丝帕。那是你随身带的帕子，却落在了${B[1]}的住处门口：“它怎么会在那里？”`]:yr&&yr<2012?[`굳은 얼굴의 ${A[0]}. 내민 노트북 화면에는 ${B[0]}의 QQ 공간(QQ空间)에 올라온 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把笔记本推过来，屏幕上是${B[1]}QQ空间里的照片，你就站在旁边笑着：“解释一下吧。”`]:[`굳은 얼굴의 ${A[0]}. 내민 휴대폰에는 ${B[0]}가 위챗 모멘트(朋友圈)에 올린 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把手机递过来，${B[1]}发的朋友圈里，你就在旁边笑着：“解释一下吧。”`]],
  c:[{t:[`"오해야." ${A[0]}의 마음을 달랜다`,`“是误会。”安抚${A[1]}`],run:s=>{s.jeal=0},soft:1,rel:{[a]:1,[b]:-1},r:['말은 통했지만, 마음 한구석에 작은 금이 남았다.','话是说通了，可心里还是留下了一道小小的裂痕。']},
     P?{t:['"그대가 상관할 일이 아니오." 차갑게 돌아선다','“这不是你该管的事。”冷冷转身'],run:s=>{s.jeal=0},fx:{life:-1},set:['rumor'],rel:{[a]:-2},r:['주렴이 거칠게 흔들렸다. 다음 날, 그 손수건 이야기가 귀비전에서 흘러나왔다.','珠帘被狠狠甩开。第二天，那方丝帕的事从贵妃殿里传了出来。']}:{soft:1,t:['"내 사생활이야!" 화를 낸다','“这是我的私事！”发了火'],run:s=>{s.jeal=0},fx:{hp:-1},rel:{[a]:-2},r:['문이 쾅 닫혔다.','门“砰”地一声关上了。']},
     {t:[`이참에 ${A[0]}에게 마음을 정했다고 말한다`,`趁这个机会，告诉${A[1]}你已经想清楚了`],rom:1,cr:5,run:s=>{s.jeal=0;choosePartner(a)(s)},rel:{[a]:2,[b]:-2},r:['식초 냄새가 사라지고, 오래 참았던 웃음이 터졌다.','醋味散了，憋了很久的笑终于绷不住了。']},
     {t:[`솔직히 말한다. 마음은 ${B[0]}에게 있다고`,`坦白说，你心里的人是${B[1]}`],rom:1,cr:5,run:s=>{s.jeal=0;choosePartner(b)(s)},rel:{[b]:2,[a]:-3},r:['돌아서는 뒷모습에, 미안하다는 말밖에 할 수 없었다.','望着那转身离去的背影，你只说得出一句“对不起”。']}]}});
+/* 정식 연인이 없는 삼각관계: 질투 3·6·9 단계 이벤트 */
+const singleJealEvent=s=>{
+  if(curP(s)||(s.jeal||0)<1)return null;
+  const stage=Math.min(3,(s.jealStage||0)+1),need=[3,6,9][stage-1];
+  if((s.jeal||0)<need)return null;
+  const ids=closeOnes(s).slice(0,2);
+  if(ids.length<2)return null;
+  const [a,b]=ids,A=NM(s,a),B=NM(s,b),hist=s.g==='hist';
+  const id='single_jeal_'+stage;
+  if(s.fired&&s.fired.has(id))return null;
+  const x=stage===1
+    ?[hist?`${A[0]}의 말수가 눈에 띄게 줄었다. 마주쳐도 예전처럼 먼저 다가오지 않는다. ${B[0]}와 함께 있는 모습을 본 뒤부터다.`:`${A[0]}의 답장이 갑자기 짧아졌다. 예전엔 먼저 보내던 메시지도 이제는 한참 뒤에야 온다. ${B[0]}와 함께 찍힌 사진을 본 뒤부터다.`,
+      hist?`${A[1]}的话明显少了。即使见面，也不像从前那样主动靠近。自从看见你和${B[1]}在一起之后，便是如此。`:`${A[1]}的回复突然变短了。以前总会主动发来的消息，如今也要等很久。自从看见你和${B[1]}的合照之后，便是如此。`]
+    :stage===2
+    ?[hist?`${A[0]}는 일부러 당신을 피하는 듯했다. ${B[0]}와 가까워지는 모습을 더는 모른 척할 수 없다는 기색이었다.`:`${A[0]}는 일부러 아무렇지 않은 척했다. 단체 대화방에서는 평소처럼 웃었지만, 당신에게만 먼저 말을 걸지 않았다. ${B[0]}와 가까워지는 모습을 의식하고 있는 게 분명했다.`,
+      hist?`${A[1]}似乎刻意避开你。看着你与${B[1]}越来越亲近，已经无法继续装作毫不在意。`:`${A[1]}故意装作若无其事。在群聊里照常说笑，却唯独不再主动找你。显然，他/她很在意你和${B[1]}越来越亲近。`]
+    :[hist?`두 사람이 마침내 같은 말을 꺼냈다. 더는 애매한 관계로 기다릴 수 없다고 한다. 오늘, 당신의 대답을 듣고 싶어 한다.`:`두 사람에게서 거의 동시에 연락이 왔다. 더는 애매한 관계로 기다릴 수 없다고 한다. 오늘, 당신의 대답을 듣고 싶어 한다.`,
+      hist?`两人终于说出了同样的话：不想再这样不明不白地等下去。今天，他们要听你的答复。`:`几乎同时收到了两人的消息。他们都说不想再维持暧昧关系，今天就要听到你的答复。`];
+  const choice=(who,other,idx)=>({
+    t:stage===3
+      ?[`${who[0]}를 선택하고 마음을 전한다`,`选择${who[1]}，向对方表明心意`]
+      :stage===1
+      ?[`${who[0]}에게 먼저 연락한다`,`先主动联系${who[1]}`]
+      :[`${who[0]}와 단둘이 만나 솔직히 이야기한다`,`和${who[1]}单独见面，坦诚谈一谈`],
+    ...(stage===3?{rom:1,cr:5,run:s=>{choosePartner(idx)(s);s.jeal=0;s.jealStage=3}}:{run:s=>{s.jealStage=stage}}),
+    rel:{[idx]:stage===3?2:1,[other]:stage===3?-3:stage===2?-2:-1},
+    r:stage===3
+      ?[`${who[0]}와의 관계를 선택했다. 다른 한 사람에게도 더는 애매한 희망을 남기지 않기로 했다.`,`${who[1]}와의 관계를 선택했다. 다른 한 사람에게도 더는 애매한 희망을 남기지 않기로 했다.`]
+      :stage===1
+      ?[`당신이 먼저 손을 내밀자 ${who[0]}의 표정이 조금 풀렸다. 하지만 다른 한 사람의 시선도 여전히 느껴졌다.`,`你先伸出了手，${who[1]}的神情稍稍缓和。但另一人的目光依然落在你身上。`]
+      :[`${who[0]}는 당신의 말을 들었지만, 이제 기다림이 길어지고 있다는 사실을 분명히 했다.`,`${who[1]}听完了你的话，却明确表示，等待已经太久了。`]
+  });
+  return {
+    id,y0:0,y1:9999,k:'event',
+    t:stage===1?['갑자기 짧아진 답장','突然变短的回复']:stage===2?['일부러 무심한 척','故意装作若无其事']:['더는 기다릴 수 없어','不能再等下去了'],
+    h:stage===3?['애매한 관계가 길어질수록 누군가는 상처를 입는다. 이번에는 누구도 대답을 미루려 하지 않는다.','暧昧拖得越久，就越有人受伤。这一次，谁也不愿再等一个模糊的答案。']:['서로에게 마음을 열어 둔 사람이 둘이다. 질투는 말하지 않은 마음까지 드러내기 시작했다.','你同时向两个人敞开了心扉。醋意开始揭开那些一直没有说出口的心事。'],
+    x:[x[0],x[1]],
+    c:stage===3?[choice(A,b,a),choice(B,a,b)]:[choice(A,b,a),choice(B,a,b)]
+  };
+};
 const docOf=s=>['xianyu','gao'].find(id=>s.rel[id]&&s.rel[id].met&&(id!=='gao'||s.p.g==='m')&&(s.rel[id].v>=2||s.f.has('warnp')));
 const FOE=(id,y0,y1,ex)=>EV(id,y0,y1,s=>foeOf(s,ex).length,s=>{const e=foeOf(s,ex)[0],E=NM(s,e);const M=!s.D.anc;return{k:'culture',t:['원수는 외나무다리에서','冤家路窄'],h:['\'원가로착(冤家路窄)\'은 원수는 좁은 길에서 만난다는 뜻의 성어로, 피하고 싶은 사람일수록 꼭 마주치게 됨을 이른다.','“冤家路窄”是说仇人总在狭路相逢，越想躲的人，越躲不开。'],
   x:[M?[`${E[0]}의 이름이 다시 들려왔다. 당신에 대한 나쁜 소문이 단체방과 업계에 돌고 있고, 소문을 거슬러 올라가 보니 ${E[0]}에게서 시작된 것이었다.`,`又听到了${E[1]}的名字。关于你的坏话正在群里和圈子里传，源头就是${E[1]}。`]:[`${E[0]}의 원한이 마침내 칼이 되어 돌아왔다. 당신의 비밀 하나가 귀비전에 흘러 들어갔다는 소식이다.`,`${E[1]}的怨恨终于化成了刀。听说，你的一桩秘密已经传进了贵妃殿。`]],
@@ -816,7 +856,7 @@ function start(g,gd,oi,typed){
   }
   const t=D.tok(S);
   S.tok={ko:{...t.ko,name:nm[0],home:O.n[0],od:O.d[0]},zh:{...t.zh,name:nm[1],home:O.n[1],od:O.d[1]}};
-  S.seen={};S.fired=new Set();S.partner=null;S.jeal=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
+  S.seen={};S.fired=new Set();S.partner=null;S.jeal=0;S.jealStage=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
   S.relOpen=matchMedia('(min-width:900px)').matches;S.lastRel={};
   app.classList.remove('wide');
   showIntro();saveGame();
@@ -1170,7 +1210,7 @@ function next(){
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
   if(!dead()&&sc[j]){const fw=farewellDue(S,+sc[j].y);if(fw){fw.y=sc[j].y;return show(fw)}}
-  if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S),elig=e=>!e.between&&!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
+  if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S);const sj=singleJealEvent(S);if(sj){S.fired.add(sj.id);sj.y=sc[j].y;return show(sj)}const elig=e=>!e.between&&!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
     {const py=S.i>=0?+sc[S.i].y:0,b=(S.D.inter||[]).find(e=>e.between&&!S.fired.has(e.id)&&e.y0>=py&&e.y0<y&&e.cond(S));if(b){S.fired.add(b.id);const ec=b.make(S);ec.y=String(b.y0);ec.k='event';return show(ec)}}
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const mine=e=>!H&&typeof mrSlot!=='undefined'&&mrSlot.owns(S,e);
