@@ -256,8 +256,8 @@ const registerMinorExpansion=events=>events.forEach(e=>{
   const r=s.rel[e.id];
   return !!r&&r.met&&!r.gone&&!curP(s)&&opposite(s,e.id)&&ageOK(e.id)
    &&!(s.friendOnly||[]).includes(e.id)&&focusAllows(s,e.id,key);
- },s=>({k:'event',t:e.t,h:e.h,meet:[e.id],x:[fill(s,e.id,e.x)],c:e.c.map((o,j)=>{
-  const v={t:o[0],r:o[1],rel:{[e.id]:o[2]}};
+ },s=>({k:'event',t:e.t,h:e.h,meet:[e.id],x:[fill(s,e.id,typeof e.x==='function'?e.x(s):e.x)],c:e.c.map((o,j)=>{
+  const v={t:fill(s,e.id,o[0]),r:fill(s,e.id,typeof o[1]==='function'?o[1](s):o[1]),rel:{[e.id]:o[2]}};
   if(j===0)v.rom=1;if(o[3])v.fx=o[3];if(o[4])v.set=[o[4]];
   if(o[5])v.run=x=>{x.friendOnly=x.friendOnly||[];if(!x.friendOnly.includes(e.id))x.friendOnly.push(e.id)};
   return v;
