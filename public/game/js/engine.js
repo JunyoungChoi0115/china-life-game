@@ -172,8 +172,9 @@ function reqFail(o){const q=o.req;if(!q)return null;
 function poolPick(c,av){const n=c.pool;if(!n||av.length<=n)return av;
   const sl=([o])=>o.slot||'r',out=av.filter(x=>sl(x)==='f');
   const cs=av.filter(x=>sl(x)==='c'),cOk=cs.find(x=>!reqFail(x[0]));if(cOk)out.push(cOk);else if(cs.length)out.push(cs[0]);
-  const rest=av.filter(x=>!out.includes(x)&&sl(x)!=='c');
+  const rest=av.filter(x=>!out.includes(x)&&sl(x)!=='c'&&!x[0].fill);
   while(out.length<n&&rest.length){const w=rest.map(([,j])=>{const v=SEEN[skey(c,j)];return v===2?.5:v===1?1:3});let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;for(;i<w.length-1;i++){r-=w[i];if(r<=0)break}out.push(rest[i]);rest.splice(i,1)}
+  for(const x of av){if(out.length>=n)break;if(x[0].fill&&!out.includes(x))out.push(x)}
   if(out.every(([o])=>reqFail(o))){const u=av.find(([o])=>!reqFail(o));if(u)out.push(u)}
   return out.sort((a,b)=>a[1]-b[1])}
 const segOf=y=>{const i=(S.D.segs||[]).findIndex(([a,b])=>y>=a&&y<=b);return i<0?0:i};

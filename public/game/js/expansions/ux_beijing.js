@@ -604,8 +604,10 @@
     ev.make = function (s) {
       const data = originalMake.call(this, s);
       const label = Array.isArray(data?.kl) ? data.kl.join(' ') : String(data?.kl || '');
-      if (Array.isArray(data?.c) && data.c.length === 2 && /文化点滴|중국 문화|文化事件/.test(label)) {
-        data.c.push(...cultureChoicePadding.map(option => ({ ...option })));
+      if (Array.isArray(data?.c) && data.c.length === 2 && (/_cult_/.test(ev.id) || /文化点滴|중국 문화|文化事件/.test(label))) {
+        // 원래 두 선택지가 공통으로 세우는 플래그는 보충 선택지도 세운다
+        const set = (data.c[0].set || []).filter(flag => (data.c[1].set || []).includes(flag));
+        data.c.push(...cultureChoicePadding.map(option => ({ ...option, ...(set.length ? { set: [...set] } : {}) })));
       }
       return data;
     };
