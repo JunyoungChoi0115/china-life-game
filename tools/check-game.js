@@ -16,6 +16,15 @@ const argv = new Set(process.argv.slice(2));
 const errors = [], warns = [];
 const E = (m) => errors.push(m), W = (m) => warns.push(m);
 
+/* 접두사 없이 쓰기로 확정한 ID (2026-12). 저장 데이터·그림 파일 이름이 이 ID를 쓰므로 바꾸지 않는다. 새 ID는 여기 넣지 말고 접두사를 붙일 것. */
+const PREFIX_EXCEPT = new Set([
+  'ml_child_planning', 'ml_childcare_monthly', 'ml_family_shared_budget', 'ml_family_wedding', 'ml_first_rent',
+  'ml_home_purchase', 'ml_job_change', 'ml_job_offer', 'ml_job_search', 'ml_layoff',
+  'ml_medical_cost', 'ml_monthly_budget', 'ml_monthly_career', 'ml_monthly_wellbeing', 'ml_overtime',
+  'ml_parent_retirement', 'ml_promotion', 'ml_retirement_planning', 'ml_savings', 'ml_skill_training',
+  'ml_social_insurance', 'xuyan', 'zhoumingyuan',
+]);
+
 /* ── 1. 파일 순서 ── */
 const html = fs.readFileSync(path.join(GAME, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
@@ -180,7 +189,7 @@ if (argv.has('--write-legacy')) {
   console.log(`legacy-ids.json 에 ${ids.length}개 기록`);
 } else if (fs.existsSync(LEGACY)) {
   const legacy = new Set(JSON.parse(fs.readFileSync(LEGACY, 'utf8')).ids);
-  ids.filter((id) => !legacy.has(id) && !NS_RE.test(id)).forEach((id) => W(`새 ID '${id}' 에 시대 접두사(BJ_/PC_/CA_/CP_/CM_/EX_)가 없음`));
+  ids.filter((id) => !legacy.has(id) && !NS_RE.test(id) && !PREFIX_EXCEPT.has(id)).forEach((id) => W(`새 ID '${id}' 에 시대 접두사(BJ_/PC_/CA_/CP_/CM_/EX_)가 없음`));
 }
 
 function report() {
