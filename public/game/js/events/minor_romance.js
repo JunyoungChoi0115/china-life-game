@@ -257,9 +257,9 @@ const registerMinorExpansion=events=>events.forEach(e=>{
   return !!r&&r.met&&!r.gone&&!curP(s)&&opposite(s,e.id)&&ageOK(e.id)
    &&!(s.friendOnly||[]).includes(e.id)&&focusAllows(s,e.id,key);
  },s=>({k:'event',t:e.t,h:e.h,meet:[e.id],x:[fill(s,e.id,e.x)],c:e.c.map((o,j)=>{
-  const v={t:o[0],r:o[1],rel:{[e.id]:o[4]}};
-  if(j===0)v.rom=1;if(o[5])v.fx=o[5];if(o[6])v.set=[o[6]];
-  if(o[7])v.run=x=>{x.friendOnly=x.friendOnly||[];if(!x.friendOnly.includes(e.id))x.friendOnly.push(e.id)};
+  const v={t:o[0],r:o[1],rel:{[e.id]:o[2]}};
+  if(j===0)v.rom=1;if(o[3])v.fx=o[3];if(o[4])v.set=[o[4]];
+  if(o[5])v.run=x=>{x.friendOnly=x.friendOnly||[];if(!x.friendOnly.includes(e.id))x.friendOnly.push(e.id)};
   return v;
  })})));
 });
