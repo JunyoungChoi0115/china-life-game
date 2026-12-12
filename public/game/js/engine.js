@@ -104,8 +104,10 @@ const cands=s=>{const opp=s.p.g==='f'?'m':'f';return (ROM[GK(s)]||[]).filter(id=
 /* 연애 사건 후보: '친구로 남은' 상대는 뺀다(현재 연인은 유지) */
 const romCands=s=>{const P=curP(s);return cands(s).filter(id=>id===P||!(s.friendOnly||[]).includes(id))};
 /* 지금 가까운 인연: 연인이거나 호감 2단계 이상 (헤어진 사람 제외) */
+/* 헤어진 지 반년이 지났는지 */
+const exLong=(s,id)=>!s.cal||!s.exAt||s.exAt[id]==null||s.cal.y*12+s.cal.m-s.exAt[id]>=6;
 const closeOnes=s=>{const P=curP(s);return romCands(s).filter(id=>id===P||(s.rel[id].v>=2&&!(s.ex&&s.ex[id])))};
-const pair=(s,m)=>{const c=romCands(s).filter(id=>s.rel[id].v>=m);return c.length>=2?[c[0],c[1]]:null};
+const pair=(s,m)=>{const c=romCands(s).filter(id=>s.rel[id].v>=m&&!(s.ex&&s.ex[id]));return c.length>=2?[c[0],c[1]]:null};
 const NM=(s,id)=>{const p=s?.D?.people?.find(x=>x.id===id);return p&&p.n?val(p.n,s):['알 수 없는 인물','未知人物']};
 const choosePartner=id=>s=>{const old=curP(s);if(!isHistG(s)){if(s._cw&&old===s._cw&&id!==s._cw)return;if(old!==id)s.jeal=0}if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
 const dropAll=s=>{const P=curP(s);s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
@@ -116,7 +118,7 @@ const names=(s,ids,l)=>ids.map(id=>NM(s,id)[l]).join(l?'、':', ');
 const linkEv=(id,a,b,y0,y1,t,txt,res)=>EV(id,y0,y1,s=>s.rel[a]&&s.rel[b]&&s.rel[a].met&&s.rel[b].met&&!s.rel[a].gone&&!s.rel[b].gone&&s.partner!==a&&s.partner!==b&&s.rel[a].v>=1&&s.rel[b].v>=1,s=>{const A=NM(s,a),B=NM(s,b);return{t:['인연을 잇다','牵线'],h:t,x:[txt(A,B)],
  c:[{t:['두 사람을 서로 소개해 준다',`把${A[1]}和${B[1]}介绍给彼此`],nj:1,run:s=>s.links.push([a,b,res]),fx:!s.D.anc?{bond:1}:{power:1},rel:{[a]:1,[b]:1},r:[`두 사람은 금세 말이 통했다. 이제 당신 없이도 서로를 찾는다.`,`两人很快就聊到了一起。如今，没有你他们也会去找彼此。`]},
     {t:['괜히 엮지 않고 지켜본다','不去牵线，静静看着'],r:['각자의 길이 그대로 흘러갔다.','各自的路，照旧向前。']}]}});
-const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>!!curP(s)&&s.jeal>=(hsSus(s)?2:3)&&romCands(s).length>=2,s=>{const[a,b]=romCands(s),A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
+const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>!!curP(s)&&s.jeal>=(hsSus(s)?2:3)&&romCands(s).filter(id=>!(s.ex&&s.ex[id])).length>=2,s=>{const[a,b]=romCands(s).filter(id=>!(s.ex&&s.ex[id])),A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
  x:[P?[`회랑 끝에서 ${A[0]}가 굳은 얼굴로 비단 손수건 하나를 내밀었다. 당신이 늘 지니던 손수건이 ${B[0]}의 처소 앞에 떨어져 있었다고 했다. ${FV(s,a,'"이것이 왜 거기 있었어요?"','"이것이 왜 거기 있었소?"')}`,`回廊尽头，${A[1]}沉着脸递来一方丝帕。那是你随身带的帕子，却落在了${B[1]}的住处门口：“它怎么会在那里？”`]:yr&&yr<2012?[`굳은 얼굴의 ${A[0]}. 내민 노트북 화면에는 ${B[0]}의 QQ 공간(QQ空间)에 올라온 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把笔记本推过来，屏幕上是${B[1]}QQ空间里的照片，你就站在旁边笑着：“解释一下吧。”`]:[`굳은 얼굴의 ${A[0]}. 내민 휴대폰에는 ${B[0]}가 위챗 모멘트(朋友圈)에 올린 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把手机递过来，${B[1]}发的朋友圈里，你就在旁边笑着：“解释一下吧。”`]],
  c:[{t:[`"오해야." ${A[0]}의 마음을 달랜다`,`“是误会。”安抚${A[1]}`],run:s=>{s.jeal=0},soft:1,rel:{[a]:1,[b]:-1},r:['말은 통했지만, 마음 한구석에 작은 금이 남았다.','话是说通了，可心里还是留下了一道小小的裂痕。']},
     P?{t:['"그대가 상관할 일이 아니오." 차갑게 돌아선다','“这不是你该管的事。”冷冷转身'],run:s=>{s.jeal=0},fx:{life:-1},set:['rumor'],rel:{[a]:-2},r:['주렴이 거칠게 흔들렸다. 다음 날, 그 손수건 이야기가 귀비전에서 흘러나왔다.','珠帘被狠狠甩开。第二天，那方丝帕的事从贵妃殿里传了出来。']}:{soft:1,t:['"내 사생활이야!" 화를 낸다','“这是我的私事！”发了火'],run:s=>{s.jeal=0},fx:{hp:-1},rel:{[a]:-2},r:['문이 쾅 닫혔다.','门“砰”地一声关上了。']},
@@ -174,11 +176,11 @@ const FOE2=(y0,y1,ns='')=>EV(ns+'foe2',y0,y1,s=>s.f.has('foeproof')&&foeOf(s).le
   c:[{t:['모두 앞에서 공개한다','当众公开'],set:['foewin'],rel:{[e]:-1},r:['판이 뒤집혔다. 박수와 함께 몇 명은 등을 돌렸다.','局面一下子翻了过来。有人鼓掌，也有人转过身去。']},
      {t:['조용히 보여 주고 사과를 받는다','私下给对方看，换一句道歉'],rel:{[e]:3},r:['"미안해." 그 한마디에 몇 년의 앙금이 풀렸다.','一句“对不起”，解开了几年的心结。']},
      {t:['묻어 둔다. 언젠가 필요할 때까지','先压着，等哪天用得上'],set:['foeproof'],r:['증거는 서랍 깊숙이 들어갔다.','证据被锁进了抽屉最深处。']}]}});
-const AID=(y0,y1,stat,low,ns='')=>EV(ns+'aid',y0,y1,s=>s.v[stat]<=low&&topRel(s,3,['family']).length,s=>{const g=topRel(s,3,['family'])[0],G0=NM(s,g);const M=!s.D.anc;return{k:'culture',t:['귀인의 손','贵人相助'],h:['중국에서는 인생의 고비에서 손을 내밀어 주는 사람을 \'귀인(贵人)\'이라 부르며, \'귀인상조(贵人相助)\'를 큰 복으로 여긴다.','在中国，人们把关键时刻伸出援手的人称为“贵人”，“贵人相助”被视为莫大的福气。'],
+const AID=(y0,y1,stat,low,ns='')=>EV(ns+'aid',y0,y1,s=>s.v[stat]<=low&&topRel(s,3,['family']).length,s=>{const g=topRel(s,3,['family'])[0],G0=NM(s,g);const M=!s.D.anc;const P=curP(s),other=!!P&&P!==g,hurt=d=>other?x=>addRelPts(x,P,d):undefined;return{k:'culture',t:['귀인의 손','贵人相助'],h:['중국에서는 인생의 고비에서 손을 내밀어 주는 사람을 \'귀인(贵人)\'이라 부르며, \'귀인상조(贵人相助)\'를 큰 복으로 여긴다.','在中国，人们把关键时刻伸出援手的人称为“贵人”，“贵人相助”被视为莫大的福气。'],
   x:[M?[`통장이 바닥났다. 그때 ${G0[0]}에게서 연락이 왔다. "필요한 만큼 말해. 갚는 건 나중에."`,`账户见底了。这时${G0[1]}发来消息：“要多少你说。还的事以后再说。”`]:[`목숨이 경각에 달렸다. 그때 ${G0[0]}의 전갈이 몰래 닿았다. ${FV(s,g,'"버티세요. 길은 제가 열어 두었어요."','"버티시오. 길을 열어 두었소."')}`,`性命危在旦夕。这时${G0[1]}悄悄派人传话：“撑住，路我已经给你打通了。”`]],
-  c:[{t:['고맙게 받는다','感激地接受'],fx:M?{money:3}:{life:3},rel:{[g]:1},r:['이 빚은 돈으로 갚을 수 있는 게 아니었다.','这份情，不是钱能还得清的。']},
-     {t:['차용증을 쓰고 빌린다','写下借条再借'],if:s=>M,fx:{money:2,dream:1},rel:{[g]:1},r:['"이런 건 필요 없다니까." 그래도 차용증을 받아 주었다.','“都说不用这个了。”对方还是收下了借条。']},
-     {t:['폐를 끼칠 수 없다며 거절한다','不想拖累对方，婉拒'],fx:M?{dream:1}:{wit:1},rel:{[g]:-1},r:['자존심은 지켰다. 대신 혼자 버텨야 했다.','面子保住了，可接下来只能一个人扛。']}]}});
+  c:[{t:['고맙게 받는다','感激地接受'],sus:other?3:0,run:hurt(-9),fx:M?{money:3}:{life:3},rel:{[g]:1},r:['이 빚은 돈으로 갚을 수 있는 게 아니었다.','这份情，不是钱能还得清的。']},
+     {t:['차용증을 쓰고 빌린다','写下借条再借'],sus:other?1:0,run:hurt(-4),if:s=>M,fx:{money:2,dream:1},rel:{[g]:1},r:['"이런 건 필요 없다니까." 그래도 차용증을 받아 주었다.','“都说不用这个了。”对方还是收下了借条。']},
+     {t:['폐를 끼칠 수 없다며 거절한다','不想拖累对方，婉拒'],nosus:other?1:0,trust:other?1:0,run:hurt(6),fx:M?{dream:1}:{wit:1},rel:{[g]:-1},r:['자존심은 지켰다. 대신 혼자 버텨야 했다.','面子保住了，可接下来只能一个人扛。']}]}});
 /* ───────── 일상 이벤트（역사 사건 사이 · 선택지 후보 풀 · 상태별 말투 · 중국 문화 문항） ───────── */
 const RV=(id,arr)=>s=>{const v=s.rel[id]?s.rel[id].v:0;for(const[m,t]of arr)if(v>=m)return t;return arr[arr.length-1][1]};
 const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>(o.q&&(s.cuA=s.anc),{id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,x:val(o.x,s),c:o.q?[...val(o.c,s),...ctxOpts(s,o.t,id)]:val(o.c,s)})});
@@ -523,6 +525,9 @@ function setup(g){
 
 /* '돈' 수치 1점이 현금 얼마인지 (고교·대학·사회인, 위안) */
 const CASH_PER_MONEY = { hs: 50, uni: 200, ad: 1000 };
+/* 사회인이 된 뒤에는 '돈' 수치가 가진 현금을 따라간다. 넘긴 금액의 개수가 곧 수치(0~10) */
+const MONEY_STEPS=[3000,10000,25000,80000,160000,300000,500000,800000,1200000,2000000];
+const syncMoney=s=>{if(!s||s.g!=='modern'||!s.v||!('money' in s.v)||STAGE(s)!=='ad')return 0;const old=s.v.money;s.v.money=MONEY_STEPS.filter(t=>(Number(s.cash)||0)>=t).length;return s.v.money-old};
 
 const CASH_START = {
   modern: {
@@ -1166,6 +1171,7 @@ function progressHTML(year){
   return `<div class="prog" role="progressbar" aria-label="진행도 进度" aria-valuemin="${a}" aria-valuemax="${b}"${has?` aria-valuenow="${Math.max(a,Math.min(b,y))}"`:''}><div class="pg-h"><b>${L(c.k,1)}</b><span>${has?Math.max(a,Math.min(b,y)):''}</span></div><div class="pg-t"><div class="pg-f" style="width:${now}%"></div>${pin(a,'pg-first',['시작','开端'])}${mids.map(v=>pin(v,'pg-mid')).join('')}${pin(b,'pg-last',c.end||['종료','终点'])}${has?`<span class="pg-now" style="left:${now}%"></span>`:''}</div></div>`;
 }
 function layout(inner){
+  syncMoney(S);
   app.classList.remove('mid','home-launcher');app.classList.add('wide');
   const n=RELUI.people(S).length,rt=(RELUI.cfg(S)||{}).title||['관계표','关系表'];
   const isMob=matchMedia('(max-width:680px)').matches;
@@ -1251,7 +1257,7 @@ function show(c){
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
   RELUI.mark(S,[...(c.meet||[]),...(val(c.whoF,S)||[])]);
   for(const k in S.rel)syncOne(S.rel[k]);
-  if(!c.k&&S.D.slow){if(typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete');S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<3)S.v[dk]++}if(S.coldWar&&curP(S)){let g=3;if(!isHistG(S)){g=Math.max(0,3-(S.coldN||0));S.coldN=(S.coldN||0)+1}if(g)addRelPts(S,curP(S),-g)}else S.coldN=0}
+  if(!c.k&&S.D.slow){if(typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete');syncMoney(S);S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<3)S.v[dk]++}if(S.coldWar&&curP(S)){let g=3;if(!isHistG(S)){g=Math.max(0,3-(S.coldN||0));S.coldN=(S.coldN||0)+1}if(g)addRelPts(S,curP(S),-g)}else S.coldN=0}
   const opts=poolPick(c,c.c.map((o,j)=>[o,j]).filter(([o])=>ok(o,S)));
   /* 연인이 있으면 바람이 아닌, 고를 수 있는 선택지를 반드시 하나 남긴다 */
   const safe=o=>ok(o,S)&&!reqFail(o)&&!cheatWarn(o,S);
@@ -1306,6 +1312,9 @@ for(const k in (o.fx||{})){
       continue;
     }
 
+    // 사회인의 돈 수치는 현금에서 계산하므로 따로 더하지 않는다
+    if(k==='money'&&S.g==='modern'&&STAGE(S)==='ad')continue;
+
     // 기존 능력치 처리: 원래 로직 유지
     if(applyHistoricalEconomyEffect(k,d,S,fx))continue;
     if(!(k in S.v))continue;
@@ -1317,6 +1326,7 @@ for(const k in (o.fx||{})){
     fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`);
 }
   if(typeof modernLifeCashFloor==='function')modernLifeCashFloor(S,fx);
+  {const d=syncMoney(S);if(d){const st=S.D.stats.find(x=>x[0]==='money');fx.push(`<span class="${d>0?'up':'down'}">${st[2]} ${d>0?'+':''}${d}<span class="ko i">${st[1]}</span></span>`)}}
 
   S.maxRun=S.maxRun||{};S.peakTier=S.peakTier||{};S.runAnc=S.runAnc||{};for(const[k]of S.D.stats){if(S.v[k]>=10){if(S.runAnc[k]!==S.anc){S.runAnc[k]=S.anc;S.maxRun[k]=(S.maxRun[k]||0)+1}}else{S.maxRun[k]=0;S.peakTier[k]=0}}
   {const dk=S.D.death,part=S.g==='modern'?'m':GK(S);S.rescued=S.rescued||{};

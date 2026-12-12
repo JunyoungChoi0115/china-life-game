@@ -33,7 +33,7 @@
       x:[['급여일이 다가온다. 자동이체 내역과 카드 명세서를 확인하니 생각보다 작은 지출이 많았다.','发薪日快到了。查看自动扣款和信用卡账单后，你发现零碎开销比想象中多。']],
       c:[
         {t:['이번 달 300위안을 비상금으로 따로 둔다','这个月先存下300元作为应急金'],fx:{cash:-300},run:s=>{const l=life(s);l.savings+=300},r:['비상금 통장에 돈을 넣었다. 당장 쓸 수 있는 돈은 줄었지만 마음은 조금 편해졌다.','你把钱存进了应急账户。手头能花的钱少了些，心里却踏实了一点。']},
-        {t:['고향의 부모님께 생활비를 보낸다','给老家的父母寄生活费'],fx:{cash:-200,bond:1},run:s=>{const l=life(s);l.familySupport=(l.familySupport||0)+200},r:['부모님은 돈보다 네가 잘 지내는지가 더 궁금하다고 하셨다.','父母说，比起钱，他们更关心你过得好不好。']},
+        {t:['고향의 부모님께 생활비를 보낸다','给老家的父母寄生活费'],fx:{bond:1},sendHome:1,r:['송금 화면을 열었다. 이번 달 형편에 맞춰 얼마를 보낼지 정해야 한다.','你打开了转账页面，得按这个月的情况决定寄多少。']},
         {t:['배달과 충동구매를 줄여 생활비를 아낀다','减少外卖和冲动消费，节省生活费'],fx:{cash:150,money:1},run:s=>{const l=life(s);l.savings+=150},r:['작은 지출을 줄인 덕분에 월말에 숨통이 트였다.','减少零碎开销后，月底总算没那么紧张了。']},
         {t:['친구들과 외식하며 한 달의 수고를 풀어낸다','和朋友聚餐，犒劳一个月的辛苦'],fx:{cash:-180,hp:1,bond:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['통장 잔액은 줄었지만 오랜만에 친구들과 웃었다.','存款少了一点，但你久违地和朋友们开怀大笑。']}
       ]
@@ -194,7 +194,7 @@
       x:[['월급이 들어왔다. 이번 달에는 예상치 못한 지출이 적었지만, 부모님은 고향 집 수리비가 필요하다고 하셨다.','工资到账了。这个月意外支出不多，但父母说老家的房子需要维修。']],
       c:[
         {t:['일정 금액을 먼저 저축하고 남은 돈으로 생활한다','先存下一笔钱，再用剩余的钱生活'],fx:{cash:-600},run:s=>{const l=life(s);l.savings+=600},r:['통장에 비상금이 조금씩 쌓이기 시작했다.','存折里的应急储蓄开始一点点增加。']},
-        {t:['부모님께 생활비를 보내 드린다','给父母寄生活费'],fx:{cash:-500,bond:1},run:s=>{const l=life(s);l.savings=Math.max(0,l.savings-200);l.familySupport=(l.familySupport||0)+500},r:['부모님은 고맙다고 하면서도 다음에는 자신들을 걱정하지 말라고 하셨다.','父母道了谢，却又叮嘱你下次别总惦记他们。']},
+        {t:['부모님께 생활비를 보내 드린다','给父母寄生活费'],fx:{bond:1},sendHome:1,r:['통장 잔액을 확인하고 송금 화면을 열었다. 수리비에 얼마를 보탤지 정해야 한다.','你看了看存款余额，打开转账页面，得决定给维修费添多少。']},
         {t:['필요한 지출을 정리하고 소비를 줄인다','整理必要开支，减少非必要消费'],fx:{cash:250,money:1},run:s=>{const l=life(s);l.savings+=250},r:['작은 지출을 줄였을 뿐인데 월말의 부담이 달라졌다.','只是减少了一些零碎开支，月底的压力就有所不同。']},
         {t:['친구들과 외식하며 스트레스를 푼다','和朋友聚餐，放松一下'],fx:{cash:-220,bond:1,hp:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['이번 달 저축은 줄었지만, 오랜만에 마음 편히 웃었다。','这个月存下的钱少了些，但你久违地轻松笑了出来。']}
       ]
@@ -439,3 +439,72 @@ function modernLifeCashFloor(s,fx){
   l.debt=(l.debt||0)+short;s.cash=0;
   if(fx)fx.push(`<span class="down">债务 +${short.toLocaleString('ko-KR')}元<span class="ko i">모자란 돈은 부채 +${short.toLocaleString('ko-KR')}위안</span></span>`);
 }
+
+/* ───── 부모님께 보내는 생활비: 벌이에 맞춰 금액을 고르고, 금액에 따라 부모님 호감이 달라진다 ───── */
+(()=>{
+  /* [월수입 대비 비율, 부모님 호감점, 벌이가 없을 때의 금액, 문구] */
+  const TIERS=[
+    [.05,3,100,['마음만 조금','略表心意'],['"고맙다. 너 쓸 것도 챙기고." 짧은 답이 왔다.','“收到了。你自己也要留着花。”回复很短。']],
+    [.10,6,300,['형편에 맞게','量力而行'],['어머니가 반찬값에 보태겠다며 웃는 이모티콘을 보냈다.','妈妈说正好添点菜钱，发来一个笑脸。']],
+    [.20,9,600,['넉넉하게','多寄一些'],['아버지가 친척들에게 자식 자랑을 했다고 어머니가 전했다.','妈妈说，爸爸在亲戚面前夸了你一通。']],
+    [.30,12,1000,['크게 마음먹고','咬牙多给'],['전화기 너머가 한참 조용했다. "…밥은 제대로 먹고 다니는 거지?"','电话那头安静了很久：“……你自己有好好吃饭吧？”']]];
+  const income=()=>(S.modernLife&&S.modernLife.salary>0?S.modernLife.salary:(S.pocket&&S.pocket.income)||0);
+  const amounts=()=>{const inc=income();return TIERS.map(t=>inc>0?Math.max(100,Math.round(inc*t[0]/100)*100):t[2])};
+  const won=n=>Number(n).toLocaleString('ko-KR');
+
+  function ask(){
+    const next=app.querySelector('#nx');if(!next)return;
+    const A=amounts(),cash=Number(S.cash)||0,inc=income(),box=document.createElement('div');
+    box.className='sendhome';
+    const can=A.map(a=>a<=cash),none=!can.some(Boolean);
+    box.innerHTML=`<div class="rc up"><div><b>寄多少？<span class="ko i">얼마를 보낼까?</span></b><div class="chg">${L(inc>0?[`이번 달 수입 ${won(inc)}위안`,`本月收入 ${won(inc)}元`]:['지금은 정해진 수입이 없다.','现在没有固定收入。'])}</div></div></div><div class="choices">${TIERS.map((t,i)=>`<button type="button" class="choice${can[i]?'':' locked'}" data-send="${i}"${can[i]?'':' disabled'}>${L([`${t[3][0]} · ${won(A[i])}위안`,`${t[3][1]} · ${won(A[i])}元`])}</button>`).join('')}${none?`<button type="button" class="choice" data-send="-1">${L(['이번 달은 보낼 돈이 없다','这个月实在寄不出'])}</button>`:''}</div>`;
+    next.before(box);next.style.display='none';
+    box.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.send;
+      if(i<0){box.innerHTML='';next.style.display='';return}
+      const amt=A[i],t=TIERS[i],R=S.rel.family;
+      S.cash=Math.max(0,(Number(S.cash)||0)-amt);syncMoney(S);
+      if(S.modernLife)S.modernLife.familySupport=(S.modernLife.familySupport||0)+amt;
+      let gain=0;
+      if(R){const before=R.pt??R.v*10;delete S._chg;addRelPts(S,'family',t[1]);gain=(R.pt??R.v*10)-before}
+      box.innerHTML=`<div class="rc up"><div><b>现金 −${won(amt)}元<span class="ko i">현금 ${won(S.cash)}위안 남음</span></b><div class="chg">${L(t[4])}</div><div class="chg">${L([gain?`부모님 호감 +${gain}점`:'부모님 호감은 이미 가장 높다.',gain?`父母好感 +${gain}`:'父母对你的好感已经到顶了。'])}</div></div></div>`;
+      app.querySelectorAll('.cashbar b').forEach(e=>e.textContent=`${won(Math.floor(S.cash))} ${S.cashUnit||''}`);
+      next.style.display='';saveGame();
+    });
+  }
+  const baseChoose=choose;
+  choose=(c,o)=>{baseChoose(c,o);if(o.sendHome&&!dead())ask()};
+})();
+
+/* ───── 거주증(居住证): 타지에서 6개월을 살면 첫 신청, 1년마다 만료 ─────
+ * 첫 신청은 무료. 만료된 뒤 다시 살리려면 수수료를 낸다. 유예 기간(6개월)을 넘기면 처음부터. */
+(()=>{
+  const FEE=20,POST=18,ym=s=>s.cal?s.cal.y*12+s.cal.m:0;
+  const city=s=>s.f.has('shenzhen')?'sz':'bj';
+  /* 호적지에 사는 사람(베이징 토박이가 베이징에 있는 경우)은 대상이 아니다 */
+  const permit=s=>{
+    if(s.g!=='modern'||STAGE(s)!=='ad'||(s.p.o==='bj'&&city(s)==='bj'))return null;
+    if(!s.permit||s.permit.city!==city(s))s.permit={city:city(s),since:ym(s),issued:null,next:0};
+    return s.permit;
+  };
+  const H=['거주증(居住证)은 호적지가 아닌 도시에 사는 사람이 받는 증명서다. 거주등록을 하고 6개월이 지나면 신청할 수 있고, 유효기간은 1년이라 해마다 갱신(签注)해야 한다.','居住证是在户籍地以外的城市生活的人领取的证件。办理居住登记满半年后可以申领，有效期一年，需要每年签注。'];
+  const KL=['생활 행정','办事 · '];
+  const card=(id,t,x,c)=>s=>{s.fired.delete(id);return{k:'event',kl:KL,t,h:H,x:[x],c}};
+  const later=n=>s=>{s.permit.next=ym(s)+n;s.permit.late=1};
+  /* 한 번 미룬 뒤 6개월 넘게 지났을 때만 효력이 완전히 끊긴다 */
+  const lapsed=s=>!!s.permit.late&&ym(s)-s.permit.issued>=18;
+  const apply=EV('BJ_permit_apply',2011,2024,s=>{const p=permit(s);return !!p&&p.issued==null&&ym(s)-p.since>=6&&ym(s)>=p.next&&(s.permitAsk||0)<2},
+    (s=>{s.permitAsk=(s.permitAsk||0)+1;return card('BJ_permit_apply',['거주증 첫 신청','首次申领居住证'],
+      ['거주등록을 한 지 반년이 지났다. 이제 거주증을 신청할 수 있다. 신분증과 임대차 계약서를 챙기면 된다.','办完居住登记已经半年了，可以申领居住证了。带上身份证和租房合同就行。'],
+      [{t:['파출소에 가서 신청한다 (무료)','去派出所申领（免费）'],fx:{dream:1},run:s=>{s.permit.issued=ym(s);s.f.add('permit')},r:['보름 뒤 새 거주증이 나왔다. 이 도시에 발을 붙였다는 실감이 났다.','半个月后，新的居住证办下来了。你第一次觉得自己在这座城市站住了脚。']},
+       {t:['바쁘니 다음에 신청한다','太忙了，下次再办'],run:later(12),r:['서류 봉투를 서랍에 넣었다.','你把材料袋塞进了抽屉。']}])(s)}));
+  const renew=EV('BJ_permit_renew',2011,2024,s=>{const p=permit(s);return !!p&&p.issued!=null&&ym(s)-p.issued>=12&&ym(s)>=p.next&&(s.permitRenews||0)<2},
+    s=>{s.fired.delete('BJ_permit_renew');s.permitRenews=(s.permitRenews||0)+1;const gone=lapsed(s);
+      return{k:'event',kl:KL,t:['만료된 거주증','过期的居住证'],h:H,
+        x:[gone?['거주증 기한을 훌쩍 넘겼다. 창구 직원이 고개를 젓는다. "유예 기간이 지났어요. 거주등록부터 다시 하셔야 합니다."','居住证早就过了期限。窗口工作人员摇摇头：“宽限期已过，得从居住登记重新办起。”']:['거주증이 만료되었다. 유예 기간 안에 보충 갱신을 해야 지금까지 쌓은 거주 연한이 이어진다.','居住证过期了。必须在宽限期内补办签注，之前累计的居住年限才能接上。']],
+        c:gone?[{t:['거주등록부터 다시 한다','从居住登记重新办起'],fx:{hp:-1},run:s=>{s.permit={city:city(s),since:ym(s),issued:null,next:0};s.permitAsk=0;s.f.delete('permit')},r:['쌓아 둔 거주 연한이 처음으로 돌아갔다.','累计的居住年限归零了。']}]
+        :[{t:[`창구에 가서 보충 갱신한다 (수수료 ${FEE}위안)`,`去窗口补办签注（工本费${FEE}元）`],fx:{cash:-FEE,hp:-1},run:s=>{s.permit.issued=ym(s);s.permit.late=0},r:['반나절을 줄 서서 새 도장을 받았다.','排了半天队，盖上了新的签注。']},
+          {t:[`우편 수령으로 갱신한다 (수수료와 택배비 ${FEE+POST}위안)`,`办理邮寄签注（工本费加快递费${FEE+POST}元）`],fx:{cash:-(FEE+POST)},run:s=>{s.permit.issued=ym(s);s.permit.late=0},r:['며칠 뒤 택배로 새 거주증이 도착했다.','几天后，新的居住证快递到了。']},
+          {t:['아직 급하지 않다며 미룬다','觉得不急，先拖着'],run:later(12),r:['만료 안내 문자를 읽고 그대로 닫았다.','你看了一眼到期提醒短信，关掉了。']}]}});
+  MODERN.inter.unshift(apply,renew);
+})();
