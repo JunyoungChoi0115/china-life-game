@@ -246,11 +246,22 @@ const TOP_GEN={
    {t:['홍엽제시 이야기를 꺼내며 잎을 책갈피로 간직한다','讲起红叶题诗的故事，把叶子夹进书里'],cul:1,note:['홍엽제시(红叶题诗)는 붉은 잎에 쓴 시로 인연이 맺어졌다는 당나라 이야기다.','“红叶题诗”是唐代以红叶传诗结缘的故事。'],fx:{wit:1},rel:{[id]:1},set:['top_'+id],r:['몇 년이 지나도 그 잎은 색이 바래지 않았다.','过了好几年，那片叶子的颜色也没褪。']},
    {t:['고맙다고만 하고 잎을 물에 띄운다','道了谢，把叶子放进水里'],r:['붉은 잎이 곡강을 따라 멀어졌다.','红叶顺着曲江漂远了。']}]}}
 };
+/* 현대극 동성 친구용 최고 단계 장면. 고등학생 때는 술 대신 탄산음료 */
+const TOP_BUDDY=(s,id)=>{const N=NM(s,id),hs=STAGE(s)==='hs',m=s.p.g==='m',word=m?['형제 같은 친구(铁哥们儿)','铁哥们儿']:['둘도 없는 단짝(闺蜜)','闺蜜'],cost=hs?10:150;
+  return{t:hs?['야자 끝난 운동장','晚自习后的操场']:['늦은 밤의 꼬치구이 노점','深夜的烧烤摊'],
+  h:[`중국어로 ${word[0]}는 좋을 때보다 힘들 때 곁에 있는 사이를 말한다. "복은 함께 누리고 어려움은 함께 견딘다(有福同享，有难同当)"는 말을 자주 쓴다.`,`中国人说的“${word[1]}”，指的是难的时候还在身边的人。常挂在嘴边的一句话是“有福同享，有难同当”。`],
+  x:[hs?[`야간 자습이 끝난 뒤, ${N[0]}가 운동장 계단에 앉아 있었다. 모의고사 성적표가 손안에서 구겨져 있다. "집에 가기 싫다. 잠깐만 같이 있어 줄래?"`,`晚自习结束后，${N[1]}坐在操场台阶上，手里的模考成绩单揉成了一团。“不想回家。陪我坐会儿行吗？”`]
+      :[`밤 열한 시, ${N[0]}에게서 전화가 왔다. "나와. 꼬치 먹자." 노점의 플라스틱 의자에 앉은 ${N[0]}는 한참 잔만 돌리다가 말했다. "요즘 진짜 힘들었어. 말할 데가 너밖에 없더라."`,`晚上十一点，${N[1]}打来电话：“出来，撸串。”坐在路边摊的塑料凳上，${N[1]}转了半天杯子才开口：“最近是真难。想来想去，能说的只有你。”`]],
+  c:[{t:hs?['아무 말 없이 곁에 앉아 끝까지 들어 준다','什么也不多说，坐在旁边听完']:['잔을 채워 주며 끝까지 들어 준다','把杯子满上，听到最后'],fx:{hp:-1},rel:{[id]:1},set:['top_'+id],r:hs?['수위 아저씨가 손전등을 비출 때까지 둘은 거기 있었다.','两个人一直坐到门卫大爷拿手电照过来。']:['노점이 의자를 걷을 때까지 이야기가 이어졌다. 돌아가는 길은 둘 다 조금 가벼웠다.','话一直说到摊主收凳子。回去的路上，两个人都轻松了些。']},
+   {t:['"무슨 일 있으면 제일 먼저 나한테 말해" 하고 어깨를 두드린다','拍拍肩膀：“有事第一个告诉我。”'],fx:{dream:1},rel:{[id]:1},set:['top_'+id],r:[`${N[0]}가 피식 웃었다. "너도 마찬가지야. 혼자 버티지 마."`,`${N[1]}笑了一下：“你也一样，别一个人硬扛。”`]},
+   {t:hs?['매점에서 탄산음료를 사 와 건넨다','去小卖部买两瓶汽水递过去']:['"오늘은 내가 쏠게" 하고 먼저 계산한다','“今天我请。”抢先把单买了'],fx:{cash:-cost},rel:{[id]:1},set:['top_'+id],r:hs?['병뚜껑 따는 소리에 둘 다 웃음이 터졌다.','瓶盖一开，两个人都笑了。']:['"다음엔 내가 살게. 그러니까 다음이 있는 거다." 둘은 그렇게 약속했다.','“下回我请。说好了，一定得有下回。”两个人就这么约定了。']},
+   {t:['내일 일정이 있다며 적당히 일어난다','说明天还有事，早早起身'],rel:{[id]:-1},r:[`${N[0]}가 괜찮다며 손을 흔들었다. 그 뒤로 힘든 이야기는 꺼내지 않았다.`,`${N[1]}摆摆手说没事。从那以后，再没跟你提过难处。`]}]}};
 const TOP_EV=[];
 [['modern',MODERN],['palace',PALACE],['tang',TANG]].forEach(([g,D])=>D.people.forEach(p=>{if(p.id==='family'&&g!=='modern'&&!TOP_SPEC[g].family)return;
   if(['emperor','xuanzong','murong','zong','linfu','wuhui','gaolishi','helian','prince','zhun','kou','chang','cui','tan','anu','blind','yang','libai','dufu','sujin','ma','liu','sui'].includes(p.id))return;
   const id=p.id;TOP_EV.push({id:`top_${g}_${id}`,y0:0,y1:9999,k:'event',g,cond:s=>GK(s)===g&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone&&s.rel[id].v>=(g==='modern'&&MINOR_ROM.has(id)?2:3)&&!s.f.has('top_'+id),
-   make:s=>{const sp=TOP_SPEC[g][id],e=sp?sp(s):TOP_GEN[g](s,id);if(typeof e.x[0]==='string')e.x=[e.x];return{kl:['缘分 · 最深之时','인연 · 최고 단계'],meet:[id],...e,c:e.c.map(o=>o.rel?o:{...o,rel:{[id]:0}})}}})}));
+   make:s=>{const sp=TOP_SPEC[g][id],/* 공통 '사진 한 장' 장면은 연애 같은 분위기라 동성 친구에게는 우정 장면으로 바꾼다 */
+     e=sp?sp(s):g==='modern'&&sexOf(p)[0]===s.p.g?TOP_BUDDY(s,id):TOP_GEN[g](s,id);if(typeof e.x[0]==='string')e.x=[e.x];return{kl:['缘分 · 最深之时','인연 · 최고 단계'],meet:[id],...e,c:e.c.map(o=>o.rel?o:{...o,rel:{[id]:0}})}}})}));
 [G.modern,G.palace,G.tang,G.hist].forEach(D=>{if(!D)return;D.inter=D.inter||[];const k=D===G.modern?['modern']:D===G.palace?['palace']:D===G.tang?['tang']:['palace','tang'];D.inter.push(...TOP_EV.filter(e=>k.includes(e.g)))});
 /* ───────── 궁의 후보별 고백·연인 확정 장면 ───────── */
 const CONF=(id,y0,y1,d)=>EV('conf_'+id,y0,y1,s=>GK(s)==='palace'&&cands(s).includes(id)&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone&&s.rel[id].v>=2&&!curP(s),
