@@ -261,7 +261,7 @@
   const cultureChoiceAdds = {
     CA_cult_wenjuan: [
       { t: B('문인 모임에서 시문을 낭독하고 여러 선비의 평을 구한다', '在文人雅集中朗诵诗文，听取众位士子的评议'), fx: { wit: 2, favor: 1 }, set: ['ev_wenjuan'], r: B('권세가 한 사람에게 기대기보다 여러 문인의 평가를 얻어 작품을 다듬었다.', '你没有只依靠一位权贵，而是听取多位文人的意见打磨作品。') },
-      { t: B('서시의 서점과 필사师를 찾아 작품을 널리 알릴 방법을 모색한다', '前往西市书肆寻找抄书人，另谋传播作品的途径'), fx: { money: -1, wit: 1, dream: 1 }, set: ['ev_wenjuan'], r: B('큰 후원은 얻지 못했지만 작품을 읽는 사람이 늘며 새로운 인연이 생겼다.', '虽然没有得到显贵的提携，读到作品的人却多了起来，也结识了新的朋友。') }
+      { t: B('서시의 서점과 抄书人를 찾아 작품을 널리 알릴 방법을 모색한다', '前往西市书肆寻找抄书人，另谋传播作品的途径'), fx: { money: -1, wit: 1, dream: 1 }, set: ['ev_wenjuan'], r: B('큰 후원은 얻지 못했지만 작품을 읽는 사람이 늘며 새로운 인연이 생겼다.', '虽然没有得到显贵的提携，读到作品的人却多了起来，也结识了新的朋友。') }
     ],
     CA_cult_huxuan: [
       { t: B('무희와 악사에게 춤의 유래와 악기 연주법을 배우며 교류한다', '向舞姬与乐师请教舞蹈来历和乐器技法，深入交流'), fx: { wit: 1, favor: 1 }, set: ['ev_huxuan'], r: B('구경에 그치지 않고 서역 예술가들의 사연과 기예를 가까이에서 배웠다.', '你没有止步于观赏，而是近距离了解了西域艺人的经历与技艺。') },
@@ -278,8 +278,9 @@
     const originalMake = ev.make;
     ev.make = function (s) {
       const data = originalMake.call(this, s);
-      if (Array.isArray(data?.c) && data.c.length < 4) {
-        data.c.push(...additions.slice(0, 4 - data.c.length));
+      if (Array.isArray(data?.c)) {
+        const visibleCount = data.c.filter(option => typeof option.show !== 'function' || option.show(s)).length;
+        if (visibleCount < 4) data.c.push(...additions.slice(0, 4 - visibleCount));
       }
       return data;
     };
