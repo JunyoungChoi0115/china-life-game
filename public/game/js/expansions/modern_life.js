@@ -23,16 +23,27 @@
         {t:['우선 아르바이트나 계약직부터 시작한다','先从兼职或合同工做起'],fx:{cash:500,hp:-1},run:s=>{const l=life(s);l.experience+=1;l.career='초기 실무 경험'},r:['작은 경력 한 줄이 생겼다. 다음 지원서에는 쓸 말이 조금 늘었다.','简历上多了一段工作经历，下次求职时终于有了更多可写的内容。']}
       ]
     }),
+    DE('ml_job_offer',2011,2018,s=>adult(s)&&s.modernLife&&s.modernLife.applications>=3&&s.modernLife.career==='구직 중'&&!s.modernLife.jobStatus,{
+      tz:['면접 결과가 왔다, 첫 직장을 선택할까?','面试结果来了，要接受第一份工作吗？'],
+      t:['첫 직장 제안','第一份工作邀约'],
+      h:['중국의 신입 채용에서는 정규직뿐 아니라 계약직과 수습 기간을 거치는 자리도 흔했다. 첫 직장은 급여만이 아니라 근무 시간, 사회보험(社保), 통근 거리와 성장 가능성까지 따져야 했다.','中国应届生求职时，除了正式岗位，也常会遇到合同工和试用期岗位。第一份工作不只要看工资，还要考虑工时、社保、通勤距离和成长空间。'],
+      x:[['며칠 전 면접을 본 회사에서 연락이 왔다. 제시한 급여는 기대보다 조금 낮지만, 당장 경력을 시작할 수 있다.','前几天面试的公司来消息了。薪资比预期略低，但你可以马上开始积累工作经验。']],
+      c:[
+        {t:['사회보험과 수습 조건을 확인하고 정규직 제안을 수락한다','确认社保和试用期条件，接受正式岗位'],fx:{dream:1},run:s=>{const l=life(s);l.jobStatus='employed';l.salary=6500;l.career='첫 직장 재직';l.started=true;l.experience+=2},r:['첫 출근 날짜가 정해졌다. 월급이 생기는 대신, 이제 매달 지켜야 할 생활비도 생겼다.','入职日期定下来了。有了工资，也意味着每个月都有必须承担的生活开支。']},
+        {t:['급여는 낮지만 경력을 위해 계약직으로 시작한다','薪资较低也先从合同工做起，积累经验'],fx:{cash:300,hp:-1},run:s=>{const l=life(s);l.jobStatus='contract';l.salary=4800;l.career='계약직 재직';l.started=true;l.experience+=1},r:['계약 기간은 짧지만 실무를 배울 기회는 생겼다.','合同期限不长，但总算有了学习实际业务的机会。']},
+        {t:['조건이 맞지 않아 제안을 거절하고 더 찾아본다','条件不合适，拒绝邀约继续寻找'],fx:{dream:1},run:s=>{const l=life(s);l.applications+=1;l.career='구직 중'},r:['불안하긴 해도 첫 직장이라고 무조건 붙잡을 필요는 없다고 생각했다.','虽然有些不安，但你觉得没必要因为这是第一份工作就勉强接受。']}
+      ]
+    }),
     DE('ml_first_rent',2011,2024,s=>adult(s),{
       tz:['독립생활의 시작, 월세와 생활비를 계산한다','开始独立生活，算一算房租和生活费'],
       t:['월세와 생활비','房租与生活费'],
       h:['대도시 취업 청년에게 월세와 통근 시간은 중요한 현실 문제였다. 룸메이트와 합숙하거나 직장과 먼 저렴한 방을 구하는 선택도 흔했다.','对在大城市工作的年轻人来说，房租和通勤时间是现实难题。合租，或选择离工作地点较远但更便宜的房间，都是常见做法。'],
       x:[['첫 월급을 받기도 전에 집을 구해야 한다. 중개인이 보여 준 방은 보증금과 월세가 만만치 않다.','还没领到第一份工资，就得先找住处。中介带看的房子，押金和房租都不便宜。']],
       c:[
-        {t:['친구와 방을 나눠 쓰며 월세를 아낀다','和朋友合租，分摊房租'],fx:{cash:-500,bond:1},run:s=>{const l=life(s);l.savings+=200;l.stress=Math.max(0,l.stress-1)},r:['방은 좁지만 월말에 남는 돈이 조금 생겼다.','房间虽小，月底总算能剩下一点钱。']},
-        {t:['직장 가까운 작은 방을 구해 통근 시간을 줄인다','租一间离公司近的小房间，缩短通勤时间'],fx:{cash:-1100,hp:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['월세는 부담스럽지만 퇴근 뒤의 시간이 조금 돌아왔다.','房租压力不小，但下班后的时间终于多了一些。']},
-        {t:['당분간 고향 가족과 함께 살며 돈을 모은다','暂时和家人住，先攒些钱'],fx:{cash:-250,bond:1},run:s=>{const l=life(s);l.savings+=350},r:['독립은 미뤘지만 저축할 여유가 생겼다.','虽然推迟了独立生活，却有了存钱的余地。']},
-        {t:['생활 수준을 낮추고 월세가 싼 외곽으로 간다','降低生活标准，搬到租金较低的远郊'],fx:{cash:-350,hp:-1},run:s=>{const l=life(s);l.savings+=300;l.stress+=1},r:['통근은 길어졌고, 집에 돌아오면 씻고 잠들기 바빴다.','通勤时间变长，回到家后往往只能洗漱睡觉。']}
+        {t:['친구와 방을 나눠 쓰며 월세를 아낀다','和朋友合租，分摊房租'],fx:{cash:-500,bond:1},run:s=>{const l=life(s);l.started=true;l.housing='shared';l.rent=900;l.savings+=200;l.stress=Math.max(0,l.stress-1)},r:['방은 좁지만 월말에 남는 돈이 조금 생겼다.','房间虽小，月底总算能剩下一点钱。']},
+        {t:['직장 가까운 작은 방을 구해 통근 시간을 줄인다','租一间离公司近的小房间，缩短通勤时间'],fx:{cash:-1100,hp:1},run:s=>{const l=life(s);l.started=true;l.housing='solo';l.rent=2200;l.stress=Math.max(0,l.stress-1)},r:['월세는 부담스럽지만 퇴근 뒤의 시간이 조금 돌아왔다.','房租压力不小，但下班后的时间终于多了一些。']},
+        {t:['당분간 고향 가족과 함께 살며 돈을 모은다','暂时和家人住，先攒些钱'],fx:{cash:-250,bond:1},run:s=>{const l=life(s);l.started=true;l.housing='family';l.rent=0;l.savings+=350},r:['독립은 미뤘지만 저축할 여유가 생겼다.','虽然推迟了独立生活，却有了存钱的余地。']},
+        {t:['생활 수준을 낮추고 월세가 싼 외곽으로 간다','降低生活标准，搬到租金较低的远郊'],fx:{cash:-350,hp:-1},run:s=>{const l=life(s);l.started=true;l.housing='outer';l.rent=1200;l.savings+=300;l.stress+=1},r:['통근은 길어졌고, 집에 돌아오면 씻고 잠들기 바빴다.','通勤时间变长，回到家后往往只能洗漱睡觉。']}
       ]
     }),
     DE('ml_skill_training',2012,2024,s=>adult(s),{
@@ -79,13 +90,44 @@
 function modernLifeHTML(){
   if(!S||S.g!=='modern'||!S.modernLife)return '';
   const l=S.modernLife;
-  const bar=(label,value,max)=>`<span style="display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:7px;background:rgba(120,100,70,.08)">${label} <b>${Math.max(0,Math.min(max,value||0))}</b></span>`;
+  const bar=(label,value,max)=>`<span style="display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:7px;background:rgba(120,100,70,.08)">${label} <b>${Math.max(0,Math.min(max,value||0)).toLocaleString('ko-KR')}</b></span>`;
+  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주'}[l.housing]||'주거 미정';
   return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px">
     <b style="margin-right:4px">生活进度 <span class="ko i">생활·경력 기록</span></b>
+    ${bar('생활 경과 · 개월',l.months||0,999)}
     ${bar('技能 · 직무 능력',l.skill,20)}
     ${bar('经验 · 실무 경험',l.experience,20)}
     ${bar('储蓄 · 누적 저축',l.savings,999999)}
     ${bar('压力 · 스트레스',l.stress,20)}
-    <span style="color:var(--muted)">${l.career||'진로 미정'}</span>
+    ${bar('债务 · 부채',l.debt,999999)}
+    <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}</span>
+    ${l.lastSummary?`<div style="width:100%;color:var(--muted)">${l.lastSummary}</div>`:''}
   </div>`;
+}
+
+/* 기존 planner의 두 행동 선택을 한 달로 보고 월급·주거비·생활비를 정산한다. */
+function modernLifePeriodEnd(s,reason,fx){
+  if(!s||s.g!=='modern'||STAGE(s)!=='ad')return;
+  const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,applications:0,career:'미정',debt:0,months:0});
+  if(l.lastSettledAnc===s.anc)return;
+  l.lastSettledAnc=s.anc;
+  l.months=(l.months||0)+1;
+  if(!l.started){l.lastSummary=`생활 경과 ${l.months}개월 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
+  const income=l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):0;
+  const baseCost=l.housing==='family'?700:1100;
+  const rent=l.rent||0;
+  const expense=baseCost+rent;
+  const before=Number(s.cash)||0;
+  const net=income-expense;
+  s.cash=Math.max(0,before+net);
+  const deficit=Math.max(0,expense-income-before);
+  l.debt=(l.debt||0)+deficit;
+  if(income>0&&l.debt>0){
+    const paid=Math.min(l.debt,Math.max(0,net));
+    l.debt-=paid;
+  }
+  l.lastIncome=income;l.lastExpense=expense;l.lastNet=net;
+  const sign=net>=0?'+':'−';
+  l.lastSummary=`생활 ${l.months}개월차 · 월수입 ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}`;
+  if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
 }
