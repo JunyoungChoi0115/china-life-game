@@ -233,9 +233,9 @@ HIST.daily.push(
     h:['상업 채무는 약속한 시기와 조건에 맞춰 갚아야 신용을 지킬 수 있었다. 한 번에 갚기 어렵다면 채권자와 기한을 다시 협의할 수 있지만, 신용을 잃을 위험이 있다.','商业借款应按约定期限和条件偿还，才能维持信用。若无法一次还清，也可以与债主重新商议期限，但可能损害信誉。'],
     x:[['채권자가 장부를 들고 찾아왔다. 빌린 돈을 갚을지, 기한을 다시 협의할지 결정해야 한다.','债主拿着账册找上门来。你必须决定还钱，还是重新商议期限。']],
     c:[
-      {t:['동전으로 빚을 전액 갚는다','用钱币一次性还清债务'],if:s=>(s.economy.currency.amount||0)>=s.economy.debt.principal,fx:s=>({econ_currency:-s.economy.debt.principal,econ_debt:-s.economy.debt.principal,econ_reputation:1}),r:['장부에 상환 표시가 남았다. 상인은 다시 거래할 수 있겠다며 고개를 끄덕였다.','账册上记下了还款。商人点头，表示日后仍愿意与你交易。']},
+      {t:['동전으로 빚을 전액 갚는다','用钱币一次性还清债务'],if:s=>(s.economy.currency.amount||0)>=s.economy.debt.principal,fx:{econ_currency:s=>-s.economy.debt.principal,econ_debt:s=>-s.economy.debt.principal,econ_reputation:1},r:['장부에 상환 표시가 남았다. 상인은 다시 거래할 수 있겠다며 고개를 끄덕였다.','账册上记下了还款。商人点头，表示日后仍愿意与你交易。']},
       {t:['상환 기한을 연장하고 일부 이자를 약속한다','延长还款期限，并承诺支付部分利息'],fx:{econ_debt:500,econ_reputation:-1},run:s=>{s.economy.debt.dueYear=(s.economy.debt.dueYear||756)+1},r:['당장의 위기는 넘겼지만 빚이 늘고 신용이 조금 흔들렸다.','眼前的危机暂时过去了，但债务增加，信用也受到了一些影响。']},
-      {t:['점포나 물품 일부를 넘겨 빚을 줄인다','转让部分店铺或货物抵债'],if:s=>(s.economy.assets.shop||0)>0||(s.economy.goods.silk||0)>0,fx:s=>({econ_debt:-Math.min(1000,s.economy.debt.principal),econ_shop:(s.economy.assets.shop||0)>0?-1:0,econ_silk:(s.economy.assets.shop||0)>0?0:-1}),r:['현금은 지켰지만 자산 일부를 잃었다. 빚의 무게는 줄었다.','你保住了手头的钱，却失去了一部分资产，债务负担减轻了。']}
+      {t:['점포나 물품 일부를 넘겨 빚을 줄인다','转让部分店铺或货物抵债'],if:s=>(s.economy.assets.shop||0)>0||(s.economy.goods.silk||0)>0,fx:{econ_debt:s=>-Math.min(1000,s.economy.debt.principal),econ_shop:s=>(s.economy.assets.shop||0)>0?-1:0,econ_silk:s=>(s.economy.assets.shop||0)>0?0:-1},r:['현금은 지켰지만 자산 일부를 잃었다. 빚의 무게는 줄었다.','你保住了手头的钱，却失去了一部分资产，债务负担减轻了。']}
     ]
   })
 );
