@@ -84,6 +84,49 @@
         {t:['당장은 승진을 미루고 현재 생활의 균형을 지킨다','暂缓晋升，先维持目前的生活平衡'],fx:{hp:1},run:s=>{const l=life(s);l.promoted=true;l.stress=Math.max(0,l.stress-1)},r:['팀장은 아쉬워했지만, 지금은 일과 생활의 균형이 더 중요하다고 판단했다.','主管有些遗憾，但你认为现阶段工作与生活的平衡更重要。']}
       ]
     }),
+    DE('ml_job_change',2014,2024,s=>adult(s)&&s.modernLife&&['employed','contract'].includes(s.modernLife.jobStatus)&&(s.modernLife.experience||0)>=4&&!s.modernLife.jobChangeResolved,{
+      tz:['다른 회사에서 이직 제안이 왔다','另一家公司发来了跳槽邀请'],
+      t:['이직 제안과 경력 선택','跳槽机会与职业选择'],
+      h:['중국의 대도시에서는 더 나은 급여와 성장 기회를 찾아 이직하는 직장인이 많다. 다만 새 회사의 수습 기간, 사회보험 이전, 실제 업무 강도와 안정성을 확인해야 한다.','在中国大城市，许多职场人会为了更好的薪资和发展机会跳槽。但需要确认新公司的试用期、社保转移、实际工作强度和稳定性。'],
+      x:[['업계 지인에게 연락이 왔다. 지금보다 급여가 높지만, 새로운 팀의 분위기와 야근 빈도는 아직 알 수 없다.','业内熟人联系了你。新岗位薪资更高，但团队氛围和加班频率还不清楚。']],
+      c:[
+        {t:['조건을 확인하고 새 회사로 옮긴다','确认条件后跳槽到新公司'],fx:{cash:500,dream:1},run:s=>{const l=life(s);l.jobChangeResolved=true;l.salary=(l.salary||5000)+1200;l.career='이직 · 경력 확장';l.experience+=1;l.stress+=1},r:['새 명함을 받았다. 급여는 올랐지만 새로운 업무 방식에 적응해야 한다.','你拿到了新名片。薪资提高了，但还得适应新的工作方式。']},
+        {t:['현재 회사에서 승진과 보상을 다시 협의한다','留在现公司，重新协商晋升和待遇'],fx:{bond:1},run:s=>{const l=life(s);l.jobChangeResolved=true;l.salary=(l.salary||5000)+400;l.career='现职 · 조건 재협상';l.stress=Math.max(0,l.stress-1)},r:['회사는 소폭 인상을 제안했다. 큰 변화는 없지만 익숙한 환경을 지킬 수 있다.','公司提出小幅加薪。虽然变化不大，但你保留了熟悉的工作环境。']},
+        {t:['당분간 쉬면서 다음 기회를 찾는다','暂时离职休息，寻找下一次机会'],fx:{hp:1},run:s=>{const l=life(s);l.jobChangeResolved=true;l.jobStatus='unemployed';l.salary=0;l.career='이직 준비 중';l.stress=Math.max(0,l.stress-2)},r:['퇴사 날짜를 정했다. 당분간 수입은 끊기지만, 몸과 마음을 추스를 시간이 생겼다.','你确定了离职日期。暂时失去收入，但终于有时间调整身心。']}
+      ]
+    }),
+    DE('ml_layoff',2014,2024,s=>adult(s)&&s.modernLife&&['employed','contract'].includes(s.modernLife.jobStatus)&&(s.modernLife.stress||0)>=8&&!s.modernLife.layoffResolved,{
+      tz:['부서 개편 소문이 현실이 됐다','部门调整的传闻成了现实'],
+      t:['감원과 고용 불안','裁员与就业不安'],
+      h:['경기와 기업 실적에 따라 조직 개편이나 인력 감축이 발생할 수 있다. 퇴직금과 미지급 임금, 사회보험 처리, 실업 기간의 생활비를 확인하는 것이 중요하다.','受经济环境和企业业绩影响，公司可能进行重组或裁员。需要确认补偿金、未结工资、社保处理，以及失业期间的生活开支。'],
+      x:[['팀 회의가 취소되고 인사팀 면담 일정이 잡혔다. 동료들은 메신저에서 회사의 구조조정 이야기를 나누고 있다.','团队会议被取消，人事部门安排了面谈。同事们正在聊天群里讨论公司重组的消息。']],
+      c:[
+        {t:['퇴직 조건을 확인하고 구직 활동을 시작한다','确认离职补偿条件，开始求职'],fx:{cash:1200,dream:-1},run:s=>{const l=life(s);l.layoffResolved=true;l.jobStatus='unemployed';l.salary=0;l.career='실직 · 재취업 준비';l.applications+=1},r:['당장은 불안하지만, 서류와 경력 증빙을 챙기고 새 일자리를 찾기 시작했다.','虽然眼下不安，你还是整理好材料和工作证明，开始寻找新工作。']},
+        {t:['동료들과 내부 이동이나 다른 부서 자리를 알아본다','和同事一起打听内部转岗或其他部门的岗位'],fx:{bond:1},run:s=>{const l=life(s);l.layoffResolved=true;l.jobStatus='employed';l.salary=Math.max(3500,(l.salary||5000)-700);l.career='부서 이동';l.stress=Math.max(0,l.stress-2)},r:['부서 이동 자리가 생겼다. 급여는 줄었지만 당장 실업을 피했다.','公司出现了内部转岗机会。薪资有所下降，但暂时避免了失业。']},
+        {t:['잠시 가족에게 도움을 청하고 재정비한다','暂时向家人求助，重新整理生活'],fx:{cash:800,bond:1,hp:1},run:s=>{const l=life(s);l.layoffResolved=true;l.jobStatus='unemployed';l.salary=0;l.career='실직 · 재정비';l.stress=Math.max(0,l.stress-2);l.familySupport=(l.familySupport||0)+800},r:['가족은 걱정하면서도 당분간 돌아와 지내라고 했다.','家人虽然担心，还是让你暂时回家住一阵子。']}
+      ]
+    }),
+    DE('ml_home_purchase',2015,2024,s=>adult(s)&&s.modernLife&&s.modernLife.started&&!s.modernLife.homeOwned&&(Number(s.cash)||0)>=15000,{
+      tz:['집을 사는 것이 가능할까?','现在有能力买房了吗？'],
+      t:['买房 · 내 집 마련','买房 · 购置住房'],
+      h:['중국의 주택 구입은 계약금, 주택담보대출, 지역별 주택 가격과 호적·교육 여건 등 여러 요소가 얽힌 큰 결정이다. 아래 금액은 게임용 단순화 수치이며 실제 지역별 가격을 뜻하지 않는다.','在中国买房涉及首付、住房贷款、地区房价以及户籍和教育等因素。这些金额是游戏简化数值，并不代表现实地区房价。'],
+      x:[['저축과 월급을 계산해 보니 작은 집의 계약금을 마련할 수 있을 것 같다. 하지만 대출을 받으면 매달 부담이 생긴다.','算过存款和工资后，你觉得似乎凑得出一套小房子的首付。但贷款意味着每个月都有固定压力。']],
+      c:[
+        {t:['계약금 15,000위안을 내고 주택담보대출을 시작한다','支付15,000元首付，开始偿还住房贷款'],if:s=>(Number(s.cash)||0)>=15000,fx:{cash:-15000},run:s=>{const l=life(s);l.homeOwned=true;l.housing='owned';l.rent=0;l.mortgage=1800;l.mortgageMonths=240;l.career=(l.career||'')+' · 주택 마련'},r:['내 집 열쇠를 받았다. 월세는 사라졌지만 매달 대출금을 갚아야 한다.','你拿到了新家的钥匙。房租不再需要支付，但每个月都要偿还房贷。']},
+        {t:['아직은 집을 사지 않고 저축을 더 늘린다','暂时不买房，继续增加储蓄'],run:s=>{const l=life(s);l.homeDecision='later'},r:['무리한 대출보다 조금 더 준비하기로 했다.','你决定再准备一段时间，而不是勉强背上贷款。']}
+      ]
+    }),
+    DE('ml_family_wedding',2014,2024,s=>adult(s)&&s.modernLife&&(s.spouse||s.fiance||s.f.has('engaged')||s.f.has('married_ok'))&&!s.modernLife.weddingBudgetResolved,{
+      tz:['결혼을 앞두고 양가가 비용을 이야기한다','婚礼临近，双方家庭开始讨论费用'],
+      t:['결혼 비용과 彩礼','婚礼开支与彩礼'],
+      h:['중국의 결혼 준비에는 예식·연회·사진·주거 비용이 들 수 있고, 일부 지역과 가정에서는 彩礼(신부 측에 전달하는 예물·금전)와 嫁妆(신부 측 혼수) 관습을 두고 의견 차이가 생기기도 한다. 관습과 금액은 지역·가정마다 크게 다르며 모든 가정에 동일하게 적용되지는 않는다.','中国婚礼可能涉及仪式、宴席、摄影和住房费用。在部分地区和家庭，彩礼与嫁妆也可能引发意见分歧。习俗和金额因地区与家庭差异很大，并非所有家庭都一样。'],
+      x:[['양가 부모님이 식사 자리에 모였다. 예식 규모와 집 마련, 彩礼 이야기가 조심스럽게 오간다.','双方父母坐在一起吃饭，婚礼规模、住房和彩礼的话题被谨慎地提起。']],
+      c:[
+        {t:['양가가 감당할 수 있는 선에서 소박하게 준비한다','在双方家庭都能承担的范围内简办婚礼'],fx:{cash:-2500,bond:1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingCost=2500},r:['규모는 크지 않았지만 서로의 의견을 존중하며 준비를 마쳤다.','婚礼规模不大，但双方尊重彼此意见，顺利完成了准备。']},
+        {t:['가족의 체면과 손님을 고려해 연회를 크게 연다','考虑家庭面子和宾客，举办较大规模的宴席'],fx:{cash:-6000,bond:1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingCost=6000;l.stress+=2},r:['많은 친척과 지인이 축하해 주었다. 다만 한동안 지출을 줄여야 한다.','许多亲友前来祝贺，但接下来一段时间必须减少开支。']},
+        {t:['비용과 彩礼 문제를 다시 논의하고 날짜를 미룬다','重新讨论费用和彩礼问题，推迟婚期'],fx:{dream:-1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=true},r:['서로 서운한 마음은 남았지만, 감당하기 어려운 부담을 억지로 떠안지는 않기로 했다.','虽然彼此仍有些失落，但你们决定不勉强承担无法承受的负担。']}
+      ]
+    }),
     DE('ml_social_insurance',2011,2024,s=>adult(s)&&s.modernLife&&['employed','contract'].includes(s.modernLife.jobStatus)&&!s.modernLife.insuranceReviewed,{
       tz:['첫 직장 계약서, 사회보험(社保) 항목을 확인한다','检查第一份工作合同中的社保条款'],
       t:['사회보험과 복지','社会保险与福利'],
@@ -163,7 +206,7 @@ function modernLifeHTML(){
   if(!S||S.g!=='modern'||!S.modernLife)return '';
   const l=S.modernLife;
   const bar=(label,value,max)=>`<span style="display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:7px;background:rgba(120,100,70,.08)">${label} <b>${Math.max(0,Math.min(max,value||0)).toLocaleString('ko-KR')}</b></span>`;
-  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주'}[l.housing]||'주거 미정';
+  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주'}[l.housing]||'주거 미정';
   return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px">
     <b style="margin-right:4px">生活进度 <span class="ko i">생활·경력 기록</span></b>
     ${bar('생활 경과 · 개월',l.months||0,999)}
@@ -172,7 +215,7 @@ function modernLifeHTML(){
     ${bar('储蓄 · 누적 저축',l.savings,999999)}
     ${bar('压力 · 스트레스',l.stress,20)}
     ${bar('债务 · 부채',l.debt,999999)}
-    <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}${l.jobStatus?` · 월급 ${Number(l.salary||0).toLocaleString('ko-KR')}위안`:''}${l.jobStatus?` · 社保 ${l.insured?'가입':'미가입'}`:''}</span>
+    <span style="color:var(--muted)">${l.career||'진로 미정'} · ${housing}${l.jobStatus?` · 월급 ${Number(l.salary||0).toLocaleString('ko-KR')}위안`:''}${l.jobStatus?` · 社保 ${l.insured?'가입':'미가입'}`:''}${l.mortgage?` · 주택대출 ${l.mortgage.toLocaleString('ko-KR')}위안/월`:''}</span>
     ${l.lastSummary?`<div style="width:100%;color:var(--muted)">${l.lastSummary}</div>`:''}
   </div>`;
 }
@@ -196,7 +239,8 @@ function modernLifePeriodEnd(s,reason,fx){
   const baseCost=l.housing==='family'?700:1100;
   const rent=l.rent||0;
   const insuranceFee=l.insured?200:0;
-  const expense=baseCost+rent+insuranceFee;
+  const mortgage=l.mortgage||0;
+  const expense=baseCost+rent+insuranceFee+mortgage;
   const before=Number(s.cash)||0;
   const net=income-expense;
   const deficit=Math.max(0,expense-income-before);
@@ -204,6 +248,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const debtPayment=income>0?Math.min(l.debt,Math.max(0,net)):0;
   l.debt-=debtPayment;
   s.cash=Math.max(0,before+net-debtPayment);
+  if(l.mortgageMonths>0&&mortgage)l.mortgageMonths=Math.max(0,l.mortgageMonths-1);
   l.lastIncome=income;l.lastExpense=expense;l.lastNet=net;
   const sign=net>=0?'+':'−';
   l.lastSummary=`생활 ${l.months}개월차 · 월수입 ${income.toLocaleString('ko-KR')}위안 / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}`;
