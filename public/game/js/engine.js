@@ -1188,7 +1188,7 @@ function layout(inner){
   const isMob=matchMedia('(max-width:680px)').matches;
   /* 휴대폰에서는 캐릭터 패널이 화면에 나오지 않으므로, 자산은 이야기 카드 위쪽에 넣는다 */
   const sideShown=!isMob,econ=econBarHTML();
-  const sideInner=`${meHTML()}${statsHTML(true)}${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}${sideShown?econ:''}`;
+  const sideInner=`<div class="side-main">${meHTML()}${statsHTML(true)}${sideShown?econ:''}</div>${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}`;
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;

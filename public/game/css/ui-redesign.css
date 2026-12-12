@@ -241,6 +241,16 @@ header button:hover, header a:hover { border-color: var(--ui-primary) !important
 .rel-item.open .rel-detail { display: block; }
 
 /* ─── 4. 태블릿 & 모바일 반응형 ─── */
+/* 생활·경력 기록: 좁은 화면에서는 초상화 아래, 넓은 화면에서는 초상화·지표 왼쪽의 별도 박스 */
+.side-main { display: contents; }
+@media (min-width: 1280px) {
+  #app.wide .game:has(.side .lifebox) { grid-template-columns: 450px minmax(0, 1fr) minmax(220px, 17%) !important; }
+  #app.wide .game.rel-collapsed:has(.side .lifebox) { grid-template-columns: 450px minmax(0, 1fr) auto !important; }
+  #app.wide .game .side:has(.lifebox) { display: grid !important; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: start; }
+  #app.wide .game .side:has(.lifebox) .side-main { display: block; grid-column: 2; grid-row: 1; min-width: 0; }
+  #app.wide .game .side .lifebox { grid-column: 1; grid-row: 1; margin: 0 !important; align-content: flex-start; }
+  #app.wide .game .side .lifebox > span { grid-column: 1 / -1; flex: 1 0 100%; justify-content: space-between; }
+}
 @media (max-width: 1120px) { .era-grid-4 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 1080px) {
   #app.wide .game, #app.wide .game.rel-collapsed { grid-template-columns: 175px minmax(0, 1fr) !important; }
