@@ -21,7 +21,7 @@ const focusAllows=(s,id,key)=>{
   const strongest=pool.reduce((m,p)=>Math.max(m,score(s.rel[p.id])),0);
   const own=score(s.rel[id]);
   if(strongest<10||own>=strongest-6)return true; // 아직 미약하거나 두 인연이 비슷하면 제한하지 않음
-  const rate=strongest>=30?0.18:strongest>=20?0.35:0.55;
+  const rate=strongest>=30?0.45:strongest>=20?0.65:0.8;
   const rolls=s.mrFocusRoll||(s.mrFocusRoll={});
   const turn=s.i??s.anc??0;
   const rk=key+'@'+turn;
