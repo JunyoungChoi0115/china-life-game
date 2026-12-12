@@ -934,16 +934,18 @@ function econChoicesHTML(s){
   const a=econChoices(s);if(!a.length)return'';
   return `<details style="margin-top:10px"><summary>主要经济选择 <span class="ko i">주요 경제 선택 ${a.length}가지</span></summary><ul style="padding-left:20px">${a.map(x=>`<li><b>${x.y}</b> ${L(x.c)}${x.n>1?` ×${x.n}`:''}</li>`).join('')}</ul></details>`;
 }
+function econGuan(n){n=Number(n)||0;return n>=1000?`${Math.floor(n/1000).toLocaleString('ko-KR')}贯${n%1000?` ${n%1000}文`:''}`:`${n}文`}
 function histEconomySummary(s){
   const e=s.economy;if(!e)return null;
   const L2=e.legacy||{},num=n=>(Number(n)||0).toLocaleString('ko-KR');
-  const owned=ECON_BAR.flatMap(([,,key,list])=>list.map(([k,,ko])=>[ko,Number(e[key][k])||0])).filter(([,n])=>n>0);
-  const old=(L2.assets||[]).map(x=>{const hit=ECON_BAR.flatMap(g=>g[3]).find(i=>i[0]===x.name);return `${hit?hit[2]:x.name} ${num(x.amount)}`});
+  const unit=k=>({silk:'匹',grain:'斛'})[k]||'',owe=(n,u)=>u==='文'?econGuan(n):`${num(n)} ${u||''}`.trim();
+  const owned=ECON_BAR.flatMap(([,,key,list])=>list.map(([k,,ko])=>[ko,Number(e[key][k])||0,e.era==='tang'?'':unit(k)])).filter(([,n])=>n>0);
+  const old=(L2.assets||[]).map(x=>{const hit=ECON_BAR.flatMap(g=>g[3]).find(i=>i[0]===x.name);return `${hit?hit[2]:x.name} ${num(x.amount)}${unit(x.name)}`});
   const debt=Number(e.debt.principal)||0,rep=Number(e.status.reputation)||0;
   const rows=[];
-  if(e.era==='tang')rows.push(['보유 동전',num(e.currency.amount)+'문']);
-  rows.push(['보유 물자·자산',owned.length?owned.map(([k,n])=>`${k} ${num(n)}`).join(' · '):'없음']);
-  rows.push(['남은 부채',debt?`${num(debt)} ${e.debt.unit||''}`.trim():'없음']);
+  if(e.era==='tang')rows.push(['보유 동전',econGuan(e.currency.amount)]);
+  rows.push(['보유 물자·자산',owned.length?owned.map(([k,n,u])=>`${k} ${num(n)}${u}`).join(' · '):'없음']);
+  rows.push(['남은 부채',debt?owe(debt,e.debt.unit):'없음']);
   rows.push(['평판',num(rep)]);
   if(old.length)rows.push(['선대의 재산(기록)',old.join(' · ')]);
   if((L2.debts||[]).length)rows.push(['선대의 빚(기록)',L2.debts.map(d=>`${num(d.principal)} ${d.unit||''}`.trim()).join(' · ')]);
@@ -973,8 +975,7 @@ function econBarHTML(){
   const e=S.economy;if(!e)return'';
   const prev=S.econPrev&&S.econPrev.era===e.era?S.econPrev.v:null,now={};
   /* 시대의 단위: 당 동전은 贯·文(1贯=1000文), 북위(동전 없음)의 비단·곡식은 匹·斛 */
-  const guan=n=>n>=1000?`${Math.floor(n/1000).toLocaleString('ko-KR')}贯${n%1000?` ${n%1000}文`:''}`:`${n}文`;
-  const amount=(k,n)=>k==='coin'?guan(n):n.toLocaleString('ko-KR')+(e.era!=='tang'&&{'goods.silk':'匹','goods.grain':'斛'}[k]||'');
+  const amount=(k,n)=>k==='coin'?econGuan(n):n.toLocaleString('ko-KR')+(e.era!=='tang'&&{'goods.silk':'匹','goods.grain':'斛'}[k]||'');
   const item=(k,zh,ko,n)=>{n=Number(n)||0;now[k]=n;const d=prev&&k in prev?n-prev[k]:0;
     /* 가진 것만 보여 준다(동전·빚·평판과 방금 바뀐 값은 0이어도 표시) */
     if(!n&&!d&&k.includes('.'))return'';
