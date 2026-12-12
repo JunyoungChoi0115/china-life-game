@@ -56,12 +56,17 @@
   if(typeof modernLifePeriodEnd==='function'){
     const base=modernLifePeriodEnd;
     modernLifePeriodEnd=(s,reason,fx)=>collect(()=>base(s,reason,fx),(a,b)=>{
+      const p=s.pocket;
+      if(p&&p.anc===s.anc&&b.cash[0]!==a.cash[0])return[
+        {d:p.income,u:'위안',bal:'cash',ko:p.stage==='hs'?'용돈':'생활비·알바·장학금',zh:p.stage==='hs'?'零花钱':'生活费·打工·奖学金'},
+        {d:-p.expense,u:'위안',bal:'cash',ko:'쓴 돈',zh:'日常花销',bad:true}];
       const l=s.modernLife;if(!l||!b.cash)return[];
       const cash=b.cash[0]-a.cash[0],debt=(b.mdebt?b.mdebt[0]:0)-(a.mdebt?a.mdebt[0]:0);
       if(!cash&&!debt&&!(l.lastSettledAnc===s.anc&&l.started&&l.lastExpense))return[];
       if(!l.started)return[];
       const items=[],inc=l.lastIncome||0,exp=l.lastExpense||0,biz=l.jobStatus==='business',stu=l.jobStatus==='student';
       if(inc)items.push({d:inc,u:'위안',bal:'cash',ko:biz?(inc>0?'사업 수익':'사업 손실'):stu?'장학금':'월급',zh:biz?(inc>0?'生意收益':'生意亏损'):stu?'奖学金':'工资',bad:inc<0});
+      if(l.lastRental)items.push({d:l.lastRental,u:'위안',bal:'cash',ko:'임대 수입',zh:'房租收入'});
       if(exp)items.push({d:-exp,u:'위안',bal:'cash',ko:'고정 지출',zh:'固定支出',bad:true});
       if(debt)items.push({d:debt,u:'위안',k:'mdebt',ko:debt>0?'모자란 돈(부채)':'부채 상환',zh:debt>0?'欠款':'还款',bad:debt>0});
       return items;
