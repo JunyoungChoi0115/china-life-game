@@ -123,7 +123,7 @@
         l.career=(l.career||'')+' · 주택 마련';
         if(typeof syncMoney==='function')syncMoney(s);
       };
-      return DE('ml_home_purchase',2015,2024,s=>adult(s)&&s.modernLife&&s.modernLife.started&&!s.modernLife.homeOwned&&(Number(s.cash)||0)>=72000&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),{
+      return DE('ml_home_purchase',2015,2024,s=>adult(s)&&s.modernLife&&s.modernLife.started&&!s.modernLife.homeOwned&&(Number(s.cash)||0)>=Math.round(360000*({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1)*.2)&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),{
         tz:['집을 사는 것이 가능할까?','现在有能力买房了吗？'],
         t:['买房 · 내 집 마련','买房 · 购置住房'],
         h:['주택 가격은 출신 지역과 도시 규모에 따라 다르다. 아래 가격은 게임 밸런스용 가상 시세다. 계약금은 집값의 20%이며 나머지는 주택담보대출로 마련한다. 신용점수가 낮으면 대출을 받기 어렵다.','房价会因城市规模和地区而异。以下价格是游戏平衡用的虚拟价格。首付为房价的20%，其余通过住房贷款支付。信用评分较低时，贷款会更加困难。'],
@@ -356,8 +356,8 @@ function modernLifeSummary(s){
   const l=s.modernLife||{};
   const money=n=>Math.max(0,Number(n)||0).toLocaleString('ko-KR')+'위안';
   const work=l.jobStatus==='employed'?'정규직 재직':l.jobStatus==='contract'?'계약직 재직':l.jobStatus==='unemployed'?'구직·실직 상태':l.jobStatus==='business'?'사업 운영':l.jobStatus==='student'?'대학원 재학':l.career||'진로 탐색';
-  const home=l.homeOwned?'자가 마련':({shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',dorm:'기숙사'}[l.housing]||'주거 미정');
-  const loan=(Number(l.mortgage)||0)*(Number(l.mortgageMonths)||0);
+  const home=l.homeOwned?'자가 마련':({shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트'}[l.housing]||'주거 미정');
+  const loan=Number(l.mortgageBalance||((Number(l.mortgage)||0)*(Number(l.mortgageMonths)||0)));
   const stability=(l.debt||0)>=5000?'부채 부담이 큰 상태':(l.debt||0)>0?'부채를 상환 중':loan>0?'주택대출을 상환 중':(s.cash||0)>=10000?'비상자금을 확보한 상태':'생활비를 관리하는 상태';
   const family=s.spouse?'기혼':s.fiance?(l.weddingDelayed?'약혼 · 결혼 연기':l.weddingBudgetResolved?'결혼 준비를 마친 사이':'약혼'):curP(s)?'연애 중':'미혼';
   const notes=[];
@@ -660,7 +660,7 @@ function modernLifeCashFloor(s,fx){
   sale.repeat=true;
   MODERN.daily.push(sale);
   const rebuy=DE('ml_home_repurchase',2016,2024,
-    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&(s.modernLife.homeSaleCount||0)>0&&(Number(s.cash)||0)>=72000&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&(s.modernLife.homeSaleCount||0)>0&&(Number(s.cash)||0)>=Math.round(360000*({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1)*.2)&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),
     {
       tz:['다시 집을 마련할 기회가 생겼다','再次出现了购房机会'],
       t:['重新买房 · 다시 내 집 마련','重新买房 · 再次购置住房'],
@@ -680,7 +680,7 @@ function modernLifeCashFloor(s,fx){
   const region=s=>({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1);
   const price=(s,base)=>Math.round(base*region(s)/10000)*10000;
   const ev=DE('ml_home_purchase_retry',2015,2024,
-    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&s.modernLife.homeDecision==='later'&&(Number(s.cash)||0)>=72000&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&(s.modernLife.homeSaleCount||0)===0&&s.modernLife.homeDecision==='later'&&(Number(s.cash)||0)>=Math.round(360000*({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1)*.2)&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),
     {
       tz:['내 집 마련을 다시 검토해 본다','再次考虑购置自己的住房'],
       t:['买房计划 · 주택 구입 재검토','买房计划 · 重新考虑购房'],
