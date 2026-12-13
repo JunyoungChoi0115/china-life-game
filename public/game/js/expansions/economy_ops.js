@@ -195,7 +195,8 @@ function modernFixedCosts(l,s){
   const family=l.housing==='family',couple=String(l.housing||'').startsWith('couple'),k=s&&payStage(s)?2:1;
   const list=[['식비',family?400:couple?1000:700],['교통',family?150:couple?260:200],['통신',100],['공과금',family?50:couple?350:200],['경조사·잡비',family?100:couple?300:200]].map(([n,v])=>[n,v*k]);
   let rent=l.rent||0;
-  if(s&&!l.homeOwned&&RENT_RATE[l.housing]){
+  if(l.housingFixedRent!==undefined&&!l.homeOwned){rent=Math.round(l.housingFixedRent*k)}
+  else if(s&&!l.homeOwned&&RENT_RATE[l.housing]){
     if(LOCAL_HOME.includes(s.p.o)&&l.housing==='shared')rent=0; /* 부모 집에서 다님 */
     else if(['employed','contract'].includes(l.jobStatus))rent=round100((l.salary||0)*RENT_RATE[l.housing]);
     else rent*=k;
