@@ -1697,6 +1697,16 @@ if (S.g === 'hist') {
   if (!S.part2 && S.economy.era !== 'tang' && !S.economy.legacy.originProfileVersion) {
     applyHistoricalOriginLegacy(S, S.p.o);
   }
+  // 이미 당나라 2부에 진입한 구세이브의 정육점 가문도 남시 상인 계통으로 바로잡는다.
+  if (S.part2 && S.p?.o === 'tu' && S.p.o2 === 'sog') {
+    S.p.o2 = 'meat';
+    S.economy.origin = 'meat';
+    if (TANG.locs?.meat) {
+      S.loc = TANG.locs.meat;
+      if (S.tok?.ko) S.tok.ko.home = TANG.locs.meat[0];
+      if (S.tok?.zh) S.tok.zh.home = TANG.locs.meat[1];
+    }
+  }
 }
                     if(!Number.isFinite(S.cash)){
   const ci=cashInfo(S);
