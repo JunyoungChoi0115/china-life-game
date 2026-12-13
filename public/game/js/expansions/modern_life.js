@@ -376,6 +376,9 @@ function modernLifeSummary(s){
   if(l.layoffResolved)notes.push('고용 불안을 겪었고, 재취업 또는 생활 재정비를 경험했다.');
   if((l.familySupport||0)>0)notes.push('가족에게 생활비를 보내거나 어려운 시기에 도움을 주었다.');
   if(l.weddingBudgetResolved)notes.push(l.weddingDelayed?'결혼 비용 문제를 두고 충분히 논의하기 위해 결혼을 미뤘다.':'가족과 상의해 결혼 비용과 예식 규모를 결정했다.');
+  if(l.marriageRegistered)notes.push((l.marriageYear||'')+'년에 혼인 등록을 마치고 배우자와 공동의 생활을 시작했다.');
+  if(l.midlifeMarriageChoice==='independent')notes.push('30대 중반 이후 결혼 여부와 관계없이 친구·취미·공동체를 중심으로 독립적인 삶을 꾸리기로 했다.');
+  if(l.midlifeMarriageChoice==='career')notes.push('30대 중반 이후 경제적 안정과 개인의 목표를 우선하면서 결혼 여부는 열어 두기로 했다.');
   if(l.coupleBudgetResolved)notes.push(l.coupleFinance==='shared'?'배우자와 공동 가계를 운영하며 큰 지출과 저축 계획을 함께 결정했다.':l.coupleFinance==='separate'?'서로의 경제적 자율성을 존중하며 공동 지출을 분담했다.':'한 사람의 소득을 중심으로 생활하며 가계 부담을 조정했다.');
   if(l.childDecision==='yes')notes.push('자녀를 맞이해 보육시설, 조부모의 도움 또는 근무 조정 등 현실적인 돌봄 방식을 선택했다.');
   if(l.childDecision==='later')notes.push('출산을 서두르지 않고 주거와 경제 기반을 먼저 다지기로 했다.');
