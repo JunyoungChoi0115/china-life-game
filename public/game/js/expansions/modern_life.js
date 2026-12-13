@@ -266,7 +266,8 @@ function modernLifeMarkAction(s,id){
   l.monthActionIds=l.monthActionIds||[];
   if(!l.monthActionIds.includes(id))l.monthActionIds.push(id);
 }
-const BIZ_RANGES={food:[[-2200,4500],[-3500,7000]],it:[[-3000,6500],[-4500,10000]],retail:[[-1800,5200],[-4000,8500]],service:[[500,4800],[0,8000]]};
+/* 업종별 월 매출 범위: 운영비 85% 보정 후 평균이 기본 생활비+운영비를 대체로 충당하도록 조정. 낮은 달의 손실 위험은 유지한다. */
+const BIZ_RANGES={food:[[-1000,6400],[0,10500]],it:[[-500,5500],[-1000,12000]],retail:[[-800,6000],[0,11200]],service:[[-500,5300],[500,10500]]};
 function bizRevenueRange(l,s){
   const base=BIZ_RANGES[l.businessType]?BIZ_RANGES[l.businessType][+((s.D.scenes[s.i]||{}).y||0)>=2016?1:0]:l.bizRange;
   const add=Math.round(shopCosts(l,s).reduce((a,c)=>a+c[1],0)*.85/100)*100;
