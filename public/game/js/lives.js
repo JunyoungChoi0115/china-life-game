@@ -68,16 +68,22 @@ function record(t,endKind){
 /* ── 업적·영구 해금: 기기 저장에 누적, 새 인생을 시작해도 유지 ── */
 const ACH_UNLOCK_KEY='cnlife_achievement_unlocks_v1';
 const SPECIAL_REWARDS={
-  old_friend:{kind:'person',name:'린샤오위',zh:'林晓雨',desc:'상하이 독립서점 운영자 · 문학적이고 차분하며, 부드럽지만 자기 주관이 뚜렷해요',era:'modern',img:'hid_linxiaoyu'},
-  comeback:{kind:'background',name:'상하이 골목의 야경',zh:'上海弄堂夜景',desc:'다시 일어선 인생을 기념하는 지역 배경',era:'modern'},
-  many_loves:{kind:'person',name:'샤오란',zh:'小岚',desc:'다양한 인연의 이야기를 들려주는 특별 인물 카드',era:'common'},
-  perfect_life:{kind:'background',name:'서호의 봄날',zh:'西湖春日',desc:'삶의 여러 영역을 조화롭게 가꾼 사람에게 열리는 풍경',era:'modern'},
-  secret_place:{kind:'background',name:'비밀 정원의 작은 다실',zh:'秘园小茶室',desc:'숨겨진 인연의 단서를 발견한 사람에게 열리는 특별 장소',era:'common'},
-  endings_all:{kind:'background',name:'평성궁의 달빛 정원',zh:'平城宫月下庭院',desc:'모든 운명을 확인한 사람에게 열리는 시대극 특별 배경',era:'hist'}
+  linxiaoyu:{kind:'person',name:'린샤오위',zh:'林晓雨',desc:'상하이 독립서점 운영자 · 문학적이고 차분하며, 부드럽지만 자기 주관이 뚜렷해요',era:'modern',img:'hid_linxiaoyu'},
+  guteacher:{kind:'person',name:'구 선생',zh:'顾老师',desc:'은퇴한 대학 교수 · 인생 경험이 풍부하고 온화해 믿음이 가는 어른',era:'modern',img:'hid_guteacher'},
+  yunharin:{kind:'person',name:'윤하린',zh:'尹夏凛',desc:'한국 출신 문화 콘텐츠 기획자 · 활발하고 독립적이지만 타국 생활의 외로움도 있어요',era:'modern',img:'hid_yunharin'},
+  murongqing:{kind:'person',name:'모용청',zh:'慕容清',desc:'북위 귀족 가문의 여성 · 우아하고 냉정해 보이지만 속에는 복잡한 감정이 있어요',era:'hist',img:'hid_murongqing'},
+  tuobawen:{kind:'person',name:'탁발문',zh:'拓跋文',desc:'북위의 젊은 문관 · 차분하고 신중하며 학문과 원칙을 중시해요',era:'hist',img:'hid_tuobawen'},
+  kimmunjeong:{kind:'person',name:'김문정',zh:'金文正',desc:'당나라에 온 신라 유학생 · 학구열이 강하고 고향을 그리워해요',era:'hist',img:'hid_kimmunjeong'},
+  shikumen:{kind:'background',name:'상하이 석고문 골목',zh:'上海石库门弄堂',desc:'돌문과 붉은 벽돌집이 이어지는 상하이의 옛 골목',era:'modern'},
+  teahouse:{kind:'background',name:'청두 전통 찻집',zh:'成都传统茶馆',desc:'대나무 의자에 앉아 차를 마시는 청두의 찻집',era:'modern'},
+  xihu:{kind:'background',name:'항저우 서호',zh:'杭州西湖',desc:'버드나무와 물빛이 어우러진 호숫가',era:'modern'},
+  pinggarden:{kind:'background',name:'평성 궁성의 정원',zh:'平城宫苑',desc:'북위 도읍 평성의 궁 안 정원',era:'hist'},
+  xishi:{kind:'background',name:'장안 서시',zh:'长安西市',desc:'서역 상인이 모이던 장안의 시장',era:'hist'},
+  qujiang:{kind:'background',name:'곡강지',zh:'曲江池',desc:'과거 급제자들이 잔치를 열던 장안의 연못',era:'hist'}
 };
 const achievementUnlocks=()=>read(ACH_UNLOCK_KEY,{achievements:{},rewards:{}});
 /* 업적·분류 아이콘. 그림으로 바꿀 때는 여기만 고친다 */
-const ACHV_ICON={first_end:'🏮',happy:'🌸',three_kinds:'🎭',ends10:'📚',ends_all:'👑',choices100:'🧭',romance_100:'💞',
+const ACHV_ICON={hist_happy:'🌸',hist_wit:'🖌️',hist_changan:'🐫',first_end:'🏮',happy:'🌸',three_kinds:'🎭',ends10:'📚',ends_all:'👑',choices100:'🧭',romance_100:'💞',
   life_paths:'🛤️',lives5:'📔',lives10:'🗂️',modern_life:'🏙️',hist_life:'🏯',long_life:'🐢',first_love:'💌',many_partners:'💐',
   social_butterfly:'🦋',close_circle:'🫂',reunion:'🔁',jealousy:'🌶️',first_job:'👔',career_change:'🚪',promotion:'🪜',
   skill_master:'🥋',first_salary:'🧧',first_business:'🏪',home_owner:'🏡',savings_10k:'🐷',savings_100k:'💎',debt_recovery:'🌅',
@@ -116,7 +122,7 @@ function achievements(){
     A('happy','해피 엔딩을 만나다',n('happy'),1,'인생'),
     A('three_kinds','배드·중도·해피 모두 보기',['bad','mid','happy'].filter(k=>n(k)).length,3,'인생'),
     A('ends10','결말 10종 수집',have,10,'인생'),
-    A('ends_all','모든 결말 수집',have,total,'인생',{special:true,reward:'endings_all'}),
+    A('ends_all','모든 결말 수집',have,total,'인생'),
     A('choices100','선택지 100개 만나 보기',seen,100,'도전'),
     A('romance_100','연애 영역 100점',data.some(d=>flags(d).includes('romance_100'))?1:0,1,'연애'),
     A('life_paths','서로 다른 인생 3회',new Set(data.map(d=>d.era+':'+(d.origin?.[0]||''))).size,3,'인생'),
@@ -147,20 +153,24 @@ function achievements(){
     A('varied_choices','다양한 선택',seen,50,'도전'),
     A('survivor','끝까지 살아남기',maxAge>=40?1:0,1,'도전'),
     A('balanced_life','균형 잡힌 삶',data.some(d=>stats(d).length>=4&&stats(d).filter(x=>+x.v>=7).length>=4)?1:0,1,'도전'),
-    A('old_friend','오래된 친구',hasEvent(/childhood|old_friend|소꿉친구|어린 시절 친구/i)?1:0,1,'숨겨진',{special:true,reward:'old_friend',hidden:true}),
-    A('comeback','역전의 인생',data.some(d=>/고용 불안|재취업/.test(notes(d))&&(d.economy?.rows||[]).some(x=>/현재 현금/.test(x[0])&&(parseInt(String(x[1]).replace(/[^0-9]/g,''),10)||0)>=10000))?1:0,1,'숨겨진',{special:true,reward:'comeback',hidden:true}),
-    A('many_loves','인연의 수집가',partners.size,5,'숨겨진',{special:true,reward:'many_loves',hidden:true}),
-    A('perfect_life','완벽한 인생?',data.some(d=>stats(d).length>=4&&stats(d).filter(x=>+x.v>=9).length>=4)?1:0,1,'숨겨진',{special:true,reward:'perfect_life',hidden:true}),
-    A('unexpected_encounter','뜻밖의 인연',hasEvent(/secret|hidden|unexpected|뜻밖|숨겨진|비밀/i)?1:0,1,'숨겨진',{special:true,reward:'secret_place',hidden:true})
+    A('old_friend','오래된 친구',hasEvent(/childhood|old_friend|소꿉친구|어린 시절 친구/i)?1:0,1,'숨겨진',{special:true,reward:['linxiaoyu','shikumen'],hidden:true}),
+    A('comeback','역전의 인생',data.some(d=>/고용 불안|재취업/.test(notes(d))&&(d.economy?.rows||[]).some(x=>/현재 현금/.test(x[0])&&(parseInt(String(x[1]).replace(/[^0-9]/g,''),10)||0)>=10000))?1:0,1,'숨겨진',{special:true,reward:['yunharin','xihu'],hidden:true}),
+    A('many_loves','인연의 수집가',partners.size,5,'숨겨진',{hidden:true}),
+    A('perfect_life','완벽한 인생?',data.some(d=>stats(d).length>=4&&stats(d).filter(x=>+x.v>=9).length>=4)?1:0,1,'숨겨진',{special:true,reward:['guteacher','teahouse'],hidden:true}),
+    A('unexpected_encounter','뜻밖의 인연',hasEvent(/secret|hidden|unexpected|뜻밖|숨겨진|비밀/i)?1:0,1,'숨겨진',{hidden:true}),
+    /* 시대극 히든 (해금 조건은 초안) */
+    A('hist_happy','궁성에 핀 봄',hist.some(d=>d.ending?.kind==='happy')?1:0,1,'숨겨진',{special:true,reward:['murongqing','pinggarden'],hidden:true}),
+    A('hist_wit','붓끝의 지략',hist.some(d=>stats(d).some(x=>x.k==='wit'&&+x.v>=10))?1:0,1,'숨겨진',{special:true,reward:['tuobawen','xishi'],hidden:true}),
+    A('hist_changan','장안까지 닿은 길',hist.some(d=>d.part2||d.era==='tang')?1:0,1,'숨겨진',{special:true,reward:['kimmunjeong','qujiang'],hidden:true})
   ];
   const state=achievementUnlocks(),now=Date.now();
   for(const x of items){
     if(x.done&&!state.achievements[x.id])state.achievements[x.id]=now;
-    if(x.special&&x.done&&x.reward&&!state.rewards[x.reward])state.rewards[x.reward]=now;
+    for(const k of x.reward||[])if(state.achievements[x.id]&&!state.rewards[k])state.rewards[k]=now;
   }
   write(ACH_UNLOCK_KEY,state);
   /* 한 번 달성한 업적은 기록을 지워도 남는다(결말 초기화 때만 함께 지운다) */
-  return items.map(x=>({...x,done:!!state.achievements[x.id],cur:state.achievements[x.id]?x.max:x.cur,unlocked:!!state.achievements[x.id],rewardData:x.reward?SPECIAL_REWARDS[x.reward]:null}));
+  return items.map(x=>({...x,done:!!state.achievements[x.id],cur:state.achievements[x.id]?x.max:x.cur,unlocked:!!state.achievements[x.id],rewardData:(x.reward||[]).map(k=>SPECIAL_REWARDS[k])}));
 }
 function unlockedRewards(){
   const state=achievementUnlocks();
@@ -330,7 +340,7 @@ function boardHTML(items){
   const chips=ACHV_CATS.map(([name,icon])=>{const g=items.filter(x=>name==='전체'||x.category===name);
     return`<button type="button" data-a="cat" data-c="${name}" class="${cat===name?'on':''}" aria-pressed="${cat===name}">${icon} ${name} <small>${g.filter(x=>x.done).length}/${g.length}</small></button>`}).join('');
   return`<div class="lvtabs lvcats">${chips}</div><ul class="lva">${shown.map(x=>{const secret=x.hidden&&!x.done;
-    return`<li class="${x.done?'ok':''}"><i aria-hidden="true">${secret?'❓':ACHV_ICON[x.id]||'⭐'}</i><b>${secret?'???':esc(x.name)}</b><span class="lvbar"><span style="width:${secret?0:Math.round(x.cur/x.max*100)}%"></span></span><small>${x.done?'✓ 달성':secret?'숨겨진 업적':x.cur+'/'+x.max}</small>${x.done&&x.rewardData?`<em>🎁 ${esc(x.rewardData.name)}</em>`:''}</li>`}).join('')}</ul>`;
+    return`<li class="${x.done?'ok':''}"><i aria-hidden="true">${secret?'❓':ACHV_ICON[x.id]||'⭐'}</i><b>${secret?'???':esc(x.name)}</b><span class="lvbar"><span style="width:${secret?0:Math.round(x.cur/x.max*100)}%"></span></span><small>${x.done?'✓ 달성':secret?'숨겨진 업적':x.cur+'/'+x.max}</small>${x.done&&x.rewardData.length?`<em>🎁 ${esc(x.rewardData.map(r=>r.name).join(' · '))}</em>`:''}</li>`}).join('')}</ul>`;
 }
 function home_(){
   const a=list().sort((x,y)=>y.t-x.t),items=achievements(),rewards=unlockedRewards();
