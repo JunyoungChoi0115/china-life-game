@@ -76,12 +76,12 @@ const SPECIAL_REWARDS={
   kimmunjeong:{kind:'person',name:'김문정',zh:'金文正',desc:'당나라에 온 신라 유학생 · 학구열이 강하고 고향을 그리워해요',era:'hist',img:'hid_kimmunjeong'},
   xiaolan:{kind:'person',name:'샤오란',zh:'小岚',desc:'여러 사람의 사연을 모아 글로 쓰는 작가 · 잘 들어 주고 호기심이 많아요',era:'common',img:'hid_xiaolan',
     looks:[['현대','샤오란','小岚','hid_xiaolan'],['시대','샤오웨','萧岳','hid_xiaolan_hist']]},
-  shikumen:{kind:'background',name:'상하이 석고문 골목',zh:'上海石库门弄堂',desc:'돌문과 붉은 벽돌집이 이어지는 상하이의 옛 골목',era:'modern'},
-  teahouse:{kind:'background',name:'청두 전통 찻집',zh:'成都传统茶馆',desc:'대나무 의자에 앉아 차를 마시는 청두의 찻집',era:'modern'},
-  xihu:{kind:'background',name:'항저우 서호',zh:'杭州西湖',desc:'버드나무와 물빛이 어우러진 호숫가',era:'modern'},
-  pinggarden:{kind:'background',name:'평성 궁성의 정원',zh:'平城宫苑',desc:'북위 도읍 평성의 궁 안 정원',era:'hist'},
-  xishi:{kind:'background',name:'장안 서시',zh:'长安西市',desc:'서역 상인이 모이던 장안의 시장',era:'hist'},
-  qujiang:{kind:'background',name:'곡강지',zh:'曲江池',desc:'과거 급제자들이 잔치를 열던 장안의 연못',era:'hist'}
+  shikumen:{kind:'background',bg:'hidden_shanghai_alley',name:'상하이 석고문 골목',zh:'上海石库门弄堂',desc:'돌문과 붉은 벽돌집이 이어지는 상하이의 옛 골목',era:'modern'},
+  teahouse:{kind:'background',bg:'hidden_chengdu_teahouse',name:'청두 전통 찻집',zh:'成都传统茶馆',desc:'대나무 의자에 앉아 차를 마시는 청두의 찻집',era:'modern'},
+  xihu:{kind:'background',bg:'hidden_hangzhou_west_lake',name:'항저우 서호',zh:'杭州西湖',desc:'버드나무와 물빛이 어우러진 호숫가',era:'modern'},
+  pinggarden:{kind:'background',bg:'hidden_wei_palace_garden',name:'평성 궁성의 정원',zh:'平城宫苑',desc:'북위 도읍 평성의 궁 안 정원',era:'hist'},
+  xishi:{kind:'background',bg:'hidden_changan_west_market',name:'장안 서시',zh:'长安西市',desc:'서역 상인이 모이던 장안의 시장',era:'hist'},
+  qujiang:{kind:'background',bg:'hidden_tang_qujiang',name:'곡강지',zh:'曲江池',desc:'과거 급제자들이 잔치를 열던 장안의 연못',era:'hist'}
 };
 const achievementUnlocks=()=>read(ACH_UNLOCK_KEY,{achievements:{},rewards:{}});
 /* 업적·분류 아이콘. 그림으로 바꿀 때는 여기만 고친다 */
@@ -351,7 +351,7 @@ function home_(){
     lives:()=>`${cloudHTML()}${a.length?a.map(r=>{const d=r.data;return `<button type="button" class="lvi" data-id="${esc(r.id)}"><b>${esc(d.name[1])} · ${T(d.ending.title)}</b><span>${ERA[d.era]||esc(d.era)} · ${d.age??'?'}세 · ${day(r.t)}</span></button>`}).join(''):'<p class="lvm">아직 완료한 인생이 없어요. 결말까지 가면 여기에 쌓입니다.</p>'}
    ${a.length?'<div class="lvr"><button type="button" class="danger" data-a="delall">보관한 인생 모두 삭제</button></div>':''}`,
     achv:()=>boardHTML(items),
-    reward:()=>rewards.length?rewards.map(x=>`<div class="lvi">${x.looks?`<div class="lvlooks">${x.looks.map(([era,n,z,im])=>`<figure>${imgOk(im)?`<img class="lvface" src="${IMGDIR}/${im}.jpg" alt="${esc(n)}">`:''}<figcaption>${era} · ${esc(n)} ${esc(z)}</figcaption></figure>`).join('')}</div>`:x.img&&imgOk(x.img)?`<img class="lvface" src="${IMGDIR}/${x.img}.jpg" alt="${esc(x.name)}">`:''}<b>${x.kind==='person'?'🧑':'🖼️'} ${esc(x.name)} <small>${esc(x.zh)}</small></b><span>${x.kind==='person'?'특수 인물 카드':'특별 지역 배경'} · ${esc(x.desc)}</span></div>`).join(''):'<p class="lvm">특수 업적을 달성하면 새로운 인물 또는 지역 배경이 이곳에 추가됩니다.</p>'
+    reward:()=>rewards.length?rewards.map(x=>`<div class="lvi">${x.looks?`<div class="lvlooks">${x.looks.map(([era,n,z,im])=>`<figure>${imgOk(im)?`<img class="lvface" src="${IMGDIR}/${im}.jpg" alt="${esc(n)}">`:''}<figcaption>${era} · ${esc(n)} ${esc(z)}</figcaption></figure>`).join('')}</div>`:x.img&&imgOk(x.img)?`<img class="lvface" src="${IMGDIR}/${x.img}.jpg" alt="${esc(x.name)}">`:x.bg?`<img class="lvplace" src="img/scene/${x.bg}.jpg" alt="${esc(x.name)}">`:''}<b>${x.kind==='person'?'🧑':'🖼️'} ${esc(x.name)} <small>${esc(x.zh)}</small></b><span>${x.kind==='person'?'특수 인물 카드':'특별 지역 배경'} · ${esc(x.desc)}</span></div>`).join(''):'<p class="lvm">특수 업적을 달성하면 새로운 인물 또는 지역 배경이 이곳에 추가됩니다.</p>'
   };
   show_(`<div class="lvtabs">${tabs.map(([k,icon,name,n])=>`<button type="button" data-a="tab" data-t="${k}" class="${tab===k?'on':''}" aria-pressed="${tab===k}">${icon} ${name} <small>${n}</small></button>`).join('')}</div>${body[tab]()}`);
 }
