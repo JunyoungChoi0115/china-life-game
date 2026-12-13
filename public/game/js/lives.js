@@ -66,9 +66,12 @@ function record(t,endKind){
 }
 
 /* ── 업적: 기존 cnlife_ends · cnlife_seen 과 보관 기록으로 판정 (기준은 조정 가능) ── */
+/* 업적 아이콘. 그림으로 바꿀 때는 여기만 고친다 */
+const ACHV_ICON={first_end:'🏮',happy:'🌸',three_kinds:'🎭',ends10:'📚',ends_all:'👑',choices100:'🧭',romance_100:'💞'};
 function achievements(){
   const E=read('cnlife_ends',{}),seen=Object.keys(read('cnlife_seen',{})).length;
-  const got=new Set(Object.values(E).flat());
+  /* 다른 기기에서 동기화한 인생의 결말도 센다 */
+  const got=new Set([...Object.values(E).flat(),...list().map(r=>String(r.data.ending?.id||'').replace(/^[^:]*:/,''))]);
   const all=k=>[MODERN,HIST].flatMap(D=>(D.kinds||{})[k]||[]);
   const n=k=>all(k).filter(t=>got.has(t)).length;
   const total=['bad','mid','happy'].reduce((s,k)=>s+all(k).length,0),have=n('bad')+n('mid')+n('happy');
@@ -232,11 +235,15 @@ function submitPassword(form){
   }).catch(e=>{btn.disabled=false;
     msg.textContent=e.status===429?'요청이 많아요. 잠시 뒤 다시 해 주세요.':up?'가입하지 못했어요. 입력을 확인하거나 로그인해 보세요.':'로그인하지 못했어요. 이메일과 비밀번호, 메일 인증 여부를 확인해 주세요.'});
 }
+function boardHTML(){
+  const a=achievements();
+  return`<h4>업적 <small>${a.filter(x=>x.done).length}/${a.length} 달성</small></h4><ul class="lva">${a.map(x=>`<li class="${x.done?'ok':''}"><i aria-hidden="true">${ACHV_ICON[x.id]||'⭐'}</i><b>${x.name}</b><span class="lvbar"><span style="width:${Math.round(x.cur/x.max*100)}%"></span></span><small>${x.done?'✓ 달성':`${x.cur}/${x.max}`}</small></li>`).join('')}</ul>`;
+}
 function home_(){
   const a=list().sort((x,y)=>y.t-x.t);
   show_(`${cloudHTML()}<h4>보관한 인생 ${a.length}</h4>${a.length?a.map(r=>{const d=r.data;return `<button type="button" class="lvi" data-id="${esc(r.id)}"><b>${esc(d.name[1])} · ${T(d.ending.title)}</b><span>${ERA[d.era]||esc(d.era)} · ${d.age??'?'}세 · ${day(r.t)}</span></button>`}).join(''):'<p class="lvm">아직 완료한 인생이 없어요. 결말까지 가면 여기에 쌓입니다.</p>'}
    ${a.length?'<div class="lvr"><button type="button" class="danger" data-a="delall">보관한 인생 모두 삭제</button></div>':''}
-   <h4>업적</h4><ul class="lva">${achievements().map(x=>`<li class="${x.done?'ok':''}">${x.done?'★':'☆'} ${x.name} <small>${x.cur}/${x.max}</small></li>`).join('')}</ul>`);
+   ${boardHTML()}`);
 }
 function detail(id){
   const r=list().find(x=>x.id===id);if(!r)return home_();
