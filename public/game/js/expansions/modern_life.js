@@ -785,12 +785,12 @@ function modernLifeCashFloor(s,fx){
   h:['중국 결혼식에서는 친척과 친구가 红包(축의금)을 전달하고 연회에서 오랜만에 친지와 동창을 만난다. 액수와 예절은 지역·관계·가정 형편에 따라 다르므로 무리할 필요는 없다.','中国婚礼上，亲友常会送红包，并在婚宴上与久未见面的亲友和同学相聚。金额和礼数因地区、关系与家庭情况而异，不必勉强攀比。'],
   x:s=>[['동창 단체 대화방에 결혼식 사진이 올라왔다. '+region(s)[0]+' 이번에는 어떻게 축하할지 생각하게 된다.','同学群里传来了婚礼照片。'+region(s)[1]+' 你开始考虑这次该如何表达祝福。']],
   c:[
-   {t:['직접 참석해 축하하고 형편에 맞는 红包를 건넨다','亲自到场祝贺，按自己的能力送红包'],fx:{cash:-300,bond:1},run:s=>{const l=life(s);l.lastFriendWeddingYear=year(s);l.friendWeddingCount=(l.friendWeddingCount||0)+1},r:['오랜 친구들과 다시 만났다. 축의금보다 함께 축하하는 마음이 중요하다고 느꼈다.','你再次见到了老朋友。比起红包金额，一起分享喜悦更重要。']},
+   {t:['직접 참석해 축하하고 형편에 맞는 红包를 건넨다','亲自到场祝贺，按自己的能力送红包'],fx:{cash:-300,bond:1},run:s=>{const l=life(s);l.lastFriendWeddingYear=year(s);l.friendWeddingCount=(l.friendWeddingCount||0)+1;s.fired.delete('ml_friend_wedding')},r:['오랜 친구들과 다시 만났다. 축의금보다 함께 축하하는 마음이 중요하다고 느꼈다.','你再次见到了老朋友。比起红包金额，一起分享喜悦更重要。']},
    {t:['고향까지 내려가 가족과 함께 참석한다','回老家，和家人一起参加婚礼'],fx:{cash:-650,bond:2},run:s=>{const l=life(s);l.lastFriendWeddingYear=year(s);l.friendWeddingCount=(l.friendWeddingCount||0)+1},r:['오랜만에 고향 사람들을 만났다. 결혼식은 친구뿐 아니라 가족과의 관계도 이어 주었다.','你久违地见到了家乡的人。婚礼不仅连接着朋友，也维系着家人之间的关系。']},
-   {t:['일정이 맞지 않아 축하 메시지와 红包를 보낸다','时间不合适，发送祝福和红包'],fx:{cash:-180,bond:1},run:s=>{life(s).lastFriendWeddingYear=year(s)},r:['직접 가지는 못했지만 축하 인사를 전했다.','虽然没能亲自到场，你还是送上了祝福。']},
+   {t:['일정이 맞지 않아 축하 메시지와 红包를 보낸다','时间不合适，发送祝福和红包'],fx:{cash:-180,bond:1},run:s=>{life(s).lastFriendWeddingYear=year(s);s.fired.delete('ml_friend_wedding')},r:['직접 가지는 못했지만 축하 인사를 전했다.','虽然没能亲自到场，你还是送上了祝福。']},
    {t:['이번에는 참석하지 않고 생활비와 저축을 우선한다','这次不参加，优先安排生活费和储蓄'],run:s=>{life(s).lastFriendWeddingYear=year(s)},r:['축하하는 마음은 전했지만, 자신의 생활 기반을 지키는 것도 중요했다.','你表达了祝福，也明白守住自己的生活基础同样重要。']}
   ]});
- friends.repeat=true;add(friends);
+ add(friends);
 
  const pressure=DE('ml_marriage_pressure',2012,2024,
   s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.spouse&&!s.fiance&&marriageAge(s)>=24&&marriageAge(s)<=35&&(!s.modernLife.lastMarriagePressureYear||year(s)-s.modernLife.lastMarriagePressureYear>=3),{
@@ -798,12 +798,12 @@ function modernLifeCashFloor(s,fx){
   h:['중국에서는 춘절 등 가족이 모이는 시기에 결혼과 소개팅(相亲)에 관한 질문을 받기도 한다. 세대·지역·가정마다 분위기는 다르며, 결혼하지 않는 선택도 존중받아야 한다.','在中国，春节等家庭团聚时，年轻人有时会被问到婚姻和相亲。不同世代、地区和家庭的氛围并不相同，不结婚也应被视为个人生活选择。'],
   x:s=>[['식사 도중 친척이 “언제 좋은 소식 들려줄 거니?”라고 묻는다. '+region(s)[0],'吃饭时，亲戚问：“什么时候才能听到你的好消息？”'+region(s)[1]]],
   c:[
-   {t:['현재 연인과의 계획과 현실적인 시기를 차분히 설명한다','平静说明自己与现任伴侣的计划和现实时间表'],if:s=>!!curP(s),fx:{bond:1},run:s=>{life(s).lastMarriagePressureYear=year(s);life(s).stress=Math.max(0,life(s).stress-1)},r:['모든 친척이 이해한 것은 아니지만, 자신의 생각을 솔직하게 전했다.','并不是所有亲戚都理解，但你坦诚表达了自己的想法。']},
-   {t:['지인의 소개를 받아 보되, 만남을 결혼으로 서두르지 않는다','愿意接受熟人介绍，但不急于把见面变成婚姻'],fx:{dream:1},run:s=>{const l=life(s);l.lastMarriagePressureYear=year(s);l.matchmakingOpen=true},r:['소개를 받는 것과 결혼을 결정하는 것은 별개라고 생각했다.','你认为接受介绍和决定结婚是两回事。']},
+   {t:['현재 연인과의 계획과 현실적인 시기를 차분히 설명한다','平静说明自己与现任伴侣的计划和现实时间表'],if:s=>!!curP(s),fx:{bond:1},run:s=>{life(s).lastMarriagePressureYear=year(s);life(s).stress=Math.max(0,life(s).stress-1);s.fired.delete('ml_marriage_pressure')},r:['모든 친척이 이해한 것은 아니지만, 자신의 생각을 솔직하게 전했다.','并不是所有亲戚都理解，但你坦诚表达了自己的想法。']},
+   {t:['지인의 소개를 받아 보되, 만남을 결혼으로 서두르지 않는다','愿意接受熟人介绍，但不急于把见面变成婚姻'],fx:{dream:1},run:s=>{const l=life(s);l.lastMarriagePressureYear=year(s);l.matchmakingOpen=true;s.fired.delete('ml_marriage_pressure')},r:['소개를 받는 것과 결혼을 결정하는 것은 별개라고 생각했다.','你认为接受介绍和决定结婚是两回事。']},
    {t:['아직 결혼 계획이 없다고 정중하게 선을 긋는다','礼貌说明自己暂时没有结婚计划'],fx:{bond:-1},run:s=>{const l=life(s);l.lastMarriagePressureYear=year(s);l.stress=Math.max(0,l.stress-1)},r:['대화가 잠시 어색해졌지만, 자신의 삶을 대신 결정하게 둘 수는 없었다.','谈话一度有些尴尬，但你不能让别人替自己决定人生。']},
    {t:['경제적 독립과 직업 안정을 먼저 이루겠다고 설명한다','说明自己想先实现经济独立并稳定职业'],fx:{dream:1},run:s=>{const l=life(s);l.lastMarriagePressureYear=year(s);l.stress=Math.max(0,l.stress-1)},r:['결혼을 미루는 현실적인 이유를 설명하자 부모님도 고민을 듣기 시작했다.','你说明了推迟婚姻的现实原因，父母也开始认真听取你的顾虑。']}
   ]});
- pressure.repeat=true;add(pressure);
+ add(pressure);
 
  const proposal=DE('ml_marriage_proposal',2014,2024,
   s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!!curP(s)&&!s.spouse&&!s.fiance&&(s.rel[curP(s)]?.v||0)>=1&&marriageAge(s)>=25&&marriageAge(s)<=36&&(!s.modernLife.lastProposalYear||year(s)-s.modernLife.lastProposalYear>=2),{
@@ -812,10 +812,10 @@ function modernLifeCashFloor(s,fx){
   x:[['저녁 산책을 하던 중 연인이 미래에 대해 물었다. “우리는 앞으로 어떤 모습으로 함께 살고 싶어?”','晚饭后散步时，伴侣问起未来：“我们希望以后怎样一起生活？”']],
   c:[
    {t:['결혼을 약속하고 양가에 인사를 드린다','约定结婚，并拜访双方父母'],set:['engaged'],fx:{bond:2},run:s=>{const l=life(s);l.engagedYear=year(s);l.lastProposalYear=year(s);l.weddingBudgetResolved=false;l.weddingDelayed=false},r:['두 사람은 결혼을 약속했다. 이제 양가와 결혼 비용, 주거와 일정을 상의해야 한다.','你们约定了婚事。接下来需要和双方家庭商量婚礼费用、住房和时间安排。']},
-   {t:['결혼을 배제하지 않되 1~2년 더 생활 기반을 다진다','不排斥结婚，但再用一两年稳定生活基础'],fx:{bond:1,dream:1},run:s=>{const l=life(s);l.lastProposalYear=year(s);l.marriageTalk='later'},r:['서두르기보다 두 사람이 감당할 수 있는 시기를 찾기로 했다.','你们决定不急于一时，而是寻找双方都能承担的时机。']},
-   {t:['결혼보다 현재의 관계와 각자의 생활을 우선한다','比起结婚，先珍惜现有关系和各自的生活'],fx:{bond:1},run:s=>{const l=life(s);l.lastProposalYear=year(s);l.marriageTalk='not_now'},r:['혼인 여부와 관계의 깊이는 같지 않다. 두 사람은 당장 결론을 내리지 않기로 했다.','婚姻状态并不等同于感情深浅。你们决定暂时不作结论。']}
+   {t:['결혼을 배제하지 않되 1~2년 더 생활 기반을 다진다','不排斥结婚，但再用一两年稳定生活基础'],fx:{bond:1,dream:1},run:s=>{const l=life(s);l.lastProposalYear=year(s);l.marriageTalk='later';s.fired.delete('ml_marriage_proposal')},r:['서두르기보다 두 사람이 감당할 수 있는 시기를 찾기로 했다.','你们决定不急于一时，而是寻找双方都能承担的时机。']},
+   {t:['결혼보다 현재의 관계와 각자의 생활을 우선한다','比起结婚，先珍惜现有关系和各自的生活'],fx:{bond:1},run:s=>{const l=life(s);l.lastProposalYear=year(s);l.marriageTalk='not_now';s.fired.delete('ml_marriage_proposal')},r:['혼인 여부와 관계의 깊이는 같지 않다. 두 사람은 당장 결론을 내리지 않기로 했다.','婚姻状态并不等同于感情深浅。你们决定暂时不作结论。']}
   ]});
- proposal.repeat=true;add(proposal);
+ add(proposal);
 
  const registration=DE('ml_marriage_registration',2014,2024,
   s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!!s.fiance&&!s.spouse&&s.modernLife.weddingBudgetResolved&&!s.modernLife.marriageRegistered&&(!s.modernLife.weddingDelayed||s.anc>(s.modernLife.weddingDelayedAnc||0)),{
@@ -824,10 +824,10 @@ function modernLifeCashFloor(s,fx){
   x:[['연인과 결혼식 준비를 마쳤다. 이제 민정국(民政局)에 가서 혼인 등록을 할지, 조금 더 기다릴지 결정해야 한다.','你们已经完成婚礼准备。现在要决定是否去民政局办理结婚登记，还是再等一段时间。']],
   c:[
    {t:['서로 동의해 혼인 등록을 하고 부부가 된다','双方同意办理结婚登记，正式成为夫妻'],set:['married_ok'],fx:{bond:2},run:s=>{const l=life(s);l.marriageRegistered=true;l.marriageYear=year(s);l.weddingDelayed=false;l.marriageDecision='registered'},r:['두 사람은 혼인 등록을 마쳤다. 이제 공동의 생활을 함께 꾸려 가게 됐다.','你们办理了结婚登记，从此开始共同经营生活。']},
-   {t:['혼인 등록은 1년 뒤로 미루고 서로의 준비 상태를 살핀다','把结婚登记推迟一年，再确认彼此是否准备妥当'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='delayed'},r:['결혼은 두 사람이 모두 준비됐을 때 하기로 했다.','你们决定等双方都准备好再结婚。']},
-   {t:['예식은 치렀지만 법적 혼인 등록은 당분간 하지 않는다','虽然举办了婚礼，但暂时不办理法律上的结婚登记'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='ceremony_only'},r:['가족 행사는 마쳤지만 법적 등록은 보류했다. 이후의 생활과 선택을 계속 논의하기로 했다.','家庭仪式已经完成，但法律登记暂缓。你们决定继续讨论今后的生活与选择。']}
+   {t:['혼인 등록은 1년 뒤로 미루고 서로의 준비 상태를 살핀다','把结婚登记推迟一年，再确认彼此是否准备妥当'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='delayed';s.fired.delete('ml_marriage_registration')},r:['결혼은 두 사람이 모두 준비됐을 때 하기로 했다.','你们决定等双方都准备好再结婚。']},
+   {t:['예식은 치렀지만 법적 혼인 등록은 당분간 하지 않는다','虽然举办了婚礼，但暂时不办理法律上的结婚登记'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='ceremony_only';s.fired.delete('ml_marriage_registration')},r:['가족 행사는 마쳤지만 법적 등록은 보류했다. 이후의 생활과 선택을 계속 논의하기로 했다.','家庭仪式已经完成，但法律登记暂缓。你们决定继续讨论今后的生活与选择。']}
   ]});
- registration.repeat=true;add(registration);
+ add(registration);
 
  const midlife=DE('ml_midlife_single_choice',2021,2024,
   s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.spouse&&!s.fiance&&age(s)>=33&&!s.modernLife.midlifeMarriageChoice,{
