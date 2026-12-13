@@ -282,6 +282,15 @@ SCENES.push(...LATE_MEETS.map((o,i)=>[
 
 /* 주인공이 졸업한 뒤에는 학생 시절 지문 대신 쓰는 문장 [문화 설명, 장면] */
 const AFTER_GRAD={'시험 감독이 끝난 밤':[['중국의 새내기 교사는 공개수업(公开课)으로 수업 실력을 평가받곤 한다.','中国的新教师常要通过公开课接受教学评价。'],['{n}{이} 첫 공개수업을 망쳤다며 학교 운동장 계단에 앉아 있었다.','{n}说第一次公开课搞砸了，一个人坐在学校操场的台阶上。']]};
+/* 고백: 호감 점수에 따라 수락(35 이상)·보류(25~34)·거절(25 미만). 보류는 '그 대답이 돌아오는 날'(some.js)로 이어진다. */
+const confess=(s,id,o)=>{
+  const R=s.rel[id];syncOne(R);
+  const line=['"할 말 있는데, 나 너 좋아해. 우리 사귈래?"','“跟你说个事——我喜欢你。要不要跟我试试？”'];
+  if(R.pt>=35)return[o([line,['{n}{이} 잠깐 눈을 피하다가 웃었다. "왜 이제 말해. 나도 좋아해."','{n}移开视线，忽然笑了：“怎么现在才说。我也喜欢你。”']],{rom:1,rel:{[id]:1},run:choosePartner(id)})];
+  if(R.pt>=25)return[o([line,['{n}{이} 한참 말이 없었다. "싫은 건 아닌데… 생각할 시간 좀 줘."','{n}沉默了好一会儿：“不是不喜欢……让我想想，好吗？”']],{rom:1,rel:{[id]:1},pts:{[id]:2},set:['some_wait'],
+    run:x=>{x.someWait=id;x.someWaitSceneIndex=x.i;x.someWaitExSnapshot=Object.keys(x.ex||{})}})];
+  return[o([line,['{n}{이} 조심스럽게 고개를 저었다. "미안. 우리 그냥 지금처럼 지내면 안 돼?"','{n}轻轻摇头：“对不起。我们还像现在这样，好不好？”']],{rom:1,rel:{[id]:-1},pts:{[id]:-4}})];
+};
 SCENES.forEach(([id,y0,y1,cond,t,h,x,love,friend,cold],i)=>{
   const key='BJ_mr_'+id+'_'+i;
   // 사건이 몰린 시기의 장면은 뒤에 붙이면 차례가 오지 않는다. 절반 남짓의 플레이에서만 앞에 세운다.
@@ -296,7 +305,7 @@ SCENES.forEach(([id,y0,y1,cond,t,h,x,love,friend,cold],i)=>{
       o(love,{rom:1,rel:{[id]:1}}),
       o(friend,{rel:{[id]:1},fx:{bond:1}}),
       o(cold,{rel:{[id]:-1}}),
-      ...(R.met&&R.v>=3&&canCommit(s,id)?[o([['"좋아해요. 우리 만나 볼래요?"','“我喜欢你，要不要在一起？”'],['{n}{이} 잠시 숨을 고르고 고개를 끄덕였다.','{n}深吸一口气，点了点头。']],{rom:1,rel:{[id]:1},run:choosePartner(id)})]:[])
+      ...(R.met&&R.v>=2&&canCommit(s,id)?confess(s,id,o):[])
     ]};
   }),{mr:id}));
 });

@@ -25,5 +25,5 @@ $('s_gloss').onchange=e=>{P.gloss=e.target.value;save();if(window.STUDY)STUDY.re
 $('s_motion').onchange=e=>{P.motion=e.target.value;save();apply()};
 $('s_style').onchange=e=>{try{localStorage.setItem('cnlife_style',e.target.value)}catch(_){}const u=new URL(location.href);u.searchParams.set('style',e.target.value);location.href=u.toString()};
 $('s_rs').onclick=()=>{if(confirm('진행 중인 저장을 삭제할까요?')){clearSave();location.reload()}};
-$('s_re').onclick=()=>{if(confirm('결말 수집 기록을 모두 초기화할까요?')){try{localStorage.removeItem('cnlife_ends');localStorage.removeItem('cnlife_seen')}catch(e){}location.reload()}};
+$('s_re').onclick=()=>{if(confirm('결말 수집 기록을 초기화하고 보관한 인생도 모두 삭제할까요? 되돌릴 수 없어요.')){try{['cnlife_ends','cnlife_seen','cnlife_last'].forEach(k=>localStorage.removeItem(k))}catch(e){}LIVES.removeAll().finally(()=>{try{localStorage.removeItem('cnlife_achievement_unlocks_v1')}catch(e){}location.reload()})}};
 })();

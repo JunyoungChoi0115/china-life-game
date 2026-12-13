@@ -23,7 +23,9 @@ revoke all on public.life_records from anon, authenticated;
 grant select on public.life_records to anon, authenticated;
 grant insert on public.life_records to authenticated;
 grant update (is_public) on public.life_records to authenticated;
+grant delete on public.life_records to authenticated;
 
 create policy life_read   on public.life_records for select using (is_public or (select auth.uid()) = user_id);
 create policy life_insert on public.life_records for insert to authenticated with check ((select auth.uid()) = user_id and is_public = false);
 create policy life_update on public.life_records for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy life_delete on public.life_records for delete to authenticated using ((select auth.uid()) = user_id);
