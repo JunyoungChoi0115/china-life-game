@@ -759,3 +759,86 @@ function modernLifeCashFloor(s,fx){
   });
   home.side=true;MODERN.daily.push(home);
 })();
+
+/* ───────── 2005년 고교생 세대: 결혼 시기·지역 차이·비혼 선택 ───────── */
+(()=>{
+ const life=s=>s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
+ const year=s=>+((s.D.scenes[s.i]||{}).y||2024);
+ const age=s=>typeof ageOf==='function'?ageOf(year(s)):year(s)-1988;
+ const offset=s=>({bj:1,sh:1,gd:.5,ne:1.5,zj:.5,sc:-.5,west:-.5,sd:0}[s.p?.o]||0);
+ const marriageAge=s=>age(s)-offset(s)-(s.p?.g==='m'?0.5:0);
+ const region=s=>{const o=s.p?.o;
+  if(o==='bj')return['베이징 출신 설정에서는 주거비·직업 안정·호구(户口) 문제를 함께 고려하는 분위기다.','北京背景下，住房成本、职业稳定和户口问题都会影响婚姻安排。'];
+  if(o==='sh')return['상하이 출신 설정에서는 높은 주거비와 교육·직업 경력 때문에 결혼 시기를 신중히 정하는 분위기다.','上海背景下，住房成本以及教育和职业规划，会让人更谨慎地安排婚期。'];
+  if(o==='gd')return['광둥성 출신 설정에서는 주강삼각주의 취업·이주와 정착 과정이 결혼 계획에 영향을 줄 수 있다. 성 단위 설정만으로 광저우와 선전을 동일시하지 않는다.','广东背景下，珠三角就业、迁移和定居过程可能影响婚姻计划；省级设定不将广州和深圳视为完全相同。'];
+  if(o==='ne')return['동북 지역 출신 설정에서는 지역 경제와 일자리 이동, 가족과 가까이 살 수 있는지가 영향을 준다.','东北背景下，地区经济、就业流动以及能否住得离家人近一些，都会影响婚姻计划。'];
+  if(o==='zj')return['저장성 출신 설정에서는 항저우 등 도시의 IT·민간 기업 경력과 주거 마련을 함께 고민한다.','浙江背景下，会考虑杭州等城市的IT和民营企业职业发展，以及住房安排。'];
+  if(o==='sc')return['쓰촨성 출신 설정에서는 청두 등 도시의 생활 기반과 가족·친구 관계가 결혼 결정에 함께 작용한다.','四川背景下，成都等城市的生活基础以及家庭、朋友关系，都会影响婚姻决定。'];
+  if(o==='west')return['고향과 대도시 사이의 이동, 직장과 가족을 오가는 생활이 결혼 시기를 바꿀 수 있다.','在家乡与大城市之间迁移、兼顾工作和家庭的生活，可能改变结婚时间。'];
+  return['지역과 가정마다 결혼에 대한 기대는 다르다. 주변의 기준보다 자신이 감당할 수 있는 생활을 먼저 생각해야 한다.','不同地区和家庭对婚姻的期待各不相同。比起周围人的标准，更应先考虑自己能否承担共同生活。'];
+ };
+ const add=e=>MODERN.daily.push(e);
+
+ const friends=DE('ml_friend_wedding',2012,2024,
+  s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&marriageAge(s)>=23&&marriageAge(s)<=35&&(!s.modernLife.lastFriendWeddingYear||year(s)-s.modernLife.lastFriendWeddingYear>=2),{
+  tz:['친구의 결혼식 초대장이 도착했다','收到了朋友的婚礼请柬'],t:['친구의 결혼식과 红包','朋友的婚礼与红包'],
+  h:['중국 결혼식에서는 친척과 친구가 红包(축의금)을 전달하고 연회에서 오랜만에 친지와 동창을 만난다. 액수와 예절은 지역·관계·가정 형편에 따라 다르므로 무리할 필요는 없다.','中国婚礼上，亲友常会送红包，并在婚宴上与久未见面的亲友和同学相聚。金额和礼数因地区、关系与家庭情况而异，不必勉强攀比。'],
+  x:s=>[['동창 단체 대화방에 결혼식 사진이 올라왔다. '+region(s)[0]+' 이번에는 어떻게 축하할지 생각하게 된다.','同学群里传来了婚礼照片。'+region(s)[1]+' 你开始考虑这次该如何表达祝福。']],
+  c:[
+   {t:['직접 참석해 축하하고 형편에 맞는 红包를 건넨다','亲自到场祝贺，按自己的能力送红包'],fx:{cash:-300,bond:1},run:s=>{const l=life(s);l.lastFriendWeddingYear=year(s);l.friendWeddingCount=(l.friendWeddingCount||0)+1},r:['오랜 친구들과 다시 만났다. 축의금보다 함께 축하하는 마음이 중요하다고 느꼈다.','你再次见到了老朋友。比起红包金额，一起分享喜悦更重要。']},
+   {t:['고향까지 내려가 가족과 함께 참석한다','回老家，和家人一起参加婚礼'],fx:{cash:-650,bond:2},run:s=>{const l=life(s);l.lastFriendWeddingYear=year(s);l.friendWeddingCount=(l.friendWeddingCount||0)+1},r:['오랜만에 고향 사람들을 만났다. 결혼식은 친구뿐 아니라 가족과의 관계도 이어 주었다.','你久违地见到了家乡的人。婚礼不仅连接着朋友，也维系着家人之间的关系。']},
+   {t:['일정이 맞지 않아 축하 메시지와 红包를 보낸다','时间不合适，发送祝福和红包'],fx:{cash:-180,bond:1},run:s=>{life(s).lastFriendWeddingYear=year(s)},r:['직접 가지는 못했지만 축하 인사를 전했다.','虽然没能亲自到场，你还是送上了祝福。']},
+   {t:['이번에는 참석하지 않고 생활비와 저축을 우선한다','这次不参加，优先安排生活费和储蓄'],run:s=>{life(s).lastFriendWeddingYear=year(s)},r:['축하하는 마음은 전했지만, 자신의 생활 기반을 지키는 것도 중요했다.','你表达了祝福，也明白守住自己的生活基础同样重要。']}
+  ]});
+ friends.repeat=true;add(friends);
+
+ const pressure=DE('ml_marriage_pressure',2012,2024,
+  s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.spouse&&!s.fiance&&marriageAge(s)>=24&&marriageAge(s)<=35&&(!s.modernLife.lastMarriagePressureYear||year(s)-s.modernLife.lastMarriagePressureYear>=3),{
+  tz:['명절에 친척들이 결혼 계획을 묻는다','节日期间，亲戚们开始询问你的婚姻计划'],t:['催婚 · 결혼에 대한 가족의 기대','催婚 · 家庭对婚姻的期待'],
+  h:['중국에서는 춘절 등 가족이 모이는 시기에 결혼과 소개팅(相亲)에 관한 질문을 받기도 한다. 세대·지역·가정마다 분위기는 다르며, 결혼하지 않는 선택도 존중받아야 한다.','在中国，春节等家庭团聚时，年轻人有时会被问到婚姻和相亲。不同世代、地区和家庭的氛围并不相同，不结婚也应被视为个人生活选择。'],
+  x:s=>[['식사 도중 친척이 “언제 좋은 소식 들려줄 거니?”라고 묻는다. '+region(s)[0],'吃饭时，亲戚问：“什么时候才能听到你的好消息？”'+region(s)[1]]],
+  c:[
+   {t:['현재 연인과의 계획과 현실적인 시기를 차분히 설명한다','平静说明自己与现任伴侣的计划和现实时间表'],if:s=>!!curP(s),fx:{bond:1},run:s=>{life(s).lastMarriagePressureYear=year(s);life(s).stress=Math.max(0,life(s).stress-1)},r:['모든 친척이 이해한 것은 아니지만, 자신의 생각을 솔직하게 전했다.','并不是所有亲戚都理解，但你坦诚表达了自己的想法。']},
+   {t:['지인의 소개를 받아 보되, 만남을 결혼으로 서두르지 않는다','愿意接受熟人介绍，但不急于把见面变成婚姻'],fx:{dream:1},run:s=>{const l=life(s);l.lastMarriagePressureYear=year(s);l.matchmakingOpen=true},r:['소개를 받는 것과 결혼을 결정하는 것은 별개라고 생각했다.','你认为接受介绍和决定结婚是两回事。']},
+   {t:['아직 결혼 계획이 없다고 정중하게 선을 긋는다','礼貌说明自己暂时没有结婚计划'],fx:{bond:-1},run:s=>{const l=life(s);l.lastMarriagePressureYear=year(s);l.stress=Math.max(0,l.stress-1)},r:['대화가 잠시 어색해졌지만, 자신의 삶을 대신 결정하게 둘 수는 없었다.','谈话一度有些尴尬，但你不能让别人替自己决定人生。']},
+   {t:['경제적 독립과 직업 안정을 먼저 이루겠다고 설명한다','说明自己想先实现经济独立并稳定职业'],fx:{dream:1},run:s=>{const l=life(s);l.lastMarriagePressureYear=year(s);l.stress=Math.max(0,l.stress-1)},r:['결혼을 미루는 현실적인 이유를 설명하자 부모님도 고민을 듣기 시작했다.','你说明了推迟婚姻的现实原因，父母也开始认真听取你的顾虑。']}
+  ]});
+ pressure.repeat=true;add(pressure);
+
+ const proposal=DE('ml_marriage_proposal',2014,2024,
+  s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!!curP(s)&&!s.spouse&&!s.fiance&&(s.rel[curP(s)]?.v||0)>=1&&marriageAge(s)>=25&&marriageAge(s)<=36&&(!s.modernLife.lastProposalYear||year(s)-s.modernLife.lastProposalYear>=2),{
+  tz:['오랜 연인과 앞으로의 관계를 이야기한다','你和交往已久的伴侣开始谈论未来'],t:['결혼할까, 조금 더 함께 걸어갈까?','要结婚吗，还是再一起走一段时间？'],
+  h:['결혼은 연애의 당연한 다음 단계가 아니다. 두 사람의 의사, 경제적 기반, 주거, 직업 계획과 가족의 기대를 함께 이야기한 뒤 결정할 수 있다.','结婚并不是恋爱的必然下一步。可以先讨论双方意愿、经济基础、住房、职业规划和家庭期待，再作决定。'],
+  x:[['저녁 산책을 하던 중 연인이 미래에 대해 물었다. “우리는 앞으로 어떤 모습으로 함께 살고 싶어?”','晚饭后散步时，伴侣问起未来：“我们希望以后怎样一起生活？”']],
+  c:[
+   {t:['결혼을 약속하고 양가에 인사를 드린다','约定结婚，并拜访双方父母'],set:['engaged'],fx:{bond:2},run:s=>{const l=life(s);l.engagedYear=year(s);l.lastProposalYear=year(s);l.weddingBudgetResolved=false;l.weddingDelayed=false},r:['두 사람은 결혼을 약속했다. 이제 양가와 결혼 비용, 주거와 일정을 상의해야 한다.','你们约定了婚事。接下来需要和双方家庭商量婚礼费用、住房和时间安排。']},
+   {t:['결혼을 배제하지 않되 1~2년 더 생활 기반을 다진다','不排斥结婚，但再用一两年稳定生活基础'],fx:{bond:1,dream:1},run:s=>{const l=life(s);l.lastProposalYear=year(s);l.marriageTalk='later'},r:['서두르기보다 두 사람이 감당할 수 있는 시기를 찾기로 했다.','你们决定不急于一时，而是寻找双方都能承担的时机。']},
+   {t:['결혼보다 현재의 관계와 각자의 생활을 우선한다','比起结婚，先珍惜现有关系和各自的生活'],fx:{bond:1},run:s=>{const l=life(s);l.lastProposalYear=year(s);l.marriageTalk='not_now'},r:['혼인 여부와 관계의 깊이는 같지 않다. 두 사람은 당장 결론을 내리지 않기로 했다.','婚姻状态并不等同于感情深浅。你们决定暂时不作结论。']}
+  ]});
+ proposal.repeat=true;add(proposal);
+
+ const registration=DE('ml_marriage_registration',2014,2024,
+  s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!!s.fiance&&!s.spouse&&s.modernLife.weddingBudgetResolved&&!s.modernLife.marriageRegistered&&(!s.modernLife.weddingDelayed||s.anc>(s.modernLife.weddingDelayedAnc||0)),{
+  tz:['결혼식 준비를 마쳤다. 혼인 등록을 할까?','婚礼准备告一段落，要去办理结婚登记吗？'],t:['领证 · 혼인 등록과 결혼의 결정','领证 · 办理结婚登记'],
+  h:['중국에서는 결혼식 연회와 법적 혼인 등록(结婚登记)이 구분된다. 가족 행사를 치렀더라도 두 사람이 혼인 등록을 할 시점과 의사는 별도로 확인할 필요가 있다.','在中国，婚宴和法律上的结婚登记是两回事。即使举办了家庭仪式，也需要另行确认双方是否愿意以及何时办理结婚登记。'],
+  x:[['연인과 결혼식 준비를 마쳤다. 이제 민정국(民政局)에 가서 혼인 등록을 할지, 조금 더 기다릴지 결정해야 한다.','你们已经完成婚礼准备。现在要决定是否去民政局办理结婚登记，还是再等一段时间。']],
+  c:[
+   {t:['서로 동의해 혼인 등록을 하고 부부가 된다','双方同意办理结婚登记，正式成为夫妻'],set:['married_ok'],fx:{bond:2},run:s=>{const l=life(s);l.marriageRegistered=true;l.marriageYear=year(s);l.weddingDelayed=false;l.marriageDecision='registered'},r:['두 사람은 혼인 등록을 마쳤다. 이제 공동의 생활을 함께 꾸려 가게 됐다.','你们办理了结婚登记，从此开始共同经营生活。']},
+   {t:['혼인 등록은 1년 뒤로 미루고 서로의 준비 상태를 살핀다','把结婚登记推迟一年，再确认彼此是否准备妥当'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='delayed'},r:['결혼은 두 사람이 모두 준비됐을 때 하기로 했다.','你们决定等双方都准备好再结婚。']},
+   {t:['예식은 치렀지만 법적 혼인 등록은 당분간 하지 않는다','虽然举办了婚礼，但暂时不办理法律上的结婚登记'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='ceremony_only'},r:['가족 행사는 마쳤지만 법적 등록은 보류했다. 이후의 생활과 선택을 계속 논의하기로 했다.','家庭仪式已经完成，但法律登记暂缓。你们决定继续讨论今后的生活与选择。']}
+  ]});
+ registration.repeat=true;add(registration);
+
+ const midlife=DE('ml_midlife_single_choice',2021,2024,
+  s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.spouse&&!s.fiance&&age(s)>=33&&!s.modernLife.midlifeMarriageChoice,{
+  tz:['서른 중반, 앞으로의 삶을 어떻게 꾸릴지 생각한다','三十五岁前后，开始思考今后想过怎样的生活'],t:['三十五岁 · 결혼과 비혼, 나만의 인생','三十五岁 · 婚姻、单身与自己的人生'],
+  h:['주변 친구들의 결혼과 출산 소식이 이어져도 모든 사람이 같은 시기에 같은 선택을 할 필요는 없다. 늦은 결혼, 새로운 만남, 비혼, 동거 등 삶의 형태는 다양하다. 중요한 것은 주변의 압박이 아니라 자신의 의사와 생활 조건이다.','即使身边不断传来朋友结婚、生育的消息，也不代表每个人都必须在同一时间作出相同选择。晚婚、重新认识新朋友、单身或同居，都是不同的人生方式。重要的是个人意愿和现实条件，而不是外界压力。'],
+  x:s=>[['어느덧 서른 중반이다. '+region(s)[0]+' 친구들의 삶은 서로 다른 방향으로 흘러가고, 이제 자신의 다음 시기를 생각해 볼 때가 됐다.','不知不觉已到三十五岁前后。'+region(s)[1]+' 朋友们走上了不同的人生道路，你也开始思考自己的下一阶段。']],
+  c:[
+   {t:['현재 연인과 결혼 가능성과 시기를 진지하게 논의한다','与现任伴侣认真讨论结婚的可能性和时间'],if:s=>!!curP(s),set:['engaged'],fx:{bond:2},run:s=>{const l=life(s);l.midlifeMarriageChoice='partner';l.engagedYear=year(s);l.weddingBudgetResolved=false;l.weddingDelayed=false},r:['두 사람은 지금 서로 원하는 삶이 무엇인지부터 이야기했다.','你们先认真讨论彼此现在想要怎样的生活。']},
+   {t:['지인의 소개나 새로운 만남에 마음을 열어 둔다','愿意接受熟人介绍，尝试认识新朋友'],if:s=>!curP(s),fx:{dream:1},run:s=>{life(s).midlifeMarriageChoice='open';life(s).matchmakingOpen=true},r:['새로운 만남을 받아들이되, 결혼을 목표로 서두르지는 않기로 했다.','你愿意认识新朋友，但不会把结婚当作必须完成的任务。']},
+   {t:['결혼 여부와 관계없이 친구·취미·공동체를 넓힌다','无论是否结婚，都拓展朋友、兴趣和社群生活'],fx:{bond:2,hp:1},run:s=>{life(s).midlifeMarriageChoice='independent';life(s).lifePath='independent'},r:['혼자라는 것이 고립을 뜻하지는 않는다. 사람들과 연결된 생활을 더 풍성하게 만들기로 했다.','单身并不意味着孤立。你决定让自己与朋友和社区保持联系，丰富日常生活。']},
+   {t:['경제적 안정과 개인의 목표를 우선하며 결혼을 선택지로 남겨 둔다','优先考虑经济稳定和个人目标，同时保留未来结婚的可能'],fx:{dream:1},run:s=>{life(s).midlifeMarriageChoice='career';life(s).lifePath='career_first'},r:['지금의 선택이 평생의 결론은 아니다. 자신의 속도로 살아가기로 했다.','现在的选择并不代表一生的结论。你决定按照自己的节奏生活。']}
+  ]});
+ add(midlife);
+})();
