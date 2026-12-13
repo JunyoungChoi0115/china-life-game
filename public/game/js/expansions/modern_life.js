@@ -519,11 +519,11 @@ MODERN.daily.filter(e=>/^(BJ_)?ml_/.test(e.id)).forEach(e=>{
     DE('ml_parent_care_balance',2020,2024,s=>adult(s)&&s.modernLife&&(s.modernLife.parentSupport||s.modernLife.familySupport||0)>0&&!s.modernLife.careArrangementResolved,{
       tz:['부모님의 돌봄과 자신의 생활을 어떻게 나눌까?','如何平衡父母照护与自己的生活？'],
       t:['가족 돌봄과 생활의 균형','家庭照护与生活平衡'],
-      h:['부모가 나이가 들면 병원 동행, 정기 연락, 생활 지원이 필요해질 수 있다. 자녀 한 명에게 모든 책임을 맡기기보다 형제자매와 역할을 나누고, 지역의 돌봄 서비스도 함께 알아보는 편이 지속 가능하다.','父母年长后，可能需要陪诊、定期联系和生活协助。与其让一个子女承担全部责任，不如与兄弟姐妹分工，并了解当地照护服务，让安排更可持续。'],
+      h:['부모가 나이가 들면 병원 동행, 정기 연락, 생활 지원이 필요해질 수 있다. 외동 자녀는 그 책임을 혼자 지기 쉬워서, 지역의 돌봄 서비스도 함께 알아보는 편이 지속 가능하다.','父母年长后，可能需要陪诊、定期联系和生活协助。独生子女往往要独自扛起这份责任，同时了解当地照护服务，才能让安排更可持续。'],
       x:[['고향 부모님이 병원 검진을 앞두고 연락했다. 일도 바쁘고 베이징에서 오가는 데 시간과 비용이 든다. 가족과 돌봄 방식을 의논해야 한다.','老家的父母联系你，说要去医院检查。工作很忙，从北京往返也需要时间和费用。你需要和家人商量照护安排。']],
       c:[
         {t:['정기적으로 고향을 방문하고 일정을 미리 조정한다','定期回老家探望，提前协调工作日程'],fx:{cash:-250,bond:2},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='visits';l.stress+=1},r:['방문 날짜를 달력에 먼저 적었다. 자주 찾아뵙는 일은 쉽지 않아도 약속을 지키기로 했다.','你先把探望日期写进日历。虽然常回家并不容易，但你决定尽量兑现承诺。']},
-        {t:['형제자매와 병원 동행과 생활비 부담을 나눈다','与兄弟姐妹分担陪诊和生活费用'],fx:{cash:-150,bond:2},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='siblings';l.familySupport=(l.familySupport||0)+150},r:['각자 가능한 일을 정리하니 부담이 한 사람에게 몰리지 않았다.','分清每个人能做的事后，照护责任不再集中到一个人身上。']},
+        {t:['병원 동행과 생활비를 혼자 감당한다','陪诊和生活费用都由自己承担'],fx:{cash:-400,bond:2},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='self';l.familySupport=(l.familySupport||0)+400;l.stress=(l.stress||0)+2},r:['휴가를 내고 병원에 함께 다녀왔다. 비용도 일정도 온전히 당신 몫이었지만, 부모님의 얼굴이 한결 놓였다.','你请了假陪他们去医院。钱和时间都得自己扛，可爸妈的神情总算放松了。']},
         {t:['지역 돌봄 서비스와 의료 지원 제도를 알아본다','了解当地照护服务和医疗援助政策'],fx:{cash:-60,dream:1},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='local_services';l.skill+=1},r:['이용할 수 있는 서비스와 신청 절차를 확인했다. 가족의 도움만으로 해결하지 않아도 된다는 사실을 알게 됐다.','你查清了可用服务和申请流程，也发现照护不必只依靠家人。']}
       ]
     })
@@ -838,7 +838,7 @@ function modernLifeCashFloor(s,fx){
   h:['주변 친구들의 결혼과 출산 소식이 이어져도 모든 사람이 같은 시기에 같은 선택을 할 필요는 없다. 늦은 결혼, 새로운 만남, 비혼, 동거 등 삶의 형태는 다양하다. 중요한 것은 주변의 압박이 아니라 자신의 의사와 생활 조건이다.','即使身边不断传来朋友结婚、生育的消息，也不代表每个人都必须在同一时间作出相同选择。晚婚、重新认识新朋友、单身或同居，都是不同的人生方式。重要的是个人意愿和现实条件，而不是外界压力。'],
   x:s=>[['어느덧 서른 중반이다. '+region(s)[0]+' 친구들의 삶은 서로 다른 방향으로 흘러가고, 이제 자신의 다음 시기를 생각해 볼 때가 됐다.','不知不觉已到三十五岁前后。'+region(s)[1]+' 朋友们走上了不同的人生道路，你也开始思考自己的下一阶段。']],
   c:[
-   {t:['현재 연인과 결혼 가능성과 시기를 진지하게 논의한다','与现任伴侣认真讨论结婚的可能性和时间'],if:s=>!!curP(s),set:['engaged'],fx:{bond:2},run:s=>{const l=life(s);l.midlifeMarriageChoice='partner';l.engagedYear=year(s);l.weddingBudgetResolved=false;l.weddingDelayed=false},r:['두 사람은 지금 서로 원하는 삶이 무엇인지부터 이야기했다.','你们先认真讨论彼此现在想要怎样的生活。']},
+   {t:['현재 연인과 결혼 가능성과 시기를 진지하게 논의한다','与现任伴侣认真讨论结婚的可能性和时间'],if:s=>!!curP(s),fx:{bond:2},run:s=>{const l=life(s);l.midlifeMarriageChoice='partner';l.marriageTalk='discuss'},r:['두 사람은 지금 서로 원하는 삶이 무엇인지부터 이야기했다.','你们先认真讨论彼此现在想要怎样的生活。']},
    {t:['지인의 소개나 새로운 만남에 마음을 열어 둔다','愿意接受熟人介绍，尝试认识新朋友'],if:s=>!curP(s),fx:{dream:1},run:s=>{life(s).midlifeMarriageChoice='open';life(s).matchmakingOpen=true},r:['새로운 만남을 받아들이되, 결혼을 목표로 서두르지는 않기로 했다.','你愿意认识新朋友，但不会把结婚当作必须完成的任务。']},
    {t:['결혼 여부와 관계없이 친구·취미·공동체를 넓힌다','无论是否结婚，都拓展朋友、兴趣和社群生活'],fx:{bond:2,hp:1},run:s=>{life(s).midlifeMarriageChoice='independent';life(s).lifePath='independent'},r:['혼자라는 것이 고립을 뜻하지는 않는다. 사람들과 연결된 생활을 더 풍성하게 만들기로 했다.','单身并不意味着孤立。你决定让自己与朋友和社区保持联系，丰富日常生活。']},
    {t:['경제적 안정과 개인의 목표를 우선하며 결혼을 선택지로 남겨 둔다','优先考虑经济稳定和个人目标，同时保留未来结婚的可能'],fx:{dream:1},run:s=>{life(s).midlifeMarriageChoice='career';life(s).lifePath='career_first'},r:['지금의 선택이 평생의 결론은 아니다. 자신의 속도로 살아가기로 했다.','现在的选择并不代表一生的结论。你决定按照自己的节奏生活。']}

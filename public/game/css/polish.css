@@ -292,6 +292,8 @@ body.noko .nm .nm-zh{font-size:15px;font-weight:800;color:var(--ui-ink)}
 .play-hero .scene-bg[data-k="newyear"]{object-position:center 30%}
 .play-hero .scene-bg[data-k="yearend"]{object-position:center 15%}
 .play-hero .scene-bg[data-k="tassel"]{object-position:center 30%}
+.play-hero .scene-bg[data-k="suspicion_follow"]{object-position:center 40%}
+.play-hero .scene-bg[data-k="suspicion_detective"]{object-position:center 45%}
 
 /* 장면 소개 팝업 */
 .scene-intro{position:fixed;inset:0;z-index:9000;background:rgba(15,15,15,.72);display:flex;align-items:center;justify-content:center;padding:14px}
