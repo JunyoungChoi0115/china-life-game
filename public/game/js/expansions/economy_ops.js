@@ -184,7 +184,7 @@ function syncStoryJob(s){
   const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
   l.storyJob=job.key;l.career=job.career;l.jobStatus=job.status;l.started=true;
   l.bizRange=Array.isArray(job.pay)?job.pay:null;l.salary=Array.isArray(job.pay)?0:job.pay;
-  if(!l.homeOwned){l.housing=job.housing;l.rent={shared:900,dorm:200,family:0}[job.housing]||0}
+  if(!l.homeOwned&&!l.coupleHousingResolved){l.housing=job.housing;l.rent={shared:900,dorm:200,family:0}[job.housing]||0}
   l.reemploy=job.status==='unemployed';
   if(l.reemploy){l.applications=0;s.fired.delete('BJ_ml_job_reoffer')}
   delete l.payKey;delete l.payPos;applyPay(s);
