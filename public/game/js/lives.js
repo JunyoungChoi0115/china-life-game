@@ -57,8 +57,9 @@ function achievements(){
   const n=k=>all(k).filter(t=>got.has(t)).length;
   const total=['bad','mid','happy'].reduce((s,k)=>s+all(k).length,0),have=n('bad')+n('mid')+n('happy');
   const A=(id,name,cur,max)=>({id,name,cur:Math.min(cur,max),max,done:cur>=max});
+  const perfectLove=list().some(r=>(r.data.flags||[]).includes('romance_100'));
   return[A('first_end','첫 번째 결말',have,1),A('happy','해피 엔딩을 만나다',n('happy'),1),A('three_kinds','배드·중도·해피 모두 보기',['bad','mid','happy'].filter(k=>n(k)).length,3),
-    A('ends10','결말 10종 수집',have,10),A('ends_all','모든 결말 수집',have,total),A('choices100','선택지 100개 만나 보기',seen,100)];
+    A('ends10','결말 10종 수집',have,10),A('ends_all','모든 결말 수집',have,total),A('choices100','선택지 100개 만나 보기',seen,100),A('romance_100','연애 영역 100점',perfectLove?1:0,1)];
 }
 
 /* ── 온라인 (Supabase REST · 비밀번호 / 메일 링크 / Google 로그인) ── */
