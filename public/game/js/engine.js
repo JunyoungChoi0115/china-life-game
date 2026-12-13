@@ -780,10 +780,15 @@ function applyHistoricalOriginLegacy(s, originId) {
 
   for (const group of Object.keys(profile)) {
     for (const key of Object.keys(profile[group])) {
-      s.economy[group][key] =
-        (Number(s.economy[group][key]) || 0) + profile[group][key];
+      // 기존 세이브에 재적용해도 이미 보유한 물자를 중복 지급하지 않는다.
+      s.economy[group][key] = Math.max(
+        Number(s.economy[group][key]) || 0,
+        profile[group][key]
+      );
     }
   }
+
+  s.economy.legacy.originProfileVersion = 2;
 }
 
 // 북위에서 당으로 넘어갈 때 재산을 화폐로 단순 환산하지 않고 가문 유산으로 보존한다.
@@ -1688,6 +1693,10 @@ if (S.g === 'hist') {
         ? saved.legacy.debts : []
     }
   };
+  // 구버전 북위 세이브에도 출신별 최소 물자를 한 번만 보충한다.
+  if (!S.part2 && S.economy.era !== 'tang' && !S.economy.legacy.originProfileVersion) {
+    applyHistoricalOriginLegacy(S, S.p.o);
+  }
 }
                     if(!Number.isFinite(S.cash)){
   const ci=cashInfo(S);
