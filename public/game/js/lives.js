@@ -56,6 +56,7 @@ const SPECIAL_REWARDS={
   comeback:{kind:'background',name:'상하이 골목의 야경',zh:'上海弄堂夜景',desc:'다시 일어선 인생을 기념하는 지역 배경',era:'modern'},
   many_loves:{kind:'person',name:'샤오란',zh:'小岚',desc:'다양한 인연의 이야기를 들려주는 특별 인물 카드',era:'common'},
   perfect_life:{kind:'background',name:'서호의 봄날',zh:'西湖春日',desc:'삶의 여러 영역을 조화롭게 가꾼 사람에게 열리는 풍경',era:'modern'},
+  secret_place:{kind:'background',name:'비밀 정원의 작은 다실',zh:'秘园小茶室',desc:'숨겨진 인연의 단서를 발견한 사람에게 열리는 특별 장소',era:'common'},
   endings_all:{kind:'background',name:'평성궁의 달빛 정원',zh:'平城宫月下庭院',desc:'모든 운명을 확인한 사람에게 열리는 시대극 특별 배경',era:'hist'}
 };
 const achievementUnlocks=()=>read(ACH_UNLOCK_KEY,{achievements:{},rewards:{}});
@@ -124,7 +125,7 @@ function achievements(){
     A('comeback','역전의 인생',hasNote(/재취업|생활 재정비|위기를.*극복/)?1:0,1,'숨겨진',{special:true,reward:'comeback',hidden:true}),
     A('many_loves','인연의 수집가',partners.size,5,'숨겨진',{special:true,reward:'many_loves',hidden:true}),
     A('perfect_life','완벽한 인생?',data.some(d=>stats(d).length>=4&&stats(d).filter(x=>+x.v>=9).length>=4)?1:0,1,'숨겨진',{special:true,reward:'perfect_life',hidden:true}),
-    A('ending_master','운명의 기록자',have,total,'숨겨진',{special:true,reward:'endings_all',hidden:true})
+    A('unexpected_encounter','뜻밖의 인연',hasEvent(/secret|hidden|unexpected|뜻밖|숨겨진|비밀/i)?1:0,1,'숨겨진',{special:true,reward:'secret_place',hidden:true})
   ];
   const state=achievementUnlocks(),now=Date.now();
   for(const x of items){
