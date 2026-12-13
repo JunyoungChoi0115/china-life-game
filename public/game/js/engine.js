@@ -725,7 +725,10 @@ function applyHistoricalOriginLegacy(s, originId) {
   if (!s || s.g !== 'hist' || !s.economy) return;
 
   const heritage = {
+    han: ['scribal_records', '문서·법도 전통'],
+    xb: ['cavalry_network', '기병·군역 인맥'],
     mer: ['merchant_network', '대상단 교역망'],
+    tu: ['butchery_skill', '도축·식량 조달 기술'],
     med: ['medical_knowledge', '의술·약재 지식'],
     art: ['music_scores', '악보·음악 전통'],
     temple: ['sanctuary_network', '사찰·도관 인맥과 은신처'],
@@ -749,17 +752,26 @@ function applyHistoricalOriginLegacy(s, originId) {
     s.economy.legacy.inherited = true;
   }
 
-  // 수량은 역사적 실측치가 아닌 게임 밸런스용 추상 단위다.
+  // 시작 물자는 출신별 특색을 살리되, 첫 경제 사건에서 모두 선택지를 갖도록 최소 곡물을 보장한다.
   const profiles = {
+    han: {
+      goods: { grain: 1, silk: 1 }
+    },
+    xb: {
+      goods: { grain: 2 }
+    },
     mer: {
-      goods: { silk: 3, valuables: 1 },
+      goods: { grain: 1, silk: 3, valuables: 1 },
       assets: { caravan: 1 }
     },
+    tu: {
+      goods: { grain: 1 }
+    },
     med: {
-      goods: { medicinal: 3 }
+      goods: { grain: 1, medicinal: 3 }
     },
     art: {
-      goods: { instruments: 2 }
+      goods: { grain: 1, instruments: 2 }
     }
   };
 
