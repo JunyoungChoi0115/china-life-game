@@ -46,6 +46,57 @@ function debtHTML(){
   return`<div class="debtbox" role="alert"><b>⚠️ 资金赤字 · 欠款 ${yuan(l.debt)}元<span class="ko i">적자 경고 · 모자란 돈 ${yuan(l.debt)}위안</span></b>
     <p>贷款可以先还上欠款，之后分12次偿还。<span class="ko i">대출로 밀린 돈을 먼저 갚고, 이후 12번의 정산에 나눠 갚습니다.</span></p>${rows}</div>`;
 }
+/* ── 창업 자금 대출: 빚이 없어도 사업 분야를 고를 때와 사업 중 예산 화면에서 미리 빌릴 수 있다 ── */
+const ADVANCE=[5000,10000];
+function advanceBlock(s,L,amt){
+  const l=s.modernLife;
+  if(!L.ok(s))return L.why;
+  if(L.id!=='family'&&(l.loan?.bal||0)>0)return['갚는 중인 대출이 있어요','还有贷款没还清'];
+  if(L.id==='family'&&(l.familyLoan||0)+amt>30000)return['지금은 더 부탁드리기 어려워요','现在不好再开口了'];
+  return null;
+}
+function advanceLoan(s,id,amt){
+  const L=LENDERS.find(x=>x.id===id),l=s.modernLife;
+  if(!L||!l||l.debt>0||!ADVANCE.includes(amt)||advanceBlock(s,L,amt))return false;
+  const total=Math.round(amt*(1+L.rate)),loan=l.loan||(l.loan={bal:0,pay:0});
+  loan.bal+=total;loan.pay+=Math.ceil(total/12);
+  s.cash=(Number(s.cash)||0)+amt;
+  if(id==='family'){l.familyLoan=(l.familyLoan||0)+amt;if(typeof addRelPts==='function')addRelPts(s,'family',-3)}
+  syncMoney(s);
+  l.loanNote=[`${L.n[0]}로 창업 자금 ${yuan(amt)}위안을 빌렸다. 다음 정산부터 ${yuan(Math.ceil(total/12))}위안씩 갚는다.`,`通过${L.n[1]}借了创业资金${yuan(amt)}元。从下次结算起每次还${yuan(Math.ceil(total/12))}元。`];
+  return true;
+}
+function advanceHTML(){
+  const l=S.modernLife,owe=l.loan?.bal||0;
+  const rows=LENDERS.map(L=>{
+    const why=advanceBlock(S,L,ADVANCE[0]);
+    const btns=ADVANCE.map(a=>`<button type="button" data-advance="${L.id}" data-amt="${a}"${advanceBlock(S,L,a)?' disabled':''}>${yuan(a)}元</button>`).join('');
+    return`<div class="debt-row"><span>${L.n[1]} <span class="ko i">${L.n[0]} · ${L.rate?`이자 ${Math.round(L.rate*100)}%`:'무이자'}${why?` · ${why[0]}`:''}</span></span><span>${btns}</span></div>`}).join('');
+  return`<details class="loanbox"${owe?'':' open'}><summary>💰 创业贷款<span class="ko i">창업 자금 빌리기 · 12번의 정산에 나눠 갚아요${owe?` · 남은 대출 ${yuan(owe)}위안`:''}</span></summary>${rows}</details>`;
+}
+(()=>{
+  let card=null;
+  const baseShow=show;show=c=>{card=c;return baseShow(c)};
+  const baseLayout=layout;
+  layout=inner=>{
+    baseLayout(inner);
+    const l=S?.modernLife;
+    if(!l||S.g!=='modern'||STAGE(S)!=='ad'||l.jobStatus!=='business'||l.debt>0)return;
+    const budget=inner.includes('class="bp"'),profile=inner.includes('play-choices')&&card?.id==='ml_business_profile';
+    if(!budget&&!profile)return;
+    app.querySelector(budget?'#bp-go':'.play-choices')?.insertAdjacentHTML('beforebegin',advanceHTML());
+  };
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-advance]');if(!b||b.disabled)return;
+    if(!advanceLoan(S,b.dataset.advance,+b.dataset.amt))return;
+    saveGame();
+    if(app.querySelector('#bp-body')){ /* 예산 화면: 현금과 상환액을 다시 계산한다 */
+      app.querySelector('#bp-body .bp-opt.on')?.click();
+      b.closest('.loanbox').outerHTML=advanceHTML();debtRefresh();
+    }else if(card?.k){show(card)} /* 빌린 돈으로 고를 수 있게 된 업종을 다시 보여 준다 */
+  });
+})();
+
 /* 선택·정산 뒤에도 바로 빨간 표시와 경고가 보이도록 화면을 갱신한다 */
 function debtRefresh(){
   if(typeof app==='undefined')return;
@@ -71,4 +122,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .debt-row button:disabled{opacity:.4;cursor:not-allowed}
 body.in-debt .cashbar{border-color:#c0392b!important;background:#fdecea;color:#c0392b}
 body.in-debt .fl-bal{color:#c0392b}
+.loanbox{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+.loanbox summary{cursor:pointer;font-weight:700}.loanbox .ko{display:block;font-weight:400;font-size:12px;opacity:.75}
+.loanbox .debt-row{border-top-color:var(--line)}
 </style>`);

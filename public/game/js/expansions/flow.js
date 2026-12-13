@@ -65,7 +65,7 @@
       if(!cash&&!debt&&!(l.lastSettledAnc===s.anc&&l.started&&l.lastExpense))return[];
       if(!l.started)return[];
       const items=[],inc=l.lastIncome||0,exp=l.lastExpense||0,biz=l.jobStatus==='business',stu=l.jobStatus==='student';
-      if(inc)items.push({d:inc,u:'위안',bal:'cash',ko:biz?(inc>0?'사업 수익':'사업 손실'):stu?'장학금':'월급',zh:biz?(inc>0?'生意收益':'生意亏损'):stu?'奖学金':'工资',bad:inc<0});
+      if(inc)items.push({d:inc,u:'위안',bal:'cash',ko:biz?'매출':stu?'장학금':'월급',zh:biz?'营业额':stu?'奖学金':'工资',bad:inc<0});
       if(l.lastRental)items.push({d:l.lastRental,u:'위안',bal:'cash',ko:'임대 수입',zh:'房租收入'});
       if(exp)items.push({d:-exp,u:'위안',bal:'cash',ko:'고정 지출',zh:'固定支出',bad:true});
       if(debt)items.push({d:debt,u:'위안',k:'mdebt',ko:debt>0?'모자란 돈(부채)':'부채 상환',zh:debt>0?'欠款':'还款',bad:debt>0});
@@ -190,7 +190,7 @@
 
     /* 새 사건은 눌러야 열린다. 닫혀 있는 동안 빈 자리에 사업·자금·경력 기록을 옮겨 놓는다. */
     let openEvent=null;
-    if(!isPlan&&!isResult&&inner.includes('play-choices')&&S.openedKey!==key)openEvent=hold(stage,key);
+    if(!isPlan&&!isResult&&inner.includes('play-choices')&&S.log.length&&S.openedKey!==key)openEvent=hold(stage,key);
     /* 순서대로 보여 줄 줄: [줄, 날짜, 아직 안 보인 정산] */
     const queue=[...lead.map(e=>[e]),...steps.flat().map(e=>[e])];
     let left=steps.flat().filter(e=>!e.quiet);
@@ -220,7 +220,7 @@
     const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
     const cell=(zh,ko,v)=>`<div class="lb-cell"><span>${zh}<small>${ko}</small></span><b>${v}</b></div>`;
     const type={food:'요식업',it:'IT·앱 개발',retail:'유통·온라인 판매',service:'전문 서비스'}[l.businessType]||'업종 미정';
-    return`<div class="lifebox bizbox"><div class="lb-title">生意管理 <span class="ko i">사업 관리</span></div>${cell('行业','업종',type)}${cell('初始投入','초기 자본',num(l.businessCapital)+'위안')}${cell('经营损益','최근 손익',num(l.salary)+'위안')}${cell('追加收益','투자 효과',num(l.lastBusinessBonus)+'위안')}${cell('运营投入','운영 투자',num(l.lastBusinessCost)+'위안')}</div>`;
+    return`<div class="lifebox bizbox"><div class="lb-title">生意管理 <span class="ko i">사업 관리</span></div>${cell('行业','업종',type)}${cell('初始投入','초기 자본',num(l.businessCapital)+'위안')}${cell('营业额','최근 매출',num(l.salary)+'위안')}${cell('追加收益','투자 효과',num(l.lastBusinessBonus)+'위안')}${cell('运营投入','운영 투자',num(l.lastBusinessCost)+'위안')}</div>`;
   }
   /* 사건 창을 닫아 두고, 왼쪽의 기록·자금 상자를 가운데로 옮긴다. 열면 제자리로 돌려놓는다. */
   function hold(stage,key){

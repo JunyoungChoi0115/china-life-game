@@ -237,7 +237,7 @@ function modernLifeHTML(){
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
     ${cell('职业','직업',`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
     ${cell('居住','거주',housing)}
-    ${cell(biz?'经营损益':'月薪',biz?'사업 손익':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
+    ${cell(biz?'营业额':'月薪',biz?'사업 매출':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
     ${cell('社保','보험',l.insured?'가입':'미가입')}
     ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
     ${l.homeOwned?cell('房产估值','주택 시세',num(l.homeValue||l.homePurchasePrice||0)+'위안'):''}
@@ -266,6 +266,12 @@ function modernLifeMarkAction(s,id){
   l.monthActionIds=l.monthActionIds||[];
   if(!l.monthActionIds.includes(id))l.monthActionIds.push(id);
 }
+const BIZ_RANGES={food:[[-2200,4500],[-3500,7000]],it:[[-3000,6500],[-4500,10000]],retail:[[-1800,5200],[-4000,8500]],service:[[500,4800],[0,8000]]};
+function bizRevenueRange(l,s){
+  const base=BIZ_RANGES[l.businessType]?BIZ_RANGES[l.businessType][+((s.D.scenes[s.i]||{}).y||0)>=2016?1:0]:l.bizRange;
+  const add=Math.round(shopCosts(l,s).reduce((a,c)=>a+c[1],0)*.85/100)*100;
+  return base.map(v=>Math.max(0,v+add));
+}
 function modernLifePeriodEnd(s,reason,fx){
   if(!s||s.g!=='modern')return;
   if(STAGE(s)!=='ad'){if(typeof pocketSettle==='function')pocketSettle(s,fx);return;}
@@ -281,9 +287,7 @@ function modernLifePeriodEnd(s,reason,fx){
   if(l.homeOwned&&l.homeValue){const year=+((s.D.scenes[s.i]||{}).y||2024);if(l.homeMarketYear===undefined)l.homeMarketYear=l.homePurchaseYear||year;for(let y=l.homeMarketYear+1;y<=year;y++){const base=({bj:.022,sh:.022,sz:.02,gd:.018,zj:.015}[l.homeRegion||s.p.o]||.012);const change=y%6===0?-.025:base;l.homeValue=Math.max(10000,Math.round(l.homeValue*(1+change)/1000)*1000)}l.homeMarketYear=year}
   if(!l.started){l.lastSummary=`${l.months}번째 시기 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
   const biz=l.jobStatus==='business'&&l.bizRange;
-  const businessRanges={food:[[-2200,4500],[-3500,7000]],it:[[-3000,6500],[-4500,10000]],retail:[[-1800,5200],[-4000,8500]],service:[[500,4800],[0,8000]]};
-  const businessStage=+((s.D.scenes[s.i]||{}).y||0)>=2016?1:0;
-  const businessRange=biz&&l.businessType&&businessRanges[l.businessType]?businessRanges[l.businessType][businessStage]:biz;
+  const businessRange=biz?bizRevenueRange(l,s):null;
   const businessBase=biz?Math.round(econRand(businessRange[0],businessRange[1])/100)*100:0;
   const businessBonus=biz?Math.round(Number(l.businessBonus)||0):0;
   const businessCost=biz?Math.round(Number(l.businessCost)||0):0;
@@ -302,7 +306,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const paid=cut?round100(income*.85):income;
   const available=Math.max(0,before+paid+rental);
   /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
-  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'대출 상환':2.8,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
+  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'대출 상환':2.8,'점포 임대료':1.6,'사무실 임대료':1.6,'인건비':2.9,'외주 인건비':2.9,'재료비':3.5,'상품 사입비':3.5,'서버·장비비':3.6,'배송·포장비':3.6,'영업비':3.6,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
   let funds=available;
   const payments=costs.map(([name,amount])=>({name,amount,paid:0,unpaid:0}))
     .sort((a,b)=>(priority[a.name]||50)-(priority[b.name]||50))
@@ -346,7 +350,7 @@ function modernLifePeriodEnd(s,reason,fx){
   l.lastRentUnpaid=rentUnpaid;l.lastMortgageUnpaid=mortgageUnpaid;
   l.lastUnpaidItems=payments.filter(x=>x.unpaid>0).map(x=>({name:x.name,amount:x.unpaid}));
   const sign=net>=0?'+':'−';
-  l.lastSummary=`${l.months}번째 정산 · ${biz?'사업 손익':'월수입'} ${paid.toLocaleString('ko-KR')}위안${rental?` + 임대 수입 ${rental.toLocaleString('ko-KR')}위안`:''} / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}<br>고정 지출: ${costs.map(([n,v])=>`${n} ${v.toLocaleString('ko-KR')}`).join(' · ')}`;
+  l.lastSummary=`${l.months}번째 정산 · ${biz?'매출':'월수입'} ${paid.toLocaleString('ko-KR')}위안${rental?` + 임대 수입 ${rental.toLocaleString('ko-KR')}위안`:''} / 지출 ${expense.toLocaleString('ko-KR')}위안 / 잔액 변화 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안${l.debt? ` · 누적 미납 ${l.debt.toLocaleString('ko-KR')}위안`:''}<br>고정 지출: ${costs.map(([n,v])=>`${n} ${v.toLocaleString('ko-KR')}`).join(' · ')}`;
   if(unpaid>0){
     const detail=(l.lastUnpaidItems||[]).map(x=>`${x.name} ${x.amount.toLocaleString('ko-KR')}위안`).join(' · ');
     l.lastSummary+=` · 미납 ${unpaid.toLocaleString('ko-KR')}위안 (${detail}) · 연체료 ${(l.lastLateFee||0).toLocaleString('ko-KR')}위안`;
@@ -724,7 +728,9 @@ function modernLifeCashFloor(s,fx){
       {t:['전문 서비스 · 디자인·컨설팅·대행업을 시작한다 (초기 1,500위안)','专业服务 · 开展设计、咨询或代理业务（初始投入1,500元）'],if:s=>(Number(s.cash)||0)>=1500,run:s=>{const l=life(s);s.cash-=1500;l.businessType='service';l.businessCapital=1500;l.career='창업 · 전문 서비스';l.businessSkill=l.businessSkill||0},r:['큰 설비 없이 전문성과 인맥으로 시작했다. 고객을 확보하면 이익률은 높지만 계약이 끊기면 수입도 줄어든다.','你凭借专业能力和人脉起步，不需要大量设备。获得客户后利润率较高，但合同中断时收入也会减少。']}
     ]
   });
-  profile.side=true;
+  /* 자금이 모자라면 미룰 수 있어야 화면이 막히지 않는다. 다음에 다시 뜬다. */
+  const make=profile.make;profile.make=s=>{const card=make(s);return{...card,c:[...card.c,{t:['자금을 더 모은 뒤에 업종을 정한다','先攒够资金再决定经营领域'],if:s=>(Number(s.cash)||0)<1500,run:()=>{},r:['지금 가진 돈으로는 시작하기 어렵다. 자금을 마련한 뒤 다시 정하기로 했다.','现在的资金还不够开业。你决定筹到钱以后再定。']}]}};
+  profile.side=true;profile.repeat=true;
   MODERN.daily.push(profile);
   const manage=DE('ml_business_management',2011,2024,s=>business(s)&&!!s.modernLife.businessType&&s.modernLife.businessPlanAnc!==s.anc,{
     force:s=>business(s)&&!!s.modernLife.businessType&&s.modernLife.businessPlanAnc!==s.anc,

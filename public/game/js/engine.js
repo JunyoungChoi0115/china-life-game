@@ -546,7 +546,7 @@ function setup(g){
 }
 
 /* 현대극 경제력: 현금 잔액을 시기별 기준표에 대입해 돈(0~10)을 항상 산출한다. */
-const CASH_PER_MONEY = { hs: 50, uni: 200, ad: 1000 };
+const CASH_PER_MONEY = { hs: 50, uni: 100, ad: 1000 };
 const MONEY_STEPS = {
   hs: [100,250,500,1000,2000,4000,7000,10000,15000,25000],
   uni: [300,800,1500,3000,6000,10000,18000,30000,50000,80000],
@@ -561,14 +561,14 @@ const syncMoney=s=>{
 
 const CASH_START = {
   modern: {
-    zj: 30000,
-    ne: 1500,
-    west: 500,
-    sh: 20000,
-    bj: 10000,
-    gd: 8000,
-    sc: 4000,
-    sd: 12000
+    zj: 3000,
+    ne: 300,
+    west: 100,
+    sh: 2000,
+    bj: 1000,
+    gd: 800,
+    sc: 400,
+    sd: 1200
   },
   campus: {
     elite: 800,
