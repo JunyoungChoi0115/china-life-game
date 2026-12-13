@@ -842,6 +842,81 @@ details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--
   background: light-dark(#f2e8d5, #2b241b);
   border: 1px solid light-dark(#dcc9a7, #4a3d2d);
 }
+
+/* ───────── 시대별 플레이 인터페이스 ─────────
+   현대극: 청록·산호, 도시의 생활 기록 / 북위: 주홍·황금, 궁중 기록 / 당: 비취·금, 장안의 두루마리
+   기능과 정보 구조는 공통으로 유지하고 색·표면·장식만 시대에 맞게 구분한다. */
+body.modern{
+  --bg:light-dark(#f1f6f4,#10191a);
+  --card:light-dark(#ffffff,#192728);
+  --ink:light-dark(#172b2b,#e6efeb);
+  --mute:light-dark(#607875,#a2b8b2);
+  --line:light-dark(#d6e4df,#304542);
+  --main:#14534f;
+  --hi:light-dark(#17675e,#83d1bd);
+  --acc:#e87962;
+  --soft:light-dark(#e4f0eb,#203633);
+  --zhf:'Noto Sans SC','PingFang SC',sans-serif;
+}
+body.palace{
+  --bg:light-dark(#f7f0e7,#1b1413);
+  --card:light-dark(#fffaf1,#2a1e1a);
+  --ink:light-dark(#39271f,#f3e8d4);
+  --mute:light-dark(#8b7160,#c2a995);
+  --line:light-dark(#e5d2b9,#584033);
+  --main:#762d25;
+  --hi:light-dark(#9b4935,#e5b76d);
+  --acc:#c18a3c;
+  --soft:light-dark(#efe2cf,#382820);
+  --zhf:'Noto Serif SC','Songti SC',serif;
+}
+body.tang{
+  --bg:light-dark(#f2f3e9,#151b17);
+  --card:light-dark(#fffdf3,#202a22);
+  --ink:light-dark(#28372d,#e8eadb);
+  --mute:light-dark(#71806c,#aebba0);
+  --line:light-dark(#dce1cb,#3a4939);
+  --main:#315c43;
+  --hi:light-dark(#547c50,#c6bd79);
+  --acc:#b68b43;
+  --soft:light-dark(#e8ecd9,#2b382b);
+  --zhf:'Noto Serif SC','Songti SC',serif;
+}
+/* 헤더와 이야기 영역 */
+body.modern header{background:linear-gradient(112deg,#123f43,#17665d 72%,#a64e45);box-shadow:0 3px 16px rgba(17,66,61,.12)}
+body.palace header{background:linear-gradient(112deg,#55211e,#812f27 68%,#b47a36);box-shadow:0 3px 18px rgba(83,35,25,.2);border-bottom:3px solid #c49a56}
+body.tang header{background:linear-gradient(112deg,#203f32,#376449 68%,#9a8146);box-shadow:0 3px 18px rgba(37,65,44,.16);border-bottom:3px solid #b8a568}
+body.modern .hero.play-hero{border-radius:18px;background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--line);padding:16px}
+body.palace .hero.play-hero,body.tang .hero.play-hero{border-radius:4px 18px 4px 18px;background:var(--soft);border:1px solid color-mix(in srgb,var(--acc) 55%,var(--line));padding:18px 20px;box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--acc) 8%,transparent)}
+body.palace .year,body.tang .year{font-family:'Noto Serif SC','Songti SC',serif;letter-spacing:.04em}
+body.palace .hist,body.tang .hist{border-radius:3px 12px 3px 12px;border-left:3px solid var(--acc);background:linear-gradient(110deg,var(--soft),var(--card))}
+body.modern .hist{border-left:3px solid var(--acc);border-radius:5px 14px 14px 5px}
+/* 선택지: 현대극은 생활 기록 카드, 시대극은 문서·죽간을 연상시키는 모서리 */
+body.modern .choice{border-radius:12px;background:var(--card);box-shadow:0 2px 8px rgba(20,83,79,.045)}
+body.palace .choice,body.tang .choice{border-radius:4px 13px 4px 13px;border-color:color-mix(in srgb,var(--acc) 28%,var(--line));background:linear-gradient(105deg,var(--card),var(--soft));font-family:'Noto Serif SC','Songti SC',serif}
+body.palace .choice:hover,body.tang .choice:hover{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+body.palace .choice:hover,body.tang .choice:hover{transform:translateX(2px)}
+/* 능력치와 진행 표시 */
+body.modern .stat{border-radius:10px 10px 14px 14px;box-shadow:0 3px 10px rgba(20,83,79,.035)}
+body.palace .stat,body.tang .stat{border-radius:4px 12px 4px 12px;border-color:color-mix(in srgb,var(--acc) 25%,var(--line))}
+body.palace .stat{background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--acc) 5%,var(--card)))}
+body.tang .stat{background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--hi) 6%,var(--card)))}
+body.palace .pg-t,body.tang .pg-t{height:5px;background:color-mix(in srgb,var(--acc) 20%,var(--line))}
+body.palace .pg-f,body.tang .pg-f{background:linear-gradient(90deg,var(--main),var(--acc))}
+body.palace .pg-pin.on i,body.tang .pg-pin.on i{border-color:var(--acc);background:var(--acc)}
+/* 관계 패널과 경제 패널도 시대 팔레트에 맞춤 */
+body.modern .side,body.modern .relbox,body.modern .cnmap{border-color:var(--line)}
+body.palace .side,body.palace .relbox,body.palace .cnmap,
+body.tang .side,body.tang .relbox,body.tang .cnmap{border-color:color-mix(in srgb,var(--acc) 32%,var(--line));border-radius:5px 14px 5px 14px}
+body.palace .relbox>summary,body.tang .relbox>summary{font-family:'Noto Serif SC','Songti SC',serif}
+body.palace .result,body.tang .result{border-left-color:var(--acc);border-radius:2px 12px 2px 12px}
+body.modern .result{border-left-color:var(--acc)}
+/* 좁은 화면에서도 카드 간격과 터치 영역 유지 */
+@media(max-width:600px){
+  body.palace .hero.play-hero,body.tang .hero.play-hero{padding:13px;border-radius:3px 12px 3px 12px}
+  body.palace .choice,body.tang .choice{padding:12px 13px}
+}
+
 </style>
 <link rel="stylesheet" href="css/ui-redesign.css">
 <link rel="stylesheet" href="css/home.css">
