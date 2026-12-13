@@ -68,7 +68,7 @@ function record(t,endKind){
 /* ── 업적·영구 해금: 기기 저장에 누적, 새 인생을 시작해도 유지 ── */
 const ACH_UNLOCK_KEY='cnlife_achievement_unlocks_v1';
 const SPECIAL_REWARDS={
-  old_friend:{kind:'person',name:'린샤오위',zh:'林晓雨',desc:'오래된 인연을 다시 이어 주는 특별 인물 카드',era:'modern'},
+  old_friend:{kind:'person',name:'린샤오위',zh:'林晓雨',desc:'상하이 독립서점 운영자 · 문학적이고 차분하며, 부드럽지만 자기 주관이 뚜렷해요',era:'modern',img:'hid_linxiaoyu'},
   comeback:{kind:'background',name:'상하이 골목의 야경',zh:'上海弄堂夜景',desc:'다시 일어선 인생을 기념하는 지역 배경',era:'modern'},
   many_loves:{kind:'person',name:'샤오란',zh:'小岚',desc:'다양한 인연의 이야기를 들려주는 특별 인물 카드',era:'common'},
   perfect_life:{kind:'background',name:'서호의 봄날',zh:'西湖春日',desc:'삶의 여러 영역을 조화롭게 가꾼 사람에게 열리는 풍경',era:'modern'},
@@ -339,7 +339,7 @@ function home_(){
     lives:()=>`${cloudHTML()}${a.length?a.map(r=>{const d=r.data;return `<button type="button" class="lvi" data-id="${esc(r.id)}"><b>${esc(d.name[1])} · ${T(d.ending.title)}</b><span>${ERA[d.era]||esc(d.era)} · ${d.age??'?'}세 · ${day(r.t)}</span></button>`}).join(''):'<p class="lvm">아직 완료한 인생이 없어요. 결말까지 가면 여기에 쌓입니다.</p>'}
    ${a.length?'<div class="lvr"><button type="button" class="danger" data-a="delall">보관한 인생 모두 삭제</button></div>':''}`,
     achv:()=>boardHTML(items),
-    reward:()=>rewards.length?rewards.map(x=>`<div class="lvi"><b>${x.kind==='person'?'🧑':'🖼️'} ${esc(x.name)} <small>${esc(x.zh)}</small></b><span>${x.kind==='person'?'특수 인물 카드':'특별 지역 배경'} · ${esc(x.desc)}</span></div>`).join(''):'<p class="lvm">특수 업적을 달성하면 새로운 인물 또는 지역 배경이 이곳에 추가됩니다.</p>'
+    reward:()=>rewards.length?rewards.map(x=>`<div class="lvi">${x.img&&imgOk(x.img)?`<img class="lvface" src="${IMGDIR}/${x.img}.jpg" alt="${esc(x.name)}">`:''}<b>${x.kind==='person'?'🧑':'🖼️'} ${esc(x.name)} <small>${esc(x.zh)}</small></b><span>${x.kind==='person'?'특수 인물 카드':'특별 지역 배경'} · ${esc(x.desc)}</span></div>`).join(''):'<p class="lvm">특수 업적을 달성하면 새로운 인물 또는 지역 배경이 이곳에 추가됩니다.</p>'
   };
   show_(`<div class="lvtabs">${tabs.map(([k,icon,name,n])=>`<button type="button" data-a="tab" data-t="${k}" class="${tab===k?'on':''}" aria-pressed="${tab===k}">${icon} ${name} <small>${n}</small></button>`).join('')}</div>${body[tab]()}`);
 }
