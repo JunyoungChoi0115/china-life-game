@@ -275,6 +275,8 @@ function modernLifePeriodEnd(s,reason,fx){
   l.monthActionIds=[];
   l.months=(l.months||0)+1;
   if(typeof applyPay==='function')applyPay(s);
+  /* 구버전 세이브의 자가 주택에도 기본 시세와 잔여 대출을 부여한다. */
+  if(l.homeOwned&&!l.homeValue){const year=+((s.D.scenes[s.i]||{}).y||2024);l.homeValue=360000;l.homePurchasePrice=360000;l.homeRegion=s.p.o;l.homeMarketYear=year;if(l.mortgage&&!l.mortgageBalance){l.mortgageBalance=Math.max(0,(l.mortgageMonths||0)*1000);l.mortgagePrincipalMonthly=Math.round(l.mortgageBalance/Math.max(1,l.mortgageMonths||240))}}
   /* 보유 주택 시세는 게임 내 연도별 지역 시장 흐름에 따라 갱신한다. */
   if(l.homeOwned&&l.homeValue){const year=+((s.D.scenes[s.i]||{}).y||2024);if(l.homeMarketYear===undefined)l.homeMarketYear=l.homePurchaseYear||year;for(let y=l.homeMarketYear+1;y<=year;y++){const base=({bj:.022,sh:.022,sz:.02,gd:.018,zj:.015}[l.homeRegion||s.p.o]||.012);const change=y%6===0?-.025:base;l.homeValue=Math.max(10000,Math.round(l.homeValue*(1+change)/1000)*1000)}l.homeMarketYear=year}
   if(!l.started){l.lastSummary=`${l.months}번째 시기 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
@@ -652,7 +654,7 @@ function modernLifeCashFloor(s,fx){
       x:[['현재 집의 시세를 확인했다. 계속 보유해 살 수도 있고, 대출을 정리한 뒤 다른 곳으로 옮길 수도 있다.','你查看了房屋当前估值。可以继续持有自住，也可以结清贷款后搬到别处。']],
       c:[
         {t:['현재 집에 계속 거주한다','继续住在现在的房子里'],run:s=>{s.modernLife.homeSalePrompted=true},r:['당분간 이 집에서 계속 살기로 했다. 시장 상황은 나중에 다시 살펴보기로 했다.','你决定暂时继续住在这里，以后再关注市场变化。']},
-        {t:['현재 시세로 집을 매도하고 대출을 정산한다','按当前市价出售房屋并结清贷款'],run:s=>{const l=s.modernLife;const value=Number(l.homeValue||l.homePurchasePrice||360000);const loan=Number(l.mortgageBalance||0);const net=Math.round(value*.97)-loan;if(net>=0)s.cash=(Number(s.cash)||0)+net;else l.debt=(l.debt||0)+Math.abs(net);l.lastHomeSale={value,loan,fee:Math.round(value*.03),proceeds:Math.max(0,net)};l.homeOwned=false;l.homeSaleCount=(l.homeSaleCount||0)+1;l.homeSalePrompted=true;l.housing='solo';l.rent=2200;l.mortgage=0;l.mortgageMonths=0;l.mortgageBalance=0;l.mortgagePrincipalMonthly=0;l.homeValue=0;l.homeType=null;if(typeof syncMoney==='function')syncMoney(s)},r:['매매 대금에서 거래 비용과 남은 대출을 정산했다. 남은 금액은 현금으로 확보했고, 이제 새로운 거주지를 찾아야 한다.','结算交易费用和剩余房贷后，剩余款项转为现金。现在你需要寻找新的住所。']}
+        {t:['현재 시세로 집을 매도하고 대출을 정산한다','按当前市价出售房屋并结清贷款'],run:s=>{const l=s.modernLife;const value=Number(l.homeValue||l.homePurchasePrice||360000);const loan=Number(l.mortgageBalance||((l.mortgageMonths||0)*1000));const net=Math.round(value*.97)-loan;if(net>=0)s.cash=(Number(s.cash)||0)+net;else l.debt=(l.debt||0)+Math.abs(net);l.lastHomeSale={value,loan,fee:Math.round(value*.03),proceeds:Math.max(0,net)};l.homeOwned=false;l.homeSaleCount=(l.homeSaleCount||0)+1;l.homeSalePrompted=true;l.housing='solo';l.rent=2200;l.mortgage=0;l.mortgageMonths=0;l.mortgageBalance=0;l.mortgagePrincipalMonthly=0;l.homeValue=0;l.homeType=null;if(typeof syncMoney==='function')syncMoney(s)},r:['매매 대금에서 거래 비용과 남은 대출을 정산했다. 남은 금액은 현금으로 확보했고, 이제 새로운 거주지를 찾아야 한다.','结算交易费用和剩余房贷后，剩余款项转为现金。现在你需要寻找新的住所。']}
       ]
     });
   sale.repeat=true;
@@ -672,4 +674,24 @@ function modernLifeCashFloor(s,fx){
     });
   rebuy.repeat=true;
   MODERN.daily.push(rebuy);
+})();
+
+(()=>{
+  const region=s=>({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1);
+  const price=(s,base)=>Math.round(base*region(s)/10000)*10000;
+  const ev=DE('ml_home_purchase_retry',2015,2024,
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&s.modernLife.homeDecision==='later'&&(Number(s.cash)||0)>=72000&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),
+    {
+      tz:['내 집 마련을 다시 검토해 본다','再次考虑购置自己的住房'],
+      t:['买房计划 · 주택 구입 재검토','买房计划 · 重新考虑购房'],
+      h:['지난번에는 매수를 미뤘지만, 저축과 소득이 달라졌다. 집값과 대출 상환액을 다시 비교해 볼 수 있다.','上次你推迟了购房，但储蓄和收入已经发生变化。现在可以重新比较房价和贷款金额。'],
+      x:[['현재 자금으로 선택할 수 있는 주택을 살펴봤다. 무리하지 않는 범위에서 다시 결정할 수 있다.','你查看了目前资金能够选择的住房，可以在不勉强自己的范围内重新决定。']],
+      c:[
+        {t:['외곽 기본형 주택을 구입한다','购买郊区基础型住宅'],if:s=>(Number(s.cash)||0)>=price(s,360000)*.2,run:s=>{const l=life(s),v=price(s,360000),loan=v*.8,year=+((s.D.scenes[s.i]||{}).y||2015);s.cash-=v*.2;l.homeOwned=true;l.housing='owned';l.rent=0;l.homeType='기본형';l.homeValue=v;l.homePurchasePrice=v;l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;l.mortgageBalance=loan;l.mortgagePrincipalMonthly=Math.round(loan/240);l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;l.homeDecision='bought';if(typeof syncMoney==='function')syncMoney(s)},r:['이번에는 감당할 수 있는 가격대의 집을 선택했다.','这次你选择了自己能够承担的房子。']},
+        {t:['도심 가족형 아파트를 구입한다','购买市区家庭型公寓'],if:s=>(Number(s.cash)||0)>=price(s,620000)*.2,run:s=>{const l=life(s),v=price(s,620000),loan=v*.8,year=+((s.D.scenes[s.i]||{}).y||2015);s.cash-=v*.2;l.homeOwned=true;l.housing='owned';l.rent=0;l.homeType='가족형';l.homeValue=v;l.homePurchasePrice=v;l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;l.mortgageBalance=loan;l.mortgagePrincipalMonthly=Math.round(loan/240);l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;l.homeDecision='bought';if(typeof syncMoney==='function')syncMoney(s)},r:['도심의 넓은 집을 마련했다. 매달 대출 상환을 꾸준히 관리해야 한다.','你买下了市区的宽敞住宅，需要持续管理每月的房贷。']},
+        {t:['조금 더 저축하고 다음에 결정한다','继续储蓄，以后再决定'],run:s=>{s.modernLife.homeDecision='later'},r:['조급하게 결정하지 않고 자금을 더 모으기로 했다.','你决定不急于做决定，继续积累资金。']}
+      ]
+    });
+  ev.repeat=true;
+  MODERN.daily.push(ev);
 })();
