@@ -1,5 +1,5 @@
 /* ═══ lives.js · 나의 인생 기록 — 완료한 인생 보관 · 보고서 · 업적 · 온라인 동기화 ═══
- * 새 저장 키 cnlife_lives_v1 · cnlife_auth_v1 만 쓴다. 기존 키(cnlife_save_v1 · cnlife_ends · cnlife_seen)는 읽기만 한다.
+ * 새 저장 키 cnlife_lives_v1 · cnlife_auth_v1 · cnlife_lives_del(지운 기록 목록)만 쓴다. 기존 키(cnlife_save_v1 · cnlife_ends · cnlife_seen)는 읽기만 한다.
  * CLOUD(config.js)가 비어 있으면 온라인 기능은 꺼지고 기기 보관만 동작한다. */
 const LIVES=(()=>{
 const K='cnlife_lives_v1',AK='cnlife_auth_v1';
@@ -7,6 +7,21 @@ const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const list=()=>{const a=read(K,[]);return Array.isArray(a)?a.filter(r=>r&&r.id&&r.data):[]};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+/* 지운 인생의 id. 동기화나 결말 화면 새로고침으로 되살아나지 않게 남겨 둔다 */
+const DK='cnlife_lives_del';
+const deleted=()=>new Set(read(DK,[]));
+function remove(ids){
+  const gone=new Set(ids),del=deleted();gone.forEach(id=>del.add(id));
+  write(DK,[...del]);write(K,list().filter(r=>!gone.has(r.id)));
+  return sync();
+}
+const removeAll=()=>remove(list().map(r=>r.id));
+/* 서버 사본 삭제. 삭제 권한(supabase/life_records.sql)이 아직 없으면 실패하고, 이 기기에서만 숨긴 채로 남는다 */
+async function purge(s,ids){
+  if(!ids.length)return true;
+  try{const rows=await req('/rest/v1/life_records?user_id=eq.'+s.uid+'&life_id=in.('+ids.map(encodeURIComponent).join(',')+')',{method:'DELETE',headers:{Prefer:'return=representation'}},s.access);
+    return Array.isArray(rows)&&rows.length>=ids.length}catch(e){console.warn(e);return false}
+}
 /* 저장은 원문 글자로, 그릴 때 esc */
 const raw=s=>String(s??'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 const pair=p=>{p=val(p,S);return p?[raw(tp(p[0],'ko')),raw(tp(p[1],'zh'))]:['','']};
@@ -41,6 +56,7 @@ function snapshot(t,endKind){
 }
 function record(t,endKind){
   const r=snapshot(t,endKind),a=list();
+  if(deleted().has(r.id))return null;
   if(a.some(x=>x.id===r.id))return r.id;
   const s=session();if(s)r.by=s.uid; /* 로그인 중에 끝낸 인생은 그 계정에만 올린다 */
   a.push(r);
@@ -109,11 +125,12 @@ function sync(){
     const mine=list().filter(r=>(!r.owner||r.owner===s.uid)&&(!r.by||r.by===s.uid)),up=mine.filter(r=>!r.owner);
     if(up.length)await req('/rest/v1/life_records?on_conflict=user_id,life_id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(up.map(r=>toRow(r,s.uid)))},s.access);
     const rows=await req('/rest/v1/life_records?select=life_id,snapshot,completed_at,is_public&user_id=eq.'+s.uid+'&order=completed_at',{},s.access);
-    const a=list(),by=new Map(a.map(r=>[r.id,r]));
-    for(const row of rows){const r=by.get(row.life_id);
+    const a=list(),by=new Map(a.map(r=>[r.id,r])),del=deleted();
+    const stale=rows.filter(row=>del.has(row.life_id)).map(row=>row.life_id),purged=await purge(s,stale);
+    for(const row of rows){if(del.has(row.life_id))continue;const r=by.get(row.life_id);
       if(r){if(!r.owner||r.owner===s.uid){r.owner=s.uid;r.pub=row.is_public}}
       else a.push({v:1,id:row.life_id,t:Date.parse(row.completed_at),owner:s.uid,pub:row.is_public,data:row.snapshot})}
-    write(K,a);status='동기화됨';
+    write(K,a);status=purged?'동기화됨':'동기화됨 · 지운 기록이 서버에는 아직 남아 있어요';
   }catch(e){console.warn(e);status='동기화 실패 · 기록은 이 기기에 남아 있어요'}finally{busy=null}})());
 }
 async function setPublic(id,pub){const s=await fresh();
@@ -218,12 +235,13 @@ function submitPassword(form){
 function home_(){
   const a=list().sort((x,y)=>y.t-x.t);
   show_(`${cloudHTML()}<h4>보관한 인생 ${a.length}</h4>${a.length?a.map(r=>{const d=r.data;return `<button type="button" class="lvi" data-id="${esc(r.id)}"><b>${esc(d.name[1])} · ${T(d.ending.title)}</b><span>${ERA[d.era]||esc(d.era)} · ${d.age??'?'}세 · ${day(r.t)}</span></button>`}).join(''):'<p class="lvm">아직 완료한 인생이 없어요. 결말까지 가면 여기에 쌓입니다.</p>'}
+   ${a.length?'<div class="lvr"><button type="button" class="danger" data-a="delall">보관한 인생 모두 삭제</button></div>':''}
    <h4>업적</h4><ul class="lva">${achievements().map(x=>`<li class="${x.done?'ok':''}">${x.done?'★':'☆'} ${x.name} <small>${x.cur}/${x.max}</small></li>`).join('')}</ul>`);
 }
 function detail(id){
   const r=list().find(x=>x.id===id);if(!r)return home_();
   const d=r.data,s=session();
-  show_(`<div class="lvr"><button type="button" data-a="back">← 목록</button></div>
+  show_(`<div class="lvr"><button type="button" data-a="back">← 목록</button><button type="button" class="danger" data-a="del" data-life="${esc(r.id)}">이 기록 삭제</button></div>
    <h4>${esc(d.name[1])} <small>${esc(d.name[0])}</small></h4>
    <p><b>${T(d.ending.title)}</b> ${KIND[d.ending.kind]||''}${d.part1Ending?`<br>1부 결말: ${T(d.part1Ending)}`:''}</p>
    <p class="lvm">${ERA[d.era]||esc(d.era)}${d.origin?' · '+esc(d.origin[0]):''} · ${d.year??'?'}년 · ${d.age??'?'}세 · ${day(r.t)} 완료</p>
@@ -240,7 +258,7 @@ function bind(){
   $('lv_close').onclick=()=>m.classList.remove('on');
   m.addEventListener('click',e=>{if(e.target===m)return m.classList.remove('on');
     const x=e.target.closest('[data-id],[data-a]');if(!x)return;
-    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='logout'){x.disabled=true;logout().then(()=>{authMode='in';home_();checkProviders()})}else if(x.dataset.a==='mode'){authMode=x.dataset.m;status='';home_()}else if(x.dataset.a==='google')location.href=CLOUD.url+'/auth/v1/authorize?provider=google&'+back();else if(x.dataset.a==='again'){pendingEmail='';home_()}else if(x.dataset.a==='sync')sync().then(home_)});
+    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='del'){if(confirm('이 인생 기록을 삭제할까요? 되돌릴 수 없어요.')){remove([x.dataset.life]).then(redraw);home_()}}else if(x.dataset.a==='delall'){if(confirm(`보관한 인생 ${list().length}개를 모두 삭제할까요? 되돌릴 수 없어요.`)){removeAll().then(redraw);home_()}}else if(x.dataset.a==='logout'){x.disabled=true;logout().then(()=>{authMode='in';home_();checkProviders()})}else if(x.dataset.a==='mode'){authMode=x.dataset.m;status='';home_()}else if(x.dataset.a==='google')location.href=CLOUD.url+'/auth/v1/authorize?provider=google&'+back();else if(x.dataset.a==='again'){pendingEmail='';home_()}else if(x.dataset.a==='sync')sync().then(home_)});
   m.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lv_pw')return submitPassword(e.target);const msg=$('lv_msg'),v=e.target.querySelector('input').value.trim();
     if(e.target.id==='lv_code'){msg.textContent='확인 중…';
       return verify(pendingEmail,v).then(j=>keep(j)).then(()=>{pendingEmail='';return Promise.all([sync(),loadConsent()])}).then(home_,()=>msg.textContent='코드가 맞지 않거나 만료됐어요. 새 코드를 받아 다시 해 주세요.')}
@@ -262,5 +280,5 @@ function bind(){
   addEventListener('pagehide',()=>endVisit());
   addEventListener('pageshow',e=>{if(e.persisted)startVisit()});
 }
-return{record,list,achievements,sync,bind,trackAnalytics,open:detail};
+return{record,list,remove,removeAll,achievements,sync,bind,trackAnalytics,open:detail};
 })();

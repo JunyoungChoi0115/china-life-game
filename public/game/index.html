@@ -435,7 +435,7 @@ details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--
 #setbox .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 #setbox .sr>span small{display:block;color:var(--mute);font-size:12px}
 #setbox select,#setbox button,#dexbox select,#dexbox button,#dexbox input{font:inherit;font-size:14px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:36px}
-#setbox button.danger{color:#d33;border-color:#d33}
+#setbox button.danger,#lvbox button.danger{color:#d33;border-color:#d33}
 #setbox button.close,#dexbox button.close{background:var(--main);color:#fff;border-color:var(--main);width:100%;margin-top:12px}
 
 /* ===== 나의 인생 기록 ===== */
@@ -863,7 +863,7 @@ details.tlall>summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--
 <div class="sr"><span>画风 · 그림 스타일<small>바꾸면 새로고침됩니다</small></span><select id="s_style"><option value="real">실사판</option><option value="2d">2D판</option></select></div>
 <div class="sr"><span>术语提示 · 학습 용어 팝업<small>역사 해설의 용어를 누르면 뜻과 中文 표기</small></span><select id="s_gloss"><option value="1">켜기</option><option value="0">끄기</option></select></div>
 <div class="sr"><span>减少动画 · 애니메이션 줄이기</span><select id="s_motion"><option value="0">끄기</option><option value="1">켜기</option></select></div>
-<div class="sr"><span>数据 · 데이터<small>진행 중 저장 / 결말 수집 기록</small></span><span><button id="s_rs" class="danger" type="button">저장 삭제</button> <button id="s_re" class="danger" type="button">결말 초기화</button></span></div>
+<div class="sr"><span>数据 · 데이터<small>진행 중 저장 / 결말 수집 기록·보관한 인생</small></span><span><button id="s_rs" class="danger" type="button">저장 삭제</button> <button id="s_re" class="danger" type="button">결말 초기화</button></span></div>
 <button class="close" id="s_close" type="button">닫기 关闭</button></div></div>
 <script src="js/config.js"></script>
 <script src="js/engine.js"></script>
