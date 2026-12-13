@@ -1254,7 +1254,7 @@ function next(){
     if(!H&&S.g==='modern'&&S.mrAt!==j&&typeof mrSlot!=='undefined'){const m=mrSlot.next(S,elig);if(m){S.mrAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=sc[j].y;ec.k=m.k||'culture';return show(ec)}}
     if(H&&S.evN<2){const L=(S.D.inter||[]).filter(e=>e.k!=='stat'&&elig(e)),f=L.find(e=>e.k==='fall');
       const R=L.filter(isRomEv),I=L.filter(e=>!isRomEv(e)&&e.k!=='fall'),hR=S.hR||0,hI=S.hI||0,rnd=a=>a[Math.floor(Math.random()*a.length)];
-      let e2=f;if(!e2){if(R.length&&hR*2<=hI)e2=rnd(R);else if(I.length&&hI<2*(hR+1))e2=rnd(I);else if(R.length)e2=rnd(R)}
+      let e2=f||L.find(e=>e.k==='secret');if(!e2){if(R.length&&hR*2<=hI)e2=rnd(R);else if(I.length&&hI<2*(hR+1))e2=rnd(I);else if(R.length)e2=rnd(R)}
       if(e2){if(!f){if(isRomEv(e2))S.hR=hR+1;else S.hI=hI+1}S.evN++;S.fired.add(e2.id);const ec=e2.make(S);ec.y=sc[j].y;ec.k=e2.k||'culture';return show(ec)}}
     if(dailyNext(j))return;}
   S.i=j;
