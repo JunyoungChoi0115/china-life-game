@@ -838,7 +838,7 @@ function modernLifeCashFloor(s,fx){
   h:['주변 친구들의 결혼과 출산 소식이 이어져도 모든 사람이 같은 시기에 같은 선택을 할 필요는 없다. 늦은 결혼, 새로운 만남, 비혼, 동거 등 삶의 형태는 다양하다. 중요한 것은 주변의 압박이 아니라 자신의 의사와 생활 조건이다.','即使身边不断传来朋友结婚、生育的消息，也不代表每个人都必须在同一时间作出相同选择。晚婚、重新认识新朋友、单身或同居，都是不同的人生方式。重要的是个人意愿和现实条件，而不是外界压力。'],
   x:s=>[['어느덧 서른 중반이다. '+region(s)[0]+' 친구들의 삶은 서로 다른 방향으로 흘러가고, 이제 자신의 다음 시기를 생각해 볼 때가 됐다.','不知不觉已到三十五岁前后。'+region(s)[1]+' 朋友们走上了不同的人生道路，你也开始思考自己的下一阶段。']],
   c:[
-   {t:['현재 연인과 결혼 가능성과 시기를 진지하게 논의한다','与现任伴侣认真讨论结婚的可能性和时间'],if:s=>!!curP(s),set:['engaged'],fx:{bond:2},run:s=>{const l=life(s);l.midlifeMarriageChoice='partner';l.engagedYear=year(s);l.weddingBudgetResolved=false;l.weddingDelayed=false},r:['두 사람은 지금 서로 원하는 삶이 무엇인지부터 이야기했다.','你们先认真讨论彼此现在想要怎样的生活。']},
+   {t:['현재 연인과 결혼 가능성과 시기를 진지하게 논의한다','与现任伴侣认真讨论结婚的可能性和时间'],if:s=>!!curP(s),fx:{bond:2},run:s=>{const l=life(s);l.midlifeMarriageChoice='partner';l.marriageTalk='discuss'},r:['두 사람은 지금 서로 원하는 삶이 무엇인지부터 이야기했다.','你们先认真讨论彼此现在想要怎样的生活。']},
    {t:['지인의 소개나 새로운 만남에 마음을 열어 둔다','愿意接受熟人介绍，尝试认识新朋友'],if:s=>!curP(s),fx:{dream:1},run:s=>{life(s).midlifeMarriageChoice='open';life(s).matchmakingOpen=true},r:['새로운 만남을 받아들이되, 결혼을 목표로 서두르지는 않기로 했다.','你愿意认识新朋友，但不会把结婚当作必须完成的任务。']},
    {t:['결혼 여부와 관계없이 친구·취미·공동체를 넓힌다','无论是否结婚，都拓展朋友、兴趣和社群生活'],fx:{bond:2,hp:1},run:s=>{life(s).midlifeMarriageChoice='independent';life(s).lifePath='independent'},r:['혼자라는 것이 고립을 뜻하지는 않는다. 사람들과 연결된 생활을 더 풍성하게 만들기로 했다.','单身并不意味着孤立。你决定让自己与朋友和社区保持联系，丰富日常生活。']},
    {t:['경제적 안정과 개인의 목표를 우선하며 결혼을 선택지로 남겨 둔다','优先考虑经济稳定和个人目标，同时保留未来结婚的可能'],fx:{dream:1},run:s=>{life(s).midlifeMarriageChoice='career';life(s).lifePath='career_first'},r:['지금의 선택이 평생의 결론은 아니다. 자신의 속도로 살아가기로 했다.','现在的选择并不代表一生的结论。你决定按照自己的节奏生活。']}

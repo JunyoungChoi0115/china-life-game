@@ -130,18 +130,18 @@
   }
 
   const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||!!(document.getElementById('cnl_motion')||{}).textContent;
-  let timer=null,after=[];
+  let timer=null,after=[],holding=false;
   const flowing=()=>timer!==null;
   function stop(){clearTimeout(timer);timer=null}
 
   if(typeof introPop==='function'){
     const base=introPop;
-    introPop=c=>{if(flowing())after.push(()=>base(c));else base(c)};
+    introPop=c=>{if(flowing()||holding)after.push(()=>base(c));else base(c)};
   }
 
   const baseLayout=layout;
   layout=inner=>{
-    stop();after=[];
+    stop();after=[];holding=false;
     baseLayout(inner);
     if(inner.includes('class="bp"'))return; /* 월 예산 화면에서는 시간이 흐르지 않는다 */
     const col=app.querySelector('.game>.col');if(!col||!S||!S.D)return;
@@ -188,12 +188,16 @@
     const add=e=>list.insertAdjacentHTML('afterbegin',row(e));
     old.slice(-12).forEach(add);
 
+    /* 새 사건은 눌러야 열린다. 닫혀 있는 동안 빈 자리에 사업·자금·경력 기록을 옮겨 놓는다. */
+    let openEvent=null;
+    if(!isPlan&&!isResult&&inner.includes('play-choices')&&S.openedKey!==key)openEvent=hold(stage,key);
     /* 순서대로 보여 줄 줄: [줄, 날짜, 아직 안 보인 정산] */
     const queue=[...lead.map(e=>[e]),...steps.flat().map(e=>[e])];
     let left=steps.flat().filter(e=>!e.quiet);
     const show=()=>{reckon(left.concat(S.flowPend||[]));balEl.textContent=balanceText(back)};
     const finish=()=>{stop();while(queue.length){const[e]=queue.shift();add(e)}left=[];setDate(S.cal);show();
-      col.classList.remove('flowing');ctl.hidden=true;after.splice(0).forEach(f=>f());requestAnimationFrame(fitPlay)};
+      col.classList.remove('flowing');ctl.hidden=true;if(!holding)after.splice(0).forEach(f=>f());requestAnimationFrame(fitPlay)};
+    if(openEvent)stage.querySelector('.fl-open').onclick=()=>{finish();openEvent();after.splice(0).forEach(f=>f());requestAnimationFrame(fitPlay)};
     if(!queue.length||reduced()){finish();return}
     /* 결과 화면처럼 시간이 흐르지 않을 때는 사건 창을 그대로 두고 줄만 적는다 */
     if(steps.length)col.classList.add('flowing');else ctl.hidden=true;
@@ -210,7 +214,38 @@
     stage.querySelector('.fl-pause').onclick=ev=>{paused=!paused;clearTimeout(timer);if(!paused)timer=setTimeout(tick,0);ev.currentTarget.innerHTML=L(paused?['계속','继续']:['일시정지','暂停'],1)};
   };
 
+  /* 사업 요약 칸 (사업 중일 때만) */
+  function bizHTML(){
+    const l=S.modernLife;if(!l||l.jobStatus!=='business')return'';
+    const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
+    const cell=(zh,ko,v)=>`<div class="lb-cell"><span>${zh}<small>${ko}</small></span><b>${v}</b></div>`;
+    const type={food:'요식업',it:'IT·앱 개발',retail:'유통·온라인 판매',service:'전문 서비스'}[l.businessType]||'업종 미정';
+    return`<div class="lifebox bizbox"><div class="lb-title">生意管理 <span class="ko i">사업 관리</span></div>${cell('行业','업종',type)}${cell('初始投入','초기 자본',num(l.businessCapital)+'위안')}${cell('经营损益','최근 손익',num(l.salary)+'위안')}${cell('追加收益','투자 효과',num(l.lastBusinessBonus)+'위안')}${cell('运营投入','운영 투자',num(l.lastBusinessCost)+'위안')}</div>`;
+  }
+  /* 사건 창을 닫아 두고, 왼쪽의 기록·자금 상자를 가운데로 옮긴다. 열면 제자리로 돌려놓는다. */
+  function hold(stage,key){
+    holding=true;
+    const pop=stage.querySelector('.flowpop');if(!pop){holding=false;return null}
+    const year=pop.querySelector('.hero .year'),panel=document.createElement('div');panel.className='flowhold';
+    panel.innerHTML=`<button type="button" class="btn fl-open">${year?year.textContent+' · ':''}事件来了，点击查看<span class="ko i">새 사건이 있어요 · 눌러서 열기</span></button><div class="fl-records"></div>`;
+    const records=panel.querySelector('.fl-records'),moved=[];
+    const move=node=>{const mark=document.createComment('moved');node.before(mark);records.append(node);moved.push([node,mark])};
+    const life=app.querySelector('.game>.side .lifebox');
+    if(life)move(life);else if(S.g==='modern'&&typeof modernLifeHTML==='function')records.insertAdjacentHTML('beforeend',modernLifeHTML());
+    records.insertAdjacentHTML('beforeend',bizHTML());
+    app.querySelectorAll('.game .debtbox').forEach(move);
+    pop.hidden=true;stage.classList.remove('popped');stage.classList.add('held');stage.append(panel);
+    return()=>{holding=false;S.openedKey=key;moved.forEach(([node,mark])=>mark.replaceWith(node));panel.remove();pop.hidden=false;stage.classList.remove('held');stage.classList.add('popped');saveGame()};
+  }
+
   const css=document.createElement('style');css.textContent=`
+.flowpop[hidden]{display:none}
+.flowstage.held .fl-list{height:118px}
+.flowhold{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.fl-open{width:100%;margin:0}.fl-open .ko{display:block;color:inherit;font-size:12px;opacity:.9}
+.fl-records{display:flex;flex-direction:column;gap:10px}
+.fl-records .lifebox{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:0}
+.fl-records .lb-title,.fl-records .lb-sec,.fl-records .lb-more{grid-column:1/-1}
 .flowstage{margin:0 0 14px;min-width:0}
 .flow{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px}
 .fl-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}

@@ -41,7 +41,7 @@ const RELUI = (() => {
 
   function badgesFor(s, p) {
     const out = [];
-    if (s.partner === p.id) out.push('<span class="rel-bdg">♥ 恋人 · 연인</span>');
+    if (s.partner === p.id) { const l = typeof relLabel === 'function' ? relLabel(p, s.rel[p.id]) : null; out.push(`<span class="rel-bdg">♥ ${l && (s.spouse === p.id || s.fiance === p.id) ? l[1] + ' · ' + l[2] : '恋人 · 연인'}</span>`); }
     if (s.f && s.f.has('top_' + p.id)) out.push('<span class="rel-bdg">🤝 生死之交 · 생사의 벗</span>');
     try {
       const roleStr = JSON.stringify(typeof p.role === 'function' ? '' : p.role);
