@@ -230,8 +230,6 @@
     panel.innerHTML=`<button type="button" class="btn fl-open">${year?year.textContent+' · ':''}事件来了，点击查看<span class="ko i">새 사건이 있어요 · 눌러서 열기</span></button><div class="fl-records"></div>`;
     const records=panel.querySelector('.fl-records'),moved=[];
     const move=node=>{const mark=document.createComment('moved');node.before(mark);records.append(node);moved.push([node,mark])};
-    /* 시대극 물자·산업·평판·가문 상자도 버튼 바로 아래로 (휴대폰에서는 원래 가운데 위에 있다) */
-    app.querySelectorAll('.game .econbar').forEach(move);
     const life=app.querySelector('.game>.side .lifebox');
     if(life)move(life);else if(S.g==='modern'&&typeof modernLifeHTML==='function')records.insertAdjacentHTML('beforeend',modernLifeHTML());
     records.insertAdjacentHTML('beforeend',bizHTML());
@@ -247,11 +245,6 @@
 .fl-open{width:100%;margin:0}.fl-open .ko{display:block;color:inherit;font-size:12px;opacity:.9}
 .fl-records{display:flex;flex-direction:column;gap:10px}
 .fl-records .lifebox{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:0}
-.fl-records .econbar{margin:0;padding:12px 16px;gap:10px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:start;font-size:15px}
-.fl-records .econbar .eb-g strong{font-size:14px}.fl-records .econbar .ko{font-size:12px}
-.fl-records .econbar .eb-i .eb-n>.ko{font-size:14px}
-.fl-records .eb-more{grid-column:1/-1}.fl-records .eb-more>div{max-height:none}
-.fl-records .eb-more .econ{font-size:14px}.fl-records .eb-more .econ .ko{font-size:12px}
 .fl-records .lb-title,.fl-records .lb-sec,.fl-records .lb-more{grid-column:1/-1}
 .flowstage{margin:0 0 14px;min-width:0}
 .flow{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px}
