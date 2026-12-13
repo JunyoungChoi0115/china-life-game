@@ -1316,7 +1316,7 @@ function show(c){
      </details>
    </div>
    <div class="story play-story">${c.x.map(P).join('')}</div>
-   <div class="choices play-choices ${gridCls}">${opts.map(([o,j])=>{const lk=reqFail(o),sk=SEEN[skey(c,j)];return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}<div class="ch-main">${L(ctext(o))}</div>${o.obg?obgCard(o):''}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk===2&&!lk?'<span class="seen">✓ 上一局选过<span class="ko i">지난 판에 고름</span></span>':''}</button>`}).join('')}</div>`);
+   <div class="choices play-choices ${gridCls}">${opts.map(([o,j])=>{const lk=reqFail(o),sk=LAST_PICK[skey(c,'')]===j;return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}<div class="ch-main">${L(ctext(o))}</div>${o.obg?obgCard(o):''}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk&&!lk?'<span class="seen">✓ 上次选的<span class="ko i">직전에 고른 선택</span></span>':''}</button>`}).join('')}</div>`);
   app.querySelectorAll('.choice:not(.locked)').forEach(b=>b.onclick=()=>choose(c,c.c[+b.dataset.j]));
   introPop(c);
   scrollTo(0,0);
@@ -1368,7 +1368,7 @@ for(const k in (o.fx||{})){
     const M=S.g==='modern',st=M?mStage(S):null;
     const txt=M?(st==='hs'||st==='uni'?['쓰러져 응급실에 실려 갔다. 의사의 말에 한 학기를 쉬기로 했다. 몸을 되찾았지만, 그동안 쌓아 둔 것들이 조금씩 흩어졌다.','你晕倒被送进了急诊。听了医生的话，休学了一学期。身体养回来了，攒下的东西却散了一些。']:['회의실에서 쓰러져 응급실에 실려 갔다. "한 달은 무조건 쉬세요." 일도 사람도 한동안 손을 놓아야 했다.','你在会议室晕倒，被送进急诊。“必须休息一个月。”工作和人情，都只能放一阵了。']):['숨이 끊이질 직전, 누군가 몰래 약을 먹이고 이불을 덮어 주었다. 깨어나 보니 열흘이 지나 있었다. 목숨은 건졌지만, 그사이 많은 것이 바뀌어 있었다.','就在快断气时，有人偷偷给你喂了药、盖上了被子。醒来已过了十天。命是捡回来了，可这些日子里，很多事都变了。'];
     fx.push(`<span class="down">九死一生<span class="ko i">구사일생 · 한 번뿐인 기회</span></span>`);S.rescueTxt=txt}}
-  {const j=c.c.indexOf(o);if(j>=0){SEEN[skey(c,j)]=2;saveSeen()}}
+  {const j=c.c.indexOf(o);if(j>=0){SEEN[skey(c,j)]=2;saveSeen();LAST_PICK[skey(c,'')]=j;try{localStorage.setItem('cnlife_last',JSON.stringify(LAST_PICK))}catch(e){}}}
   if(o.cul&&S.D.slow){S.cul=Math.min(10,(S.cul||0)+o.cul);fx.push(`<span class="up">文化理解 +${o.cul}<span class="ko i">문화 이해</span></span>`)}
   const obgH=o.obg?`<div class="cnote obg"><b>地域背景<span class="ko i">출신 배경 · ${(oName(o.o)||['',''])[0]}</span></b>${L(o.obg)}</div>`:'';
   let noteH='';if(o.note){S.notes.push({t:c.t,n:o.note,ok:!!o.cul});noteH=`<div class="cnote ${o.cul?'ok':'ng'}"><b>${o.cul?'文化笔记':'文化提示'}<span class="ko i">${o.cul?'문화 노트 · 도감에 기록':'알아 두면 좋은 풍습'}</span></b>${L(o.note)}</div>`}
