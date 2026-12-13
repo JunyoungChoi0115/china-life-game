@@ -486,11 +486,11 @@ MODERN.daily.filter(e=>/^(BJ_)?ml_/.test(e.id)).forEach(e=>{
     DE('ml_parent_care_balance',2020,2024,s=>adult(s)&&s.modernLife&&(s.modernLife.parentSupport||s.modernLife.familySupport||0)>0&&!s.modernLife.careArrangementResolved,{
       tz:['부모님의 돌봄과 자신의 생활을 어떻게 나눌까?','如何平衡父母照护与自己的生活？'],
       t:['가족 돌봄과 생활의 균형','家庭照护与生活平衡'],
-      h:['부모가 나이가 들면 병원 동행, 정기 연락, 생활 지원이 필요해질 수 있다. 자녀 한 명에게 모든 책임을 맡기기보다 형제자매와 역할을 나누고, 지역의 돌봄 서비스도 함께 알아보는 편이 지속 가능하다.','父母年长后，可能需要陪诊、定期联系和生活协助。与其让一个子女承担全部责任，不如与兄弟姐妹分工，并了解当地照护服务，让安排更可持续。'],
+      h:['부모가 나이가 들면 병원 동행, 정기 연락, 생활 지원이 필요해질 수 있다. 외동 자녀는 그 책임을 혼자 지기 쉬워서, 지역의 돌봄 서비스도 함께 알아보는 편이 지속 가능하다.','父母年长后，可能需要陪诊、定期联系和生活协助。独生子女往往要独自扛起这份责任，同时了解当地照护服务，才能让安排更可持续。'],
       x:[['고향 부모님이 병원 검진을 앞두고 연락했다. 일도 바쁘고 베이징에서 오가는 데 시간과 비용이 든다. 가족과 돌봄 방식을 의논해야 한다.','老家的父母联系你，说要去医院检查。工作很忙，从北京往返也需要时间和费用。你需要和家人商量照护安排。']],
       c:[
         {t:['정기적으로 고향을 방문하고 일정을 미리 조정한다','定期回老家探望，提前协调工作日程'],fx:{cash:-250,bond:2},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='visits';l.stress+=1},r:['방문 날짜를 달력에 먼저 적었다. 자주 찾아뵙는 일은 쉽지 않아도 약속을 지키기로 했다.','你先把探望日期写进日历。虽然常回家并不容易，但你决定尽量兑现承诺。']},
-        {t:['형제자매와 병원 동행과 생활비 부담을 나눈다','与兄弟姐妹分担陪诊和生活费用'],fx:{cash:-150,bond:2},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='siblings';l.familySupport=(l.familySupport||0)+150},r:['각자 가능한 일을 정리하니 부담이 한 사람에게 몰리지 않았다.','分清每个人能做的事后，照护责任不再集中到一个人身上。']},
+        {t:['병원 동행과 생활비를 혼자 감당한다','陪诊和生活费用都由自己承担'],fx:{cash:-400,bond:2},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='self';l.familySupport=(l.familySupport||0)+400;l.stress=(l.stress||0)+2},r:['휴가를 내고 병원에 함께 다녀왔다. 비용도 일정도 온전히 당신 몫이었지만, 부모님의 얼굴이 한결 놓였다.','你请了假陪他们去医院。钱和时间都得自己扛，可爸妈的神情总算放松了。']},
         {t:['지역 돌봄 서비스와 의료 지원 제도를 알아본다','了解当地照护服务和医疗援助政策'],fx:{cash:-60,dream:1},run:s=>{const l=life(s);l.careArrangementResolved=true;l.parentCarePlan='local_services';l.skill+=1},r:['이용할 수 있는 서비스와 신청 절차를 확인했다. 가족의 도움만으로 해결하지 않아도 된다는 사실을 알게 됐다.','你查清了可用服务和申请流程，也发现照护不必只依靠家人。']}
       ]
     })
