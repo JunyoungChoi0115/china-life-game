@@ -728,7 +728,9 @@ function modernLifeCashFloor(s,fx){
       {t:['전문 서비스 · 디자인·컨설팅·대행업을 시작한다 (초기 1,500위안)','专业服务 · 开展设计、咨询或代理业务（初始投入1,500元）'],if:s=>(Number(s.cash)||0)>=1500,run:s=>{const l=life(s);s.cash-=1500;l.businessType='service';l.businessCapital=1500;l.career='창업 · 전문 서비스';l.businessSkill=l.businessSkill||0},r:['큰 설비 없이 전문성과 인맥으로 시작했다. 고객을 확보하면 이익률은 높지만 계약이 끊기면 수입도 줄어든다.','你凭借专业能力和人脉起步，不需要大量设备。获得客户后利润率较高，但合同中断时收入也会减少。']}
     ]
   });
-  profile.side=true;
+  /* 자금이 모자라면 미룰 수 있어야 화면이 막히지 않는다. 다음에 다시 뜬다. */
+  const make=profile.make;profile.make=s=>{const card=make(s);return{...card,c:[...card.c,{t:['자금을 더 모은 뒤에 업종을 정한다','先攒够资金再决定经营领域'],if:s=>(Number(s.cash)||0)<1500,run:()=>{},r:['지금 가진 돈으로는 시작하기 어렵다. 자금을 마련한 뒤 다시 정하기로 했다.','现在的资金还不够开业。你决定筹到钱以后再定。']}]}};
+  profile.side=true;profile.repeat=true;
   MODERN.daily.push(profile);
   const manage=DE('ml_business_management',2011,2024,s=>business(s)&&!!s.modernLife.businessType&&s.modernLife.businessPlanAnc!==s.anc,{
     force:s=>business(s)&&!!s.modernLife.businessType&&s.modernLife.businessPlanAnc!==s.anc,
