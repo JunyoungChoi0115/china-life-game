@@ -744,3 +744,123 @@ header {
     display: flex !important;
   }
 }
+
+
+/* ═══ 시대별 플레이 테마 최종 오버라이드 ═══ */
+/* index.html의 시대별 팔레트를 UI 리디자인의 !important 공통 규칙보다 우선 적용한다.
+   게임 구조와 레이아웃은 유지하고 색상·표면·서체만 시대별로 분리한다. */
+body.modern {
+  --ui-bg: light-dark(#edf5f2,#10191a);
+  --ui-surface: light-dark(#ffffff,#192728);
+  --ui-surface-2: light-dark(#e5f0ec,#203633);
+  --ui-ink: light-dark(#172b2b,#e6efeb);
+  --ui-mute: light-dark(#607875,#a2b8b2);
+  --ui-line: light-dark(#d1e1dc,#304542);
+  --ui-primary: #14534f;
+  --ui-accent: #e87962;
+  --ui-soft: light-dark(rgba(20,83,79,.09),rgba(131,209,189,.16));
+  --ui-radius: 15px;
+  --main: #14534f;
+  --acc: #e87962;
+  font-family: 'Noto Sans SC','PingFang SC',sans-serif;
+}
+body.palace {
+  --ui-bg: light-dark(#f5ecdf,#1b1413);
+  --ui-surface: light-dark(#fffaf1,#2a1e1a);
+  --ui-surface-2: light-dark(#f0e2cf,#382820);
+  --ui-ink: light-dark(#39271f,#f3e8d4);
+  --ui-mute: light-dark(#8b7160,#c2a995);
+  --ui-line: light-dark(#e2cdb1,#584033);
+  --ui-primary: #762d25;
+  --ui-accent: #c18a3c;
+  --ui-soft: light-dark(rgba(118,45,37,.09),rgba(193,138,60,.15));
+  --ui-radius: 7px;
+  --main: #762d25;
+  --acc: #c18a3c;
+  font-family: 'Noto Serif SC','Songti SC',serif;
+}
+body.tang {
+  --ui-bg: light-dark(#eff1e5,#151b17);
+  --ui-surface: light-dark(#fffdf3,#202a22);
+  --ui-surface-2: light-dark(#e8ecd9,#2b382b);
+  --ui-ink: light-dark(#28372d,#e8eadb);
+  --ui-mute: light-dark(#71806c,#aebba0);
+  --ui-line: light-dark(#d5ddc5,#3a4939);
+  --ui-primary: #315c43;
+  --ui-accent: #b68b43;
+  --ui-soft: light-dark(rgba(49,92,67,.09),rgba(182,139,67,.15));
+  --ui-radius: 9px;
+  --main: #315c43;
+  --acc: #b68b43;
+  font-family: 'Noto Serif SC','Songti SC',serif;
+}
+
+/* !important로 고정된 공통 상단 바를 각 시대의 색으로 다시 지정 */
+body.modern header {
+  background: linear-gradient(112deg,#123f43,#17665d 72%,#a64e45) !important;
+  color:#fff !important; border-bottom:2px solid #e87962 !important;
+}
+body.palace header {
+  background: linear-gradient(112deg,#55211e,#812f27 68%,#b47a36) !important;
+  color:#fff8eb !important; border-bottom:3px solid #c49a56 !important;
+}
+body.tang header {
+  background: linear-gradient(112deg,#203f32,#376449 68%,#9a8146) !important;
+  color:#fffdf0 !important; border-bottom:3px solid #b8a568 !important;
+}
+body.modern header button,body.palace header button,body.tang header button {
+  color:inherit !important; background:rgba(255,255,255,.10) !important;
+  border-color:rgba(255,255,255,.38) !important;
+}
+body.modern header button[aria-pressed=true],
+body.palace header button[aria-pressed=true],
+body.tang header button[aria-pressed=true] {
+  background:#fff !important; color:var(--ui-primary) !important;
+}
+
+/* 공통 컴포넌트가 참조하는 --ui-* 토큰을 시대별 팔레트로 연결 */
+body.modern .game .side,body.modern .game .col,body.modern .game .relbox,
+body.modern .prog,body.modern .ending,
+body.palace .game .side,body.palace .game .col,body.palace .game .relbox,
+body.palace .prog,body.palace .ending,
+body.tang .game .side,body.tang .game .col,body.tang .game .relbox,
+body.tang .prog,body.tang .ending {
+  background:var(--ui-surface) !important;
+  border-color:var(--ui-line) !important;
+}
+body.modern .stat,body.modern .hist,body.modern .choice,
+body.palace .stat,body.palace .hist,body.palace .choice,
+body.tang .stat,body.tang .hist,body.tang .choice {
+  color:var(--ui-ink) !important;
+  background:var(--ui-surface-2) !important;
+  border-color:var(--ui-line) !important;
+}
+body.modern .choice { border-radius:12px !important; }
+body.palace .choice,body.palace .stat,body.palace .hist {
+  border-radius:4px 12px 4px 12px !important;
+  border-color:color-mix(in srgb,var(--ui-accent) 42%,var(--ui-line)) !important;
+  font-family:'Noto Serif SC','Songti SC',serif !important;
+}
+body.tang .choice,body.tang .stat,body.tang .hist {
+  border-radius:9px 16px 5px 16px !important;
+  border-color:color-mix(in srgb,var(--ui-accent) 34%,var(--ui-line)) !important;
+  font-family:'Noto Serif SC','Songti SC',serif !important;
+}
+body.modern .play-hero .year,body.palace .play-hero .year,body.tang .play-hero .year,
+body.modern .hero .year,body.palace .hero .year,body.tang .hero .year {
+  color:var(--ui-primary) !important;
+}
+body.modern .play-choices .choice:hover,
+body.palace .play-choices .choice:hover,
+body.tang .play-choices .choice:hover {
+  border-color:var(--ui-accent) !important;
+  background:var(--ui-soft) !important;
+}
+body.modern .hist { border-left:4px solid var(--ui-accent) !important; }
+body.palace .hist,body.tang .hist { border-left:4px solid var(--ui-accent) !important; }
+body.modern .prog .pg-f,body.palace .prog .pg-f,body.tang .prog .pg-f {
+  background:linear-gradient(90deg,var(--ui-primary),var(--ui-accent)) !important;
+}
+body.modern .rel-tabs button.on,body.palace .rel-tabs button.on,body.tang .rel-tabs button.on {
+  background:var(--ui-primary) !important; border-color:var(--ui-primary) !important; color:#fff !important;
+}
