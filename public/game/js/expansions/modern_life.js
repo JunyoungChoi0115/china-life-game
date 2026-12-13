@@ -83,8 +83,8 @@
       h:['중국 기업에서도 승진은 직급뿐 아니라 업무량과 책임의 증가를 동반한다. 연봉 인상 폭, 성과 평가 기준, 야근과 관리 책임을 함께 확인해야 한다.','在中国企业，晋升不仅意味着职级提高，也常伴随工作量和责任增加。需要同时确认加薪幅度、绩效标准、加班和管理职责。'],
       x:[['최근 맡은 프로젝트가 좋은 평가를 받았다. 팀장은 다음 분기부터 작은 팀을 맡아 보지 않겠느냐고 제안했다.','最近负责的项目评价不错。主管问你，下个季度是否愿意开始带一个小团队。']],
       c:[
-        {t:['승진을 받아들이고 팀을 이끈다','接受晋升，开始带领团队'],fx:{dream:1,bond:1},run:s=>{const l=life(s);l.promoted=true;l.salary=(l.salary||6500)+900;l.career='승진 · 팀 리더';l.stress+=2;l.experience+=2},r:['직함과 급여가 올랐다. 이제 팀원들의 일정과 결과까지 책임져야 한다.','职务和薪资都提高了。现在，你还要对团队成员的进度和成果负责。']},
-        {t:['업무 범위를 조정하고 소폭의 연봉 인상을 협의한다','协商调整职责范围，并争取适度加薪'],fx:{dream:1},run:s=>{const l=life(s);l.promoted=true;l.salary=(l.salary||6500)+500;l.career='시니어 실무자';l.experience+=1},r:['관리 업무를 과하게 떠안지 않으면서 보상도 조금 개선했다.','你没有承担过多管理工作，待遇也得到了一定改善。']},
+        {t:['승진을 받아들이고 팀을 이끈다','接受晋升，开始带领团队'],fx:{dream:1,bond:1},run:s=>{const l=life(s);l.promoted=true;l.salary=(l.salary||6500)+500;l.career='승진 · 팀 리더';l.stress+=2;l.experience+=2},r:['직함과 급여가 올랐다. 이제 팀원들의 일정과 결과까지 책임져야 한다.','职务和薪资都提高了。现在，你还要对团队成员的进度和成果负责。']},
+        {t:['업무 범위를 조정하고 소폭의 연봉 인상을 협의한다','协商调整职责范围，并争取适度加薪'],fx:{dream:1},run:s=>{const l=life(s);l.promoted=true;l.salary=(l.salary||6500)+300;l.career='시니어 실무자';l.experience+=1},r:['관리 업무를 과하게 떠안지 않으면서 보상도 조금 개선했다.','你没有承担过多管理工作，待遇也得到了一定改善。']},
         {t:['당장은 승진을 미루고 현재 생활의 균형을 지킨다','暂缓晋升，先维持目前的生活平衡'],fx:{hp:1},run:s=>{const l=life(s);l.promoted=true;l.stress=Math.max(0,l.stress-1)},r:['팀장은 아쉬워했지만, 지금은 일과 생활의 균형이 더 중요하다고 판단했다.','主管有些遗憾，但你认为现阶段工作与生活的平衡更重要。']}
       ]
     }),
@@ -94,7 +94,7 @@
       h:['중국의 대도시에서는 더 나은 급여와 성장 기회를 찾아 이직하는 직장인이 많다. 다만 새 회사의 수습 기간, 사회보험 이전, 실제 업무 강도와 안정성을 확인해야 한다.','在中国大城市，许多职场人会为了更好的薪资和发展机会跳槽。但需要确认新公司的试用期、社保转移、实际工作强度和稳定性。'],
       x:[['업계 지인에게 연락이 왔다. 지금보다 급여가 높지만, 새로운 팀의 분위기와 야근 빈도는 아직 알 수 없다.','业内熟人联系了你。新岗位薪资更高，但团队氛围和加班频率还不清楚。']],
       c:[
-        {t:['조건을 확인하고 새 회사로 옮긴다','确认条件后跳槽到新公司'],fx:{cash:500,dream:1},run:s=>{const l=life(s);l.jobChangeResolved=true;l.salary=(l.salary||5000)+1200;l.career='이직 · 경력 확장';l.experience+=1;l.stress+=1},r:['새 명함을 받았다. 급여는 올랐지만 새로운 업무 방식에 적응해야 한다.','你拿到了新名片。薪资提高了，但还得适应新的工作方式。']},
+        {t:['조건을 확인하고 새 회사로 옮긴다','确认条件后跳槽到新公司'],fx:{cash:500,dream:1},run:s=>{const l=life(s);l.jobChangeResolved=true;l.salary=(l.salary||5000)+700;l.career='이직 · 경력 확장';l.experience+=1;l.stress+=1},r:['새 명함을 받았다. 급여는 올랐지만 새로운 업무 방식에 적응해야 한다.','你拿到了新名片。薪资提高了，但还得适应新的工作方式。']},
         {t:['현재 회사에서 승진과 보상을 다시 협의한다','留在现公司，重新协商晋升和待遇'],fx:{bond:1},run:s=>{const l=life(s);l.jobChangeResolved=true;l.salary=(l.salary||5000)+400;l.career='现职 · 조건 재협상';l.stress=Math.max(0,l.stress-1)},r:['회사는 소폭 인상을 제안했다. 큰 변화는 없지만 익숙한 환경을 지킬 수 있다.','公司提出小幅加薪。虽然变化不大，但你保留了熟悉的工作环境。']},
         {t:['당분간 쉬면서 다음 기회를 찾는다','暂时离职休息，寻找下一次机会'],fx:{hp:1},run:s=>{const l=life(s);l.jobChangeResolved=true;l.jobStatus='unemployed';l.salary=0;l.career='이직 준비 중';l.stress=Math.max(0,l.stress-2);reopenJobOffer(s,l)},r:['퇴사 날짜를 정했다. 당분간 수입은 끊기지만, 몸과 마음을 추스를 시간이 생겼다.','你确定了离职日期。暂时失去收入，但终于有时间调整身心。']}
       ]
@@ -110,16 +110,32 @@
         {t:['잠시 가족에게 도움을 청하고 재정비한다','暂时向家人求助，重新整理生活'],fx:{cash:800,bond:1,hp:1},run:s=>{const l=life(s);l.layoffResolved=true;l.jobStatus='unemployed';l.salary=0;l.career='실직 · 재정비';l.stress=Math.max(0,l.stress-2);l.familyAid=(l.familyAid||0)+800;reopenJobOffer(s,l)},r:['가족은 걱정하면서도 당분간 돌아와 지내라고 했다.','家人虽然担心，还是让你暂时回家住一阵子。']}
       ]
     }),
-    DE('ml_home_purchase',2015,2024,s=>adult(s)&&s.modernLife&&s.modernLife.started&&!s.modernLife.homeOwned&&(Number(s.cash)||0)>=15000,{
-      tz:['집을 사는 것이 가능할까?','现在有能力买房了吗？'],
-      t:['买房 · 내 집 마련','买房 · 购置住房'],
-      h:['중국의 주택 구입은 계약금, 주택담보대출, 지역별 주택 가격과 호적·교육 여건 등 여러 요소가 얽힌 큰 결정이다. 아래 금액은 게임용 단순화 수치이며 실제 지역별 가격을 뜻하지 않는다. 신용점수가 40점 미만이면 대출 심사가 까다로워져 계약을 진행하기 어렵다.','在中国买房涉及首付、住房贷款、地区房价以及户籍和教育等因素。这些金额是游戏简化数值，并不代表现实地区房价。信用评分低于40分时，贷款审核会更加严格，购房流程也会更困难。'],
-      x:[['저축과 월급을 계산해 보니 작은 집의 계약금을 마련할 수 있을 것 같다. 하지만 대출을 받으면 매달 부담이 생긴다.','算过存款和工资后，你觉得似乎凑得出一套小房子的首付。但贷款意味着每个月都有固定压力。']],
-      c:[
-        {t:['계약금 15,000위안을 내고 주택담보대출을 시작한다','支付15,000元首付，开始偿还住房贷款'],if:s=>(Number(s.cash)||0)>=15000&&(Number(s.modernLife?.creditScore===undefined?100:s.modernLife.creditScore)>=40),fx:{cash:-15000},run:s=>{const l=life(s);l.homeOwned=true;l.housing='owned';l.rent=0;l.mortgage=1800;l.mortgageMonths=240;l.career=(l.career||'')+' · 주택 마련'},r:['내 집 열쇠를 받았다. 월세는 사라졌지만 매달 대출금을 갚아야 한다.','你拿到了新家的钥匙。房租不再需要支付，但每个月都要偿还房贷。']},
-        {t:['아직은 집을 사지 않고 저축을 더 늘린다','暂时不买房，继续增加储蓄'],run:s=>{const l=life(s);l.homeDecision='later'},r:['무리한 대출보다 조금 더 준비하기로 했다.','你决定再准备一段时间，而不是勉强背上贷款。']}
-      ]
-    }),
+    (()=>{
+      const region=s=>({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1);
+      const price=(s,base)=>Math.round(base*region(s)/10000)*10000;
+      const buy=(s,base,type)=>{
+        const l=life(s),value=price(s,base),down=Math.round(value*.2),loan=value-down,year=+((s.D.scenes[s.i]||{}).y||2015);
+        s.cash=Math.max(0,(Number(s.cash)||0)-down);
+        l.homeOwned=true;l.housing='owned';l.rent=0;l.homeType=type;l.homeValue=value;l.homePurchasePrice=value;
+        l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;
+        l.mortgageBalance=loan;l.mortgagePrincipalMonthly=Math.round(loan/240);
+        l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;
+        l.career=(l.career||'')+' · 주택 마련';
+        if(typeof syncMoney==='function')syncMoney(s);
+      };
+      return DE('ml_home_purchase',2015,2024,s=>adult(s)&&s.modernLife&&s.modernLife.started&&!s.modernLife.homeOwned&&(Number(s.cash)||0)>=72000&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),{
+        tz:['집을 사는 것이 가능할까?','现在有能力买房了吗？'],
+        t:['买房 · 내 집 마련','买房 · 购置住房'],
+        h:['주택 가격은 출신 지역과 도시 규모에 따라 다르다. 아래 가격은 게임 밸런스용 가상 시세다. 계약금은 집값의 20%이며 나머지는 주택담보대출로 마련한다. 신용점수가 낮으면 대출을 받기 어렵다.','房价会因城市规模和地区而异。以下价格是游戏平衡用的虚拟价格。首付为房价的20%，其余通过住房贷款支付。信用评分较低时，贷款会更加困难。'],
+        x:[['월급과 저축을 확인해 보니 이제 집을 살 수 있을 것 같다. 다만 집이 커질수록 계약금과 매달 갚아야 할 대출금도 커진다.','核算工资和存款后，你觉得现在可以考虑买房了。但房子越大，首付和每月还款也越高。']],
+        c:[
+          {t:['외곽의 작은 집을 산다 · 기본형','购买郊区小户型 · 基础型'],if:s=>(Number(s.cash)||0)>=price(s,360000)*.2,run:s=>buy(s,360000,'기본형'),r:['감당할 수 있는 규모의 집을 마련했다. 출퇴근은 조금 불편하지만 매달 주거비를 계획하기 쉬워졌다.','你买下了一套负担得起的小房子。通勤稍有不便，但每月住房开支更容易规划。']},
+          {t:['도심의 방 두 개 아파트를 산다 · 가족형','购买市区两居室 · 家庭型'],if:s=>(Number(s.cash)||0)>=price(s,620000)*.2,run:s=>buy(s,620000,'가족형'),r:['방이 두 개인 아파트를 마련했다. 생활 공간은 넓어졌지만 대출 부담도 커졌다.','你买下了一套两居室公寓。生活空间更宽敞了，但贷款压力也更大。']},
+          {t:['교통과 편의시설이 좋은 넓은 집을 산다 · 고급형','购买交通和配套设施较好的宽敞住宅 · 高级型'],if:s=>(Number(s.cash)||0)>=price(s,1050000)*.2,run:s=>buy(s,1050000,'고급형'),r:['좋은 입지의 넓은 집을 마련했다. 자산 가치는 높지만 장기간 대출을 감당해야 한다.','你买下了地段和配套设施都很好的宽敞住宅。资产价值较高，但需要长期承担房贷。']},
+          {t:['당장은 매수하지 않고 저축을 더 늘린다','暂时不买，继续增加储蓄'],run:s=>{const l=life(s);l.homeDecision='later'},r:['무리한 대출보다 자금 여력을 더 확보하기로 했다.','你决定先增加资金储备，而不是勉强承担贷款。']}
+        ]
+      });
+    })(),
     DE('ml_family_wedding',2014,2024,s=>adult(s)&&s.modernLife&&(s.spouse||s.fiance)&&(!s.modernLife.weddingBudgetResolved||(s.modernLife.weddingDelayed&&s.anc>s.modernLife.weddingDelayedAnc)),{
       tz:['결혼을 앞두고 양가가 비용을 이야기한다','婚礼临近，双方家庭开始讨论费用'],
       t:['결혼 비용과 彩礼','婚礼开支与彩礼'],
@@ -212,7 +228,7 @@ function modernLifeHTML(){
   const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
   const cell=(zh,ko,value,cls='')=>`<div class="lb-cell${cls}"><span>${zh}<small>${ko}</small></span><b>${value}</b></div>`;
   const stat=(zh,ko,value,max)=>cell(zh,ko,num(Math.max(0,Math.min(max,value||0))));
-  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사'}[l.housing]||'주거 미정';
+  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트'}[l.housing]||'주거 미정';
   const status={employed:'재직',contract:'계약직',unemployed:'구직 중',business:'사업',student:'학생'}[l.jobStatus];
   const biz=l.jobStatus==='business';
   const plans=(l.costPlans||[]).map(k=>({meal_prep:'직접 요리',phone_plan:'저가 통신',transit_pass:'교통 정기권'}[k]||k)).join(' · ');
@@ -223,7 +239,8 @@ function modernLifeHTML(){
     ${cell('居住','거주',housing)}
     ${cell(biz?'经营损益':'月薪',biz?'사업 손익':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
     ${cell('社保','보험',l.insured?'가입':'미가입')}
-    ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안`):''}
+    ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
+    ${l.homeOwned?cell('房产估值','주택 시세',num(l.homeValue||l.homePurchasePrice||0)+'위안'):''}
     ${plans?cell('节省','절약 적용',plans):''}
     <div class="lb-sec">能力·状态</div>
     ${stat('结算','정산 횟수',l.months,999)}
@@ -258,6 +275,8 @@ function modernLifePeriodEnd(s,reason,fx){
   l.monthActionIds=[];
   l.months=(l.months||0)+1;
   if(typeof applyPay==='function')applyPay(s);
+  /* 보유 주택 시세는 게임 내 연도별 지역 시장 흐름에 따라 갱신한다. */
+  if(l.homeOwned&&l.homeValue){const year=+((s.D.scenes[s.i]||{}).y||2024);if(l.homeMarketYear===undefined)l.homeMarketYear=l.homePurchaseYear||year;for(let y=l.homeMarketYear+1;y<=year;y++){const base=({bj:.022,sh:.022,sz:.02,gd:.018,zj:.015}[l.homeRegion||s.p.o]||.012);const change=y%6===0?-.025:base;l.homeValue=Math.max(10000,Math.round(l.homeValue*(1+change)/1000)*1000)}l.homeMarketYear=year}
   if(!l.started){l.lastSummary=`${l.months}번째 시기 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
   const biz=l.jobStatus==='business'&&l.bizRange;
   const income=biz?Math.round(econRand(biz[0],biz[1])/100)*100:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:0;
@@ -309,7 +328,8 @@ function modernLifePeriodEnd(s,reason,fx){
   l.debt-=debtPayment;
   s.cash=Math.max(0,after-debtPayment);
   /* 대출 원금 상환 기간은 해당 월 주택대출을 전액 납부했을 때만 줄어든다. */
-  if(l.mortgageMonths>0&&mortgage&&mortgageUnpaid===0){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0)l.mortgage=0;}
+  if(l.homeOwned&&l.mortgageBalance>0&&mortgageUnpaid===0){const principal=Math.min(l.mortgageBalance,Math.max(0,l.mortgagePrincipalMonthly||Math.round(l.mortgageBalance/Math.max(1,l.mortgageMonths||240))));l.mortgageBalance=Math.max(0,l.mortgageBalance-principal)}
+  if(l.mortgageMonths>0&&mortgage&&mortgageUnpaid===0){l.mortgageMonths=Math.max(0,l.mortgageMonths-1);if(l.mortgageMonths===0){l.mortgage=0;l.mortgageBalance=0}}
   /* 대출 잔액은 실제로 낸 만큼만 줄인다. */
   const loanPaid=payments.find(x=>x.name==='대출 상환')?.paid||0;
   if(loanPaid){l.loan.bal=Math.max(0,l.loan.bal-loanPaid);if(!l.loan.bal){l.loan.pay=0;l.familyLoan=0}}
@@ -593,4 +613,63 @@ function modernLifeCashFloor(s,fx){
     });
   ev.repeat=true;
   MODERN.daily.push(ev);
+})();
+
+/* 연인·배우자와의 동거, 주택 매도 및 재매입 */
+(()=>{
+  const region=s=>({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1);
+  const price=(s,base)=>Math.round(base*region(s)/10000)*10000;
+  const buy=(s,base,type)=>{
+    const l=life(s),value=price(s,base),down=Math.round(value*.2),loan=value-down,year=+((s.D.scenes[s.i]||{}).y||2018);
+    s.cash=Math.max(0,(Number(s.cash)||0)-down);
+    l.homeOwned=true;l.housing='owned';l.rent=0;l.homeType=type;l.homeValue=value;l.homePurchasePrice=value;
+    l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;
+    l.mortgageBalance=loan;l.mortgagePrincipalMonthly=Math.round(loan/240);
+    l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;
+    if(typeof syncMoney==='function')syncMoney(s);
+  };
+  const cohabit=DE('ml_couple_housing',2014,2024,
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&(!!curP(s)||!!s.spouse||!!s.fiance)&&!s.modernLife.coupleHousingResolved,
+    {
+      tz:['연인과 함께 살 집을 알아보기 시작했다','开始寻找和伴侣一起居住的房子'],
+      t:['同居 · 함께 살 집 정하기','同居 · 选择共同住所'],
+      h:['관계가 깊어지면서 함께 지낼 공간을 고민하게 됐다. 집의 위치와 크기에 따라 보증금과 월세가 크게 달라진다. 아래 금액은 두 사람이 부담하는 월 주거비 중 플레이어 몫을 단순화한 게임 수치다.','随着关系加深，你们开始考虑共同生活的空间。房屋位置和面积会显著影响押金与房租。以下金额是游戏简化的玩家个人承担部分。'],
+      x:[['퇴근 후 부동산 앱을 함께 살펴봤다. 작은 집에서 시작할지, 조금 더 넓고 교통이 편리한 곳을 고를지 의견을 나눴다.','下班后，你们一起浏览租房信息，讨论是从小房子开始，还是选择更宽敞、交通更方便的住所。']],
+      c:[
+        {t:['교외의 아담한 투룸에서 시작한다 · 월 2,800위안','从郊区舒适的两居室开始 · 月租2,800元'],if:s=>(Number(s.cash)||0)>=5600,run:s=>{const l=life(s);s.cash-=5600;l.housing='couple';l.rent=2800;l.rentDeposit=5600;l.coupleHousingStyle='compact';l.coupleHousingResolved=true;if(typeof syncMoney==='function')syncMoney(s)},r:['보증금과 첫 주거비를 마련해 함께 살 집을 구했다. 넓지는 않지만 둘만의 생활을 시작하기에 충분했다.','你们准备好押金和首期住房费用，租下了共同住所。虽然不算宽敞，但足以开始两个人的生活。']},
+        {t:['교통이 편리한 도심 아파트를 구한다 · 월 4,500위안','租住交通便利的市区公寓 · 月租4,500元'],if:s=>(Number(s.cash)||0)>=9000,run:s=>{const l=life(s);s.cash-=9000;l.housing='couple_city';l.rent=4500;l.rentDeposit=9000;l.coupleHousingStyle='city';l.coupleHousingResolved=true;if(typeof syncMoney==='function')syncMoney(s)},r:['통근 시간이 줄고 생활 편의도 좋아졌다. 다만 매달 주거비를 우선적으로 마련해야 한다.','通勤时间缩短，生活也更便利。不过每个月都要优先准备住房开支。']},
+        {t:['넓고 시설이 좋은 고급 아파트를 구한다 · 월 6,800위안','租住宽敞、配套完善的高档公寓 · 月租6,800元'],if:s=>(Number(s.cash)||0)>=13600,run:s=>{const l=life(s);s.cash-=13600;l.housing='couple_premium';l.rent=6800;l.rentDeposit=13600;l.coupleHousingStyle='premium';l.coupleHousingResolved=true;if(typeof syncMoney==='function')syncMoney(s)},r:['원하던 공간을 얻었지만 주거비 부담이 커졌다. 다른 소비와 저축 계획도 함께 조정해야 한다.','你们住进了理想的空间，但住房负担也变重了，需要同时调整其他消费和储蓄计划。']},
+        {t:['아직은 각자 살며 공동생활을 더 논의한다','暂时各自居住，继续讨论共同生活'],run:s=>{life(s).coupleHousingResolved=true;life(s).coupleHousingStyle='separate'},r:['서두르지 않고 생활 방식과 비용 분담을 더 이야기하기로 했다.','你们决定不急于搬到一起，先进一步讨论生活方式和费用分担。']}
+      ]
+    });
+  MODERN.daily.push(cohabit);
+  const sale=DE('ml_home_sale',2015,2024,
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.homeOwned&&!s.modernLife.homeSalePrompted,
+    {
+      tz:['이사나 자금 계획 때문에 집을 팔지 고민하게 됐다','因搬家或资金安排，你开始考虑是否出售房产'],
+      t:['房产交易 · 집을 팔까?','房产交易 · 주택 매도'],
+      h:['부동산 가격은 지역 경기와 시장 상황에 따라 오르거나 내릴 수 있다. 매도할 때는 중개·세금 등 거래 비용과 남은 주택담보대출을 정산해야 한다. 아래 거래 수수료는 게임용 단순화 수치다.','房价会随地区经济和市场状况上涨或下跌。出售时需要结算中介、税费等交易成本以及剩余房贷。以下交易费用为游戏简化数值。'],
+      x:[['현재 집의 시세를 확인했다. 계속 보유해 살 수도 있고, 대출을 정리한 뒤 다른 곳으로 옮길 수도 있다.','你查看了房屋当前估值。可以继续持有自住，也可以结清贷款后搬到别处。']],
+      c:[
+        {t:['현재 집에 계속 거주한다','继续住在现在的房子里'],run:s=>{s.modernLife.homeSalePrompted=true},r:['당분간 이 집에서 계속 살기로 했다. 시장 상황은 나중에 다시 살펴보기로 했다.','你决定暂时继续住在这里，以后再关注市场变化。']},
+        {t:['현재 시세로 집을 매도하고 대출을 정산한다','按当前市价出售房屋并结清贷款'],run:s=>{const l=s.modernLife;const value=Number(l.homeValue||l.homePurchasePrice||360000);const loan=Number(l.mortgageBalance||0);const net=Math.round(value*.97)-loan;if(net>=0)s.cash=(Number(s.cash)||0)+net;else l.debt=(l.debt||0)+Math.abs(net);l.lastHomeSale={value,loan,fee:Math.round(value*.03),proceeds:Math.max(0,net)};l.homeOwned=false;l.homeSaleCount=(l.homeSaleCount||0)+1;l.homeSalePrompted=true;l.housing='solo';l.rent=2200;l.mortgage=0;l.mortgageMonths=0;l.mortgageBalance=0;l.mortgagePrincipalMonthly=0;l.homeValue=0;l.homeType=null;if(typeof syncMoney==='function')syncMoney(s)},r:['매매 대금에서 거래 비용과 남은 대출을 정산했다. 남은 금액은 현금으로 확보했고, 이제 새로운 거주지를 찾아야 한다.','结算交易费用和剩余房贷后，剩余款项转为现金。现在你需要寻找新的住所。']}
+      ]
+    });
+  sale.repeat=true;
+  MODERN.daily.push(sale);
+  const rebuy=DE('ml_home_repurchase',2016,2024,
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&(s.modernLife.homeSaleCount||0)>0&&(Number(s.cash)||0)>=72000&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),
+    {
+      tz:['다시 집을 마련할 기회가 생겼다','再次出现了购房机会'],
+      t:['重新买房 · 다시 내 집 마련','重新买房 · 再次购置住房'],
+      h:['이전 주택을 매도한 뒤 자금과 신용 상태를 다시 점검했다. 이번에는 현재 시세와 매달 감당할 수 있는 대출금을 신중히 비교해야 한다.','出售之前的房产后，你重新检查了资金和信用状况。这次需要谨慎比较当前房价和每月能够承担的贷款。'],
+      x:[['집을 다시 마련할 만큼 자금이 모였다. 이전보다 더 작은 집을 고를 수도 있고, 저축을 더 모을 수도 있다.','你已经积攒了足够的资金再次购房。可以选择比以前更小的房子，也可以继续储蓄。']],
+      c:[
+        {t:['외곽 기본형 주택을 다시 구입한다','再次购买郊区基础型住宅'],if:s=>(Number(s.cash)||0)>=price(s,360000)*.2,run:s=>buy(s,360000,'기본형'),r:['새로운 집을 마련했다. 이번에는 대출 부담을 감당할 수 있는지 매달 점검하기로 했다.','你购置了新房，并决定每个月检查自己是否能够承担贷款。']},
+        {t:['도심 가족형 아파트를 구입한다','购买市区家庭型公寓'],if:s=>(Number(s.cash)||0)>=price(s,620000)*.2,run:s=>buy(s,620000,'가족형'),r:['도심 아파트를 다시 마련했다. 편리해진 생활만큼 대출 부담도 커졌다.','你再次购置了市区公寓。生活更便利了，贷款负担也随之增加。']},
+        {t:['매수하지 않고 자금을 더 모은다','暂不购房，继续积累资金'],run:s=>{s.modernLife.homeDecision='later'},r:['이번에는 서두르지 않고 시장과 자금 상황을 더 지켜보기로 했다.','这次你决定不急于购房，继续观察市场和资金状况。']}
+      ]
+    });
+  rebuy.repeat=true;
+  MODERN.daily.push(rebuy);
 })();
