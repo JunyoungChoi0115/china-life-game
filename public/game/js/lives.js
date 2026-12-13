@@ -65,22 +65,107 @@ function record(t,endKind){
   return r.id;
 }
 
-/* ── 업적: 기존 cnlife_ends · cnlife_seen 과 보관 기록으로 판정 (기준은 조정 가능) ── */
-/* 업적 아이콘. 그림으로 바꿀 때는 여기만 고친다 */
-const ACHV_ICON={first_end:'🏮',happy:'🌸',three_kinds:'🎭',ends10:'📚',ends_all:'👑',choices100:'🧭',romance_100:'💞'};
+/* ── 업적·영구 해금: 기기 저장에 누적, 새 인생을 시작해도 유지 ── */
+const ACH_UNLOCK_KEY='cnlife_achievement_unlocks_v1';
+const SPECIAL_REWARDS={
+  old_friend:{kind:'person',name:'린샤오위',zh:'林晓雨',desc:'오래된 인연을 다시 이어 주는 특별 인물 카드',era:'modern'},
+  comeback:{kind:'background',name:'상하이 골목의 야경',zh:'上海弄堂夜景',desc:'다시 일어선 인생을 기념하는 지역 배경',era:'modern'},
+  many_loves:{kind:'person',name:'샤오란',zh:'小岚',desc:'다양한 인연의 이야기를 들려주는 특별 인물 카드',era:'common'},
+  perfect_life:{kind:'background',name:'서호의 봄날',zh:'西湖春日',desc:'삶의 여러 영역을 조화롭게 가꾼 사람에게 열리는 풍경',era:'modern'},
+  secret_place:{kind:'background',name:'비밀 정원의 작은 다실',zh:'秘园小茶室',desc:'숨겨진 인연의 단서를 발견한 사람에게 열리는 특별 장소',era:'common'},
+  endings_all:{kind:'background',name:'평성궁의 달빛 정원',zh:'平城宫月下庭院',desc:'모든 운명을 확인한 사람에게 열리는 시대극 특별 배경',era:'hist'}
+};
+const achievementUnlocks=()=>read(ACH_UNLOCK_KEY,{achievements:{},rewards:{}});
+/* 업적·분류 아이콘. 그림으로 바꿀 때는 여기만 고친다 */
+const ACHV_ICON={first_end:'🏮',happy:'🌸',three_kinds:'🎭',ends10:'📚',ends_all:'👑',choices100:'🧭',romance_100:'💞',
+  life_paths:'🛤️',lives5:'📔',lives10:'🗂️',modern_life:'🏙️',hist_life:'🏯',long_life:'🐢',first_love:'💌',many_partners:'💐',
+  social_butterfly:'🦋',close_circle:'🫂',reunion:'🔁',jealousy:'🌶️',first_job:'👔',career_change:'🚪',promotion:'🪜',
+  skill_master:'🥋',first_salary:'🧧',first_business:'🏪',home_owner:'🏡',savings_10k:'🐷',savings_100k:'💎',debt_recovery:'🌅',
+  family_events:'🥟',parent_care:'🫖',parenthood:'🍼',varied_choices:'🎲',survivor:'⛰️',balanced_life:'⚖️',
+  old_friend:'🪁',comeback:'🚀',many_loves:'🎐',perfect_life:'🌈',unexpected_encounter:'🗝️'};
+const ACHV_CATS=[['전체','🏆'],['인생','🌱'],['도전','🎯'],['연애','💗'],['관계','🤝'],['직업','💼'],['성장','📈'],['경제','💰'],['가족','🏠'],['숨겨진','🔮']];
 function achievements(){
   const E=read('cnlife_ends',{}),seen=Object.keys(read('cnlife_seen',{})).length;
+  const records=list(),data=records.map(r=>r.data||{});
   /* 다른 기기에서 동기화한 인생의 결말도 센다 */
-  const got=new Set([...Object.values(E).flat(),...list().map(r=>String(r.data.ending?.id||'').replace(/^[^:]*:/,''))]);
+  const got=new Set([...Object.values(E).flat(),...data.map(d=>String(d.ending?.id||'').replace(/^[^:]*:/,''))]);
   const all=k=>[MODERN,HIST].flatMap(D=>(D.kinds||{})[k]||[]);
   const n=k=>all(k).filter(t=>got.has(t)).length;
   const total=['bad','mid','happy'].reduce((s,k)=>s+all(k).length,0),have=n('bad')+n('mid')+n('happy');
-  const A=(id,name,cur,max)=>({id,name,cur:Math.min(cur,max),max,done:cur>=max});
-  const perfectLove=list().some(r=>(r.data.flags||[]).includes('romance_100'));
-  return[A('first_end','첫 번째 결말',have,1),A('happy','해피 엔딩을 만나다',n('happy'),1),A('three_kinds','배드·중도·해피 모두 보기',['bad','mid','happy'].filter(k=>n(k)).length,3),
-    A('ends10','결말 10종 수집',have,10),A('ends_all','모든 결말 수집',have,total),A('choices100','선택지 100개 만나 보기',seen,100),A('romance_100','연애 영역 100점',perfectLove?1:0,1)];
+  const stats=d=>d.stats||[],logs=d=>d.log||[],flags=d=>d.flags||[],fired=d=>d.fired||[];
+  const tags=d=>(d.economy?.tags||[]).join(' ');
+  const notes=d=>(d.economy?.notes||[]).join(' ');
+  const relations=d=>d.relations||[];
+  const partners=new Set(data.map(d=>d.partner?.id).filter(Boolean));
+  const allRelations=new Set(data.flatMap(d=>relations(d).map(p=>p.id)));
+  const allLogs=data.flatMap(logs),allFlags=data.flatMap(flags),allFired=data.flatMap(fired);
+  const statBest=k=>Math.max(0,...data.flatMap(d=>stats(d).filter(x=>x.k===k).map(x=>+x.v||0)));
+  const hasTag=(re)=>data.some(d=>re.test(tags(d)));
+  const hasNote=(re)=>data.some(d=>re.test(notes(d)));
+  const hasEvent=(re)=>allFired.some(x=>re.test(String(x)))||allLogs.some(x=>re.test(String(x.t?.[0]||'')+' '+String(x.c?.[0]||'')));
+  const hasFlag=(re)=>allFlags.some(x=>re.test(String(x)));
+  const countEvents=(re)=>allFired.filter(x=>re.test(String(x))).length;
+  const modern=data.filter(d=>d.era==='modern'),hist=data.filter(d=>['hist','palace','tang'].includes(d.era));
+  const modernTags=modern.map(tags).join(' ');
+  const cashValues=modern.flatMap(d=>(d.economy?.rows||[]).filter(x=>/현재 현금/.test(x[0])).map(x=>parseInt(String(x[1]).replace(/[^0-9]/g,''),10)||0));
+  const assetRows=modern.flatMap(d=>(d.economy?.rows||[]).filter(x=>/주택|자가/.test(x[0])).map(x=>String(x[1])));
+  const maxAge=Math.max(0,...data.map(d=>+d.age||0));
+  const A=(id,name,cur,max,category='인생',extra={})=>({id,name,cur:Math.max(0,Math.min(+cur||0,max)),max,done:(+cur||0)>=max,category,...extra});
+  const items=[
+    A('first_end','첫 번째 결말',have,1,'인생'),
+    A('happy','해피 엔딩을 만나다',n('happy'),1,'인생'),
+    A('three_kinds','배드·중도·해피 모두 보기',['bad','mid','happy'].filter(k=>n(k)).length,3,'인생'),
+    A('ends10','결말 10종 수집',have,10,'인생'),
+    A('ends_all','모든 결말 수집',have,total,'인생',{special:true,reward:'endings_all'}),
+    A('choices100','선택지 100개 만나 보기',seen,100,'도전'),
+    A('romance_100','연애 영역 100점',data.some(d=>flags(d).includes('romance_100'))?1:0,1,'연애'),
+    A('life_paths','서로 다른 인생 3회',new Set(data.map(d=>d.era+':'+(d.origin?.[0]||''))).size,3,'인생'),
+    A('lives5','인생 기록 5개',records.length,5,'인생'),
+    A('lives10','인생 기록 10개',records.length,10,'인생'),
+    A('modern_life','현대극 결말 경험',modern.length?1:0,1,'인생'),
+    A('hist_life','시대극 결말 경험',hist.length?1:0,1,'인생'),
+    A('long_life','긴 인생의 기록',maxAge>=50?1:0,1,'인생'),
+    A('first_love','첫 인연',partners.size>0?1:0,1,'연애'),
+    A('many_partners','다섯 번의 인연',partners.size,5,'연애'),
+    A('social_butterfly','넓은 인맥',allRelations.size,10,'관계'),
+    A('close_circle','소중한 사람들',data.some(d=>relations(d).filter(p=>+p.v>=3).length>=5)?1:0,1,'관계'),
+    A('reunion','다시 만난 우리',hasEvent(/재회|다시 만난|오래된 친구|reunion/i)?1:0,1,'관계'),
+    A('jealousy','질투의 소용돌이',countEvents(/jeal|jealous|질투/i),3,'연애'),
+    A('first_job','사회 초년생',hasTag(/정규직 재직|계약직 재직|사업 운영/)?1:0,1,'직업'),
+    A('career_change','새로운 길',hasNote(/이직|직장을 옮|경력의 방향/)?1:0,1,'직업'),
+    A('promotion','한 단계 위로',hasNote(/승진|역할 조정/)?1:0,1,'직업'),
+    A('skill_master','능력의 정점',Math.max(statBest('wit'),statBest('dream'),statBest('power')),10,'성장'),
+    A('first_salary','첫 월급',modern.some(d=>(d.economy?.rows||[]).some(x=>/월급/.test(x[0])&&(parseInt(String(x[1]).replace(/[^0-9]/g,''),10)||0)>0))?1:0,1,'직업'),
+    A('first_business','나만의 사업',hasTag(/사업 운영/)?1:0,1,'경제'),
+    A('home_owner','내 집 마련',assetRows.some(x=>/자가|보유|마련/.test(x))||hasNote(/주택 마련에 성공/)?1:0,1,'경제'),
+    A('savings_10k','비상자금 마련',cashValues.some(x=>x>=10000)?1:0,1,'경제'),
+    A('savings_100k','든든한 자산',cashValues.some(x=>x>=100000)?1:0,1,'경제'),
+    A('debt_recovery','다시 일어서다',hasNote(/재취업|생활 재정비|부채.*상환/)?1:0,1,'경제'),
+    A('family_events','가족의 시간',countEvents(/family|parent|child|wedding|care|가족|부모|자녀|결혼/i),5,'가족'),
+    A('parent_care','곁을 지키는 마음',hasNote(/부모님|노후|돌봄/)?1:0,1,'가족'),
+    A('parenthood','새로운 가족',hasNote(/자녀를 맞이|양육|출산/)?1:0,1,'가족'),
+    A('varied_choices','다양한 선택',seen,50,'도전'),
+    A('survivor','끝까지 살아남기',maxAge>=40?1:0,1,'도전'),
+    A('balanced_life','균형 잡힌 삶',data.some(d=>stats(d).length>=4&&stats(d).filter(x=>+x.v>=7).length>=4)?1:0,1,'도전'),
+    A('old_friend','오래된 친구',hasEvent(/childhood|old_friend|소꿉친구|어린 시절 친구/i)?1:0,1,'숨겨진',{special:true,reward:'old_friend',hidden:true}),
+    A('comeback','역전의 인생',data.some(d=>/고용 불안|재취업/.test(notes(d))&&(d.economy?.rows||[]).some(x=>/현재 현금/.test(x[0])&&(parseInt(String(x[1]).replace(/[^0-9]/g,''),10)||0)>=10000))?1:0,1,'숨겨진',{special:true,reward:'comeback',hidden:true}),
+    A('many_loves','인연의 수집가',partners.size,5,'숨겨진',{special:true,reward:'many_loves',hidden:true}),
+    A('perfect_life','완벽한 인생?',data.some(d=>stats(d).length>=4&&stats(d).filter(x=>+x.v>=9).length>=4)?1:0,1,'숨겨진',{special:true,reward:'perfect_life',hidden:true}),
+    A('unexpected_encounter','뜻밖의 인연',hasEvent(/secret|hidden|unexpected|뜻밖|숨겨진|비밀/i)?1:0,1,'숨겨진',{special:true,reward:'secret_place',hidden:true})
+  ];
+  const state=achievementUnlocks(),now=Date.now();
+  for(const x of items){
+    if(x.done&&!state.achievements[x.id])state.achievements[x.id]=now;
+    if(x.special&&x.done&&x.reward&&!state.rewards[x.reward])state.rewards[x.reward]=now;
+  }
+  write(ACH_UNLOCK_KEY,state);
+  /* 한 번 달성한 업적은 기록을 지워도 남는다(결말 초기화 때만 함께 지운다) */
+  return items.map(x=>({...x,done:!!state.achievements[x.id],cur:state.achievements[x.id]?x.max:x.cur,unlocked:!!state.achievements[x.id],rewardData:x.reward?SPECIAL_REWARDS[x.reward]:null}));
 }
-
+function unlockedRewards(){
+  const state=achievementUnlocks();
+  return Object.entries(state.rewards||{}).filter(([id])=>SPECIAL_REWARDS[id]).map(([id,t])=>({...SPECIAL_REWARDS[id],id,unlockedAt:t}));
+}
 /* ── 온라인 (Supabase REST · 비밀번호 / 메일 링크 / Google 로그인) ── */
 const on=()=>!!(CLOUD.url&&CLOUD.key);
 let status='';
@@ -198,7 +283,7 @@ function consentHTML(){
   return `<label class="lvr"><input type="checkbox" data-consent ${ready&&consent.on?'checked':''} ${ready?'':'disabled'}> (선택) 이용 분석에 동의해요</label>
    <p class="lvm">${ready?'동의하면 고른 선택지, 도달한 결말, 이용 시간이 내 계정에 연결돼 기록됩니다. 끄면 이후 기록이 중단되며, 이미 쌓인 기록은 자동으로 삭제되지 않아요. 익명 통계는 이 설정과 별개입니다.':'분석 설정을 불러오지 못했거나 아직 준비 중이에요.'}</p>`;
 }
-const redraw=()=>{const m=$('lvmask');if(m?.classList.contains('on')&&$('lv_body').querySelector('.lva'))home_()};
+const redraw=()=>{const m=$('lvmask');if(m?.classList.contains('on')&&$('lv_body').querySelector('.lvtabs'))home_()};
 
 /* ── 화면 ── */
 const ERA={modern:'현대극',hist:'시대극',palace:'평성궁',tang:'장안',campus:'교정'};
@@ -239,11 +324,24 @@ function boardHTML(){
   const a=achievements();
   return`<h4>업적 <small>${a.filter(x=>x.done).length}/${a.length} 달성</small></h4><ul class="lva">${a.map(x=>`<li class="${x.done?'ok':''}"><i aria-hidden="true">${ACHV_ICON[x.id]||'⭐'}</i><b>${x.name}</b><span class="lvbar"><span style="width:${Math.round(x.cur/x.max*100)}%"></span></span><small>${x.done?'✓ 달성':`${x.cur}/${x.max}`}</small></li>`).join('')}</ul>`;
 }
+let tab='lives',cat='전체';
+function boardHTML(items){
+  const shown=items.filter(x=>cat==='전체'||x.category===cat);
+  const chips=ACHV_CATS.map(([name,icon])=>{const g=items.filter(x=>name==='전체'||x.category===name);
+    return`<button type="button" data-a="cat" data-c="${name}" class="${cat===name?'on':''}" aria-pressed="${cat===name}">${icon} ${name} <small>${g.filter(x=>x.done).length}/${g.length}</small></button>`}).join('');
+  return`<div class="lvtabs lvcats">${chips}</div><ul class="lva">${shown.map(x=>{const secret=x.hidden&&!x.done;
+    return`<li class="${x.done?'ok':''}"><i aria-hidden="true">${secret?'❓':ACHV_ICON[x.id]||'⭐'}</i><b>${secret?'???':esc(x.name)}</b><span class="lvbar"><span style="width:${secret?0:Math.round(x.cur/x.max*100)}%"></span></span><small>${x.done?'✓ 달성':secret?'숨겨진 업적':x.cur+'/'+x.max}</small>${x.done&&x.rewardData?`<em>🎁 ${esc(x.rewardData.name)}</em>`:''}</li>`}).join('')}</ul>`;
+}
 function home_(){
-  const a=list().sort((x,y)=>y.t-x.t);
-  show_(`${cloudHTML()}<h4>보관한 인생 ${a.length}</h4>${a.length?a.map(r=>{const d=r.data;return `<button type="button" class="lvi" data-id="${esc(r.id)}"><b>${esc(d.name[1])} · ${T(d.ending.title)}</b><span>${ERA[d.era]||esc(d.era)} · ${d.age??'?'}세 · ${day(r.t)}</span></button>`}).join(''):'<p class="lvm">아직 완료한 인생이 없어요. 결말까지 가면 여기에 쌓입니다.</p>'}
-   ${a.length?'<div class="lvr"><button type="button" class="danger" data-a="delall">보관한 인생 모두 삭제</button></div>':''}
-   ${boardHTML()}`);
+  const a=list().sort((x,y)=>y.t-x.t),items=achievements(),rewards=unlockedRewards();
+  const tabs=[['lives','📜','보관한 인생',a.length],['achv','🏆','업적',`${items.filter(x=>x.done).length}/${items.length}`],['reward','🎁','해금',rewards.length]];
+  const body={
+    lives:()=>`${cloudHTML()}${a.length?a.map(r=>{const d=r.data;return `<button type="button" class="lvi" data-id="${esc(r.id)}"><b>${esc(d.name[1])} · ${T(d.ending.title)}</b><span>${ERA[d.era]||esc(d.era)} · ${d.age??'?'}세 · ${day(r.t)}</span></button>`}).join(''):'<p class="lvm">아직 완료한 인생이 없어요. 결말까지 가면 여기에 쌓입니다.</p>'}
+   ${a.length?'<div class="lvr"><button type="button" class="danger" data-a="delall">보관한 인생 모두 삭제</button></div>':''}`,
+    achv:()=>boardHTML(items),
+    reward:()=>rewards.length?rewards.map(x=>`<div class="lvi"><b>${x.kind==='person'?'🧑':'🖼️'} ${esc(x.name)} <small>${esc(x.zh)}</small></b><span>${x.kind==='person'?'특수 인물 카드':'특별 지역 배경'} · ${esc(x.desc)}</span></div>`).join(''):'<p class="lvm">특수 업적을 달성하면 새로운 인물 또는 지역 배경이 이곳에 추가됩니다.</p>'
+  };
+  show_(`<div class="lvtabs">${tabs.map(([k,icon,name,n])=>`<button type="button" data-a="tab" data-t="${k}" class="${tab===k?'on':''}" aria-pressed="${tab===k}">${icon} ${name} <small>${n}</small></button>`).join('')}</div>${body[tab]()}`);
 }
 function detail(id){
   const r=list().find(x=>x.id===id);if(!r)return home_();
@@ -265,7 +363,7 @@ function bind(){
   $('lv_close').onclick=()=>m.classList.remove('on');
   m.addEventListener('click',e=>{if(e.target===m)return m.classList.remove('on');
     const x=e.target.closest('[data-id],[data-a]');if(!x)return;
-    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='del'){if(confirm('이 인생 기록을 삭제할까요? 되돌릴 수 없어요.')){remove([x.dataset.life]).then(redraw);home_()}}else if(x.dataset.a==='delall'){if(confirm(`보관한 인생 ${list().length}개를 모두 삭제할까요? 되돌릴 수 없어요.`)){removeAll().then(redraw);home_()}}else if(x.dataset.a==='logout'){x.disabled=true;logout().then(()=>{authMode='in';home_();checkProviders()})}else if(x.dataset.a==='mode'){authMode=x.dataset.m;status='';home_()}else if(x.dataset.a==='google')location.href=CLOUD.url+'/auth/v1/authorize?provider=google&'+back();else if(x.dataset.a==='again'){pendingEmail='';home_()}else if(x.dataset.a==='sync')sync().then(home_)});
+    if(x.dataset.id)detail(x.dataset.id);else if(x.dataset.a==='back')home_();else if(x.dataset.a==='tab'){tab=x.dataset.t;home_()}else if(x.dataset.a==='cat'){cat=x.dataset.c;home_()}else if(x.dataset.a==='del'){if(confirm('이 인생 기록을 삭제할까요? 되돌릴 수 없어요.')){remove([x.dataset.life]).then(redraw);home_()}}else if(x.dataset.a==='delall'){if(confirm(`보관한 인생 ${list().length}개를 모두 삭제할까요? 되돌릴 수 없어요.`)){removeAll().then(redraw);home_()}}else if(x.dataset.a==='logout'){x.disabled=true;logout().then(()=>{authMode='in';home_();checkProviders()})}else if(x.dataset.a==='mode'){authMode=x.dataset.m;status='';home_()}else if(x.dataset.a==='google')location.href=CLOUD.url+'/auth/v1/authorize?provider=google&'+back();else if(x.dataset.a==='again'){pendingEmail='';home_()}else if(x.dataset.a==='sync')sync().then(home_)});
   m.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lv_pw')return submitPassword(e.target);const msg=$('lv_msg'),v=e.target.querySelector('input').value.trim();
     if(e.target.id==='lv_code'){msg.textContent='확인 중…';
       return verify(pendingEmail,v).then(j=>keep(j)).then(()=>{pendingEmail='';return Promise.all([sync(),loadConsent()])}).then(home_,()=>msg.textContent='코드가 맞지 않거나 만료됐어요. 새 코드를 받아 다시 해 주세요.')}

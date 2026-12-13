@@ -266,7 +266,8 @@ function modernLifeMarkAction(s,id){
   l.monthActionIds=l.monthActionIds||[];
   if(!l.monthActionIds.includes(id))l.monthActionIds.push(id);
 }
-const BIZ_RANGES={food:[[-2200,4500],[-3500,7000]],it:[[-3000,6500],[-4500,10000]],retail:[[-1800,5200],[-4000,8500]],service:[[500,4800],[0,8000]]};
+/* 업종별 월 매출 범위: 운영비 85% 보정 후 평균이 기본 생활비+운영비를 대체로 충당하도록 조정. 낮은 달의 손실 위험은 유지한다. */
+const BIZ_RANGES={food:[[-1000,6400],[0,10500]],it:[[-500,5500],[-1000,12000]],retail:[[-800,6000],[0,11200]],service:[[-500,5300],[500,10500]]};
 function bizRevenueRange(l,s){
   const base=BIZ_RANGES[l.businessType]?BIZ_RANGES[l.businessType][+((s.D.scenes[s.i]||{}).y||0)>=2016?1:0]:l.bizRange;
   const add=Math.round(shopCosts(l,s).reduce((a,c)=>a+c[1],0)*.85/100)*100;
@@ -306,7 +307,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const paid=cut?round100(income*.85):income;
   const available=Math.max(0,before+paid+rental);
   /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
-  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'대출 상환':2.8,'점포 임대료':1.6,'사무실 임대료':1.6,'인건비':2.9,'외주 인건비':2.9,'재료비':3.5,'상품 사입비':3.5,'서버·장비비':3.6,'배송·포장비':3.6,'영업비':3.6,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'통신':9,'부모 생활비':10,'경조사·잡비':11};
+  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'점포 임대료':1.6,'사무실 임대료':1.6,'인건비':2.9,'외주 인건비':2.9,'재료비':3.5,'상품 사입비':3.5,'서버·장비비':3.6,'배송·포장비':3.6,'영업비':3.6,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'대출 상환':8.5,'통신':9,'부모 생활비':10,'경조사·잡비':11};
   let funds=available;
   const payments=costs.map(([name,amount])=>({name,amount,paid:0,unpaid:0}))
     .sort((a,b)=>(priority[a.name]||50)-(priority[b.name]||50))

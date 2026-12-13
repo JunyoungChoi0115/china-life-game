@@ -124,7 +124,7 @@ function storyJobOf(s){
   if(f.has('soe'))return J('soe','국영기업',5500,{housing:'family'});
   if(f.has('kaogong'))return J('civil','공무원',5000,{housing:'family'});
   if(f.has('media'))return J('media','잡지사 기자',4800);
-  if(f.has('sales'))return J('sales','영업직 · 성과급',[3000,12000]);
+  if(f.has('sales'))return J('sales','영업직 · 성과급',[3000,12000],{status:'employed'});
   if(f.has('grad'))return y<2014?J('grad','대학원생 · 장학금',1500,{status:'student',housing:'dorm'}):J('postgrad','대학원 졸업 후 취업',8000);
   if(f.has('beipiao'))return J('beipiao','베이징 인터넷 회사',6500);
   if(f.has('nouni')&&f.has('trade'))return J('trade','이우 장사',[1000,8000]);
