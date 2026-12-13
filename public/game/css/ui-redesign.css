@@ -867,3 +867,26 @@ body.modern .rel-tabs button.on,body.palace .rel-tabs button.on,body.tang .rel-t
 /* 진한 시대별 상단 바 위의 제목·부제는 밝게 */
 body.modern header #htitle,body.palace header #htitle,body.tang header #htitle { color:#fff !important; }
 body.modern header #htitle .ko,body.palace header #htitle .ko,body.tang header #htitle .ko { color:rgba(255,255,255,.82) !important; }
+
+/* ═══ 가독성 보정 (시대별 테마 공통) ═══ */
+/* 보조 글자(연표 연도·한국어 설명 등)를 진하게 */
+body.modern { --mute:light-dark(#47605d,#a2b8b2); --ui-mute:light-dark(#47605d,#a2b8b2); }
+body.palace { --mute:light-dark(#69513f,#c2a995); --ui-mute:light-dark(#69513f,#c2a995); }
+body.tang { --mute:light-dark(#4f5e49,#aebba0); --ui-mute:light-dark(#4f5e49,#aebba0); }
+/* 능력치 글자: 밝은 화면에서는 항목 색을 어둡게, 막대 색은 그대로 */
+body.modern .stat b,body.palace .stat b,body.tang .stat b,
+body.modern .stat .n,body.palace .stat .n,body.tang .stat .n,
+body.modern .stat .slv,body.palace .stat .slv,body.tang .stat .slv {
+  color:light-dark(color-mix(in srgb,var(--sc,var(--ui-ink)) 62%,#000),var(--sc,var(--ui-ink)));
+}
+/* 0인 물자·평판 */
+body.modern .econbar .eb-i.zero,body.palace .econbar .eb-i.zero,body.tang .econbar .eb-i.zero { opacity:.9; }
+/* 이어하기 카드: 연도 문구 색, 중국어·한국어 간격 */
+.cont.big .cont-k { color:light-dark(#b23a27,#ff9b8a) !important; }
+.cont-t .ko.i { margin-left:6px; }
+/* 휴대폰: 상단 바가 화면 밖으로 밀리지 않고 버튼이 다음 줄로 넘어가게 */
+@media (max-width:680px){
+  header .wrap { flex:1; min-width:0; flex-wrap:nowrap !important; }
+  header #htitle { min-width:0; }
+  body header nav { flex-wrap:wrap !important; overflow:visible; gap:6px !important; margin:0 !important; padding:4px 0 0 !important; }
+}
