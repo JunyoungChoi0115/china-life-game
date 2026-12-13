@@ -228,7 +228,7 @@ function modernLifeHTML(){
   const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
   const cell=(zh,ko,value,cls='')=>`<div class="lb-cell${cls}"><span>${zh}<small>${ko}</small></span><b>${value}</b></div>`;
   const stat=(zh,ko,value,max)=>cell(zh,ko,num(Math.max(0,Math.min(max,value||0))));
-  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트'}[l.housing]||'주거 미정';
+  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트',oldtown:'구도심 작은 방',studio:'일반 원룸',city_studio:'도심 오피스텔',suburb:'교외 아파트',premium_solo:'고급 풀옵션 임대'}[l.housing]||'주거 미정';
   const status={employed:'재직',contract:'계약직',unemployed:'구직 중',business:'사업',student:'학생'}[l.jobStatus];
   const biz=l.jobStatus==='business';
   const plans=(l.costPlans||[]).map(k=>({meal_prep:'직접 요리',phone_plan:'저가 통신',transit_pass:'교통 정기권'}[k]||k)).join(' · ');
@@ -281,9 +281,13 @@ function modernLifePeriodEnd(s,reason,fx){
   if(l.homeOwned&&l.homeValue){const year=+((s.D.scenes[s.i]||{}).y||2024);if(l.homeMarketYear===undefined)l.homeMarketYear=l.homePurchaseYear||year;for(let y=l.homeMarketYear+1;y<=year;y++){const base=({bj:.022,sh:.022,sz:.02,gd:.018,zj:.015}[l.homeRegion||s.p.o]||.012);const change=y%6===0?-.025:base;l.homeValue=Math.max(10000,Math.round(l.homeValue*(1+change)/1000)*1000)}l.homeMarketYear=year}
   if(!l.started){l.lastSummary=`${l.months}번째 시기 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
   const biz=l.jobStatus==='business'&&l.bizRange;
-  const income=biz?Math.round(econRand(biz[0],biz[1])/100)*100:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:0;
-  if(biz)l.salary=income;
+  const businessBase=biz?Math.round(econRand(biz[0],biz[1])/100)*100:0;
+  const businessBonus=biz?Math.round(Number(l.businessBonus)||0):0;
+  const businessCost=biz?Math.round(Number(l.businessCost)||0):0;
+  const income=biz?businessBase+businessBonus:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:0;
+  if(biz){l.salary=income;l.lastBusinessBase=businessBase;l.lastBusinessBonus=businessBonus;l.lastBusinessCost=businessCost}
   const costs=modernFixedCosts(l,s);
+  if(biz&&businessCost)costs.push(['사업 운영 투자',businessCost]);
   const rental=s.p.o==='bj'&&typeof payStage==='function'&&payStage(s)?round100(econRand(HUTONG_RENT[0],HUTONG_RENT[1])):0;
   if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
   l.loanNote=null;
@@ -694,4 +698,57 @@ function modernLifeCashFloor(s,fx){
     });
   ev.repeat=true;
   MODERN.daily.push(ev);
+})();
+
+
+/* 현대극 사업 업종별 운영과 1인 주거 선택 */
+(()=>{
+  const life=s=>s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
+  const business=s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&s.modernLife.jobStatus==='business';
+  const profile=DE('ml_business_profile',2011,2024,s=>business(s)&&!s.modernLife.businessType,{
+    tz:['어떤 사업을 중심으로 운영할까?','你打算经营哪一类生意？'],
+    t:['사업 분야 선택','选择经营领域'],
+    h:['사업은 업종에 따라 초기 투자와 매달 돈을 버는 방식이 다르다. 요식업은 입지·재료·회전율, IT는 개발·유지보수 계약, 유통은 재고와 판매 속도, 전문 서비스는 고객과 프로젝트 확보가 중요하다. 아래 초기 투자금은 게임용 단순화 수치다.','不同行业的初始投入和盈利方式各不相同。餐饮看重地段、食材和翻台率；IT依靠开发与维护合同；零售依靠库存周转；专业服务则依靠客户和项目。以下初始投入为游戏简化数值。'],
+    x:[['이제 사업의 방향을 정해야 한다. 가진 자금과 경험을 고려해 한 분야에 집중하는 편이 좋겠다.','现在需要确定经营方向。最好结合资金和经验，专注于一个领域。']],
+    c:[
+      {t:['요식업 · 작은 식당이나 카페를 연다 (초기 3,000위안)','餐饮 · 开一家小餐馆或咖啡店（初始投入3,000元）'],if:s=>(Number(s.cash)||0)>=3000,run:s=>{const l=life(s);s.cash-=3000;l.businessType='food';l.businessCapital=3000;l.career='창업 · 요식업';l.businessSkill=l.businessSkill||0},r:['메뉴와 재료 공급처를 정했다. 손님이 꾸준히 오면 매출이 늘지만 재료비와 임대료도 부담이다.','你确定了菜单和食材供应商。客流稳定时营业额会增加，但食材和租金也是负担。']},
+      {t:['IT · 소프트웨어·앱 개발 사업을 시작한다 (초기 5,000위안)','IT · 开始软件或应用开发业务（初始投入5,000元）'],if:s=>(Number(s.cash)||0)>=5000,run:s=>{const l=life(s);s.cash-=5000;l.businessType='it';l.businessCapital=5000;l.career='창업 · IT 개발';l.businessSkill=l.businessSkill||0},r:['작은 개발팀 또는 1인 개발로 출발했다. 초기에는 개발비가 들지만 제품과 유지보수 계약이 쌓이면 반복 수입을 기대할 수 있다.','你以小型开发团队或独立开发者的形式起步。前期需要投入开发成本，但产品和维护合同积累后，可以获得持续收入。']},
+      {t:['유통·온라인 판매 · 상품을 사입해 판매한다 (초기 2,500위안)','零售与网店 · 进货后销售（初始投入2,500元）'],if:s=>(Number(s.cash)||0)>=2500,run:s=>{const l=life(s);s.cash-=2500;l.businessType='retail';l.businessCapital=2500;l.career='창업 · 유통·온라인 판매';l.businessSkill=l.businessSkill||0},r:['상품을 소량 사입해 온라인과 오프라인으로 판매하기 시작했다. 재고가 팔리지 않으면 자금이 묶인다.','你开始少量进货，通过线上和线下渠道销售。商品滞销时，资金就会被库存占用。']},
+      {t:['전문 서비스 · 디자인·컨설팅·대행업을 시작한다 (초기 1,500위안)','专业服务 · 开展设计、咨询或代理业务（初始投入1,500元）'],if:s=>(Number(s.cash)||0)>=1500,run:s=>{const l=life(s);s.cash-=1500;l.businessType='service';l.businessCapital=1500;l.career='창업 · 전문 서비스';l.businessSkill=l.businessSkill||0},r:['큰 설비 없이 전문성과 인맥으로 시작했다. 고객을 확보하면 이익률은 높지만 계약이 끊기면 수입도 줄어든다.','你凭借专业能力和人脉起步，不需要大量设备。获得客户后利润率较高，但合同中断时收入也会减少。']}
+    ]
+  });
+  MODERN.daily.push(profile);
+  const manage=DE('ml_business_management',2011,2024,s=>business(s)&&!!s.modernLife.businessType&&s.modernLife.businessPlanAnc!==s.anc,{
+    tz:['이번 달 사업 운영에서 무엇에 집중할까?','这个月经营上要把重点放在哪里？'],
+    t:['월간 사업 운영 결정','每月经营决策'],
+    h:['매달 한 가지 운영 전략을 선택한다. 비용을 더 써서 성장과 매출을 노릴 수도 있고, 지출을 줄여 손실 위험을 낮출 수도 있다. 업종에 따라 효과가 다르다.','每个月选择一项经营策略。可以增加投入争取增长和营业额，也可以削减开支降低亏损风险。不同领域的策略效果各异。'],
+    x:[['이번 달 운영 계획을 세워야 한다. 어떤 선택을 하느냐에 따라 매출과 비용, 다음 달의 사업 기반이 달라질 수 있다.','你需要制定本月经营计划。不同选择会影响营业额、成本和下个月的经营基础。']],
+    c:[
+      {t:['요식업: 신메뉴·재료 품질에 투자한다','餐饮：投资新菜品与食材品质'],if:s=>s.modernLife.businessType==='food',run:s=>{const l=life(s);l.businessPlan='food_quality';l.businessPlanAnc=s.anc;l.businessCost=1800;l.businessBonus=3200;l.businessSkill=(l.businessSkill||0)+1},r:['재료와 메뉴를 개선했다. 비용은 늘었지만 입소문과 재방문을 기대할 수 있다。','你改进了食材和菜单。成本增加了，但有望带来口碑和回头客。']},
+      {t:['요식업: 배달 플랫폼과 판촉을 강화한다','餐饮：加强外卖平台与促销'],if:s=>s.modernLife.businessType==='food',run:s=>{const l=life(s);l.businessPlan='food_delivery';l.businessPlanAnc=s.anc;l.businessCost=1000;l.businessBonus=2300;l.businessSkill=(l.businessSkill||0)+1},r:['배달 주문과 신규 고객을 늘리는 데 집중했다. 주문은 늘 수 있지만 플랫폼 수수료도 발생한다.','你把重点放在外卖订单和新客上。订单可能增加，但平台也会收取佣金。']},
+      {t:['IT: 제품 개발과 서버 안정성에 투자한다','IT：投资产品开发与服务器稳定性'],if:s=>s.modernLife.businessType==='it',run:s=>{const l=life(s);l.businessPlan='it_product';l.businessPlanAnc=s.anc;l.businessCost=2600;l.businessBonus=4800;l.businessSkill=(l.businessSkill||0)+2},r:['개발 시간을 확보하고 서비스를 개선했다. 당장 비용은 들지만 장기 계약과 유료 이용자를 기대한다。','你投入时间改进产品和服务。虽然短期成本增加，但有望获得长期合同和付费用户。']},
+      {t:['IT: 유지보수·기업 계약 고객을 확보한다','IT：争取维护业务与企业合同客户'],if:s=>s.modernLife.businessType==='it',run:s=>{const l=life(s);l.businessPlan='it_contract';l.businessPlanAnc=s.anc;l.businessCost=700;l.businessBonus=2600;l.businessSkill=(l.businessSkill||0)+1},r:['기업 고객과 유지보수 계약을 논의했다. 대박은 어렵지만 반복 수입을 확보할 가능성이 생겼다。','你与企业客户洽谈了维护合同。虽然难以一夜暴富，但有机会获得稳定的重复收入。']},
+      {t:['유통: 잘 팔리는 상품을 추가 사입한다','零售：补充采购畅销商品'],if:s=>s.modernLife.businessType==='retail',run:s=>{const l=life(s);l.businessPlan='retail_stock';l.businessPlanAnc=s.anc;l.businessCost=2200;l.businessBonus=3900;l.businessSkill=(l.businessSkill||0)+1},r:['인기 상품의 재고를 늘렸다. 잘 팔리면 이익이 커지지만 재고 부담도 함께 커진다。','你增加了畅销商品的库存。卖得好时利润会提高，但库存压力也会增加。']},
+      {t:['유통: 광고보다 재고 회전과 비용 절감에 집중한다','零售：重视库存周转与成本控制，而非广告'],if:s=>s.modernLife.businessType==='retail',run:s=>{const l=life(s);l.businessPlan='retail_lean';l.businessPlanAnc=s.anc;l.businessCost=300;l.businessBonus=1200;l.businessSkill=(l.businessSkill||0)+1},r:['재고를 무리하게 늘리지 않고 잘 팔리는 상품 위주로 운영했다。','你没有盲目增加库存，而是集中经营畅销商品。']},
+      {t:['전문 서비스: 자격·기술 교육과 포트폴리오에 투자한다','专业服务：投资技能培训与作品集'],if:s=>s.modernLife.businessType==='service',run:s=>{const l=life(s);l.businessPlan='service_skill';l.businessPlanAnc=s.anc;l.businessCost=900;l.businessBonus=2500;l.businessSkill=(l.businessSkill||0)+2},r:['전문성을 높이는 데 투자했다. 다음 프로젝트의 단가를 높일 기반을 만들었다。','你投资提升专业能力，为提高下一个项目的报价打下基础。']},
+      {t:['전문 서비스: 신규 고객 영업과 소개 네트워크를 넓힌다','专业服务：拓展新客户与转介绍网络'],if:s=>s.modernLife.businessType==='service',run:s=>{const l=life(s);l.businessPlan='service_sales';l.businessPlanAnc=s.anc;l.businessCost=500;l.businessBonus=1800;l.businessSkill=(l.businessSkill||0)+1},r:['소개와 영업에 시간을 썼다. 계약을 따내면 수입이 늘지만 성사되지 않을 수도 있다。','你花时间拓展人脉和客户。若签下合同，收入会增加，但也可能没有成果。']},
+      {t:['이번 달은 신규 투자 없이 현금과 비용을 관리한다','本月不追加投资，优先管理现金与成本'],run:s=>{const l=life(s);l.businessPlan='conservative';l.businessPlanAnc=s.anc;l.businessCost=0;l.businessBonus=0},r:['무리한 확장 대신 현금 흐름을 지키기로 했다。','你决定不冒险扩张，而是优先维持现金流。']}
+    ]
+  });
+  manage.repeat=true;MODERN.daily.push(manage);
+  const home=DE('ml_solo_housing',2011,2024,s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&!String(s.modernLife.housing||'').startsWith('couple')&&!s.modernLife.housingChoiceResolved,{
+    tz:['혼자 살 집을 알아본다','开始寻找一个人住的房子'],
+    t:['독립 주거 선택','选择独立居所'],
+    h:['혼자 살더라도 주거 형태는 다양하다. 기숙사형 원룸, 오래된 동네의 작은 방, 일반 원룸, 도심 오피스텔, 교외 아파트 등은 월세와 통근 시간, 생활 편의가 다르다. 금액은 게임용 기본 월세이며 2016년 이후 물가가 반영된다.','即使独居，住房选择也很多。宿舍式单间、老城区小房间、普通单间、市中心公寓和郊区住宅，在租金、通勤时间和生活便利性上各有不同。金额为游戏基础月租，2016年后会随物价调整。'],
+    x:[['출퇴근 거리와 월세를 비교하며 방을 살펴봤다. 조금 더 아끼려면 낡거나 먼 곳을 선택해야 하고, 편리한 곳은 비용이 더 든다.','你比较了通勤距离和租金。想省钱就得选择较旧或较远的房子，方便的地段则更贵。']],
+    c:[
+      {t:['저렴한 공동 주거·룸메이트와 방을 나눠 쓴다 · 월 600위안','低价合租 · 与室友分摊房间 · 月租600元'],run:s=>{const l=life(s);l.housing='shared';l.housingFixedRent=600;l.rent=600;l.housingChoiceResolved=true;l.housingStyle='합숙·룸메이트'},r:['월세를 줄이는 대신 사생활과 생활 습관을 맞춰야 한다.','租金降低了，但需要适应室友的生活习惯并牺牲部分隐私。']},
+      {t:['오래된 주택가의 작은 방 · 월 1,000위안','老城区的小房间 · 月租1,000元'],run:s=>{const l=life(s);l.housing='oldtown';l.housingFixedRent=1000;l.rent=1000;l.housingChoiceResolved=true;l.housingStyle='구도심 작은 방'},r:['건물은 낡았지만 주변 시장과 대중교통을 이용하기 편하다.','房屋虽然老旧，但附近市场和公共交通都很方便。']},
+      {t:['일반 원룸에서 독립 생활 · 월 1,800위안','租住普通单间，独立生活 · 月租1,800元'],if:s=>(Number(s.cash)||0)>=3600,run:s=>{const l=life(s);s.cash-=3600;l.housing='studio';l.housingFixedRent=1800;l.rent=1800;l.rentDeposit=3600;l.housingChoiceResolved=true;l.housingStyle='일반 원룸'},r:['작지만 온전히 혼자 쓸 수 있는 공간이 생겼다.','你有了一个虽小但完全属于自己的空间。']},
+      {t:['도심 오피스텔·역세권 주거 · 월 2,800위안','市中心服务式公寓·地铁附近 · 月租2,800元'],if:s=>(Number(s.cash)||0)>=5600,run:s=>{const l=life(s);s.cash-=5600;l.housing='city_studio';l.housingFixedRent=2800;l.rent=2800;l.rentDeposit=5600;l.housingChoiceResolved=true;l.housingStyle='도심 역세권 오피스텔'},r:['통근과 생활 편의는 좋아졌지만 매달 주거비가 부담스럽다.','通勤和生活便利了，但每月住房支出也更高。']},
+      {t:['교외의 넓은 아파트 · 월 1,500위안','郊区宽敞公寓 · 月租1,500元'],if:s=>(Number(s.cash)||0)>=3000,run:s=>{const l=life(s);s.cash-=3000;l.housing='suburb';l.housingFixedRent=1500;l.rent=1500;l.rentDeposit=3000;l.housingChoiceResolved=true;l.housingStyle='교외 아파트'},r:['집은 넓고 월세는 낮지만 출퇴근 시간이 길어졌다.','房子更宽敞、租金更低，但通勤时间变长了。']},
+      {t:['가구와 시설이 갖춰진 고급 임대 주택 · 월 4,200위안','家具齐全的高档租赁住宅 · 月租4,200元'],if:s=>(Number(s.cash)||0)>=8400,run:s=>{const l=life(s);s.cash-=8400;l.housing='premium_solo';l.housingFixedRent=4200;l.rent=4200;l.rentDeposit=8400;l.housingChoiceResolved=true;l.housingStyle='고급 풀옵션 임대'},r:['가구와 시설은 편리하지만 저축할 여유가 줄어들 수 있다.','家具和配套设施齐全，但可能压缩储蓄空间。']}
+    ]
+  });
+  MODERN.daily.push(home);
 })();
