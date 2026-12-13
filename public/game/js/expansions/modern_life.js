@@ -721,6 +721,7 @@ function modernLifeCashFloor(s,fx){
       {t:['전문 서비스 · 디자인·컨설팅·대행업을 시작한다 (초기 1,500위안)','专业服务 · 开展设计、咨询或代理业务（初始投入1,500元）'],if:s=>(Number(s.cash)||0)>=1500,run:s=>{const l=life(s);s.cash-=1500;l.businessType='service';l.businessCapital=1500;l.career='창업 · 전문 서비스';l.businessSkill=l.businessSkill||0},r:['큰 설비 없이 전문성과 인맥으로 시작했다. 고객을 확보하면 이익률은 높지만 계약이 끊기면 수입도 줄어든다.','你凭借专业能力和人脉起步，不需要大量设备。获得客户后利润率较高，但合同中断时收入也会减少。']}
     ]
   });
+  profile.side=true;
   MODERN.daily.push(profile);
   const manage=DE('ml_business_management',2011,2024,s=>business(s)&&!!s.modernLife.businessType&&s.modernLife.businessPlanAnc!==s.anc,{
     force:s=>business(s)&&!!s.modernLife.businessType&&s.modernLife.businessPlanAnc!==s.anc,
@@ -740,7 +741,7 @@ function modernLifeCashFloor(s,fx){
       {t:['이번 달은 신규 투자 없이 현금과 비용을 관리한다','本月不追加投资，优先管理现金与成本'],run:s=>{const l=life(s);l.businessPlan='conservative';l.businessPlanAnc=s.anc;l.businessCost=0;l.businessBonus=0},r:['무리한 확장 대신 현금 흐름을 지키기로 했다。','你决定不冒险扩张，而是优先维持现金流。']}
     ]
   });
-  manage.repeat=true;MODERN.daily.push(manage);
+  manage.repeat=true;manage.side=true;MODERN.daily.push(manage);
   const home=DE('ml_solo_housing',2011,2024,s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&!String(s.modernLife.housing||'').startsWith('couple')&&!s.modernLife.housingChoiceResolved,{
     force:s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&!String(s.modernLife.housing||'').startsWith('couple')&&!s.modernLife.housingChoiceResolved,
     tz:['혼자 살 집을 알아본다','开始寻找一个人住的房子'],
@@ -756,5 +757,5 @@ function modernLifeCashFloor(s,fx){
       {t:['가구와 시설이 갖춰진 고급 임대 주택 · 월 4,200위안','家具齐全的高档租赁住宅 · 月租4,200元'],if:s=>(Number(s.cash)||0)>=8400,run:s=>{const l=life(s);s.cash-=8400;l.housing='premium_solo';l.housingFixedRent=4200;l.rent=4200;l.rentDeposit=8400;l.housingChoiceResolved=true;l.housingStyle='고급 풀옵션 임대'},r:['가구와 시설은 편리하지만 저축할 여유가 줄어들 수 있다.','家具和配套设施齐全，但可能压缩储蓄空间。']}
     ]
   });
-  MODERN.daily.push(home);
+  home.side=true;MODERN.daily.push(home);
 })();
