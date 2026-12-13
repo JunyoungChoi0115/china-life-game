@@ -74,6 +74,7 @@ const SPECIAL_REWARDS={
   murongqing:{kind:'person',name:'모용청',zh:'慕容清',desc:'북위 귀족 가문의 여성 · 우아하고 냉정해 보이지만 속에는 복잡한 감정이 있어요',era:'hist',img:'hid_murongqing'},
   tuobawen:{kind:'person',name:'탁발문',zh:'拓跋文',desc:'북위의 젊은 문관 · 차분하고 신중하며 학문과 원칙을 중시해요',era:'hist',img:'hid_tuobawen'},
   kimmunjeong:{kind:'person',name:'김문정',zh:'金文正',desc:'당나라에 온 신라 유학생 · 학구열이 강하고 고향을 그리워해요',era:'hist',img:'hid_kimmunjeong'},
+  xiaolan:{kind:'person',name:'샤오란',zh:'小岚',desc:'여러 사람의 사연을 모아 글로 쓰는 작가 · 잘 들어 주고 호기심이 많아요',era:'common',img:'hid_xiaolan'},
   shikumen:{kind:'background',name:'상하이 석고문 골목',zh:'上海石库门弄堂',desc:'돌문과 붉은 벽돌집이 이어지는 상하이의 옛 골목',era:'modern'},
   teahouse:{kind:'background',name:'청두 전통 찻집',zh:'成都传统茶馆',desc:'대나무 의자에 앉아 차를 마시는 청두의 찻집',era:'modern'},
   xihu:{kind:'background',name:'항저우 서호',zh:'杭州西湖',desc:'버드나무와 물빛이 어우러진 호숫가',era:'modern'},
@@ -155,7 +156,7 @@ function achievements(){
     A('balanced_life','균형 잡힌 삶',data.some(d=>stats(d).length>=4&&stats(d).filter(x=>+x.v>=7).length>=4)?1:0,1,'도전'),
     A('old_friend','오래된 친구',hasEvent(/childhood|old_friend|소꿉친구|어린 시절 친구/i)?1:0,1,'숨겨진',{special:true,reward:['linxiaoyu','shikumen'],hidden:true}),
     A('comeback','역전의 인생',data.some(d=>/고용 불안|재취업/.test(notes(d))&&(d.economy?.rows||[]).some(x=>/현재 현금/.test(x[0])&&(parseInt(String(x[1]).replace(/[^0-9]/g,''),10)||0)>=10000))?1:0,1,'숨겨진',{special:true,reward:['yunharin','xihu'],hidden:true}),
-    A('many_loves','인연의 수집가',partners.size,5,'숨겨진',{hidden:true}),
+    A('many_loves','인연의 수집가',partners.size,8,'숨겨진',{special:true,reward:['xiaolan'],hidden:true}),
     A('perfect_life','완벽한 인생?',data.some(d=>stats(d).length>=4&&stats(d).filter(x=>+x.v>=9).length>=4)?1:0,1,'숨겨진',{special:true,reward:['guteacher','teahouse'],hidden:true}),
     A('unexpected_encounter','뜻밖의 인연',hasEvent(/secret|hidden|unexpected|뜻밖|숨겨진|비밀/i)?1:0,1,'숨겨진',{hidden:true}),
     /* 시대극 히든 (해금 조건은 초안) */
