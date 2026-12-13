@@ -864,3 +864,6 @@ body.modern .prog .pg-f,body.palace .prog .pg-f,body.tang .prog .pg-f {
 body.modern .rel-tabs button.on,body.palace .rel-tabs button.on,body.tang .rel-tabs button.on {
   background:var(--ui-primary) !important; border-color:var(--ui-primary) !important; color:#fff !important;
 }
+/* 진한 시대별 상단 바 위의 제목·부제는 밝게 */
+body.modern header #htitle,body.palace header #htitle,body.tang header #htitle { color:#fff !important; }
+body.modern header #htitle .ko,body.palace header #htitle .ko,body.tang header #htitle .ko { color:rgba(255,255,255,.82) !important; }
