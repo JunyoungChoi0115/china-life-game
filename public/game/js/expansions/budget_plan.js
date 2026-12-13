@@ -9,7 +9,7 @@
     '경조사·잡비':{zh:'人情与杂费',levels:{save:[.5,'아끼기','节省','스트레스 +1'],mid:[1,'보통','普通',''],comfy:[1.8,'넉넉히','宽裕','스트레스 −1']}}};
   const HOUSING={shared:[900,'룸메이트와 공동 거주','合租',0],solo:[1400,'원룸 혼자 살기','独居单间',-1],outer:[600,'외곽의 싼 방','郊区便宜房间',1]};
   const EXTRA={'社保':'社保','대출 상환':'贷款还款','월세':'房租','주택대출':'房贷','자녀 양육':'子女抚养','보육비':'托育费','부모 생활비':'父母生活费','월세 연체 상환':'补缴房租','주택대출 연체 상환':'补缴房贷'};
-  Object.assign(EXTRA,{'점포 임대료':'店面租金','사무실 임대료':'办公室租金','재료비':'食材费','상품 사입비':'进货款','인건비':'员工工资','외주 인건비':'外包人工费','서버·장비비':'服务器与设备','배송·포장비':'物流包装费','영업비':'业务费'});
+  Object.assign(EXTRA,{'점포 임대료':'店面租金','사무실 임대료':'办公室租金','재료비':'食材费','상품 사입비':'进货款','인건비':'员工工资','외주 인건비':'外包人工费','서버·장비비':'服务器与设备','배송·포장비':'物流包装费','영업비':'业务费','사업 운영 투자':'经营投入'});
   const won=n=>Math.round(n).toLocaleString('ko-KR').replace('-','−');
   const levels=s=>(s.budget||(s.budget={}));
   const levelOf=(s,name)=>ITEMS[name].levels[levels(s)[name]]?levels(s)[name]:'mid';
@@ -38,11 +38,21 @@
   };
   function preview(){
     const l=S.modernLife,biz=l.jobStatus==='business'&&l.bizRange;
-    const income=biz?0:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?(l.salary||0):0;
+    let income=biz?0:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?(l.salary||0):0;
+    const year=+((S.D.scenes[S.i]||{}).y||0);
+    const cut=!biz&&['tech','finance'].includes(TRACK[l.storyJob])&&year>=2022;
+    if(cut)income=round100(income*.85); /* 실제 정산과 같은 2022년 이후 감액 */
     const costs=modernFixedCosts(l,S).slice();
+    const businessCost=biz?Math.round(Number(l.businessCost)||0):0;
+    const businessBonus=biz?Math.round(Number(l.businessBonus)||0):0;
+    if(biz&&businessCost)costs.push(['사업 운영 투자',businessCost]);
     if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
     if(l.loan?.bal>0)costs.push(['대출 상환',Math.min(l.loan.pay,l.loan.bal)]);
-    return{l,biz,income,costs,total:costs.reduce((a,c)=>a+c[1],0)};
+    const rental=S.p.o==='bj'&&year>=2016?3000:0; /* 실제 1,500~4,500위안의 중간값 */
+    const total=costs.reduce((a,c)=>a+c[1],0);
+    const revenueRange=biz?bizRevenueRange(l,S).map(v=>v+businessBonus):null;
+    const netRange=biz?revenueRange.map(v=>v+rental-total):null;
+    return{l,biz,income,costs,total,rental,revenueRange,netRange};
   }
   /* ── 고등학생·대학생: 출신 지역별 용돈(POCKET) + 알바 ── */
   const WAGE={sh:1.3,bj:1.3,gd:1.2,zj:1.1,sd:1,sc:.9,ne:.8,west:.7}; /* 지역별 시급 차이 */
@@ -111,7 +121,7 @@
   const sum=(zh,ko,val,cls='')=>`<div class="bp-sum${cls}"><span>${zh}<span class="ko i">${ko}</span></span><b>${val}</b></div>`;
   function body(){
     if(STAGE(S)!=='ad')return studentBody();
-    const{l,biz,income,costs,total}=preview(),cash=Number(S.cash)||0,left=cash+income-total-fee();
+    const{l,biz,income,costs,total,rental,revenueRange,netRange}=preview(),cash=Number(S.cash)||0,left=cash+income+rental-total-fee();
     const btn=opt;
     const rows=costs.map(([n,v])=>{
       const it=ITEMS[n];
@@ -121,13 +131,18 @@
     const local=typeof LOCAL_HOME!=='undefined'&&LOCAL_HOME.includes(S.p.o);
     const house=canMove?`<li><div class="bp-h"><span>住房<span class="ko i">주거 형태 · 바꾸면 이사 비용이 들어요</span></span></div><div class="bp-opts">${Object.entries(HOUSING).map(([k,[,ko,zh,st]])=>k==='shared'&&local
         ?btn(`data-house="${k}"`,l.housing===k,'住父母家','부모님 집에서 다니기','월세 없음'):btn(`data-house="${k}"`,l.housing===k,zh,ko,st?`스트레스 ${st>0?'+':'−'}1`:'')).join('')}</div></li>`:'';
-    const inc=biz?`${bizRevenueRange(l,S).map(won).join(' ~ ')}元`:`${won(income)}元`;
+    const inc=biz?`${revenueRange.map(won).join(' ~ ')}元`:`${won(income)}元`;
+    const netText=biz?`${netRange.map(won).join(' ~ ')}元`:`${won(left)}元`;
+    const projected=biz?netRange.map(v=>cash+v-fee()):[left];
     return`<div class="bp-sum"><span>现金<span class="ko i">현재 현금</span></span><b>${won(cash)}元</b></div>
-      <div class="bp-sum"><span>预计收入<span class="ko i">예상 수입${biz?' · 매출은 달마다 달라요':l.jobStatus==='unemployed'?' · 구직 중':''}</span></span><b>${inc}</b></div>
+      <div class="bp-sum"><span>预计收入<span class="ko i">예상 수입${biz?' · 매출 추정 범위':l.jobStatus==='unemployed'?' · 구직 중':''}</span></span><b>${inc}</b></div>
+      ${biz&&rental?`<div class="bp-sum"><span>租赁收入<span class="ko i">후퉁 임대 예상 수입 · 실제 수입은 변동</span></span><b>+${won(rental)}元</b></div>`:''}
       <ul class="bp-list">${rows}${house}</ul>
-      <div class="bp-sum"><span>预计支出<span class="ko i">예상 지출 합계</span></span><b>−${won(total)}元</b></div>
+      <div class="bp-sum"><span>预计支出<span class="ko i">예상 지출 합계 · 사업 운영비 포함</span></span><b>−${won(total)}元</b></div>
       ${fee()?`<div class="bp-sum"><span>搬家费<span class="ko i">이사 비용</span></span><b>−${won(fee())}元</b></div>`:''}
-      ${biz?'':`<div class="bp-sum bp-left${left<0?' neg':''}"><span>结算后余额<span class="ko i">정산 뒤 예상 잔액${left<0?' · 모자란 금액은 빚이 돼요':''}</span></span><b>${won(left)}元</b></div>`}`;
+      ${biz?`<div class="bp-sum"><span>预计经营结余<span class="ko i">예상 월 순수익 범위 · 매출 + 임대수입 − 전체 지출</span></span><b>${netText}</b></div>
+      <div class="bp-sum bp-left${projected.some(v=>v<0)?' neg':''}"><span>结算后现金估算<span class="ko i">정산 후 예상 현금 범위 · 연체 부채 상환 전</span></span><b>${projected.map(won).join(' ~ ')}元</b></div>`:
+      `<div class="bp-sum bp-left${left<0?' neg':''}"><span>结算后余额<span class="ko i">정산 뒤 예상 잔액${left<0?' · 모자란 금액은 빚이 돼요':''}</span></span><b>${won(left)}元</b></div>`}`;
   }
   function open(go){
     moved=S.modernLife?.housing||null;
