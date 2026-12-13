@@ -91,6 +91,51 @@ const ACHV_ICON={hist_happy:'🌸',hist_wit:'🖌️',hist_changan:'🐫',first_
   skill_master:'🥋',first_salary:'🧧',first_business:'🏪',home_owner:'🏡',savings_10k:'🐷',savings_100k:'💎',debt_recovery:'🌅',
   family_events:'🥟',parent_care:'🫖',parenthood:'🍼',varied_choices:'🎲',survivor:'⛰️',balanced_life:'⚖️',
   old_friend:'🪁',comeback:'🚀',many_loves:'🎐',perfect_life:'🌈',unexpected_encounter:'🗝️'};
+const ACHV_CONDITION={
+  first_end:'인생을 한 번 끝내고 결말을 기록하세요.',
+  happy:'현대극 또는 시대극에서 해피 엔딩을 달성하세요.',
+  three_kinds:'배드·중도·해피 엔딩을 각각 한 번 이상 경험하세요.',
+  ends10:'서로 다른 결말을 10종 수집하세요.',
+  ends_all:'게임에 있는 모든 결말을 수집하세요.',
+  choices100:'선택지를 100개 이상 확인하세요.',
+  romance_100:'연애 영역 점수를 100점까지 올리세요.',
+  life_paths:'서로 다른 출신으로 인생 기록을 3회 남기세요.',
+  lives5:'인생 기록을 5개 남기세요.',
+  lives10:'인생 기록을 10개 남기세요.',
+  modern_life:'현대극을 결말까지 진행하세요.',
+  hist_life:'시대극을 결말까지 진행하세요.',
+  long_life:'50세 이상까지 살아 인생을 마무리하세요.',
+  first_love:'연인을 만들고 인생 기록을 남기세요.',
+  many_partners:'서로 다른 연인 5명을 만나세요.',
+  social_butterfly:'서로 다른 인물 10명과 관계를 맺으세요.',
+  close_circle:'한 인생에서 관계 수치가 높은 소중한 사람 5명을 만드세요.',
+  reunion:'재회 또는 오래된 친구와 다시 만나는 이야기를 경험하세요.',
+  jealousy:'질투 관련 이벤트를 3회 경험하세요.',
+  first_job:'정규직·계약직으로 일하거나 사업을 운영하세요.',
+  career_change:'이직 또는 경력 전환을 경험하세요.',
+  promotion:'승진 또는 역할 조정을 경험하세요.',
+  skill_master:'지혜·꿈·권력 중 한 능력치를 10 이상 달성하세요.',
+  first_salary:'월급을 받는 직업을 경험하세요.',
+  first_business:'사업을 운영하세요.',
+  home_owner:'자가 주택을 마련하거나 보유하세요.',
+  savings_10k:'현대극에서 현금 10,000 이상을 보유한 채 인생을 마무리하세요.',
+  savings_100k:'현대극에서 현금 100,000 이상을 보유한 채 인생을 마무리하세요.',
+  debt_recovery:'재취업·생활 재정비 또는 부채 상환으로 경제적 위기를 극복하세요.',
+  family_events:'가족 관련 이벤트를 5회 경험하세요.',
+  parent_care:'부모님 또는 가족의 노후·돌봄을 챙기세요.',
+  parenthood:'자녀를 맞이하거나 양육·출산을 경험하세요.',
+  varied_choices:'선택지를 50개 이상 확인하세요.',
+  survivor:'40세 이상까지 살아 인생을 마무리하세요.',
+  balanced_life:'능력치 4종 이상을 각각 7 이상으로 만들고 인생을 마무리하세요.',
+  old_friend:'어린 시절 친구 또는 오래된 친구 관련 조건을 달성하세요.',
+  comeback:'고용 불안·재취업을 겪은 뒤 현금 10,000 이상을 확보하세요.',
+  many_loves:'서로 다른 연인 8명을 만나세요.',
+  perfect_life:'능력치 4종 이상을 각각 9 이상으로 만들고 인생을 마무리하세요.',
+  unexpected_encounter:'비밀·히든 이벤트를 한 번 이상 경험하세요.',
+  hist_happy:'시대극에서 해피 엔딩을 달성하세요.',
+  hist_wit:'시대극 인생 기록에서 지혜를 10 이상 달성하세요.',
+  hist_changan:'시대극 2부인 당나라 장안까지 진출하세요.'
+};
 const ACHV_CATS=[['전체','🏆'],['인생','🌱'],['도전','🎯'],['연애','💗'],['관계','🤝'],['직업','💼'],['성장','📈'],['경제','💰'],['가족','🏠'],['숨겨진','🔮']];
 function achievements(){
   const E=read('cnlife_ends',{}),seen=Object.keys(read('cnlife_seen',{})).length;
@@ -341,8 +386,8 @@ function boardHTML(items){
   const shown=items.filter(x=>cat==='전체'||x.category===cat);
   const chips=ACHV_CATS.map(([name,icon])=>{const g=items.filter(x=>name==='전체'||x.category===name);
     return`<button type="button" data-a="cat" data-c="${name}" class="${cat===name?'on':''}" aria-pressed="${cat===name}">${icon} ${name} <small>${g.filter(x=>x.done).length}/${g.length}</small></button>`}).join('');
-  return`<div class="lvtabs lvcats">${chips}</div><ul class="lva">${shown.map(x=>{const secret=x.hidden&&!x.done;
-    return`<li class="${x.done?'ok':''}"><i aria-hidden="true">${secret?'❓':ACHV_ICON[x.id]||'⭐'}</i><b>${secret?'???':esc(x.name)}</b><span class="lvbar"><span style="width:${secret?0:Math.round(x.cur/x.max*100)}%"></span></span><small>${x.done?'✓ 달성':secret?'숨겨진 업적':x.cur+'/'+x.max}</small>${x.done&&x.rewardData.length?`<em>🎁 ${esc(x.rewardData.map(r=>r.name).join(' · '))}</em>`:''}</li>`}).join('')}</ul>`;
+  return`<div class="lvtabs lvcats">${chips}</div><ul class="lva">${shown.map(x=>{const secret=x.hidden&&!x.done,condition=x.done?ACHV_CONDITION[x.id]:''; 
+    return`<li class="${x.done?'ok':''}" ${condition?`title="${esc(condition)}" aria-label="${esc(x.name+' · 획득 조건: '+condition)}"`:''}><i aria-hidden="true">${secret?'❓':ACHV_ICON[x.id]||'⭐'}</i><b>${secret?'???':esc(x.name)}</b><span class="lvbar"><span style="width:${secret?0:Math.round(x.cur/x.max*100)}%"></span></span><small>${x.done?'✓ 달성':secret?'숨겨진 업적':x.cur+'/'+x.max}</small>${x.done&&x.rewardData.length?`<em>🎁 ${esc(x.rewardData.map(r=>r.name).join(' · '))}</em>`:''}</li>`}).join('')}</ul>`;
 }
 function home_(){
   const a=list().sort((x,y)=>y.t-x.t),items=achievements(),rewards=unlockedRewards();
