@@ -9,6 +9,7 @@
     '경조사·잡비':{zh:'人情与杂费',levels:{save:[.5,'아끼기','节省','스트레스 +1'],mid:[1,'보통','普通',''],comfy:[1.8,'넉넉히','宽裕','스트레스 −1']}}};
   const HOUSING={shared:[900,'룸메이트와 공동 거주','合租',0],solo:[1400,'원룸 혼자 살기','独居单间',-1],outer:[600,'외곽의 싼 방','郊区便宜房间',1]};
   const EXTRA={'社保':'社保','대출 상환':'贷款还款','월세':'房租','주택대출':'房贷','자녀 양육':'子女抚养','보육비':'托育费','부모 생활비':'父母生活费','월세 연체 상환':'补缴房租','주택대출 연체 상환':'补缴房贷'};
+  Object.assign(EXTRA,{'점포 임대료':'店面租金','사무실 임대료':'办公室租金','재료비':'食材费','상품 사입비':'进货款','인건비':'员工工资','외주 인건비':'外包人工费','서버·장비비':'服务器与设备','배송·포장비':'物流包装费','영업비':'业务费'});
   const won=n=>Math.round(n).toLocaleString('ko-KR').replace('-','−');
   const levels=s=>(s.budget||(s.budget={}));
   const levelOf=(s,name)=>ITEMS[name].levels[levels(s)[name]]?levels(s)[name]:'mid';
@@ -52,7 +53,16 @@
     move:['交通·话费','교통·통신',.15,{save:[.6,{}],mid:[1,{}]}],
     fun:['玩乐·人情','친구·취미',.15,{save:[.4,{bond:-1}],mid:[1,{}],comfy:[1.8,{bond:1}]}],
     study:['学习用品','학용품·교재',.1,{save:[.6,{}],mid:[1,{}]}]};
-  const STATKO={mood:'마음',bond:'우정·연애',hp:'체력',score:'성적'};
+  /* 대학생: 시기마다 큰 지출이 하나씩 온다. [중, 한, 아끼는 쪽[금액,중,한,영향], 제대로[...]] 수치는 초안 */
+  const TUITION=['学费和住宿费','등록금·기숙사비 자부담',[700,'住六人间、申请助学金','6인실·장학금 신청',{}],[1500,'正常缴费','그대로 내기',{}]];
+  const BIG=[TUITION,
+    ['买电脑','노트북 구입',[900,'买二手电脑','중고 노트북',{}],[2200,'买新电脑','새 노트북',{dream:1}]],
+    ['春运回家','명절 귀향',[150,'坐硬座回家','딱딱한 좌석 기차',{hp:-1}],[450,'坐卧铺回家','침대칸 기차',{hp:1}]],
+    ['考级和培训班','자격증 시험·학원',[100,'自学备考','독학',{}],[700,'报培训班','학원 등록',{dream:1}]],
+    TUITION,
+    ['考驾照','운전면허',[0,'这次不考','이번엔 안 따기',{}],[1500,'报名学车','면허 학원 등록',{}]],
+    ['毕业旅行','졸업 여행',[0,'不去了','안 가기',{}],[1000,'和同学一起去','친구들과 가기',{bond:1}]]];
+  const STATKO={dream:'꿈',mood:'마음',bond:'우정·연애',hp:'체력',score:'성적'};
   const effText=e=>Object.entries(e).filter(([k])=>k in S.v).map(([k,v])=>`${STATKO[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(' · ');
   const ten=n=>Math.round(n/10)*10;
   function student(s){
@@ -65,15 +75,21 @@
     const rows=Object.entries(SPEND).map(([key,[zh,ko,rate,lv]])=>{
       const level=lv[pick[key]]?pick[key]:'mid';
       return{key,zh,ko,level,lv,amount:ten(base*rate*lv[level][0]),eff:lv[level][1]}});
-    const expense=rows.reduce((a,r)=>a+r.amount,0),income=pl.allow+wage;
-    return{stage,allow:pl.allow,jobKey,job,wage,rows,income,expense,net:income-expense};
+    let big=null;
+    if(stage==='uni'){
+      const[zh,ko,save,full]=BIG[(s.uniBig||0)%BIG.length],level=pick.big==='save'?'save':'full';
+      const c=level==='save'?save:full;big={zh,ko,level,save,full,amount:c[0],eff:c[3]};
+    }
+    const expense=rows.reduce((a,r)=>a+r.amount,0)+(big?big.amount:0),income=pl.allow+wage;
+    return{stage,allow:pl.allow,jobKey,job,wage,rows,big,income,expense,net:income-expense};
   }
   pocketSettle=(s,fx)=>{
     if(!s||s.pocket?.anc===s.anc)return;
     const b=student(s),before=Number(s.cash)||0;
-    s.cash=Math.max(Math.min(before,0),before+b.net); /* 모자라면 있는 돈까지만 쓴다 */
+    s.cash=Math.max(Math.min(before,0),before+b.net); /* 모자란 만큼은 집에서 보태 준다 */
     s.pocket={anc:s.anc,stage:b.stage,income:b.income,expense:b.expense};
-    for(const e of [...b.rows.map(r=>r.eff),b.job[3]])for(const[k,v]of Object.entries(e))if(k in s.v)s.v[k]=Math.max(k==='hp'?1:0,Math.min(10,s.v[k]+v));
+    if(b.big){s.uniBig=(s.uniBig||0)+1;if(s.studentBudget)delete s.studentBudget.big}
+    for(const e of [...b.rows.map(r=>r.eff),b.job[3],b.big?b.big.eff:{}])for(const[k,v]of Object.entries(e))if(k in s.v)s.v[k]=Math.max(k==='hp'?1:0,Math.min(10,s.v[k]+v));
     const real=s.cash-before;
     if(fx&&real)fx.push(`<span class="${real>0?'up':'down'}">零花钱结余 ${real>0?'+':'−'}${won(Math.abs(real))}元<span class="ko i">용돈 남은 돈 ${real>0?'+':'−'}${won(Math.abs(real))}위안</span></span>`);
   };
@@ -85,9 +101,9 @@
     const rows=b.rows.map(r=>li(r.zh,r.ko,`${won(r.amount)}元`,Object.entries(r.lv).map(([k,[,eff]])=>opt(`data-spend="${r.key}" data-level="${k}"`,r.level===k,{save:'节省',mid:'普通',comfy:'宽裕'}[k],{save:'아끼기',mid:'보통',comfy:'넉넉히'}[k],effText(eff))).join(''))).join('');
     return`${sum('现金','현재 현금',`${won(cash)}元`)}
       ${sum('零花钱',`용돈${home?` · 출신 ${home.n[0]}`:''}`,`${won(b.allow)}元`)}
-      <ul class="bp-list">${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}</ul>
+      <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}</ul>
       ${sum('预计支出','예상 지출 합계',`−${won(b.expense)}元`)}
-      ${sum('结算后余额',`정산 뒤 예상 잔액${left<0?' · 모자라서 있는 돈까지만 써요':''}`,`${won(left)}元`,left<0?' bp-left neg':' bp-left')}`;
+      ${sum('结算后余额',`정산 뒤 예상 잔액${left<0?' · 모자란 돈은 집에서 보태 줘요':''}`,`${won(Math.max(0,left))}元`,left<0?' bp-left neg':' bp-left')}`;
   }
   let moved=null; /* 화면을 열었을 때의 주거 형태 */
   const fee=()=>STAGE(S)==='ad'&&moved&&S.modernLife.housing!==moved?(typeof payStage==='function'&&payStage(S)?1000:500):0;
@@ -105,9 +121,9 @@
     const local=typeof LOCAL_HOME!=='undefined'&&LOCAL_HOME.includes(S.p.o);
     const house=canMove?`<li><div class="bp-h"><span>住房<span class="ko i">주거 형태 · 바꾸면 이사 비용이 들어요</span></span></div><div class="bp-opts">${Object.entries(HOUSING).map(([k,[,ko,zh,st]])=>k==='shared'&&local
         ?btn(`data-house="${k}"`,l.housing===k,'住父母家','부모님 집에서 다니기','월세 없음'):btn(`data-house="${k}"`,l.housing===k,zh,ko,st?`스트레스 ${st>0?'+':'−'}1`:'')).join('')}</div></li>`:'';
-    const inc=biz?`${won(l.bizRange[0])} ~ ${won(l.bizRange[1])}元`:`${won(income)}元`;
+    const inc=biz?`${bizRevenueRange(l,S).map(won).join(' ~ ')}元`:`${won(income)}元`;
     return`<div class="bp-sum"><span>现金<span class="ko i">현재 현금</span></span><b>${won(cash)}元</b></div>
-      <div class="bp-sum"><span>预计收入<span class="ko i">예상 수입${biz?' · 사업은 달마다 달라요':l.jobStatus==='unemployed'?' · 구직 중':''}</span></span><b>${inc}</b></div>
+      <div class="bp-sum"><span>预计收入<span class="ko i">예상 수입${biz?' · 매출은 달마다 달라요':l.jobStatus==='unemployed'?' · 구직 중':''}</span></span><b>${inc}</b></div>
       <ul class="bp-list">${rows}${house}</ul>
       <div class="bp-sum"><span>预计支出<span class="ko i">예상 지출 합계</span></span><b>−${won(total)}元</b></div>
       ${fee()?`<div class="bp-sum"><span>搬家费<span class="ko i">이사 비용</span></span><b>−${won(fee())}元</b></div>`:''}

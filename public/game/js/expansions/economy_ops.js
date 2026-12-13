@@ -143,6 +143,11 @@ const PAY={tech:[[6500,11000],[14000,26000]],finance:[[7000,12000],[13000,23000]
 const BIZ_PAY={startup:[[-5000,12000],[-8000,28000]],homeshop:[[-1500,6000],[-2500,10000]],trade:[[1000,7000],[-3000,15000]],zj:[[-4000,12000],[-10000,30000]]};
 const TRACK={bigtech:'tech',shenzhen:'tech',beipiao:'tech',big4:'finance',adco:'finance',bank:'public',soe:'public',civil:'public',teacher:'public',
   media:'media',factory:'factory',home:'home',sales:'sales',postgrad:'postgrad'};
+/* 가게·사업 운영비 (월, 2016년부터 1.6배). 수치는 초안 */
+const SHOP_COST={food:[['점포 임대료',1200],['재료비',800],['인건비',600]],retail:[['점포 임대료',800],['상품 사입비',900],['배송·포장비',200]],
+  it:[['서버·장비비',500],['외주 인건비',1000]],service:[['사무실 임대료',500],['영업비',300]]};
+const shopCosts=(l,s)=>{const type=SHOP_COST[l.businessType]?l.businessType:l.storyJob==='startup'?'it':'retail';
+  return SHOP_COST[type].map(([n,v])=>[n,Math.round(v*(s&&payStage(s)?1.6:1))])};
 const HUTONG_RENT=[1500,4500];  /* 베이징 토박이의 후퉁 임대 수입 (2016~) */
 const LOCAL_HOME=['sh','bj','gd']; /* 부모 집이 있어 월세가 없는 출신 */
 const RENT_RATE={shared:.4,solo:.5,outer:.3}; /* 급여 대비 월세 */
@@ -213,5 +218,6 @@ function modernFixedCosts(l,s){
   if(l.children)list.push(['자녀 양육',1200*l.children]);
   if(l.childcare==='daycare')list.push(['보육비',450]);
   if(l.parentSupport)list.push(['부모 생활비',300]);
+  if(l.jobStatus==='business')list.push(...shopCosts(l,s));
   return list;
 }
