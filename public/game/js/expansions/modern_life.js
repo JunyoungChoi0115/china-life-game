@@ -723,6 +723,7 @@ function modernLifeCashFloor(s,fx){
   });
   MODERN.daily.push(profile);
   const manage=DE('ml_business_management',2011,2024,s=>business(s)&&!!s.modernLife.businessType&&s.modernLife.businessPlanAnc!==s.anc,{
+    force:s=>business(s)&&!!s.modernLife.businessType&&s.modernLife.businessPlanAnc!==s.anc,
     tz:['이번 달 사업 운영에서 무엇에 집중할까?','这个月经营上要把重点放在哪里？'],
     t:['월간 사업 운영 결정','每月经营决策'],
     h:['매달 한 가지 운영 전략을 선택한다. 비용을 더 써서 성장과 매출을 노릴 수도 있고, 지출을 줄여 손실 위험을 낮출 수도 있다. 업종에 따라 효과가 다르다.','每个月选择一项经营策略。可以增加投入争取增长和营业额，也可以削减开支降低亏损风险。不同领域的策略效果各异。'],
@@ -741,6 +742,7 @@ function modernLifeCashFloor(s,fx){
   });
   manage.repeat=true;MODERN.daily.push(manage);
   const home=DE('ml_solo_housing',2011,2024,s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&!String(s.modernLife.housing||'').startsWith('couple')&&!s.modernLife.housingChoiceResolved,{
+    force:s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&!String(s.modernLife.housing||'').startsWith('couple')&&!s.modernLife.housingChoiceResolved,
     tz:['혼자 살 집을 알아본다','开始寻找一个人住的房子'],
     t:['독립 주거 선택','选择独立居所'],
     h:['혼자 살더라도 주거 형태는 다양하다. 기숙사형 원룸, 오래된 동네의 작은 방, 일반 원룸, 도심 오피스텔, 교외 아파트 등은 월세와 통근 시간, 생활 편의가 다르다. 금액은 게임용 기본 월세이며 2016년 이후 물가가 반영된다.','即使独居，住房选择也很多。宿舍式单间、老城区小房间、普通单间、市中心公寓和郊区住宅，在租金、通勤时间和生活便利性上各有不同。金额为游戏基础月租，2016年后会随物价调整。'],
