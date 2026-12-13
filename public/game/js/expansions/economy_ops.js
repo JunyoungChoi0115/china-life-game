@@ -192,8 +192,8 @@ function syncStoryJob(s){
 
 /* 고정 지출 [이름, 금액]. 2016년부터 생활비는 두 배. 월세는 급여에 비례 */
 function modernFixedCosts(l,s){
-  const family=l.housing==='family',k=s&&payStage(s)?2:1;
-  const list=[['식비',family?400:700],['교통',family?150:200],['통신',100],['공과금',family?50:200],['경조사·잡비',family?100:200]].map(([n,v])=>[n,v*k]);
+  const family=l.housing==='family',couple=String(l.housing||'').startsWith('couple'),k=s&&payStage(s)?2:1;
+  const list=[['식비',family?400:couple?1000:700],['교통',family?150:couple?260:200],['통신',100],['공과금',family?50:couple?350:200],['경조사·잡비',family?100:couple?300:200]].map(([n,v])=>[n,v*k]);
   let rent=l.rent||0;
   if(s&&!l.homeOwned&&RENT_RATE[l.housing]){
     if(LOCAL_HOME.includes(s.p.o)&&l.housing==='shared')rent=0; /* 부모 집에서 다님 */
