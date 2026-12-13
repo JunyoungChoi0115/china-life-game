@@ -230,7 +230,28 @@ function poolPick(c,av){const n=c.pool;if(!n||av.length<=n)return av;
   return out.sort((a,b)=>a[1]-b[1])}
 const segOf=y=>{const i=(S.D.segs||[]).findIndex(([a,b])=>y>=a&&y<=b);return i<0?0:i};
 function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
-  if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));const rnd=a=>a.map(e=>[e,seen(e)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);const cu=rnd(el.filter(e=>e.q)),ot=rnd(el.filter(e=>!e.q));const cq=S.g==='modern'&&Math.random()<.5?0:1,pool=[...cu.slice(0,cq),...ot.slice(0,2)];for(const e of S.g==='modern'?[...ot.slice(2),...cu.slice(cq)]:[...cu.slice(1),...ot.slice(2)]){if(pool.length>=3)break;pool.push(e)}if(S.g==='modern'){const recurring=el.filter(e=>e.repeat);if(recurring.length){const pick=recurring[(S.anc||0)%recurring.length];if(!pool.includes(pick)){if(pool.length>=3)pool[pool.length-1]=pick;else pool.push(pick)}}}const due=el.find(e=>e.force&&e.force(S));if(due&&!pool.includes(due)){pool.length=Math.min(pool.length,2);pool.push(due)}pool.sort(()=>Math.random()-.5);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}}
+  if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){
+    const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));
+    const rnd=a=>a.map(e=>[e,seen(e)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+    const side=S.g==='modern'?el.filter(e=>e.side):[];
+    const main=S.g==='modern'?el.filter(e=>!e.side):el;
+    const cu=rnd(main.filter(e=>e.q)),ot=rnd(main.filter(e=>!e.q));
+    const cq=S.g==='modern'&&Math.random()<.5?0:1;
+    const pool=[...cu.slice(0,cq),...ot.slice(0,2)];
+    for(const e of [...ot.slice(2),...cu.slice(cq)]){if(pool.length>=3)break;pool.push(e)}
+    if(S.g==='modern'){
+      const recurring=main.filter(e=>e.repeat);
+      if(recurring.length){const pick=recurring[(S.anc||0)%recurring.length];if(!pool.includes(pick)){if(pool.length>=3)pool[pool.length-1]=pick;else pool.push(pick)}}
+      const due=main.find(e=>e.force&&e.force(S));
+      if(due&&!pool.includes(due)){pool.length=Math.min(pool.length,2);pool.push(due)}
+      /* 사업·주거는 보조 선택지: 핵심 일상·문화 선택지 두 개를 보장하고 가끔 세 번째 자리에만 노출 */
+      if(side.length&&pool.length>=2&&Math.random()<.28){const pick=side[Math.floor(Math.random()*side.length)];if(pool.length>=3)pool[2]=pick;else pool.push(pick)}
+    }else{
+      const due=el.find(e=>e.force&&e.force(S));
+      if(due&&!pool.includes(due)){pool.length=Math.min(pool.length,2);pool.push(due)}
+    }
+    pool.sort(()=>Math.random()-.5);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}
+  }
   const cards=S.plan.ids.map(id=>el.find(e=>e.id===id)).filter(Boolean);
   const who=e=>val(e.who,S).filter(id=>S.rel[id]).map(id=>{const p=S.D.people.find(x=>x.id===id),n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('');
   layout(`${statsHTML()}${typeof modernLifeHTML==='function'&&matchMedia('(max-width:680px)').matches?modernLifeHTML():''}${head({y:sc.y,t:['이번 시기, 무엇을 할까?','这段日子，做点什么？']})}

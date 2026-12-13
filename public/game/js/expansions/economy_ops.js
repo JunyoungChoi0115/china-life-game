@@ -136,14 +136,14 @@ function storyJobOf(s){
 const POCKET={zj:[[800,1500],[2500,5000]],ne:[[150,300],[600,1000]],west:[[50,100],[400,800]],sh:[[600,1200],[2000,3500]],
   bj:[[400,800],[1200,2000]],gd:[[500,1000],[1500,3000]],sc:[[300,600],[1200,2200]],sd:[[250,500],[1000,1500]]};
 /* 직업 계열별 [사회초년생(~2015), 경력직(2016~)] */
-const PAY={tech:[[6500,11000],[25000,60000]],finance:[[7000,12000],[25000,50000]],public:[[3500,5500],[8000,14000]],
-  media:[[4000,6500],[10000,20000]],factory:[[2800,4200],[5500,9000]],home:[[2500,3800],[4500,7500]],
-  office:[[4000,6000],[6000,10000]],sales:[[3000,12000],[8000,25000]],postgrad:[[6500,11000],[12000,25000]]};
+const PAY={tech:[[6500,11000],[14000,26000]],finance:[[7000,12000],[13000,23000]],public:[[3500,5500],[6500,11000]],
+  media:[[4000,6500],[7000,13000]],factory:[[2800,4200],[4500,7500]],home:[[2500,3800],[4000,6500]],
+  office:[[4000,6000],[5500,9000]],sales:[[3000,9000],[6000,16000]],postgrad:[[6500,11000],[8000,16000]]};
 /* 사업: 손해도 날 수 있다. 이우 상인 집안은 표의 가업·크로스보더 규모 */
-const BIZ_PAY={startup:[[-5000,15000],[-10000,60000]],homeshop:[[-1500,7000],[-3000,14000]],trade:[[1000,8000],[-3000,20000]],zj:[[-4000,15000],[-20000,100000]]};
+const BIZ_PAY={startup:[[-5000,12000],[-8000,28000]],homeshop:[[-1500,6000],[-2500,10000]],trade:[[1000,7000],[-3000,15000]],zj:[[-4000,12000],[-10000,30000]]};
 const TRACK={bigtech:'tech',shenzhen:'tech',beipiao:'tech',big4:'finance',adco:'finance',bank:'public',soe:'public',civil:'public',teacher:'public',
   media:'media',factory:'factory',home:'home',sales:'sales',postgrad:'postgrad'};
-const HUTONG_RENT=[4000,10000];  /* 베이징 토박이의 후퉁 임대 수입 (2016~) */
+const HUTONG_RENT=[1500,4500];  /* 베이징 토박이의 후퉁 임대 수입 (2016~) */
 const LOCAL_HOME=['sh','bj','gd']; /* 부모 집이 있어 월세가 없는 출신 */
 const RENT_RATE={shared:.4,solo:.5,outer:.3}; /* 급여 대비 월세 */
 
@@ -184,7 +184,7 @@ function syncStoryJob(s){
   const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
   l.storyJob=job.key;l.career=job.career;l.jobStatus=job.status;l.started=true;
   l.bizRange=Array.isArray(job.pay)?job.pay:null;l.salary=Array.isArray(job.pay)?0:job.pay;
-  if(!l.homeOwned){l.housing=job.housing;l.rent={shared:900,dorm:200,family:0}[job.housing]||0}
+  if(!l.homeOwned&&!l.coupleHousingResolved){l.housing=job.housing;l.rent={shared:900,dorm:200,family:0}[job.housing]||0}
   l.reemploy=job.status==='unemployed';
   if(l.reemploy){l.applications=0;s.fired.delete('BJ_ml_job_reoffer')}
   delete l.payKey;delete l.payPos;applyPay(s);
@@ -192,10 +192,11 @@ function syncStoryJob(s){
 
 /* 고정 지출 [이름, 금액]. 2016년부터 생활비는 두 배. 월세는 급여에 비례 */
 function modernFixedCosts(l,s){
-  const family=l.housing==='family',k=s&&payStage(s)?2:1;
-  const list=[['식비',family?400:700],['교통',family?150:200],['통신',100],['공과금',family?50:200],['경조사·잡비',family?100:200]].map(([n,v])=>[n,v*k]);
+  const family=l.housing==='family',couple=String(l.housing||'').startsWith('couple'),k=s&&payStage(s)?2:1;
+  const list=[['식비',family?400:couple?1000:700],['교통',family?150:couple?260:200],['통신',100],['공과금',family?50:couple?350:200],['경조사·잡비',family?100:couple?300:200]].map(([n,v])=>[n,v*k]);
   let rent=l.rent||0;
-  if(s&&!l.homeOwned&&RENT_RATE[l.housing]){
+  if(l.housingFixedRent!==undefined&&!l.homeOwned){rent=Math.round(l.housingFixedRent*k)}
+  else if(s&&!l.homeOwned&&RENT_RATE[l.housing]){
     if(LOCAL_HOME.includes(s.p.o)&&l.housing==='shared')rent=0; /* 부모 집에서 다님 */
     else if(['employed','contract'].includes(l.jobStatus))rent=round100((l.salary||0)*RENT_RATE[l.housing]);
     else rent*=k;
