@@ -281,7 +281,10 @@ function modernLifePeriodEnd(s,reason,fx){
   if(l.homeOwned&&l.homeValue){const year=+((s.D.scenes[s.i]||{}).y||2024);if(l.homeMarketYear===undefined)l.homeMarketYear=l.homePurchaseYear||year;for(let y=l.homeMarketYear+1;y<=year;y++){const base=({bj:.022,sh:.022,sz:.02,gd:.018,zj:.015}[l.homeRegion||s.p.o]||.012);const change=y%6===0?-.025:base;l.homeValue=Math.max(10000,Math.round(l.homeValue*(1+change)/1000)*1000)}l.homeMarketYear=year}
   if(!l.started){l.lastSummary=`${l.months}번째 시기 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
   const biz=l.jobStatus==='business'&&l.bizRange;
-  const businessBase=biz?Math.round(econRand(biz[0],biz[1])/100)*100:0;
+  const businessRanges={food:[[-2200,4500],[-3500,7000]],it:[[-3000,6500],[-4500,10000]],retail:[[-1800,5200],[-4000,8500]],service:[[500,4800],[0,8000]]};
+  const businessStage=+((s.D.scenes[s.i]||{}).y||0)>=2016?1:0;
+  const businessRange=biz&&l.businessType&&businessRanges[l.businessType]?businessRanges[l.businessType][businessStage]:biz;
+  const businessBase=biz?Math.round(econRand(businessRange[0],businessRange[1])/100)*100:0;
   const businessBonus=biz?Math.round(Number(l.businessBonus)||0):0;
   const businessCost=biz?Math.round(Number(l.businessCost)||0):0;
   const income=biz?businessBase+businessBonus:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:0;
