@@ -1088,14 +1088,21 @@ function econBarHTML(){
   const item=(k,zh,ko,n)=>{n=Number(n)||0;now[k]=n;const d=prev&&k in prev?n-prev[k]:0;
     /* 가진 것만 보여 준다(동전·빚·평판과 방금 바뀐 값은 0이어도 표시) */
     if(!n&&!d&&k.includes('.'))return'';
-    return `<span class="eb-i${n?'':' zero'}${k==='coin'?' wide':''}"><span class="eb-n"><span class="zh">${zh}</span><span class="ko i">${ko}</span></span><b>${amount(k,n)}</b>${d?`<em class="${d>0?'up':'down'}">${d>0?'+':''}${d.toLocaleString('ko-KR')}</em>`:''}</span>`};
-  const groups=ECON_BAR.map(([zh,ko,key,list])=>`<span class="eb-g"><strong>${zh}<span class="ko i">${ko}</span></strong>${list.map(([k,z,n])=>item(key+'.'+k,z,n,e[key][k])).join('')||'<span class="eb-i zero">없음</span>'}</span>`).join('');
+    return `<span class="eb-i${n?'':' zero'}${k==='coin'?' wide':''}"><span class="eb-n"><span class="ko i">${ko}</span><span class="zh">${zh}</span></span><b>${amount(k,n)}</b>${d?`<em class="${d>0?'up':'down'}">${d>0?'+':''}${d.toLocaleString('ko-KR')}</em>`:''}</span>`};
+  const [goods,assets]=ECON_BAR.map(([, ,key,list])=>list.map(([k,z,n])=>item(key+'.'+k,z,n,e[key][k])).join(''));
   const coin=e.era==='tang'?item('coin','铜钱','동전',e.currency.amount):'';
   const debt=Number(e.debt.principal)>0?item('debt','债务','부채',e.debt.principal):'';
   const rep=item('rep','声望','평판',e.status.reputation);
   S.econPrev={era:e.era,v:now};
-  const L2=e.legacy||{},more=['heritage','assets','debts'].some(k=>Array.isArray(L2[k])&&L2[k].length);
-  return `<div class="econbar" aria-label="보유 자산">${groups}<span class="eb-g">${coin}${debt}${rep}</span>${more?`<details class="eb-more"><summary>家族<span class="ko i">가문</span> ▾</summary><div>${historicalEconomyHTML()}</div></details>`:''}</div>`;
+  /* 출신 가문(2부에서는 후손의 가문)과 선대에서 이어진 것 */
+  const L2=e.legacy||{},list=k=>Array.isArray(L2[k])?L2[k]:[];
+  const org=oName(S.part2?S.p.o2:S.p.o),her=list('heritage').map(x=>esc(String(x.name))).join(' · ');
+  const head=(z,n)=>`<strong><span class="ko i">${n}</span><span class="zh">${z}</span></strong>`;
+  const names=Object.fromEntries(ECON_BAR.flatMap(([, ,,l])=>l.map(([k,z,n])=>[k,[z,n]])));
+  const old=list('assets').map(x=>`${(names[x.name]||[x.name,x.name])[1]} ${(Number(x.amount)||0).toLocaleString('ko-KR')}`).join(' · ');
+  const oldDebt=list('debts').map(d=>esc(`${(Number(d.principal)||0).toLocaleString('ko-KR')} ${d.unit||''}`.trim())).join(' · ');
+  const none='<span class="eb-none">아직 없음</span>';
+  return `<div class="econbar ec2" aria-label="보유 자산">${org?`<div class="eb-org">${head('家世','출신 가문')}<b><span class="ko i">${org[0]}</span><span class="zh">${org[1]}</span></b>${her?`<span class="ko i">가문 전승: ${her}</span>`:''}</div>`:''}<span class="eb-g eb-goods">${head('物资','물자')}${coin+goods||none}</span><span class="eb-g eb-list">${head('产业','산업·토지')}${assets||none}</span><span class="eb-g eb-list">${debt}${rep}</span>${old?`<div class="eb-old"><span class="ko i">선대 자산: ${old}</span></div>`:''}${oldDebt?`<div class="eb-old"><span class="ko i">선대의 빚(기록): ${oldDebt}</span></div>`:''}</div>`;
 }
 function statsHTML(noEcon){
   return `${cashHTML()}${noEcon?'':historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;

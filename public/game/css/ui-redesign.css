@@ -890,3 +890,33 @@ body.modern .econbar .eb-i.zero,body.palace .econbar .eb-i.zero,body.tang .econb
   header #htitle { min-width:0; }
   body header nav { flex-wrap:wrap !important; overflow:visible; gap:6px !important; margin:0 !important; padding:4px 0 0 !important; }
 }
+
+/* ═══ 시대극 출신·물자 상자 ═══ */
+.econbar.ec2 { gap:6px; padding:8px; font-size:13px; color:var(--ui-ink); }
+.ec2 .eb-org { display:flex; flex-direction:column; padding:7px 10px; border-radius:8px; background:var(--ui-primary); color:#fff; }
+.ec2 .eb-org strong,.ec2 .eb-org>.ko { font-size:11px; font-weight:400; color:#fff; }
+.ec2 .eb-org b { font-size:14.5px; }
+.ec2 .eb-g { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.ec2 .eb-g strong { grid-column:1/-1; font-size:13px; color:var(--ui-primary); }
+.ec2 .eb-org strong { color:#fff; }
+.ec2 .eb-goods .eb-i { display:flex; flex-direction:column; align-items:flex-start; gap:0; padding:5px 9px; border:1px solid var(--ui-line); border-radius:8px; background:var(--ui-surface); }
+.ec2 .eb-goods .eb-i b { font-size:17px; }
+.ec2 .eb-list { grid-template-columns:minmax(0,1fr); }
+.ec2 .eb-list:not(:empty) { border-top:1px solid var(--ui-line); padding-top:6px; }
+.ec2 .eb-list strong,.ec2 .eb-none { font-size:12.5px; }
+.ec2 .eb-none { grid-column:1/-1; }
+.ec2 .eb-old { border-top:1px solid var(--ui-line); padding-top:6px; font-size:12px; }
+/* 한국어를 크게, 중국어는 작게 (공통 규칙보다 우선) */
+body .econbar.ec2 .ko { display:inline !important; order:0; margin:0; font-size:1em !important; color:inherit !important; opacity:1; }
+body .econbar.ec2 .zh { display:inline !important; order:1; margin:0 0 0 5px; font-size:.82em !important; font-weight:400; color:var(--ui-mute) !important; opacity:1; }
+body .econbar.ec2 .eb-org .zh { color:rgba(255,255,255,.85) !important; }
+body.noko .econbar.ec2 .ko { display:none !important; }
+body.noko .econbar.ec2 .zh { margin:0; font-size:1em !important; }
+body.komode .econbar.ec2 .zh { display:none !important; }
+/* 시대극은 상자가 보이도록 초상화를 조금 낮춘다 */
+@media (min-width:1180px){
+  body.palace #app.wide .game .side .me img,body.palace #app.wide .game .side .me .meph,
+  body.tang #app.wide .game .side .me img,body.tang #app.wide .game .side .me .meph { height:clamp(130px,calc(100dvh - 710px),250px) !important; }
+  /* 좁아진 초상화 안에 이름표가 들어오게 */
+  body.palace #app.wide .game .side .me,body.tang #app.wide .game .side .me { width:fit-content !important; align-self:center; margin:0 auto 8px !important; }
+}
