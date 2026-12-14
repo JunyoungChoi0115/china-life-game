@@ -230,14 +230,14 @@
     panel.innerHTML=`<button type="button" class="btn fl-open">${year?year.textContent+' · ':''}事件来了，点击查看<span class="ko i">새 사건이 있어요 · 눌러서 열기</span></button><div class="fl-records"></div>`;
     const records=panel.querySelector('.fl-records'),moved=[];
     const move=node=>{const mark=document.createComment('moved');node.before(mark);records.append(node);moved.push([node,mark])};
-    /* 시대극 출신·물자 상자: 새 사건을 기다리는 동안은 버튼 아래, 사건을 열면 오른쪽으로 */
+    /* 시대극 출신·물자 상자: 생활 기록 상자처럼, 대기 중에는 버튼 아래, 사건을 열면 왼쪽으로 */
     app.querySelectorAll('.game .econbar').forEach(move);
     const life=app.querySelector('.game>.side .lifebox');
     if(life)move(life);else if(S.g==='modern'&&typeof modernLifeHTML==='function')records.insertAdjacentHTML('beforeend',modernLifeHTML());
     records.insertAdjacentHTML('beforeend',bizHTML());
     app.querySelectorAll('.game .debtbox').forEach(move);
     pop.hidden=true;stage.classList.remove('popped');stage.classList.add('held');stage.append(panel);
-    return()=>{holding=false;S.openedKey=key;moved.forEach(([node,mark])=>mark.replaceWith(node));panel.remove();pop.hidden=false;stage.classList.remove('held');stage.classList.add('popped');if(typeof placeEcon==='function')placeEcon();saveGame()};
+    return()=>{holding=false;S.openedKey=key;moved.forEach(([node,mark])=>mark.replaceWith(node));panel.remove();pop.hidden=false;stage.classList.remove('held');stage.classList.add('popped');saveGame()};
   }
 
   const css=document.createElement('style');css.textContent=`

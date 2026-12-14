@@ -254,12 +254,15 @@ header button:hover, header a:hover { border-color: var(--ui-primary) !important
 .lb-more summary { cursor: pointer; font-size: 11px; color: var(--muted); }
 .lb-more div { margin-top: 4px; font-size: 11px; line-height: 1.5; color: var(--muted); }
 @media (min-width: 1280px) {
-  #app.wide .game:has(.side .lifebox) { grid-template-columns: 450px minmax(0, 1fr) minmax(220px, 17%) !important; }
-  #app.wide .game.rel-collapsed:has(.side .lifebox) { grid-template-columns: 450px minmax(0, 1fr) auto !important; }
-  #app.wide .game .side:has(.lifebox) { display: grid !important; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: stretch; }
-  #app.wide .game .side:has(.lifebox) .side-main { display: flex; flex-direction: column; grid-column: 2; grid-row: 1; min-width: 0; }
-  #app.wide .game .side:has(.lifebox) .side-main .stats { flex: 1 0 auto; grid-auto-rows: 1fr; margin: 0 !important; }
-  #app.wide .game .side .lifebox { grid-column: 1; grid-row: 1; margin: 0 !important; }
+  #app.wide .game:has(.side .lifebox,.side>.econbar) { grid-template-columns: 450px minmax(0, 1fr) minmax(220px, 17%) !important; }
+  #app.wide .game.rel-collapsed:has(.side .lifebox,.side>.econbar) { grid-template-columns: 450px minmax(0, 1fr) auto !important; }
+  #app.wide .game .side:has(>.lifebox,>.econbar) { display: grid !important; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+  #app.wide .game .side:has(>.lifebox,>.econbar) .side-main { display: flex; flex-direction: column; grid-column: 2; grid-row: 1; min-width: 0; }
+  #app.wide .game .side:has(>.lifebox,>.econbar) .side-main .stats { flex: 1 0 auto; grid-auto-rows: 1fr; margin: 0 !important; }
+  #app.wide .game .side .lifebox,#app.wide .game .side>.econbar { grid-column: 1; grid-row: 1; margin: 0 !important; }
+  #app.wide .game .side>.econbar { align-content: start; }
+  /* 시대극은 관계표 제목이 길어 오른쪽 칸을 조금 더 넓게 */
+  #app.wide .game:not(.rel-collapsed):has(.side>.econbar) { grid-template-columns: 450px minmax(0, 1fr) minmax(280px, 19%) !important; }
 }
 @media (max-width: 1120px) { .era-grid-4 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 1080px) {

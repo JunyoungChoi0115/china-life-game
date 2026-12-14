@@ -924,7 +924,7 @@ function cashHTML() {
 
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
     <span style="white-space:nowrap">现金 <span class="ko i">현금</span></span>
-    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${S.g==='modern'&&S.modernLife?.debt>0?'−'+Math.floor(S.modernLife.debt-S.cash).toLocaleString('ko-KR'):Math.floor(S.cash).toLocaleString('ko-KR')} ${S.cashUnit || ''}</b>
+    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${Math.floor(S.cash-(S.g==='modern'&&S.modernLife?.debt>0?S.modernLife.debt:0)).toLocaleString('ko-KR').replace('-','−')} ${S.cashUnit || ''}</b>
   </div>`;
 }
 
@@ -1104,15 +1104,6 @@ function econBarHTML(){
   const none='<span class="eb-none">아직 없음</span>';
   return `<div class="econbar ec2" aria-label="보유 자산">${org?`<div class="eb-org">${head('家世','출신 가문')}<b><span class="ko i">${org[0]}</span><span class="zh">${org[1]}</span></b>${her?`<span class="ko i">가문 전승: ${her}</span>`:''}</div>`:''}<span class="eb-g eb-goods">${head('物资','물자')}${coin+goods||none}</span><span class="eb-g eb-list">${head('产业','산업·토지')}${assets||none}</span><span class="eb-g eb-list">${debt}${rep}</span>${old?`<div class="eb-old"><span class="ko i">선대 자산: ${old}</span></div>`:''}${oldDebt?`<div class="eb-old"><span class="ko i">선대의 빚(기록): ${oldDebt}</span></div>`:''}</div>`;
 }
-/* 출신·물자 상자: 3단 화면(1180px 이상)에서 관계표가 펼쳐져 있으면 그 아래, 아니면 왼쪽 패널.
-   새 사건 버튼이 떠 있는 동안(flow.js hold)에는 가운데에 있으므로 건드리지 않는다. */
-function placeEcon(){
-  const bar=app.querySelector('.game .econbar'),side=app.querySelector('.game>.side .side-main'),rb=document.getElementById('relbox');
-  /* 휴대폰처럼 본문 칸에 있는 상자는 그대로 둔다 */
-  if(!bar||!side||!rb||!(side.contains(bar)||rb.contains(bar)))return;
-  const to=rb.open&&matchMedia('(min-width:1180px)').matches?rb:side;
-  if(bar.parentElement!==to)to.append(bar);
-}
 function statsHTML(noEcon){
   return `${cashHTML()}${noEcon?'':historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
 }
@@ -1246,7 +1237,7 @@ function layout(inner){
   const isMob=matchMedia('(max-width:680px)').matches;
   /* 휴대폰에서는 캐릭터 패널이 화면에 나오지 않으므로, 자산은 이야기 카드 위쪽에 넣는다 */
   const sideShown=!isMob,econ=econBarHTML();
-  const sideInner=`<div class="side-main">${meHTML()}${statsHTML(true)}${sideShown?econ:''}</div>${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}`;
+  const sideInner=`<div class="side-main">${meHTML()}${statsHTML(true)}</div>${sideShown?econ:''}${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}`;
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
@@ -1255,7 +1246,6 @@ function layout(inner){
   const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
   app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
   const rb=document.getElementById('relbox'),gm=app.querySelector('.game');
-  placeEcon();if(rb)rb.addEventListener('toggle',placeEcon);
   rb.ontoggle=()=>{S.relOpen=rb.open;if(gm)gm.classList.toggle('rel-collapsed',!rb.open)};
   fitPlay();requestAnimationFrame(fitPlay);
 }
