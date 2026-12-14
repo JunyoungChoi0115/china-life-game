@@ -913,10 +913,3 @@ body .econbar.ec2 .eb-org .zh { color:rgba(255,255,255,.85) !important; }
 body.noko .econbar.ec2 .ko { display:none !important; }
 body.noko .econbar.ec2 .zh { margin:0; font-size:1em !important; }
 body.komode .econbar.ec2 .zh { display:none !important; }
-/* 시대극은 상자가 보이도록 초상화를 조금 낮춘다 */
-@media (min-width:1180px){
-  body.palace #app.wide .game .side .me img,body.palace #app.wide .game .side .me .meph,
-  body.tang #app.wide .game .side .me img,body.tang #app.wide .game .side .me .meph { height:clamp(130px,calc(100dvh - 710px),250px) !important; }
-  /* 좁아진 초상화 안에 이름표가 들어오게 */
-  body.palace #app.wide .game .side .me,body.tang #app.wide .game .side .me { width:fit-content !important; align-self:center; margin:0 auto 8px !important; }
-}
