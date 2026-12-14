@@ -254,12 +254,15 @@ header button:hover, header a:hover { border-color: var(--ui-primary) !important
 .lb-more summary { cursor: pointer; font-size: 11px; color: var(--muted); }
 .lb-more div { margin-top: 4px; font-size: 11px; line-height: 1.5; color: var(--muted); }
 @media (min-width: 1280px) {
-  #app.wide .game:has(.side .lifebox) { grid-template-columns: 450px minmax(0, 1fr) minmax(220px, 17%) !important; }
-  #app.wide .game.rel-collapsed:has(.side .lifebox) { grid-template-columns: 450px minmax(0, 1fr) auto !important; }
-  #app.wide .game .side:has(.lifebox) { display: grid !important; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: stretch; }
-  #app.wide .game .side:has(.lifebox) .side-main { display: flex; flex-direction: column; grid-column: 2; grid-row: 1; min-width: 0; }
-  #app.wide .game .side:has(.lifebox) .side-main .stats { flex: 1 0 auto; grid-auto-rows: 1fr; margin: 0 !important; }
-  #app.wide .game .side .lifebox { grid-column: 1; grid-row: 1; margin: 0 !important; }
+  #app.wide .game:has(.side .lifebox,.side>.econbar) { grid-template-columns: 450px minmax(0, 1fr) minmax(220px, 17%) !important; }
+  #app.wide .game.rel-collapsed:has(.side .lifebox,.side>.econbar) { grid-template-columns: 450px minmax(0, 1fr) auto !important; }
+  #app.wide .game .side:has(>.lifebox,>.econbar) { display: grid !important; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+  #app.wide .game .side:has(>.lifebox,>.econbar) .side-main { display: flex; flex-direction: column; grid-column: 2; grid-row: 1; min-width: 0; }
+  #app.wide .game .side:has(>.lifebox,>.econbar) .side-main .stats { flex: 1 0 auto; grid-auto-rows: 1fr; margin: 0 !important; }
+  #app.wide .game .side .lifebox,#app.wide .game .side>.econbar { grid-column: 1; grid-row: 1; margin: 0 !important; }
+  #app.wide .game .side>.econbar { align-content: start; }
+  /* 시대극은 관계표 제목이 길어 오른쪽 칸을 조금 더 넓게 */
+  #app.wide .game:not(.rel-collapsed):has(.side>.econbar) { grid-template-columns: 450px minmax(0, 1fr) minmax(280px, 19%) !important; }
 }
 @media (max-width: 1120px) { .era-grid-4 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 1080px) {
@@ -864,3 +867,52 @@ body.modern .prog .pg-f,body.palace .prog .pg-f,body.tang .prog .pg-f {
 body.modern .rel-tabs button.on,body.palace .rel-tabs button.on,body.tang .rel-tabs button.on {
   background:var(--ui-primary) !important; border-color:var(--ui-primary) !important; color:#fff !important;
 }
+/* 진한 시대별 상단 바 위의 제목·부제는 밝게 */
+body.modern header #htitle,body.palace header #htitle,body.tang header #htitle { color:#fff !important; }
+body.modern header #htitle .ko,body.palace header #htitle .ko,body.tang header #htitle .ko { color:rgba(255,255,255,.82) !important; }
+
+/* ═══ 가독성 보정 (시대별 테마 공통) ═══ */
+/* 보조 글자(연표 연도·한국어 설명 등)를 진하게 */
+body.modern { --mute:light-dark(#47605d,#a2b8b2); --ui-mute:light-dark(#47605d,#a2b8b2); }
+body.palace { --mute:light-dark(#69513f,#c2a995); --ui-mute:light-dark(#69513f,#c2a995); }
+body.tang { --mute:light-dark(#4f5e49,#aebba0); --ui-mute:light-dark(#4f5e49,#aebba0); }
+/* 능력치 글자: 밝은 화면에서는 항목 색을 어둡게, 막대 색은 그대로 */
+body.modern .stat b,body.palace .stat b,body.tang .stat b,
+body.modern .stat .n,body.palace .stat .n,body.tang .stat .n,
+body.modern .stat .slv,body.palace .stat .slv,body.tang .stat .slv {
+  color:light-dark(color-mix(in srgb,var(--sc,var(--ui-ink)) 62%,#000),var(--sc,var(--ui-ink)));
+}
+/* 0인 물자·평판 */
+body.modern .econbar .eb-i.zero,body.palace .econbar .eb-i.zero,body.tang .econbar .eb-i.zero { opacity:.9; }
+/* 이어하기 카드: 연도 문구 색, 중국어·한국어 간격 */
+.cont.big .cont-k { color:light-dark(#b23a27,#ff9b8a) !important; }
+.cont-t .ko.i { margin-left:6px; }
+/* 휴대폰: 상단 바가 화면 밖으로 밀리지 않고 버튼이 다음 줄로 넘어가게 */
+@media (max-width:680px){
+  header .wrap { flex:1; min-width:0; flex-wrap:nowrap !important; }
+  header #htitle { min-width:0; }
+  body header nav { flex-wrap:wrap !important; overflow:visible; gap:6px !important; margin:0 !important; padding:4px 0 0 !important; }
+}
+
+/* ═══ 시대극 출신·물자 상자 ═══ */
+.econbar.ec2 { gap:6px; padding:8px; font-size:13px; color:var(--ui-ink); }
+.ec2 .eb-org { display:flex; flex-direction:column; padding:7px 10px; border-radius:8px; background:var(--ui-primary); color:#fff; }
+.ec2 .eb-org strong,.ec2 .eb-org>.ko { font-size:11px; font-weight:400; color:#fff; }
+.ec2 .eb-org b { font-size:14.5px; }
+.ec2 .eb-g { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.ec2 .eb-g strong { grid-column:1/-1; font-size:13px; color:var(--ui-primary); }
+.ec2 .eb-org strong { color:#fff; }
+.ec2 .eb-goods .eb-i { display:flex; flex-direction:column; align-items:flex-start; gap:0; padding:5px 9px; border:1px solid var(--ui-line); border-radius:8px; background:var(--ui-surface); }
+.ec2 .eb-goods .eb-i b { font-size:17px; }
+.ec2 .eb-list { grid-template-columns:minmax(0,1fr); }
+.ec2 .eb-list:not(:empty) { border-top:1px solid var(--ui-line); padding-top:6px; }
+.ec2 .eb-list strong,.ec2 .eb-none { font-size:12.5px; }
+.ec2 .eb-none { grid-column:1/-1; }
+.ec2 .eb-old { border-top:1px solid var(--ui-line); padding-top:6px; font-size:12px; }
+/* 한국어를 크게, 중국어는 작게 (공통 규칙보다 우선) */
+body .econbar.ec2 .ko { display:inline !important; order:0; margin:0; font-size:1em !important; color:inherit !important; opacity:1; }
+body .econbar.ec2 .zh { display:inline !important; order:1; margin:0 0 0 5px; font-size:.82em !important; font-weight:400; color:var(--ui-mute) !important; opacity:1; }
+body .econbar.ec2 .eb-org .zh { color:rgba(255,255,255,.85) !important; }
+body.noko .econbar.ec2 .ko { display:none !important; }
+body.noko .econbar.ec2 .zh { margin:0; font-size:1em !important; }
+body.komode .econbar.ec2 .zh { display:none !important; }
