@@ -230,12 +230,14 @@
     panel.innerHTML=`<button type="button" class="btn fl-open">${year?year.textContent+' · ':''}事件来了，点击查看<span class="ko i">새 사건이 있어요 · 눌러서 열기</span></button><div class="fl-records"></div>`;
     const records=panel.querySelector('.fl-records'),moved=[];
     const move=node=>{const mark=document.createComment('moved');node.before(mark);records.append(node);moved.push([node,mark])};
+    /* 시대극 출신·물자 상자: 새 사건을 기다리는 동안은 버튼 아래, 사건을 열면 오른쪽으로 */
+    app.querySelectorAll('.game .econbar').forEach(move);
     const life=app.querySelector('.game>.side .lifebox');
     if(life)move(life);else if(S.g==='modern'&&typeof modernLifeHTML==='function')records.insertAdjacentHTML('beforeend',modernLifeHTML());
     records.insertAdjacentHTML('beforeend',bizHTML());
     app.querySelectorAll('.game .debtbox').forEach(move);
     pop.hidden=true;stage.classList.remove('popped');stage.classList.add('held');stage.append(panel);
-    return()=>{holding=false;S.openedKey=key;moved.forEach(([node,mark])=>mark.replaceWith(node));panel.remove();pop.hidden=false;stage.classList.remove('held');stage.classList.add('popped');saveGame()};
+    return()=>{holding=false;S.openedKey=key;moved.forEach(([node,mark])=>mark.replaceWith(node));panel.remove();pop.hidden=false;stage.classList.remove('held');stage.classList.add('popped');if(typeof placeEcon==='function')placeEcon();saveGame()};
   }
 
   const css=document.createElement('style');css.textContent=`
@@ -245,6 +247,8 @@
 .fl-open{width:100%;margin:0}.fl-open .ko{display:block;color:inherit;font-size:12px;opacity:.9}
 .fl-records{display:flex;flex-direction:column;gap:10px}
 .fl-records .lifebox{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:0}
+.fl-records .econbar.ec2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:start;margin:0;gap:10px 14px}
+.fl-records .econbar.ec2 .eb-org,.fl-records .econbar.ec2 .eb-old{grid-column:1/-1}
 .fl-records .lb-title,.fl-records .lb-sec,.fl-records .lb-more{grid-column:1/-1}
 .flowstage{margin:0 0 14px;min-width:0}
 .flow{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px}
