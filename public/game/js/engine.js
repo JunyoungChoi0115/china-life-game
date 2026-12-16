@@ -880,12 +880,32 @@ function transitionHistoricalEconomy(s) {
   };
 }
 
+
+/* 현대극: 출신별로 다른 첫 사건과 3개의 실질적 선택지를 제공한다. */
+function modernOriginOpening(s){
+ const data={
+ zj:{t:['새벽의 이우 도매시장','义乌批发市场的清晨'],x:['새벽 네 시, 친척 가게의 셔터가 올라간다. 상자와 가격표 사이에서 당신은 학교에 갈 준비보다 먼저 장부를 읽는 법을 배웠다. 오늘은 중요한 거래를 맡아 보라는 제안을 받았다.','凌晨四点，亲戚店铺的卷帘门升起。在纸箱和价签之间，你先学会了看账本。今天，长辈提出让你试着负责一笔交易。'],c:[['거래 장부를 맡아 꼼꼼히 계산한다','接过账本，仔细核算',{money:1,dream:1},'origin_zj_trade'],['학교 공부에 집중하겠다며 거래를 사양한다','婉拒帮忙，坚持把精力放在学业上',{dream:2,bond:-1},'origin_zj_study'],['단골 손님과 대화하며 사람을 익힌다','和老客户聊天，学习如何与人打交道',{bond:2,money:1},'origin_zj_people']]},
+ ne:{t:['아버지의 낡은 작업복','父亲的旧工装'],x:['하얼빈의 겨울 아침. 아버지는 국유기업에서 나온 뒤에도 낡은 작업복을 버리지 못했다. 식탁 위에는 장학금 안내문과 밀린 공과금 고지서가 나란히 놓여 있다.','哈尔滨的冬日清晨。父亲离开国企后，仍舍不得扔掉旧工装。餐桌上，奖学金通知和拖欠的账单并排放着。'],c:[['장학금 시험을 목표로 밤늦게까지 공부한다','以奖学金考试为目标，熬夜复习',{dream:2,hp:-1},'origin_ne_scholar'],['방과 후 일을 찾아 집안에 보탠다','放学后找份零工，替家里分担',{money:1,bond:1,hp:-1},'origin_ne_work'],['친구들을 불러 집에서 함께 저녁을 먹는다','邀请朋友来家里，一起吃顿晚饭',{bond:2,hp:1},'origin_ne_friends']]},
+ west:{t:['산길 끝의 기숙학교','山路尽头的寄宿学校'],x:['산골 마을의 아침, 할머니가 보자기에 옥수수빵을 싸 준다. 현성의 학교까지는 산길을 오래 걸어야 한다. 이번 학기부터 기숙사에 들어갈지 결정해야 한다.','山村的清晨，奶奶用布包好了玉米饼。去县城学校要走很长的山路。这个学期，你必须决定是否住进学校宿舍。'],c:[['기숙사에 들어가 공부 시간을 확보한다','住进宿舍，保证学习时间',{dream:2,bond:-1},'origin_west_dorm'],['통학을 고집하며 가족 곁에 남는다','坚持走读，留在家人身边',{bond:2,hp:-1},'origin_west_home'],['선생님께 장학 지원과 교재를 부탁한다','向老师咨询助学金和教材援助',{dream:1,money:1},'origin_west_aid']]},
+ sh:{t:['상하이의 주말 학원 버스','上海周末补习班的校车'],x:['상하이의 주말. 부모님은 영어와 피아노, 수학 학원 시간표를 식탁에 펼쳐 놓았다. 친구들은 강변에서 놀자고 메시지를 보내 왔다.','上海的周末。父母把英语、钢琴和数学补习班的时间表铺在餐桌上。朋友发来消息，约你去江边玩。'],c:[['부모님이 정한 학원 일정을 그대로 따른다','照着父母安排的课程表执行',{dream:2,hp:-1},'origin_sh_schedule'],['친구들과 약속을 지키고 하루 쉰다','赴朋友的约，给自己放一天假',{bond:2,hp:1},'origin_sh_friends'],['외국어와 컴퓨터 중 관심 있는 분야를 직접 고른다','在外语和电脑之间，自己选择感兴趣的方向',{dream:1,bond:1},'origin_sh_choice']]},
+ bj:{t:['후퉁 골목의 오래된 이웃','胡同里的老邻居'],x:['베이징 후퉁의 아침. 이웃들은 대문 앞에서 안부를 묻고, 부모님은 당신이 이 동네를 떠날 이유가 없다고 말한다. 하지만 학교 친구들은 더 넓은 세상을 꿈꾼다.','北京胡同的清晨。邻居们在门口互相问候，父母说你没有理由离开这片街区。但同学们都在向往更广阔的世界。'],c:[['동네 어른들을 도우며 지역 인맥을 넓힌다','帮邻里长辈做事，熟悉街坊人情',{bond:2,money:1},'origin_bj_neighbors'],['베이징 밖의 대학과 진로를 알아본다','开始了解北京以外的大学和出路',{dream:2,bond:-1},'origin_bj_outward'],['가족과 함께 집안의 오래된 이야기를 듣는다','和家人一起听长辈讲家里的旧故事',{bond:2,hp:1},'origin_bj_roots']]},
+ gd:{t:['선전 전자상가의 부품 상자','深圳电子市场的零件箱'],x:['선전의 전자상가. 친척은 고장 난 MP3 플레이어를 분해해 보라며 건넸다. 학교에서는 컴퓨터에 밝은 학생으로 통하지만, 부모님은 안정적인 진로를 원한다.','深圳的电子市场里，亲戚递给你一台坏掉的MP3播放器，让你拆开看看。你对电脑很熟悉，但父母希望你走一条稳定的路。'],c:[['부품을 분해해 작동 원리를 익힌다','拆开零件，研究工作原理',{dream:2,hp:-1},'origin_gd_tech'],['친척의 가게에서 판매와 수리를 돕는다','去亲戚店里帮忙销售和维修',{money:1,bond:1},'origin_gd_shop'],['학교 컴퓨터 동아리를 만들어 친구를 모은다','在学校组建电脑社团，邀请同学加入',{dream:1,bond:2},'origin_gd_club']]},
+ sc:{t:['청두 골목의 작은 공연','成都巷子里的小演出'],x:['청두의 오래된 찻집 옆 작은 무대. 교사인 부모님은 공부를 걱정하지만, 당신은 친구들과 음악과 그림 이야기를 나누는 시간이 가장 좋다.','成都老茶馆旁的小舞台。身为教师的父母担心你的学业，而你最喜欢和朋友们聊音乐、绘画。'],c:[['학교 문예부에 들어가 공연을 준비한다','加入学校文艺部，准备演出',{bond:2,dream:1},'origin_sc_stage'],['부모님과 진로에 대해 솔직히 대화한다','和父母坦诚谈谈未来方向',{dream:1,bond:1},'origin_sc_talk'],['혼자 사진과 글을 기록하는 습관을 만든다','开始独自记录照片和文字',{dream:2,hp:1},'origin_sc_diary']]},
+ sd:{t:['아버지의 서류 가방','父亲的公文包'],x:['산둥의 아침. 아버지는 공직 생활에서 지켜야 할 규칙과 체면을 강조한다. 당신은 안정된 길이 편하다는 걸 알지만, 정해진 답만 따라가고 싶지는 않다.','山东的清晨。父亲强调公职生活中的规矩和体面。你知道稳定的道路很安心，却不想只 따라着别人给出的答案走。'],c:[['부모님이 권하는 모범생의 길을 따른다','遵循父母期待，做一个循规蹈矩的学生',{dream:1,hp:1},'origin_sd_rules'],['학생회와 봉사활동에서 책임을 맡는다','在学生会和志愿活动中主动承担责任',{dream:1,bond:2},'origin_sd_service'],['부모님 몰래 관심 있는 분야를 탐색한다','瞒着父母，悄悄探索自己感兴趣的领域',{dream:2,bond:-1},'origin_sd_secret']]}
+ };
+ const b=data[s.p.o]||data.ne;
+ return {y:'2005',k:'event',t:b.t,x:[b.x],h:['2005년, 같은 교실에 앉기 전부터 출발선은 달랐다. 당신의 첫 선택은 앞으로의 삶에 작은 흔적을 남긴다.','2005年，坐进同一间教室之前，人生的起点已经不同。你的第一个选择，将在未来留下印记。'],meet:['family'],c:b.c.map(([ko,zh,fx,flag])=>({t:[ko,zh],fx,set:[flag],rel:{family:1},r:['그날의 선택은 작았지만, 당신이 어떤 사람으로 살아갈지 조금씩 방향을 만들었다.','那天的选择看似微小，却开始慢慢塑造你将成为怎样的人。']}))};
+}
+function modernOriginIntro(s){
+ const m={zj:['이우 상인 가정에서 자란 당신은 숫자와 사람 사이에서 자신만의 길을 찾으려 한다.','你在义乌商人家庭长大，正试着在数字与人情之间找到自己的路。'],ne:['구조조정의 여파가 남은 하얼빈 가정에서 가족의 책임과 자신의 꿈을 함께 짊어졌다.','在仍受国企改革影响的哈尔滨家庭里，你同时背负着家庭责任与自己的梦想。'],west:['산골 마을에서 조부모와 자란 당신에게 공부는 더 넓은 세상으로 향하는 길이었다.','在山村由祖辈抚养长大的你，把读书看作通往更广阔世界的道路。'],sh:['상하이 중산층 가정의 기대 속에서 자랐지만, 이제 자신의 선택을 해 보고 싶다.','你在上海中产家庭的期待中长大，如今也想试着作出自己的选择。'],bj:['베이징 후퉁에서 나고 자란 당신은 익숙한 동네와 바깥세상 사이에서 고민한다.','你在北京胡同长大，正在熟悉的街坊与外面的世界之间思考。'],gd:['선전의 빠른 변화 속에서 자란 당신은 기술과 실용적인 도전에 관심이 많다.','你在深圳快速变化的环境中长大，对技术与务实的挑战充满兴趣。'],sc:['청두의 예술과 교사 문화 속에서 자란 당신은 사람의 감정과 표현에 민감하다.','你在成都的艺术与教师文化中长大，对人的情感与表达格外敏锐。'],sd:['규율과 안정성을 중시하는 산둥 가정에서, 당신은 자신만의 답을 찾으려 한다.','在重视纪律与稳定的山东家庭里，你仍想寻找属于自己的答案。']};return m[s.p.o]||m.ne;
+}
+
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
   INTRO_SEEN.clear(); // 새 인생에서는 장면 소개 팝업을 다시 보여 준다
   /* 시대별 색 테마(ui-redesign.css)는 body 클래스로 고른다. 새 게임·다시 하기에도 이어하기와 같게 붙인다 */
   document.body.classList.remove('modern','palace','tang','campus');document.body.classList.add(D.theme||(g==='hist'?'palace':'modern'));
-  S={g,D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
+  S={g,D:g==='modern'?{...D,scenes:[...D.scenes]}:D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
   const pn=typed&&poolName(g,typed);const nm=pn?[pn[0],pn[1]]:typed?[esc(typed),esc(typed)]:D.defName[gd];S.nm=nm;
   D.stats.forEach(([k,,,n])=>S.v[k]=n);
   
@@ -909,12 +929,14 @@ function start(g,gd,oi,typed){
   S.tok={ko:{...t.ko,name:nm[0],home:O.n[0],od:O.d[0]},zh:{...t.zh,name:nm[1],home:O.n[1],od:O.d[1]}};
   S.seen={};S.fired=new Set();S.partner=null;S.jeal=0;S.jealStage=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
   S.relOpen=matchMedia('(min-width:900px)').matches;S.lastRel={};
+  if(g==='modern')S.D.scenes.unshift(modernOriginOpening(S));
   app.classList.remove('wide');
   showIntro();saveGame();
 }
 function showIntro(){const D=S.D;
+  const story=[...D.intro,...(S.g==='modern'?[modernOriginIntro(S)]:[])];
   app.classList.remove('wide');app.classList.add('mid');
-  app.innerHTML=`<div class="intro"><div class="intro-t">${statsHTML()}<h2>${L(D.title)}</h2><div class="story">${D.intro.map(P).join('')}</div><button class="btn" id="go" type="button">开始故事 · 이야기 시작</button></div><div class="intro-me">${meHTML()}</div></div>`;
+  app.innerHTML=`<div class="intro"><div class="intro-t">${statsHTML()}<h2>${L(D.title)}</h2><div class="story">${story.map(P).join('')}</div><button class="btn" id="go" type="button">开始故事 · 이야기 시작</button></div><div class="intro-me">${meHTML()}</div></div>`;
   document.getElementById('go').onclick=next;scrollTo(0,0);
 }
 function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']:v<=6?['보통','一般']:v<=8?['높음','较高']:['매우 높음','很高']}
