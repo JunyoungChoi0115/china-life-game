@@ -442,5 +442,5 @@ function bind(){
   addEventListener('pagehide',()=>endVisit());
   addEventListener('pageshow',e=>{if(e.persisted)startVisit()});
 }
-return{record,list,remove,removeAll,achievements,sync,bind,trackAnalytics,open:detail};
+return{record,list,remove,removeAll,achievements,sync,bind,trackAnalytics,open:detail,email:()=>{const s=session();return s&&s.email||null}};
 })();
