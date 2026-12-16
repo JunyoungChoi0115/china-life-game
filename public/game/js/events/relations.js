@@ -177,7 +177,7 @@ modern:{
   x:[[`투자 심의 직전, ${N[0]}가 보고서를 덮었다. “이번 회사 대표가 내 대학 선배야. 실적은 괜찮지만, 관계를 공개하고 심사에서 빠져야 할지 고민돼.”`,`投资评审前，${N[1]}合上报告：“这家公司的创始人是我大学学长。业绩不错，但我在想是否该披露关系并回避评审。”`]],
   c:[...COMMIT('han',['이해관계를 공개하고 독립적인 심사를 요청하도록 지지한다','支持她披露关系，并申请独立评审'],[`${N[0]}는 심사에서 한발 물러났지만 신뢰를 지켰다. 두 사람은 사적인 관계에서도 불편한 사실을 숨기지 않기로 했다.`,`${N[1]}主动回避了评审，却守住了职业信誉。两人也约定，私人关系中不隐瞒难以启齿的事实。`],{bond:2})(s),
    {t:['외부 전문가의 검토를 받아 객관성을 확보한다','请外部专家复核，确保判断客观'],fx:{dream:1},rel:{han:1},set:['top_han'],r:['외부 검토 의견이 보고서에 첨부됐다. 결과보다 절차를 투명하게 남긴 것이 더 중요했다。','报告附上了外部复核意见。比结果更重要的是留下透明的程序记录。']},
-   {t:['실적이 좋으니 관계는 밝히지 말자고 한다','认为业绩不错，就不必披露私人关系'],rel:{han:-1},r:['${N[0]}가 보고서를 다시 펼쳤다. “그렇게 하면 나중에 우리 둘 다 설명할 수 없게 돼.”','${N[1]}重新打开报告：“那样的话，以后我们谁都解释不清。”']}]} }
+   {t:['실적이 좋으니 관계는 밝히지 말자고 한다','认为业绩不错，就不必披露私人关系'],rel:{han:-1},r:[`${N[0]}가 보고서를 다시 펼쳤다. “그렇게 하면 나중에 우리 둘 다 설명할 수 없게 돼.”`,`${N[1]}重新打开报告：“那样的话，以后我们谁都解释不清。”`]}]} }
 
 },
 /* ── 시대극 1부 · 평성궁 ── */
@@ -280,7 +280,7 @@ const TOP_BUDDY=(s,id)=>{const N=NM(s,id),hs=STAGE(s)==='hs',m=s.p.g==='m',word=
 const TOP_EV=[];
 [['modern',MODERN],['palace',PALACE],['tang',TANG]].forEach(([g,D])=>D.people.forEach(p=>{if(p.id==='family'&&g!=='modern'&&!TOP_SPEC[g].family)return;
   if(['emperor','xuanzong','murong','zong','linfu','wuhui','gaolishi','helian','prince','zhun','kou','chang','cui','tan','anu','blind','yang','libai','dufu','sujin','ma','liu','sui'].includes(p.id))return;
-  const id=p.id;TOP_EV.push({id:`top_${g}_${id}`,y0:0,y1:9999,k:'event',g,cond:s=>GK(s)===g&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone&&s.rel[id].v>=(g==='modern'&&MINOR_ROM.has(id)?2:3)&&!s.f.has('top_'+id),
+  const id=p.id;TOP_EV.push({id:`top_${g}_${id}`,y0:0,y1:9999,k:'event',g,cond:s=>GK(s)===g&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone&&s.rel[id].v>=(g==='modern'&&MINOR_ROM.has(id)?2:3)&&!s.f.has('top_'+id)&&(!['zhou','xuan','han'].includes(id)||(s.p.g==='m'&&TY(s)>=2021)),
    make:s=>{const sp=TOP_SPEC[g][id],/* 공통 '사진 한 장' 장면은 연애 같은 분위기라 동성 친구에게는 우정 장면으로 바꾼다 */
      e=sp?sp(s):g==='modern'&&sexOf(p)[0]===s.p.g?TOP_BUDDY(s,id):TOP_GEN[g](s,id);if(typeof e.x[0]==='string')e.x=[e.x];return{kl:['缘分 · 最深之时','인연 · 최고 단계'],meet:[id],...e,c:e.c.map(o=>o.rel?o:{...o,rel:{[id]:0}})}}})}));
 [G.modern,G.palace,G.tang,G.hist].forEach(D=>{if(!D)return;D.inter=D.inter||[];const k=D===G.modern?['modern']:D===G.palace?['palace']:D===G.tang?['tang']:['palace','tang'];D.inter.push(...TOP_EV.filter(e=>k.includes(e.g)))});
