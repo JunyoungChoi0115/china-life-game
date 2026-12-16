@@ -410,7 +410,9 @@ const CHARM={
  mrj:['위험한 매력의 귀공자','危险又迷人的贵公子'],luli:['과묵한 충신','沉默的忠臣'],kang:['장난기 많은 이국 상인','爱开玩笑的异域商人'],
  dugu:['든든한 연상 장군','可靠的年长将军'],xianyu:['무뚝뚝하지만 세심한 의녀','嘴硬心细的医女']};
 const charmOf=(s,id)=>{const c=typeof CHARM[id]==='function'?CHARM[id](s):CHARM[id];if(!c)return null;return Array.isArray(c)?c:c[s.p.g]};
-const cheatWarn=(o,s)=>{const cp=curP(s);if(o.honest||(!o.rom&&!o.flirt)||!cp)return null;const k=Object.keys(o.rel||{}).find(k=>k!==cp&&(ROM[GK(s)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],s)>0);return k?cp:null};
+/* 고등학교 때부터 이어진 바람(affairOn)은 대학·사회에서 '새 바람'으로 다시 고르게 하지 않고 그대로 이어진다 */
+const affairCarry=s=>!!(s.affairOn&&s.cheat>0&&s.cheatWith&&typeof STAGE==='function'&&STAGE(s)!=='hs'&&curP(s));
+const cheatWarn=(o,s)=>{const cp=curP(s);if(o.honest||(!o.rom&&!o.flirt)||!cp)return null;const k=Object.keys(o.rel||{}).find(k=>k!==cp&&(ROM[GK(s)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],s)>0&&!(affairCarry(s)&&k===s.cheatWith));return k?cp:null};
 /* 바람 전용 결과문: 교제 중 다른 사람을 고른 선택지(cr:번호)에서 기존 결과문 대신 쓴다. {N}=상대 이름, {N:는}=이름+조사 */
 const CHEAT_R={
  1:['{N:는} 당신의 대답에 조용히 미소 지었다. 서로의 마음이 예상보다 가까운 곳에 있다는 사실을 확인했지만, 지금 이 관계를 어떻게 정의해야 할지는 아직 남아 있었다.','{Z}听完你的回答后轻轻一笑。两人都发现彼此的心比想象中更加靠近，但这段关系该如何定义，仍然没有答案。'],
