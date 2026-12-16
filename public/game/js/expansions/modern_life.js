@@ -223,34 +223,41 @@
 
 /* 생활 선택을 한 번이라도 한 뒤 진행 상황을 일정 화면에 표시한다. */
 function modernLifeHTML(){
-  if(!S||S.g!=='modern'||!S.modernLife)return '';
-  const l=S.modernLife;
+  if(!S||S.g!=='modern')return '';
+  const l=S.modernLife||{}; /* 직장 생활 전(고교·대학 시기)에도 왼쪽에 계속 보여 준다 */
+  const stg=typeof STAGE==='function'?STAGE(S):'ad',student=stg!=='ad';
+  const worker=student&&S.f.has('nouni');
+  const stuCareer=stg==='hs'?'고등학생':worker?(S.f.has('trade')?'장사 수습':'공장 노동자'):'대학생';
   const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
   const cell=(zh,ko,value,cls='')=>`<div class="lb-cell${cls}"><span>${zh}<small>${ko}</small></span><b>${value}</b></div>`;
   const stat=(zh,ko,value,max)=>cell(zh,ko,num(Math.max(0,Math.min(max,value||0))));
-  const housing={shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트',oldtown:'구도심 작은 방',studio:'일반 원룸',city_studio:'도심 오피스텔',suburb:'교외 아파트',premium_solo:'고급 풀옵션 임대'}[l.housing]||'주거 미정';
+  const housingNow=student?(stg==='hs'?'가족과 거주':worker?'공장 기숙사 · 일터 인근':S.f.has('local')?'집에서 통학':'대학 기숙사'):null;
+  const housing=housingNow||{shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트',oldtown:'구도심 작은 방',studio:'일반 원룸',city_studio:'도심 오피스텔',suburb:'교외 아파트',premium_solo:'고급 풀옵션 임대'}[l.housing]||'주거 미정';
   const status={employed:'재직',contract:'계약직',unemployed:'구직 중',business:'사업',student:'학생'}[l.jobStatus];
   const biz=l.jobStatus==='business';
   const plans=(l.costPlans||[]).map(k=>({meal_prep:'직접 요리',phone_plan:'저가 통신',transit_pass:'교통 정기권'}[k]||k)).join(' · ');
   const settled=l.lastExpense!==undefined;
   return `<div class="lifebox">
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
-    ${cell('职业','직업',`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
+    ${cell('职业','직업',student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
     ${cell('居住','거주',housing)}
-    ${cell(biz?'营业额':'月薪',biz?'사업 매출':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
-    ${cell('社保','보험',l.insured?'가입':'미가입')}
+    ${student?cell(worker?'月薪':'零花钱',worker?'월급':'용돈',S.pocketPlan&&S.pocketPlan.allow!==undefined?`${num(S.pocketPlan.allow)}위안`:'—'):cell(biz?'营业额':'月薪',biz?'사업 매출':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
+    ${student?'':cell('社保','보험',l.insured?'가입':'미가입')}
     ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
     ${l.homeOwned?cell('房产估值','주택 시세',num(l.homeValue||l.homePurchasePrice||0)+'위안'):''}
     ${plans?cell('节省','절약 적용',plans):''}
-    <div class="lb-sec">能力·状态</div>
+    ${student?(S.pocket?`<div class="lb-sec">最近结算 · 최근 정산</div>
+    ${cell('收入','수입',`${num(S.pocket.income)}위안`)}
+    ${cell('支出','지출',`${num(S.pocket.expense)}위안`)}
+    ${cell('变化','잔액 변화',`${S.pocket.income-S.pocket.expense>0?'+':''}${num(S.pocket.income-S.pocket.expense)}위안`,S.pocket.income<S.pocket.expense?' neg':'')}`:''):`<div class="lb-sec">能力·状态</div>
     ${stat('结算','정산 횟수',l.months,999)}
     ${stat('技能','직무 능력',l.skill,20)}
     ${stat('经验','실무 경험',l.experience,20)}
     ${stat('储蓄','누적 저축',l.savings,999999)}
     ${stat('压力','스트레스',l.stress,20)}
     ${stat('债务','부채',l.debt,999999)}
-    ${stat('信用','신용',l.creditScore===undefined?100:l.creditScore,100)}
-    ${settled?`<div class="lb-sec">最近结算 · 최근 정산</div>
+    ${stat('信用','신용',l.creditScore===undefined?100:l.creditScore,100)}`}
+    ${!student&&settled?`<div class="lb-sec">最近结算 · 최근 정산</div>
     ${cell('收入','수입',`${num((l.lastIncome||0)+(l.lastRental||0))}위안`)}
     ${cell('支出','지출',`${num(l.lastExpense)}위안`)}
     ${cell('变化','잔액 변화',`${l.lastNet>0?'+':''}${num(l.lastNet)}위안`,l.lastNet<0?' neg':'')}
@@ -854,7 +861,9 @@ function modernLifeCashFloor(s,fx){
 })();
 
 
-  /* 연인의 늦은 답장: 일상·문화 메인 이벤트를 대체하지 않는 관계 보조 이벤트 */
+/* 연인의 늦은 답장: 일상·문화 메인 이벤트를 대체하지 않는 관계 보조 이벤트 */
+(()=>{
+  const adult=s=>s.g==='modern'&&STAGE(s)==='ad';
   const lateReply=DE('ml_late_reply_milktea',2012,2024,s=>{
     const p=curP(s),r=p&&s.rel[p];
     return adult(s)&&!!p&&!s.spouse&&!!r&&r.met&&!r.gone&&r.v>=2&&
@@ -890,3 +899,4 @@ function modernLifeCashFloor(s,fx){
   });
   lateReply.side=true;
   MODERN.daily.push(lateReply);
+})();

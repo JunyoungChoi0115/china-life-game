@@ -57,7 +57,9 @@
   /* ── 고등학생·대학생: 출신 지역별 용돈(POCKET) + 알바 ── */
   const WAGE={sh:1.3,bj:1.3,gd:1.2,zj:1.1,sd:1,sc:.9,ne:.8,west:.7}; /* 지역별 시급 차이 */
   const JOBS={hs:{none:[0,'알바 안 하기','不打工',{}],holiday:[200,'주말·방학 알바','周末兼职',{score:-1}]},
-    uni:{none:[0,'알바 안 하기','不打工',{}],shop:[500,'가게·식당 알바','店里打工',{hp:-1}],tutor:[800,'과외','做家教',{hp:-1,score:-1}]}};
+    uni:{none:[0,'알바 안 하기','不打工',{}],shop:[500,'가게·식당 알바','店里打工',{hp:-1}],tutor:[800,'과외','做家教',{hp:-1,score:-1}]},
+    /* 대학에 가지 않고 일하는 경우(공장·장사): 알바·과외 대신 야근 */
+    work:{none:[0,'야근 안 하기','不加班',{}],overtime:[800,'야근·잔업','加班加点',{hp:-1}],side:[500,'쉬는 날 부업','休息日做点副业',{hp:-1}]}};
   /* 지출: 지역 평균 용돈에 대한 비율. [중, 한, 비율, 단계별 [배율, 영향]] */
   const SPEND={food:['零食·饭钱','간식·식비',.35,{save:[.6,{mood:-1}],mid:[1,{}],comfy:[1.5,{mood:1}]}],
     move:['交通·话费','교통·통신',.15,{save:[.6,{}],mid:[1,{}]}],
@@ -65,6 +67,13 @@
     study:['学习用品','학용품·교재',.1,{save:[.6,{}],mid:[1,{}]}]};
   /* 대학생: 시기마다 큰 지출이 하나씩 온다. [중, 한, 아끼는 쪽[금액,중,한,영향], 제대로[...]] 수치는 초안 */
   const TUITION=['学费和住宿费','등록금·기숙사비 자부담',[700,'住六人间、申请助学金','6인실·장학금 신청',{}],[1500,'正常缴费','그대로 내기',{}]];
+  /* 대학에 가지 않은 경우: 등록금·노트북·학원 대신 일하는 생활의 큰 지출 */
+  const WORK_BIG=[
+    ['宿舍和饭补','기숙사비·식비 자부담',[200,'住厂里宿舍','공장 기숙사에 계속 살기',{}],[900,'搬出去合租','밖에서 합숙·월세로 살기',{mood:1}]],
+    ['春运回家','명절 귀향',[150,'坐硬座回家','딱딱한 좌석 기차',{hp:-1}],[450,'坐卧铺回家','침대칸 기차',{hp:1}]],
+    ['夜大和技能培训','야간대학·기술 교육',[100,'自学备考','독학',{}],[700,'报夜大或技能班','야간대학·기술 학원 등록',{dream:1}]],
+    ['寄钱回家','고향 집에 보내는 돈',[200,'少寄一点','조금만 보내기',{}],[600,'多寄一些','넉넉히 보내기',{bond:1}]],
+    ['买新手机','휴대폰 교체',[0,'继续用旧的','계속 쓰기',{}],[1200,'换新手机','새 휴대폰으로 바꾸기',{mood:1}]]];
   const BIG=[TUITION,
     ['买电脑','노트북 구입',[900,'买二手电脑','중고 노트북',{}],[2200,'买新电脑','새 노트북',{dream:1}]],
     ['春运回家','명절 귀향',[150,'坐硬座回家','딱딱한 좌석 기차',{hp:-1}],[450,'坐卧铺回家','침대칸 기차',{hp:1}]],
@@ -76,22 +85,26 @@
   const effText=e=>Object.entries(e).filter(([k])=>k in S.v).map(([k,v])=>`${STATKO[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(' · ');
   const ten=n=>Math.round(n/10)*10;
   function student(s){
-    const stage=STAGE(s),range=(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1],share=stage==='hs'?1:.7; /* 대학생은 알바를 따로 더한다 */
+    const stage=STAGE(s),work=stage==='uni'&&s.f.has('nouni'); /* 진학하지 않고 일하는 중 */
+    const jobSet=work?JOBS.work:JOBS[stage],planKey=work?'work':stage;
+    const range=work?(s.f.has('trade')?BIZ_PAY.trade[0]:PAY.factory[0]):(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1],share=work||stage==='hs'?1:.7; /* 대학생은 알바를 따로 더한다 */
     let pl=s.pocketPlan;
-    if(!pl||pl.anc!==s.anc||pl.stage!==stage)pl=s.pocketPlan={anc:s.anc,stage,allow:ten(econRand(range[0],range[1])*share)};
+    if(!pl||pl.anc!==s.anc||pl.stage!==planKey)pl=s.pocketPlan={anc:s.anc,stage:planKey,allow:ten(econRand(range[0],range[1])*share)};
     const pick=s.studentBudget||(s.studentBudget={});
-    const jobKey=JOBS[stage][pick.job]?pick.job:'none',job=JOBS[stage][jobKey];
+    const jobKey=jobSet[pick.job]?pick.job:'none',job=jobSet[jobKey];
     const wage=ten(job[0]*(WAGE[s.p.o]||1)),base=(range[0]+range[1])/2*share;
     const rows=Object.entries(SPEND).map(([key,[zh,ko,rate,lv]])=>{
       const level=lv[pick[key]]?pick[key]:'mid';
-      return{key,zh,ko,level,lv,amount:ten(base*rate*lv[level][0]),eff:lv[level][1]}});
+      const[wzh,wko]=work&&key==='study'?['日用品','생필품·잡비']:[zh,ko];
+      return{key,zh:wzh,ko:wko,level,lv,amount:ten(base*rate*lv[level][0]),eff:lv[level][1]}});
     let big=null;
     if(stage==='uni'){
-      const[zh,ko,save,full]=BIG[(s.uniBig||0)%BIG.length],level=pick.big==='save'?'save':'full';
+      const bigList=work?WORK_BIG:BIG;
+      const[zh,ko,save,full]=bigList[(s.uniBig||0)%bigList.length],level=pick.big==='save'?'save':'full';
       const c=level==='save'?save:full;big={zh,ko,level,save,full,amount:c[0],eff:c[3]};
     }
     const expense=rows.reduce((a,r)=>a+r.amount,0)+(big?big.amount:0),income=pl.allow+wage;
-    return{stage,allow:pl.allow,jobKey,job,wage,rows,big,income,expense,net:income-expense};
+    return{stage,work,jobSet,allow:pl.allow,jobKey,job,wage,rows,big,income,expense,net:income-expense};
   }
   pocketSettle=(s,fx)=>{
     if(!s||s.pocket?.anc===s.anc)return;
@@ -107,10 +120,10 @@
     const b=student(S),cash=Number(S.cash)||0,left=cash+b.net;
     const home=(S.D.origins||[]).find(o=>o.id===S.p.o);
     const li=(zh,ko,amount,opts)=>`<li><div class="bp-h"><span>${zh}<span class="ko i">${ko}</span></span><b>${amount}</b></div><div class="bp-opts">${opts}</div></li>`;
-    const jobs=Object.entries(JOBS[b.stage]).map(([k,[pay,ko,zh,eff]])=>opt(`data-job="${k}"`,b.jobKey===k,zh,ko,[pay?`+${won(ten(pay*(WAGE[S.p.o]||1)))}元`:'',effText(eff)].filter(Boolean).join(' · '))).join('');
+    const jobs=Object.entries(b.jobSet).map(([k,[pay,ko,zh,eff]])=>opt(`data-job="${k}"`,b.jobKey===k,zh,ko,[pay?`+${won(ten(pay*(WAGE[S.p.o]||1)))}元`:'',effText(eff)].filter(Boolean).join(' · '))).join('');
     const rows=b.rows.map(r=>li(r.zh,r.ko,`${won(r.amount)}元`,Object.entries(r.lv).map(([k,[,eff]])=>opt(`data-spend="${r.key}" data-level="${k}"`,r.level===k,{save:'节省',mid:'普通',comfy:'宽裕'}[k],{save:'아끼기',mid:'보통',comfy:'넉넉히'}[k],effText(eff))).join(''))).join('');
     return`${sum('现金','현재 현금',`${won(cash)}元`)}
-      ${sum('零花钱',`용돈${home?` · 출신 ${home.n[0]}`:''}`,`${won(b.allow)}元`)}
+      ${b.work?sum('工资','월급 · 일하는 중',`${won(b.allow)}元`):sum('零花钱',`용돈${home?` · 출신 ${home.n[0]}`:''}`,`${won(b.allow)}元`)}
       <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}</ul>
       ${sum('预计支出','예상 지출 합계',`−${won(b.expense)}元`)}
       ${sum('结算后余额',`정산 뒤 예상 잔액${left<0?' · 모자란 돈은 집에서 보태 줘요':''}`,`${won(Math.max(0,left))}元`,left<0?' bp-left neg':' bp-left')}`;
