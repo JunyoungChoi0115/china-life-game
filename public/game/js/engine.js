@@ -158,7 +158,7 @@ const singleJealEvent=s=>{
       :[`${who[0]}는 당신의 말을 들었지만, 이제 기다림이 길어지고 있다는 사실을 분명히 했다.`,`${who[1]}听完了你的话，却明确表示，等待已经太久了。`]
   });
   return {
-    id,y0:0,y1:9999,k:'event',
+    id,y0:0,y1:9999,k:'event',fixedChoices:stage===3,
     t:stage===1?['갑자기 짧아진 답장','突然变短的回复']:stage===2?['일부러 무심한 척','故意装作若无其事']:['더는 기다릴 수 없어','不能再等下去了'],
     h:stage===3?['애매한 관계가 길어질수록 누군가는 상처를 입는다. 이번에는 누구도 대답을 미루려 하지 않는다.','暧昧拖得越久，就越有人受伤。这一次，谁也不愿再等一个模糊的答案。']:['서로에게 마음을 열어 둔 사람이 둘이다. 질투는 말하지 않은 마음까지 드러내기 시작했다.','你同时向两个人敞开了心扉。醋意开始揭开那些一直没有说出口的心事。'],
     x:[[x[0],x[1]]],
@@ -1353,7 +1353,8 @@ function introPop(c){
 /* 두 갈래로만 끝나는 사건에 제3의 현실적인 선택지를 보충한다.
  * 원래 선택지·조건·효과는 보존하고, 기존 선택지가 둘뿐일 때만 적용한다. */
 function ensureThreeEventChoices(c){
-  if(!c||!Array.isArray(c.c)||c.c.length!==2)return c;
+  // 최종 인물 선택처럼 선택지 수 자체가 게임 규칙인 사건은 자동 보충하지 않는다.
+  if(!c||c.fixedChoices||!Array.isArray(c.c)||c.c.length!==2)return c;
   const title=Array.isArray(c.t)?c.t.join(' '):String(c.t||'');
   const text=c.c.map(o=>[...(Array.isArray(o.t)?o.t:[]),...(Array.isArray(o.r)?o.r:[])].join(' ')).join(' ');
   const context=title+' '+text;
