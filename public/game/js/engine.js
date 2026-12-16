@@ -1918,9 +1918,12 @@ function flowchartHTML(endTitle) {
 (()=>{
   const isAdm = () =>
   !!(window.DEX && typeof DEX.isAdmin === 'function' && DEX.isAdmin());
-  if (!isAdm()) return;
+  /* DEX(ex2_8_codex.js)는 engine.js보다 나중에 읽히므로, 모든 스크립트가 로드된 뒤(load)에 만든다 */
+  const mount = () => {
+  if (!isAdm() || document.getElementById('adm-bar')) return;
 
   const bar = document.createElement('div');
+  bar.id = 'adm-bar';
   bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(17,24,39,0.95);padding:8px 10px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.45);border:1px solid #374151;max-width:94vw;font-family:sans-serif;';
   bar.innerHTML = `
     <span style="color:#fbbf24;font-size:11px;font-weight:bold;">ADMIN</span>
@@ -1932,6 +1935,7 @@ function flowchartHTML(endTitle) {
     <button type="button" id="adm-btn-end" style="color:#fff;background:#dc2626;border:1px solid #ef4444;padding:4px 8px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:bold;">현재 판정 엔딩</button>
   `;
   document.body.appendChild(bar);
+  (window.admHooks || []).forEach(f => { try { f(bar); } catch (e) { console.error('admin hook', e); } });
 
   const sel = document.getElementById('adm-end-select');
   let lastSig = '';
@@ -2031,4 +2035,8 @@ function flowchartHTML(endTitle) {
     if (typeof S === 'undefined' || !S || !S.D) return alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');
     ending();
   };
+  };
+  window.admMount = mount;
+  window.admUnmount = () => { const b = document.getElementById('adm-bar'); if (b) b.remove(); const pn = document.getElementById('adm-panel'); if (pn) pn.remove(); };
+  if (document.readyState === 'complete') mount(); else window.addEventListener('load', mount);
 })();

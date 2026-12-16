@@ -24,7 +24,7 @@ const derived=()=>{const out=[];
   out.push({id:p.id,n:nameOf(p.n,p.id),era:k,role:nameOf(p.role,''),from:null,tags:[],img:imgOf(p.img),derived:true})})});return out};
 const AK='cnlife_admin';
 const isAdmin=()=>{try{return localStorage.getItem(AK)==='1'}catch(e){return false}};
-const setAdmin=on=>{try{on?localStorage.setItem(AK,'1'):localStorage.removeItem(AK)}catch(e){}const b=document.getElementById('dexbtn');if(b)b.hidden=!isAdmin();if(!isAdmin())close();return isAdmin()};
+const setAdmin=on=>{try{on?localStorage.setItem(AK,'1'):localStorage.removeItem(AK)}catch(e){}const b=document.getElementById('dexbtn');if(b)b.hidden=!isAdmin();if(!isAdmin())close();if(isAdmin()){window.admMount&&admMount()}else{window.admUnmount&&admUnmount()}return isAdmin()};
 const all=()=>[...custom,...derived()];
 const list=()=>isAdmin()?all():[];
 const get=id=>isAdmin()?(all().find(x=>x.id===id)||null):null;

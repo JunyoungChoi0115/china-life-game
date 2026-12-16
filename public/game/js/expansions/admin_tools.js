@@ -1,0 +1,176 @@
+/* ═══ expansions/admin_tools.js · 관리자 전용 테스트 도구 ═══
+   1) 시점 점프   2) 인물 관계 설정   3) 이벤트 로그 · 조건 통과 후보 · 오류 표시
+   관리자 켜기: 개발자 도구 콘솔에서 DEX.admin(true)  /  끄기: DEX.admin(false)
+   일반 플레이어에게는 아무것도 만들어지지 않는다. 로그만 조용히 모은다(최대 300건). */
+(()=>{
+const isAdm=()=>!!(window.DEX&&typeof DEX.isAdmin==='function'&&DEX.isAdmin());
+const LOG=[],ERR=[];
+const MAXLOG=300;
+const pair=v=>{try{const r=typeof v==='function'?v(S):v;return Array.isArray(r)?String(r[0]):String(r==null?'':r)}catch(e){return''}};
+const esc2=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── 상태 스냅샷: 이전 화면과 비교해 직전 선택의 효과(스탯·현금·호감)를 로그에 남긴다 ── */
+let prev=null;
+const snap=()=>{
+  if(typeof S==='undefined'||!S||!S.v)return null;
+  const rel={};for(const k in (S.rel||{}))rel[k]=S.rel[k].pt!=null?S.rel[k].pt:(S.rel[k].v||0)*10;
+  return{v:{...S.v},cash:Number(S.cash)||0,rel,partner:S.partner||null};
+};
+const diff=(a,b)=>{
+  if(!a||!b)return'';
+  const out=[];
+  for(const k in b.v){const d=b.v[k]-(a.v[k]||0);if(d)out.push(`${k} ${d>0?'+':''}${d}`)}
+  const dc=b.cash-a.cash;if(dc)out.push(`현금 ${dc>0?'+':''}${dc}`);
+  for(const k in b.rel){const d=b.rel[k]-(a.rel[k]||0);if(d)out.push(`${k} 호감 ${d>0?'+':''}${d}`)}
+  if(a.partner!==b.partner)out.push(`연인 ${a.partner||'없음'}→${b.partner||'없음'}`);
+  return out.join(', ');
+};
+let lastC=null;
+
+/* ── show() 를 감싸 화면에 뜨는 장면·이벤트를 기록 ── */
+const wrapShow=()=>{
+  if(typeof window.show!=='function'||window.show.__adm)return;
+  const orig=window.show;
+  const w=function(c){
+    try{
+      const now=snap();
+      LOG.push({n:(LOG.length?LOG[LOG.length-1].n:0)+1,y:c&&c.y!=null?String(c.y):'',id:(c&&c.id)||'',k:c?(c.k||'scene'):'',t:pair(c&&c.t),
+        anc:typeof S!=='undefined'&&S?S.anc:null,d:diff(prev,now)});
+      if(LOG.length>MAXLOG)LOG.shift();
+      prev=now;lastC=c;
+    }catch(e){}
+    return orig.apply(this,arguments);
+  };
+  w.__adm=true;window.show=w;
+};
+wrapShow();
+
+/* ── 오류 수집(이벤트 조건·선택 처리 중 난 오류가 게임을 멈추게 할 때 원인을 보이게 한다) ── */
+const pushErr=(m,src)=>{ERR.push({at:new Date().toLocaleTimeString(),m:String(m),src:src||''});if(ERR.length>100)ERR.shift();badge()};
+window.addEventListener('error',e=>pushErr(e.message,(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||'')));
+window.addEventListener('unhandledrejection',e=>pushErr('Promise: '+(e.reason&&e.reason.message||e.reason),''));
+
+/* ── UI ── */
+let panel=null,tab='jump',errBtn=null;
+const badge=()=>{if(errBtn){errBtn.textContent=ERR.length?`오류 ${ERR.length}`:'로그';errBtn.style.background=ERR.length?'#b91c1c':'#4b5563'}};
+const hasGame=()=>typeof S!=='undefined'&&S&&S.D&&S.D.scenes;
+const need=()=>{if(!hasGame()){alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');return false}return true};
+
+/* 1) 시점 점프 */
+const jumpHTML=()=>{
+  if(!hasGame())return'<p class="adm-m">게임을 시작하면 쓸 수 있어요.</p>';
+  const sc=S.D.scenes,cur=S.i;
+  const opts=sc.map((s,i)=>{let ok2=true;try{ok2=typeof ok==='function'?ok(s,S):true}catch(e){ok2=false}
+    return`<option value="${i}"${i===cur?' selected':''}>${esc2(s.y)} · ${esc2(pair(s.t))}${ok2?'':' (조건 불가)'}${i===cur?' ◀현재':''}</option>`}).join('');
+  const years=[...new Set(sc.map(s=>s.y))];
+  return`<div class="adm-r"><label>연도로 이동</label><select id="adm-jy"><option value="">연도 선택</option>${years.map(y=>`<option value="${y}">${esc2(y)}</option>`).join('')}</select><button id="adm-jy-go">이동</button></div>
+  <div class="adm-r"><label>장면으로 이동</label><select id="adm-js">${opts}</select><button id="adm-js-go">이동</button></div>
+  <p class="adm-m">건너뛴 장면의 선택 결과·플래그는 생기지 않아요. 필요하면 아래 관계·플래그 설정으로 맞춰 주세요.<br>조건에 안 맞는 장면은 자동으로 다음 가능한 장면으로 넘어가요.</p>`;
+};
+const jumpTo=idx=>{
+  if(!need())return;
+  try{
+    S.i=Math.max(-1,idx-1);S.evAt=null;S.evN=0;S.dN=0;S.plan=null;
+    document.querySelectorAll('.scene-intro').forEach(e=>e.remove());
+    next();
+  }catch(e){pushErr('점프 실패: '+e.message,'admin_tools');}
+};
+
+/* 2) 관계 설정 */
+const relHTML=()=>{
+  if(!hasGame()||!S.rel)return'<p class="adm-m">게임을 시작하면 쓸 수 있어요.</p>';
+  const P=S.D.people||[];
+  const cp=typeof curP==='function'?curP(S):S.partner;
+  return`<div class="adm-r"><label>인물</label><select id="adm-rp">${P.map(p=>{const R=S.rel[p.id]||{};return`<option value="${p.id}">${esc2(pair(p.n))} (${p.id}) · 호감 ${R.pt!=null?R.pt:(R.v||0)*10}${cp===p.id?' · 연인':''}</option>`}).join('')}</select></div>
+  <div class="adm-r"><label>호감점 (-30~39)</label><input id="adm-rv" type="number" min="-30" max="39" value="0"><button id="adm-rset">적용</button>
+  <button data-q="-10">-10</button><button data-q="10">+10</button><button data-q="30">30(최고단계)</button></div>
+  <div class="adm-r"><label>연인</label><button id="adm-rlove">이 인물을 연인으로</button><button id="adm-rdrop">연인 해제</button></div>
+  <p class="adm-m">현재 연인: ${cp?esc2(cp):'없음'} · 호감점 10마다 한 단계(보통→가까운 사이→…) 올라가요.<br>적용 뒤 "화면 갱신"을 누르면 관계표에 반영돼요.</p>
+  <div class="adm-r"><button id="adm-refresh">화면 갱신(현재 시기 다시 불러오기)</button></div>`;
+};
+const relApplyPts=(id,pt)=>{
+  const R=S.rel[id];if(!R)return;
+  pt=Math.max(-30,Math.min(39,Math.round(pt)));
+  R.pt=pt;R.v=typeof lvOf==='function'?lvOf(pt):Math.max(-3,Math.min(3,Math.round(pt/10)));R.met=true;
+  if(S.touch)S.touch[id]=S.anc;
+};
+
+/* 3) 로그 · 후보 · 오류 */
+const logHTML=()=>{
+  const rows=LOG.slice(-60).reverse().map(r=>`<tr><td>${r.n}</td><td>${esc2(r.y)}</td><td>${esc2(r.k)}</td><td>${esc2(r.id)}</td><td>${esc2(r.t)}</td><td class="adm-d">${esc2(r.d)}</td></tr>`).join('');
+  return`<table class="adm-t"><thead><tr><th>#</th><th>연도</th><th>종류</th><th>ID</th><th>제목</th><th>직전 선택의 변화</th></tr></thead><tbody>${rows||'<tr><td colspan="6">아직 없음</td></tr>'}</tbody></table>
+  <p class="adm-m">최근 60건 · 나온 장면과 이벤트 ID, 그리고 직전 선택으로 바뀐 스탯·현금·호감을 보여 줘요.</p>`;
+};
+const candHTML=filter=>{
+  if(!hasGame()||S.i<0&&!S.D.scenes[0])return'<p class="adm-m">게임을 시작하면 쓸 수 있어요.</p>';
+  const sc=S.D.scenes,at=sc[Math.max(0,Math.min(sc.length-1,S.i<0?0:S.i))],y=at?+at.y:0;
+  const rows=[];
+  [['inter',S.D.inter],['daily',S.D.daily]].forEach(([kind,L])=>(L||[]).forEach(e=>{
+    if(!e||e.between)return;
+    let st='',err='';
+    if(S.fired&&S.fired.has(e.id))st='fired';
+    else if(y<e.y0||y>e.y1)st='out';
+    else{try{st=e.cond(S)?'pass':'fail'}catch(x){st='error';err=x.message}}
+    rows.push({kind,id:e.id,y0:e.y0,y1:e.y1,st,err});
+  }));
+  const shown=rows.filter(r=>filter==='all'?true:filter==='range'?r.st!=='out':r.st===filter);
+  const cnt=k=>rows.filter(r=>r.st===k).length;
+  const lab={pass:'✔ 조건 통과',fail:'✘ 조건 불가',fired:'이미 발생',out:'연도 밖',error:'⚠ 조건 오류'};
+  const col={pass:'#86efac',fail:'#fca5a5',fired:'#9ca3af',out:'#6b7280',error:'#fbbf24'};
+  return`<div class="adm-r"><label>${y}년 기준</label><select id="adm-cf">${[['range','이 연도 범위 전체'],['pass','조건 통과'],['fail','조건 불가'],['error','조건 오류'],['fired','이미 발생'],['all','모두']].map(([v,t])=>`<option value="${v}"${v===filter?' selected':''}>${t}</option>`).join('')}</select>
+  <span class="adm-m">통과 ${cnt('pass')} · 불가 ${cnt('fail')} · 오류 ${cnt('error')} · 발생 ${cnt('fired')}</span></div>
+  <table class="adm-t"><thead><tr><th>구분</th><th>ID</th><th>연도</th><th>상태</th></tr></thead><tbody>${shown.slice(0,250).map(r=>`<tr><td>${r.kind}</td><td>${esc2(r.id)}</td><td>${r.y0}~${r.y1}</td><td style="color:${col[r.st]}">${lab[r.st]}${r.err?' · '+esc2(r.err):''}</td></tr>`).join('')||'<tr><td colspan="4">없음</td></tr>'}</tbody></table>`;
+};
+const errHTML=()=>`<table class="adm-t"><thead><tr><th>시각</th><th>오류</th><th>위치</th></tr></thead><tbody>${ERR.slice().reverse().map(r=>`<tr><td>${r.at}</td><td style="color:#fca5a5">${esc2(r.m)}</td><td>${esc2(r.src)}</td></tr>`).join('')||'<tr><td colspan="3">오류 없음</td></tr>'}</tbody></table>
+  <p class="adm-m">게임이 멈추면 여기에 원인(파일:줄)이 남아요. <button id="adm-errclr">지우기</button></p>`;
+
+let candFilter='range';
+const paint=()=>{
+  if(!panel)return;
+  const body=panel.querySelector('.adm-body');
+  panel.querySelectorAll('.adm-tabs button').forEach(b=>b.style.background=b.dataset.t===tab?'#0d9488':'#374151');
+  body.innerHTML=tab==='jump'?jumpHTML():tab==='rel'?relHTML():tab==='log'?logHTML():tab==='cand'?candHTML(candFilter):errHTML();
+  bindBody();
+};
+const bindBody=()=>{
+  const $=id=>panel.querySelector('#'+id);
+  if(tab==='jump'){
+    const gy=$('adm-jy-go');
+    if(gy)gy.onclick=()=>{const y=$('adm-jy').value;if(!y||!need())return;const i=S.D.scenes.findIndex(s=>String(s.y)===y);jumpTo(i)};
+    const gs=$('adm-js-go');if(gs)gs.onclick=()=>jumpTo(Number($('adm-js').value));
+  }
+  if(tab==='rel'){
+    const sel=$('adm-rp');if(!sel)return;
+    const setVal=()=>{const R=S.rel[sel.value]||{};$('adm-rv').value=R.pt!=null?R.pt:(R.v||0)*10};
+    sel.onchange=setVal;setVal();
+    $('adm-rset').onclick=()=>{relApplyPts(sel.value,Number($('adm-rv').value)||0);paint()};
+    panel.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{const R=S.rel[sel.value]||{};const cur=R.pt!=null?R.pt:(R.v||0)*10;const q=b.dataset.q;relApplyPts(sel.value,q==='30'?30:cur+Number(q));paint()});
+    $('adm-rlove').onclick=()=>{try{choosePartner(sel.value)(S);if(S.rel[sel.value]&&S.rel[sel.value].v<2)relApplyPts(sel.value,20)}catch(e){pushErr('연인 지정 실패: '+e.message,'admin_tools')}paint()};
+    $('adm-rdrop').onclick=()=>{try{dropAll(S)}catch(e){pushErr('연인 해제 실패: '+e.message,'admin_tools')}paint()};
+    $('adm-refresh').onclick=()=>{if(need())jumpTo(Math.max(0,S.i))};
+  }
+  if(tab==='cand'){const f=$('adm-cf');if(f)f.onchange=()=>{candFilter=f.value;paint()}}
+  if(tab==='err'){const c=$('adm-errclr');if(c)c.onclick=()=>{ERR.length=0;badge();paint()}}
+};
+const build=bar=>{
+  const css=document.createElement('style');
+  css.textContent=`#adm-panel{position:fixed;bottom:64px;right:14px;z-index:99998;width:min(560px,94vw);max-height:62vh;display:none;flex-direction:column;background:rgba(17,24,39,.97);color:#f3f4f6;border:1px solid #374151;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.45);font-size:12px}
+  #adm-panel.on{display:flex}#adm-panel .adm-tabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid #374151;flex-wrap:wrap}
+  #adm-panel button,#adm-panel select,#adm-panel input{background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 7px;border-radius:5px;font-size:12px}
+  #adm-panel button{cursor:pointer}#adm-panel .adm-body{padding:8px;overflow:auto}#adm-panel .adm-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  #adm-panel .adm-r label{min-width:92px;color:#fbbf24}#adm-panel .adm-m{color:#9ca3af;margin:6px 0 0;line-height:1.5}
+  #adm-panel .adm-t{width:100%;border-collapse:collapse}#adm-panel .adm-t th,#adm-panel .adm-t td{border-bottom:1px solid #374151;padding:3px 5px;text-align:left;vertical-align:top}#adm-panel .adm-d{color:#93c5fd}`;
+  document.head.appendChild(css);
+  panel=document.createElement('div');panel.id='adm-panel';
+  panel.innerHTML=`<div class="adm-tabs">${[['jump','시점 점프'],['rel','관계 설정'],['log','이벤트 로그'],['cand','후보 목록'],['err','오류']].map(([t,l])=>`<button type="button" data-t="${t}">${l}</button>`).join('')}<button type="button" id="adm-close" style="margin-left:auto">닫기</button></div><div class="adm-body"></div>`;
+  document.body.appendChild(panel);
+  panel.querySelectorAll('.adm-tabs button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;paint()});
+  panel.querySelector('#adm-close').onclick=()=>panel.classList.remove('on');
+  const mk=(txt,t)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.style.cssText='color:#fff;background:#4b5563;border:1px solid #6b7280;padding:4px 8px;border-radius:5px;font-size:12px;cursor:pointer';b.onclick=()=>{tab=t;panel.classList.add('on');paint()};bar.appendChild(b);return b};
+  mk('점프','jump');mk('관계','rel');errBtn=mk('로그','log');
+  errBtn.onclick=()=>{tab=ERR.length?'err':'log';panel.classList.add('on');paint()};
+  badge();
+};
+(window.admHooks=window.admHooks||[]).push(build);
+window.ADMTOOLS={log:()=>LOG.slice(),errors:()=>ERR.slice(),jumpTo,isAdm};
+})();
