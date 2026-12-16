@@ -17,7 +17,7 @@
     const o={},put=(k,n,ko,zh,u)=>{o[k]=[Number(n)||0,ko,zh,u||'']};
     put('cash',S.cash,'현금','现金',modern()?'위안':(S.cashUnit||''));
     const l=S.modernLife;
-    if(modern()){put('mdebt',l&&l.debt,'부채','债务','위안');put('save',l&&l.savings,'저축','储蓄','위안')}
+    if(modern()){put('mdebt',(l?.debt||0)+(l?.loan?.bal||0),'일반 부채','一般债务','위안');put('save',l&&l.savings,'저축','储蓄','위안');if(l?.homeOwned){put('homeEquity',(l.homeValue||l.homePurchasePrice||0)-(l.mortgageBalance||0),'주택 순자산','房产净值','위안');put('netWorth',(Number(S.cash)||0)+(l.savings||0)+(l.homeValue||l.homePurchasePrice||0)-(l.mortgageBalance||0)-(l.debt||0)-(l.loan?.bal||0),'총 순자산','净资产','위안')}}
     const e=S.economy;
     if(e){
       if(e.era==='tang')put('coin',e.currency.amount,'동전','铜钱','文');
