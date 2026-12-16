@@ -949,9 +949,6 @@ function modernLifeCashFloor(s,fx){
 /* ───────── 주요 연애 후보별 결혼 이후·이별 이후 후일담 ───────── */
 (()=>{
   const adult=s=>s.g==='modern'&&STAGE(s)==='ad';
-  const yearOf=s=>+((s.D.scenes[s.i]||{}).y||2024);
-  const settled=s=>!s.cal||!s.exAt||s.exAt[s._followupId]==null||
-    s.cal.y*12+s.cal.m-s.exAt[s._followupId]>=6;
   const stories=[
     {id:'zhou',kind:'marriage',title:['교실 밖에서도 함께 걷는 길','走出教室后的共同道路'],
      tz:['저우린과 결혼한 뒤, 일과 가족의 미래를 다시 상의한다','与周琳结婚后，你们重新商量工作与家庭的未来'],
@@ -969,7 +966,7 @@ function modernLifeCashFloor(s,fx){
      choices:[
       {t:['집 안의 작업 공간과 공동 생활 공간을 분리한다','把家中的工作区与共同生活区分开'],fx:{bond:2,dream:1},rel:{xuan:2},r:['작업실 문을 닫으면 일도 잠시 멈추기로 했다. 집은 다시 두 사람이 함께 쉬고 식사하는 장소가 되었다.','你们约定关上工作室的门，就暂时放下工作。家重新成为两个人一起休息、吃饭的地方。']},
       {t:['마감 일정과 집안일을 주 단위로 나눠 맡는다','按周安排截稿日程与家务分工'],fx:{bond:2,hp:1},rel:{xuan:1},r:['달력에 마감과 집안일을 함께 적자 서로의 바쁜 시기가 보이기 시작했다. 불필요한 서운함도 줄었다.','把截稿日期和家务一起写进日历后，你们看见了彼此忙碌的时段，也减少了不必要的委屈。']},
-      {t:['수익이 안정될 때까지 외부 작업실을 줄이고 공동 저축을 늘린다','暂时缩减外部工作室开支，增加共同储蓄'],fx:{cash:1,bond:1},rel:{xuan:1},r:['작업실 규모는 작아졌지만 쉬안은 독립 작업을 이어 갔다. 비용을 줄이는 일이 꿈을 포기하는 일은 아니었다.','工作室缩小了，许安却继续着独立创作。减少开支并不等于放弃梦想。']}
+      {t:['수익이 안정될 때까지 외부 작업실을 줄이고 공동 저축을 늘린다','暂时缩减外部工作室开支，增加共同储蓄'],fx:{bond:1,dream:1},rel:{xuan:1},r:['작업실 규모는 작아졌지만 쉬안은 독립 작업을 이어 갔다. 비용을 줄이는 일이 꿈을 포기하는 일은 아니었다.','工作室缩小了，许安却继续着独立创作。减少开支并不等于放弃梦想。']}
      ]},
     {id:'han',kind:'marriage',title:['가족이 된 뒤에도 지켜야 할 원칙','成为家人之后仍要守住的原则'],
      tz:['한빙과 결혼한 뒤, 일과 사생활의 경계를 다시 세운다','与韩冰结婚后，你们重新划定工作与私人生活的边界'],
@@ -1011,7 +1008,7 @@ function modernLifeCashFloor(s,fx){
   stories.forEach(story=>{
     const flag='ml_after_'+story.kind+'_'+story.id+'_done';
     const eligible=s=>{
-      if(!adult(s)||s.p.g!=='m'||yearOf(s)<2021||s.f.has(flag))return false;
+      if(!adult(s)||s.p.g!=='m'||s.f.has(flag))return false;
       if(story.kind==='marriage')return s.spouse===story.id;
       const id=story.id;
       if(!s.ex?.[id]||s.partner===id||s.spouse===id||s.fiance===id||!s.rel?.[id]?.met||s.rel[id].gone)return false;
