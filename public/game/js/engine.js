@@ -959,10 +959,15 @@ function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']
 
 function cashHTML() {
   if (S.g === 'hist' || !Number.isFinite(S.cash)) return ''; // 시대극은 현물·동전 경제를 따로 표시
-
-  return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
+  const amount=Math.floor(Number(S.cash)||0);
+  const yuan=['modern','campus'].includes(S.g)&&['위안','元'].includes(S.cashUnit||'위안');
+  const krw=yuan?Math.round(amount*201.2):null;
+  return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
     <span style="white-space:nowrap">现金 <span class="ko i">현금</span></span>
-    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${Math.floor(Number(S.cash)||0).toLocaleString('ko-KR').replace('-','−')} ${S.cashUnit || ''}</b>
+    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+      <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${amount.toLocaleString('ko-KR').replace('-','−')} ${S.cashUnit || ''}</b>
+      ${yuan?`<small style="color:var(--muted);font-size:11px;white-space:nowrap">약 ₩${krw.toLocaleString('ko-KR')} <span class="ko i">한국 원화 환산</span></small>`:''}
+    </span>
   </div>`;
 }
 
@@ -1351,11 +1356,10 @@ function introPop(c){
   ov.querySelector('.si-go').onclick=close;document.addEventListener('keydown',esc);
   document.body.appendChild(ov);ov.querySelector('.si-go').focus();
 }
-/* 두 갈래로만 끝나는 사건에 제3의 현실적인 선택지를 보충한다.
- * 원래 선택지·조건·효과는 보존하고, 기존 선택지가 둘뿐일 때만 적용한다. */
+/* 실제 화면에 표시될 수 있는 선택지가 3개 미만이면 문맥에 맞는 대안을 보충한다.
+ * 원래 선택지의 조건·효과는 보존하고, 고정 선택 사건은 제외한다. */
 function ensureThreeEventChoices(c){
-  // 최종 인물 선택처럼 선택지 수 자체가 게임 규칙인 사건은 자동 보충하지 않는다.
-  if(!c||c.fixedChoices||!Array.isArray(c.c)||c.c.length!==2)return c;
+  if(!c||c.fixedChoices||!Array.isArray(c.c))return c;
   const title=Array.isArray(c.t)?c.t.join(' '):String(c.t||'');
   const text=c.c.map(o=>[...(Array.isArray(o.t)?o.t:[]),...(Array.isArray(o.r)?o.r:[])].join(' ')).join(' ');
   const context=title+' '+text;
@@ -1363,34 +1367,80 @@ function ensureThreeEventChoices(c){
   const romance=/(연인|연애|사랑|고백|결혼|이별|데이트|질투|메시지|재회|약속|마음|편지|동거|婚|恋|爱|约会|嫉妒|重逢|告白|感情|心意)/i.test(context);
   const economy=/(돈|현금|집|주거|사업|투자|급여|저축|대출|계약|彩礼|房|钱|投资|创业|借款|存款)/i.test(context);
   const health=/(병원|응급|아프|건강|휴식|피로|부상|질병|药|病|健康|休息|受伤)/i.test(context);
-  let option;
+  const work=/(직장|회사|상사|동료|취업|퇴사|승진|업무|创业|工作|同事|老板|职场)/i.test(context);
+  const study=/(학교|대학|시험|수업|공부|진학|교수|학생|学校|大学|考试|学习|老师)/i.test(context);
+  const candidates=[];
   if(romance){
-    option={
+    candidates.push({
       t:['상대의 이야기를 먼저 듣고 서로 부담 없는 방법을 찾는다','先听对方把话说完，再一起找个彼此都能接受的办法'],
       r:['서로의 사정을 차분히 나누자 감정이 누그러졌다. 서두르지 않고 다음 걸음을 정하기로 했다.','两人平静地说出各自的难处，情绪渐渐缓和。你们决定不急着下结论，再商量下一步。'],
       fx:hist?{favor:1}:{bond:1}
-    };
+    },{
+      t:['내 마음과 지켜야 할 경계를 솔직하게 전한다','坦诚表达自己的心意，也说明希望守住的界限'],
+      r:['솔직한 대화 끝에 서로 받아들일 수 있는 선을 확인했다. 당장 답을 내리지는 않았지만 오해는 줄었다.','坦诚交谈后，你们确认了彼此能够接受的界限。虽然没有立刻得出结论，误会却少了许多。'],
+      fx:hist?{wit:1}:{bond:1,hp:1}
+    });
   }else if(economy){
-    option={
+    candidates.push({
       t:['당장 결정하지 않고 비용과 위험을 다시 따져 본다','不急着决定，重新核算成本与风险'],
-      r:['계산을 다시 해 보니 놓친 조건이 보였다. 무리하지 않는 선에서 선택을 미뤘다.','重新核算后，你发现了先前忽略的条件，决定暂缓行动，不让自己承担过大的风险。'],
+      r:['계산을 다시 해 보니 놓친 조건이 보였다. 무리하지 않는 선에서 결정을 미뤘다.','重新核算后，你发现了先前忽略的条件，决定暂缓行动，不让自己承担过大的风险。'],
       fx:hist?{wit:1}:{dream:1}
-    };
+    },{
+      t:['믿을 만한 사람에게 조건을 확인하고 작은 규모로 시작한다','向可靠的人确认条件，先从小规模尝试'],
+      r:['주변의 조언을 듣고 위험을 줄일 방법을 찾았다. 큰 성과는 아니어도 경험과 선택지가 남았다.','听取身边人的建议后，你找到了降低风险的办法。虽然成果不大，却积累了经验，也保留了后路。'],
+      fx:hist?{favor:1}:{dream:1,bond:1}
+    });
   }else if(health){
-    option={
+    candidates.push({
       t:['무리하지 않는 선에서 도움을 구하고 회복을 우선한다','量力而行，寻求帮助，把恢复状态放在首位'],
       r:['주변의 도움을 받아 한숨 돌렸다. 당장의 성과보다 몸을 지키는 일이 먼저라는 걸 배웠다.','在身边人的帮助下，你终于缓了口气，也明白比起眼前的成绩，照顾好自己更重要。'],
       fx:hist?{life:1}:{hp:1}
-    };
-  }else{
-    option={
-      t:['주변의 상황을 더 살핀 뒤 신중하게 결정한다','再观察一下周围情况，谨慎作出决定'],
-      r:['서두르지 않고 한 번 더 살핀 덕분에 놓칠 뻔한 사정을 알게 되었다. 선택의 폭도 조금 넓어졌다.','没有急着决定，多确认了一遍，你发现了先前忽略的细节，选择也因此多了一条路。'],
+    },{
+      t:['상태를 기록하고 필요한 진료나 상담을 예약한다','记录身体状况，预约必要的诊疗或咨询'],
+      r:['상태를 구체적으로 확인하자 막연한 불안이 줄었다. 앞으로의 일정도 몸 상태에 맞춰 조정했다.','具体了解情况后，原本的不安减轻了。你也根据身体状况调整了接下来的安排。'],
+      fx:hist?{wit:1}:{hp:1,dream:1}
+    });
+  }else if(work){
+    candidates.push({
+      t:['동료들과 역할을 나누고 현실적인 일정을 다시 잡는다','和同事重新分工，制定切实可行的时间表'],
+      r:['혼자 떠안던 일을 나누자 실수가 줄고 협업도 나아졌다.','把独自承担的工作分出去后，失误减少了，合作也顺畅起来。'],
+      fx:hist?{favor:1}:{bond:1,hp:1}
+    },{
+      t:['당장의 평가보다 장기적으로 배울 수 있는 일을 택한다','比起眼前的评价，选择更有长期学习价值的工作'],
+      r:['눈앞의 성과는 조금 늦어졌지만 새로운 경험과 다음 기회를 얻었다.','眼前的成果来得稍晚，但你获得了新的经验和下一次机会。'],
       fx:hist?{wit:1}:{dream:1}
-    };
+    });
+  }else if(study){
+    candidates.push({
+      t:['친구나 선생님에게 모르는 부분을 물어 함께 해결한다','向同学或老师请教不懂的地方，一起解决问题'],
+      r:['혼자 끙끙대던 문제가 풀리기 시작했다. 도움을 주고받을 관계도 생겼다.','独自苦恼的问题终于有了头绪，你也建立起了互相帮助的关系。'],
+      fx:hist?{wit:1}:{dream:1,bond:1}
+    },{
+      t:['우선순위를 정해 한 가지 목표부터 차근차근 준비한다','先排定优先顺序，从一个目标开始逐步准备'],
+      r:['모든 것을 한꺼번に 해결하려 하지 않자 부담이 줄었다. 작은 진전이 다음 자신감으로 이어졌다.','不再试图一次解决所有问题后，压力减轻了。小小的进步也带来了新的信心。'],
+      fx:hist?{wit:1}:{dream:1,hp:1}
+    });
+  }else{
+    candidates.push({
+      t:['주변의 상황을 더 살핀 뒤 신중하게 결정한다','再观察一下周围情况，谨慎作出决定'],
+      r:['서두르지 않고 한 번 더 살핀 덕분에 놓칠 뻔한 사정을 알게 되었다.','没有急着决定，多确认了一遍，你发现了先前忽略的细节。'],
+      fx:hist?{wit:1}:{dream:1}
+    },{
+      t:['주변 사람들과 의견을 나누고 함께할 방법을 찾는다','和身边的人交换意见，寻找可以一起行动的办法'],
+      r:['서로 다른 생각을 듣고 나니 혼자서는 보이지 않던 방법이 떠올랐다.','听取不同的想法后，你想到了独自一人时没有发现的办法。'],
+      fx:hist?{favor:1}:{bond:1}
+    });
   }
-  option._autoBalance=true;
-  return {...c,c:[...c.c,option]};
+  let available=c.c.filter(o=>ok(o,S)).length;
+  for(const option of candidates){
+    if(available>=3)break;
+    option._autoBalance=true;
+    c.c.push(option);
+    if(ok(option,S))available++;
+  }
+  // 선택지 풀을 의도적으로 제한한 사건도 최소 3개까지는 실제 화면에 노출한다.
+  if(c.pool&&available>=3)c.pool=Math.max(3,Math.min(4,Number(c.pool)||3));
+  return c;
 }
 function show(c){
   if(curP(S)&&c.k!=='fall'){const cc=susAvoid(c.c);if(cc!==c.c)c={...c,c:cc}}
