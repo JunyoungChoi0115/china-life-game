@@ -235,7 +235,7 @@ function modernLifeHTML(){
   const housing=housingNow||{shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트',oldtown:'구도심 작은 방',studio:'일반 원룸',city_studio:'도심 오피스텔',suburb:'교외 아파트',premium_solo:'고급 풀옵션 임대'}[l.housing]||'주거 미정';
   const status={employed:'재직',contract:'계약직',unemployed:'구직 중',business:'사업',student:'학생'}[l.jobStatus];
   const cash=Number(S.cash)||0,savings=Number(l.savings)||0,homeValue=l.homeOwned?Number(l.homeValue||l.homePurchasePrice)||0:0,mortgage=Number(l.mortgageBalance)||0,unsecured=Number(l.loan?.bal||0)+Number(l.debt||0);
-  const homeEquity=homeValue-mortgage,netWorth=cash+savings+homeEquity-unsecured;
+  const homeEquity=homeValue-mortgage,netWorth=cash+savings+homeEquity-unsecured,liquidBalance=cash-unsecured;
   const biz=l.jobStatus==='business';
   const plans=(l.costPlans||[]).map(k=>({meal_prep:'직접 요리',phone_plan:'저가 통신',transit_pass:'교통 정기권'}[k]||k)).join(' · ');
   const settled=l.lastExpense!==undefined;
@@ -243,7 +243,7 @@ function modernLifeHTML(){
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
     ${cell('职业','직업',student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
     ${cell('居住','거주',housing)}
-    ${cell('流动资金','현금 여력',`${num(cash-unsecured)}위안`)}
+    ${cell('流动资金','현금 여력',`${num(liquidBalance)}위안`)}
     ${cell('净资产','총 순자산',`${num(netWorth)}위안`)}
     ${l.homeOwned?cell('房产净值','주택 순자산',`${num(homeEquity)}위안`):''}
     ${student?cell(worker?'月薪':'零花钱',worker?'월급':'용돈',S.pocketPlan&&S.pocketPlan.allow!==undefined?`${num(S.pocketPlan.allow)}위안`:'—'):cell(biz?'营业额':'月薪',biz?'사업 매출':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
