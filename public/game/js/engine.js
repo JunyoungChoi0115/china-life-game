@@ -1935,6 +1935,7 @@ function flowchartHTML(endTitle) {
     <button type="button" id="adm-btn-end" style="color:#fff;background:#dc2626;border:1px solid #ef4444;padding:4px 8px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:bold;">현재 판정 엔딩</button>
   `;
   document.body.appendChild(bar);
+  (window.admHooks || []).forEach(f => { try { f(bar); } catch (e) { console.error('admin hook', e); } });
 
   const sel = document.getElementById('adm-end-select');
   let lastSig = '';
@@ -2036,6 +2037,6 @@ function flowchartHTML(endTitle) {
   };
   };
   window.admMount = mount;
-  window.admUnmount = () => { const b = document.getElementById('adm-bar'); if (b) b.remove(); };
+  window.admUnmount = () => { const b = document.getElementById('adm-bar'); if (b) b.remove(); const pn = document.getElementById('adm-panel'); if (pn) pn.remove(); };
   if (document.readyState === 'complete') mount(); else window.addEventListener('load', mount);
 })();
