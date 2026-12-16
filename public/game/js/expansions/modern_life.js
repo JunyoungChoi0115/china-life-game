@@ -890,3 +890,48 @@ function modernLifeCashFloor(s,fx){
   });
   lateReply.side=true;
   MODERN.daily.push(lateReply);
+
+
+/* 사회보험 연속성·중년기 관계·가족 교육관 후속 이벤트 */
+(()=>{
+ const adult=s=>s.g==='modern'&&STAGE(s)==='ad';
+ const life=s=>s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
+ MODERN.daily.push(
+  DE('ml_insurance_transfer_followup',2015,2024,
+   s=>adult(s)&&s.modernLife?.started&&s.modernLife.insuranceReviewed&&['employed','contract'].includes(s.modernLife.jobStatus)&&!s.modernLife.insuranceTransferResolved,{
+    tz:['이직한 뒤 사회보험 납부 기록을 이어야 한다','换工作后，需要衔接社会保险缴费记录'],
+    t:['이직과 사회보험의 연속성','换工作与社会保险连续缴纳'],
+    h:['중국에서 직장을 옮길 때는 기존 사회보험 납부 기록과 새 직장의 가입 절차를 확인해야 한다. 지역을 옮기는 경우 이전·转移接续 절차와 실제 적용 시점도 확인할 필요가 있다. 납부 공백과 개인 부담은 가입 유형과 지역에 따라 달라진다.','在中国更换工作时，需要核对原有社保缴费记录和新单位的参保手续。跨地区就业还要了解转移接续流程和实际生效时间。缴费中断与个人负担会因参保类型和地区而异。'],
+    x:[['이직을 마치고 첫 급여명세서를 받았다. 이전 회사의 사회보험 납부가 언제 끝났는지, 새 회사의 가입은 언제 시작되는지 확인해야 한다는 생각이 들었다.','换工作后，你拿到了第一张新工资单。你意识到需要确认上一家公司的社保何时停止，以及新单位从何时开始缴纳。']],
+    c:[
+     {t:['이전 납부 기록과 새 회사의 가입 내역을 모두 확인한다','核对原单位缴费记录和新单位参保信息'],fx:{cash:-100,dream:1},run:s=>{const l=life(s);l.insuranceTransferResolved=true;l.insuranceTransferChecked=true;l.insured=true;l.insuranceGap=false},r:['인사 담당자와 납부 내역을 대조하고 필요한 이전 절차를 확인했다. 기록을 확인해 두니 노후 준비도 조금 더 구체적으로 보였다.','你与人事核对了缴费记录，并确认了所需的转移手续。记录清楚后，养老规划也变得更具体。']},
+     {t:['지역 사회보험 창구에 문의해 이전·续缴 절차를 확인한다','向当地社保窗口咨询转移接续手续'],fx:{cash:-50,hp:-1},run:s=>{const l=life(s);l.insuranceTransferResolved=true;l.insuranceTransferChecked=true;l.insuranceDeskConsulted=true},r:['지역과 가입 유형에 따라 절차가 다르다는 설명을 들었다. 확인한 내용을 새 회사와 공유하기로 했다.','你了解到手续会因地区和参保类型而不同，并决定把确认的信息告知新单位。']},
+     {t:['당장은 급여와 업무 적응을 우선하고 다음 달 다시 확인한다','暂时优先适应新工作，下个月再确认'],fx:{hp:1},run:s=>{const l=life(s);l.insuranceTransferResolved=true;l.insuranceGap=l.insured===false;l.insuranceReviewDeferred=true},r:['새 업무에 적응하느라 확인을 미뤘다. 다음 급여명세서를 받을 때는 반드시 다시 살펴보기로 했다.','你忙着适应新工作，暂时推迟了确认。你提醒自己，下次拿到工资单时一定要重新检查。']}
+    ]
+   }),
+  DE('ml_couple_midlife_routine',2021,2024,
+   s=>adult(s)&&s.modernLife?.started&&!!curP(s)&&!!s.rel[curP(s)]&&s.rel[curP(s)].met&&!s.modernLife.coupleRoutineResolved,{
+    tz:['함께한 시간이 길어지며 생활의 역할을 다시 나눈다','相处久了，开始重新分配日常生活责任'],
+    t:['익숙함 속에서 관계를 돌보는 법','在熟悉的日常里继续经营关系'],
+    h:['오래 만난 연인이나 부부는 큰 사건보다 집안일, 부모 돌봄, 개인 시간처럼 반복되는 생활 문제에서 갈등을 겪기도 한다. 누가 더 희생하는지 겨루기보다 보이지 않는 노동과 각자의 휴식을 함께 살피는 것이 중요하다.','长期相处的伴侣或夫妻，有时不是因大事，而是因家务、照顾父母和个人时间等日常问题产生矛盾。与其比较谁牺牲更多，不如一起看见隐形劳动，并尊重彼此休息的需要。'],
+    x:s=>{const p=curP(s),n=NM(s,p);return [[ '함께 지낸 시간이 길어지면서 '+n[0]+'와의 생활도 익숙해졌다. 하지만 집안일과 가족 행사, 각자의 휴식 시간을 누가 더 많이 책임지는지에 대한 서운함이 쌓이고 있었다.','相处久了，你和'+n[1]+'的生活逐渐熟悉。但家务、家庭活动和个人休息时间由谁承担更多，渐渐成了心里的疙瘩。']]},
+    c:s=>{const p=curP(s);return [
+     {t:['집안일과 가족 돌봄을 목록으로 적고 공평하게 다시 나눈다','列出家务与家庭照护事项，重新公平分工'],fx:{bond:2,hp:1},rel:{[p]:2},run:s=>{life(s).coupleRoutineResolved=true;life(s).coupleHouseholdShare='balanced'},r:['막연한 불만을 구체적인 일로 나누자 대화가 쉬워졌다. 두 사람은 한 달 뒤 분담이 실제로 지켜지는지도 함께 확인하기로 했다.','把模糊的不满拆成具体事项后，沟通容易了许多。你们约好一个月后再检查分工是否真正落实。']},
+     {t:['서로의 개인 시간과 취미를 보장하고 함께하는 시간도 정한다','保障彼此的个人时间与兴趣，也约定共同相处的时间'],fx:{dream:1,bond:1},rel:{[p]:1},run:s=>{life(s).coupleRoutineResolved=true;life(s).coupleHouseholdShare='personal_time'},r:['항상 함께 있어야 좋은 관계인 것은 아니다. 각자의 시간을 가진 뒤 함께 보내는 시간도 더 소중해졌다.','好的关系并不意味着时时刻刻都要在一起。拥有各自的时间后，共同相处的时光也更珍贵了。']},
+     {t:['가족 문제를 포함해 쌓인 서운함을 미루지 말고 솔직히 이야기한다','不再回避积累的不满，坦诚讨论包括家庭在内的问题'],fx:{bond:1,hp:-1},rel:{[p]:1},run:s=>{life(s).coupleRoutineResolved=true;life(s).coupleHouseholdShare='open_talk'},r:['대화가 한 번에 끝나지는 않았지만 서로 무엇이 힘들었는지 알게 됐다. 중요한 문제는 정기적으로 다시 이야기하기로 했다.','谈话没有一次解决所有问题，但你们终于了解彼此的难处，并约定定期重新讨论重要问题。']}
+    ];}
+   }),
+  DE('ml_parenting_values_2024',2024,2024,
+   s=>adult(s)&&s.modernLife?.started&&s.f?.has('BJ_childcare_work_return_seen')&&!s.modernLife.parentingValuesResolved,{
+    tz:['아이를 어떻게 키울지, 부모의 기준을 맞춰 본다','讨论如何养育孩子，协调父母双方的教育观念'],
+    t:['비교보다 아이의 속도를 존중하기','尊重孩子自己的成长节奏，而不是互相比较'],
+    h:['중국의 도시 생활에서는 조기교육과 성적 경쟁, 이른바 “鸡娃”에 대한 부담을 느끼는 부모도 있다. 아이의 관심과 발달을 존중하면서도 생활 습관과 배움의 기회를 마련하는 균형이 필요하다.','在中国城市生活中，一些父母会感受到早教和成绩竞争，也就是所谓“鸡娃”的压力。既要尊重孩子的兴趣与成长节奏，也要为良好习惯和学习机会创造条件。'],
+    x:[['어린이집 친구들의 특별활동과 학습 이야기를 듣고 나니 우리 아이에게도 무언가 더 해 줘야 할 것 같은 마음이 들었다. 하지만 아이가 무엇을 좋아하는지, 부모의 기대가 앞서고 있는지 먼저 생각해 보기로 했다.','听到托育机构里其他孩子参加兴趣班和学习的消息，你也觉得是不是该为自己的孩子多做些什么。但你决定先想想孩子真正喜欢什么，以及父母的期待是否走在了孩子前面。']],
+    c:[
+     {t:['아이의 관심을 관찰하고 놀이와 독서로 자연스럽게 경험을 넓힌다','观察孩子的兴趣，通过游戏和阅读自然拓展体验'],fx:{bond:1,dream:1},run:s=>{life(s).parentingValuesResolved=true;life(s).parentingStyle='interest'},r:['아이에게 맞는 속도를 찾기로 했다. 함께 책을 읽고 놀며 작은 변화를 살피는 시간이 늘었다.','你们决定寻找适合孩子的节奏。一起阅读、游戏，并留意孩子细微变化的时间增加了。']},
+     {t:['규칙적인 교육 활동을 선택하되 아이의 반응을 보고 조정한다','安排规律的学习活动，但根据孩子的反应及时调整'],fx:{cash:-100,dream:1},run:s=>{life(s).parentingValuesResolved=true;life(s).parentingStyle='structured'},r:['활동을 시작하되 아이가 힘들어하면 줄이기로 했다. 일정표보다 아이의 표정을 먼저 살피기로 했다.','你们开始安排活动，但约定如果孩子感到吃力就减少课程。比起日程表，你们决定先看孩子的表情。']},
+     {t:['양가 부모님과 교육관을 이야기하고 지나친 비교는 줄여 달라고 부탁한다','与双方长辈沟通教育观念，请他们减少过度比较'],fx:{bond:1,hp:-1},rel:{family:1},run:s=>{life(s).parentingValuesResolved=true;life(s).parentingStyle='family_boundary'},r:['세대마다 아이를 키우는 방식은 다를 수 있다. 서로의 경험을 존중하되 아이에게 맞는 기준은 부모가 함께 정하기로 했다.','不同世代的育儿方式可能不同。你们尊重长辈的经验，同时决定由父母共同制定适合孩子的标准。']}
+    ]
+   })
+ );
+})();
