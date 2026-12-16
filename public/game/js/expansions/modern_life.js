@@ -213,7 +213,7 @@
       c:[
         {t:['일정 금액을 먼저 저축하고 남은 돈으로 생활한다','先存下一笔钱，再用剩余的钱生活'],fx:{cash:-600},run:s=>{const l=life(s);l.savings+=600},r:['통장에 비상금이 조금씩 쌓이기 시작했다.','存折里的应急储蓄开始一点点增加。']},
         {t:['부모님께 생활비를 보내 드린다','给父母寄生活费'],fx:{bond:1},sendHome:1,r:['통장 잔액을 확인하고 송금 화면을 열었다. 수리비에 얼마를 보탤지 정해야 한다.','你看了看存款余额，打开转账页面，得决定给维修费添多少。']},
-        {t:['필요한 지출을 정리하고 소비를 줄인다','整理必要开支，减少非必要消费'],fx:{cash:250,money:1},run:s=>{const l=life(s);l.savings+=250},r:['작은 지출을 줄였을 뿐인데 월말의 부담이 달라졌다.','只是减少了一些零碎开支，月底的压力就有所不同。']},
+        {t:['필요한 지출을 정리하고 절약한 250위안을 저축한다','整理必要开支，把省下的250元转入储蓄'],fx:{cash:-250},run:s=>{const l=life(s);l.savings+=250},r:['작은 지출을 줄였을 뿐인데 월말의 부담이 달라졌다.','只是减少了一些零碎开支，月底的压力就有所不同。']},
         {t:['친구들과 외식하며 스트레스를 푼다','和朋友聚餐，放松一下'],fx:{cash:-220,bond:1,hp:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['이번 달 저축은 줄었지만, 오랜만에 마음 편히 웃었다。','这个月存下的钱少了些，但你久违地轻松笑了出来。']}
       ]
     })
@@ -234,6 +234,8 @@ function modernLifeHTML(){
   const housingNow=student?(stg==='hs'?'가족과 거주':worker?'공장 기숙사 · 일터 인근':S.f.has('local')?'집에서 통학':'대학 기숙사'):null;
   const housing=housingNow||{shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트',oldtown:'구도심 작은 방',studio:'일반 원룸',city_studio:'도심 오피스텔',suburb:'교외 아파트',premium_solo:'고급 풀옵션 임대'}[l.housing]||'주거 미정';
   const status={employed:'재직',contract:'계약직',unemployed:'구직 중',business:'사업',student:'학생'}[l.jobStatus];
+  const cash=Number(S.cash)||0,savings=Number(l.savings)||0,homeValue=l.homeOwned?Number(l.homeValue||l.homePurchasePrice)||0:0,mortgage=Number(l.mortgageBalance)||0,unsecured=Number(l.loan?.bal||0)+Number(l.debt||0);
+  const homeEquity=homeValue-mortgage,netWorth=cash+savings+homeEquity-unsecured;
   const biz=l.jobStatus==='business';
   const plans=(l.costPlans||[]).map(k=>({meal_prep:'직접 요리',phone_plan:'저가 통신',transit_pass:'교통 정기권'}[k]||k)).join(' · ');
   const settled=l.lastExpense!==undefined;
@@ -241,6 +243,9 @@ function modernLifeHTML(){
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
     ${cell('职业','직업',student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
     ${cell('居住','거주',housing)}
+    ${cell('流动资金','현금 여력',`${num(cash-unsecured)}위안`)}
+    ${cell('净资产','총 순자산',`${num(netWorth)}위안`)}
+    ${l.homeOwned?cell('房产净值','주택 순자산',`${num(homeEquity)}위안`):''}
     ${student?cell(worker?'月薪':'零花钱',worker?'월급':'용돈',S.pocketPlan&&S.pocketPlan.allow!==undefined?`${num(S.pocketPlan.allow)}위안`:'—'):cell(biz?'营业额':'月薪',biz?'사업 매출':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
     ${student?'':cell('社保','보험',l.insured?'가입':'미가입')}
     ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
