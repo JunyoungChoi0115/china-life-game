@@ -898,7 +898,7 @@ function modernLifeCashFloor(s,fx){
  const life=s=>s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
  MODERN.daily.push(
   DE('ml_insurance_transfer_followup',2015,2024,
-   s=>adult(s)&&s.modernLife?.started&&s.modernLife.insuranceReviewed&&['employed','contract'].includes(s.modernLife.jobStatus)&&!s.modernLife.insuranceTransferResolved,{
+   s=>adult(s)&&s.modernLife?.started&&s.modernLife.insuranceReviewed&&['employed','contract'].includes(s.modernLife.jobStatus)&&((s.f&&(s.f.has('career_switch')||s.f.has('career_retrain')))||s.modernLife.reemploy||s.modernLife.applications>0)&&!s.modernLife.insuranceTransferResolved,{
     tz:['이직한 뒤 사회보험 납부 기록을 이어야 한다','换工作后，需要衔接社会保险缴费记录'],
     t:['이직과 사회보험의 연속성','换工作与社会保险连续缴纳'],
     h:['중국에서 직장을 옮길 때는 기존 사회보험 납부 기록과 새 직장의 가입 절차를 확인해야 한다. 지역을 옮기는 경우 이전·转移接续 절차와 실제 적용 시점도 확인할 필요가 있다. 납부 공백과 개인 부담은 가입 유형과 지역에 따라 달라진다.','在中国更换工作时，需要核对原有社保缴费记录和新单位的参保手续。跨地区就业还要了解转移接续流程和实际生效时间。缴费中断与个人负担会因参保类型和地区而异。'],
@@ -910,7 +910,7 @@ function modernLifeCashFloor(s,fx){
     ]
    }),
   DE('ml_couple_midlife_routine',2021,2024,
-   s=>adult(s)&&s.modernLife?.started&&!!curP(s)&&!!s.rel[curP(s)]&&s.rel[curP(s)].met&&!s.modernLife.coupleRoutineResolved,{
+   s=>adult(s)&&s.modernLife?.started&&!!curP(s)&&!!s.rel?.[curP(s)]&&s.rel[curP(s)].met&&!s.modernLife.coupleRoutineResolved,{
     tz:['함께한 시간이 길어지며 생활의 역할을 다시 나눈다','相处久了，开始重新分配日常生活责任'],
     t:['익숙함 속에서 관계를 돌보는 법','在熟悉的日常里继续经营关系'],
     h:['오래 만난 연인이나 부부는 큰 사건보다 집안일, 부모 돌봄, 개인 시간처럼 반복되는 생활 문제에서 갈등을 겪기도 한다. 누가 더 희생하는지 겨루기보다 보이지 않는 노동과 각자의 휴식을 함께 살피는 것이 중요하다.','长期相处的伴侣或夫妻，有时不是因大事，而是因家务、照顾父母和个人时间等日常问题产生矛盾。与其比较谁牺牲更多，不如一起看见隐形劳动，并尊重彼此休息的需要。'],
