@@ -896,6 +896,20 @@ function modernOriginOpening(s){
  const b=data[s.p.o]||data.ne;
  return {y:'2005',k:'event',t:b.t,x:[b.x],h:['2005년, 같은 교실에 앉기 전부터 출발선은 달랐다. 당신의 첫 선택은 앞으로의 삶에 작은 흔적을 남긴다.','2005年，坐进同一间教室之前，人生的起点已经不同。你的第一个选择，将在未来留下印记。'],meet:['family'],c:b.c.map(([ko,zh,fx,flag])=>({t:[ko,zh],fx,set:[flag],rel:{family:1},r:['그날의 선택은 작았지만, 당신이 어떤 사람으로 살아갈지 조금씩 방향을 만들었다.','那天的选择看似微小，却开始慢慢塑造你将成为怎样的人。']}))};
 }
+
+function modernOriginFollowups(){
+ return [
+  {if:s=>s.f.has('origin_zj_trade'),t:['친척 가게의 장부 경험을 살려 수학·회계에 집중한다','利用亲戚店铺的记账经验，专注数学与会计'],fx:{dream:1,money:1},set:['origin_zj_follow'],r:['숫자 뒤에 숨은 흐름을 읽는 법을 익혔다. 훗날 사업을 바라보는 눈도 달라졌다.','你学会了读懂数字背后的规律，也改变了未来看待生意的眼光。']},
+  {if:s=>s.f.has('origin_ne_scholar'),t:['장학반 친구들과 스터디 모임을 만든다','和奖学班同学组成学习小组'],fx:{dream:1,bond:1},set:['origin_ne_follow'],r:['서로의 문제집을 바꿔 풀며 경쟁은 함께 성장하는 일이 될 수도 있음을 알았다.','你们交换习题册一起练习，明白竞争也可以让彼此共同成长。']},
+  {if:s=>s.f.has('origin_west_dorm')||s.f.has('origin_west_aid'),t:['기숙사와 장학 제도를 활용해 학업 계획을 세운다','利用宿舍与助学制度制定学习计划'],fx:{dream:1,hp:-1},set:['origin_west_follow'],r:['도움을 받는 일을 부끄러워하지 않기로 했다. 그 시간으로 더 멀리 갈 준비를 했다.','你不再为接受帮助感到羞愧，而是用省下的时间为走得更远做准备。']},
+  {if:s=>s.f.has('origin_sh_choice')||s.f.has('origin_sh_schedule'),t:['관심 분야의 교내 발표회에 직접 지원한다','主动报名参加感兴趣领域的校内展示'],fx:{dream:1,bond:1},set:['origin_sh_follow'],r:['부모님이 정한 일정이 아니라 스스로 고른 목표를 처음 공개했다.','你第一次公开了自己选择的目标，而不是父母安排的日程。']},
+  {if:s=>s.f.has('origin_bj_outward')||s.f.has('origin_bj_neighbors'),t:['후퉁의 인맥을 통해 다른 지역 학교 정보를 알아본다','通过胡同人脉打听外地学校的信息'],fx:{dream:1,bond:1},set:['origin_bj_follow'],r:['익숙한 동네의 인연이 오히려 더 넓은 세상으로 가는 다리가 되었다.','熟悉街坊的人情，反而成了通往更广阔世界的桥梁。']},
+  {if:s=>s.f.has('origin_gd_tech')||s.f.has('origin_gd_club'),t:['컴퓨터 동아리에서 작은 프로그램을 만들어 발표한다','在电脑社团制作一个小程序并展示'],fx:{dream:2,hp:-1},set:['origin_gd_follow','tech'],r:['처음 만든 프로그램은 단순했지만, 친구들이 직접 써 보는 순간 자신감이 생겼다.','第一个程序虽然简单，但看到同学亲自使用时，你获得了信心。']},
+  {if:s=>s.f.has('origin_sc_stage')||s.f.has('origin_sc_diary'),t:['학교 문예지에 글과 사진을 싣는다','把文字和照片投稿到校刊'],fx:{dream:1,bond:1},set:['origin_sc_follow'],r:['짧은 글이 교지에 실렸다. 누군가 당신의 시선을 읽고 있다는 사실이 기뻤다.','短文刊登在校刊上。想到有人正在读你的视角，你感到很开心。']},
+  {if:s=>s.f.has('origin_sd_rules')||s.f.has('origin_sd_service')||s.f.has('origin_sd_secret'),t:['학생회에서 학교 규칙 개선안을 제안한다','在学生会提出改善校规的建议'],fx:{dream:1,bond:1},set:['origin_sd_follow'],r:['규칙을 따르는 것과 더 나은 규칙을 만드는 것은 다르다는 걸 배웠다.','你明白了遵守规则与制定更好的规则并不是一回事。']}
+ ];
+}
+
 function modernOriginIntro(s){
  const m={zj:['이우 상인 가정에서 자란 당신은 숫자와 사람 사이에서 자신만의 길을 찾으려 한다.','你在义乌商人家庭长大，正试着在数字与人情之间找到自己的路。'],ne:['구조조정의 여파가 남은 하얼빈 가정에서 가족의 책임과 자신의 꿈을 함께 짊어졌다.','在仍受国企改革影响的哈尔滨家庭里，你同时背负着家庭责任与自己的梦想。'],west:['산골 마을에서 조부모와 자란 당신에게 공부는 더 넓은 세상으로 향하는 길이었다.','在山村由祖辈抚养长大的你，把读书看作通往更广阔世界的道路。'],sh:['상하이 중산층 가정의 기대 속에서 자랐지만, 이제 자신의 선택을 해 보고 싶다.','你在上海中产家庭的期待中长大，如今也想试着作出自己的选择。'],bj:['베이징 후퉁에서 나고 자란 당신은 익숙한 동네와 바깥세상 사이에서 고민한다.','你在北京胡同长大，正在熟悉的街坊与外面的世界之间思考。'],gd:['선전의 빠른 변화 속에서 자란 당신은 기술과 실용적인 도전에 관심이 많다.','你在深圳快速变化的环境中长大，对技术与务实的挑战充满兴趣。'],sc:['청두의 예술과 교사 문화 속에서 자란 당신은 사람의 감정과 표현에 민감하다.','你在成都的艺术与教师文化中长大，对人的情感与表达格外敏锐。'],sd:['규율과 안정성을 중시하는 산둥 가정에서, 당신은 자신만의 답을 찾으려 한다.','在重视纪律与稳定的山东家庭里，你仍想寻找属于自己的答案。']};return m[s.p.o]||m.ne;
 }
@@ -930,6 +944,7 @@ function start(g,gd,oi,typed){
   S.seen={};S.fired=new Set();S.partner=null;S.jeal=0;S.jealStage=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
   S.relOpen=matchMedia('(min-width:900px)').matches;S.lastRel={};
   if(g==='modern')S.D.scenes.unshift(modernOriginOpening(S));
+  if(g==='modern'&&S.D.scenes[2])S.D.scenes[2].c.push(...modernOriginFollowups());
   app.classList.remove('wide');
   showIntro();saveGame();
 }
