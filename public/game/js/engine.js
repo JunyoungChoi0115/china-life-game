@@ -1431,6 +1431,17 @@ function ensureThreeEventChoices(c){
       fx:hist?{favor:1}:{bond:1}
     });
   }
+  // 모드별 능력치 목록에 없는 효과 키는 제거하고, 효과가 비면 유효한 능력치로 대체한다.
+  const validStats=new Set((S.D.stats||[]).map(x=>x[0]));
+  for(const option of candidates){
+    if(option.fx){
+      for(const key of Object.keys(option.fx))if(!validStats.has(key))delete option.fx[key];
+      if(!Object.keys(option.fx).length){
+        const fallback=hist?'wit':validStats.has('dream')?'dream':validStats.has('mood')?'mood':validStats.has('score')?'score':(S.D.stats||[])[0]?.[0];
+        if(fallback)option.fx[fallback]=1;
+      }
+    }
+  }
   let available=c.c.filter(o=>ok(o,S)).length;
   for(const option of candidates){
     if(available>=3)break;
