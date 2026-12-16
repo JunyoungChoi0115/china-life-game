@@ -1698,7 +1698,7 @@ function semiEnd(){
   
   app.innerHTML=`<div class="ending semi ${gr}"><em>前半生结局 · ${M.name[type][1]} · ${M.grade[gr][1]}<span class="ko i">전반부 세미 엔딩 · ${M.name[type][0]} · ${M.grade[gr][0]}</span></em><h2>${L(M.name[type])} — ${L(M.grade[gr])}</h2><p>${L(M.txt[type][gr])}</p><p id="semi-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
    <h3>${L(['전반부 최종 능력치','前半生最终属性'],1)}</h3>${statsHTML()}
-   ${bad?`<div class="semibox"><p>${L(['여기서 전반부가 끝났습니다. 이번 인생은 2011년으로 넘어가지 않습니다.','前半生到此结束，这一次的人生不会走进2011年。'])}</p><p>${L(['다시 도전하려면 체력을 지키면서(3 이상) 돈·꿈·연애 중 한두 가지를 키워 합계 26 이상을 노려 보세요.','想再挑战的话，保住体力（3以上），再把金钱、梦想、心动里的一两项养起来，总和争取到26以上。'])}</p></div>
+   ${bad?`<div class="semibox"><p>${L(['여기서 전반부가 끝났습니다. 이번 인생은 2011년으로 넘어가지 않습니다.','前半生到此结束，这一次的人生不会走进2011年。'])}</p><p>${L(['다시 도전하려면 체력을 지키면서(2 이상) 돈·꿈·연애 중 한두 가지를 키워 합계 20 이상을 노려 보세요.','想再挑战的话，保住体力（2以上），再把金钱、梦想、心动里的一两项养起来，总和争取到20以上。'])}</p></div>
    <button class="btn" id="re" type="button">同一人物重来 · 다시 도전</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>`
    :`<div class="semibox"><p>${L(M.bridge)}</p><p>${L(['전반부 능력치는 넘어가지 않습니다. 후반부는 기본 능력치에 고향 보정과 아래 보너스를 더해 시작합니다.','前半生的属性不会带过去。后半生从基础属性开始，加上家乡加成和下面的奖励。'])}</p>
     <p class="semib">🎁 ${bon}<span class="ko i"> ${M.name[type][0]} 보너스</span></p>${who?`<p class="semib">🤝 ${who}<span class="ko i"> 인연이 이어지는 사람(호감 일부)</span></p>`:''}</div>
