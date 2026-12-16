@@ -966,7 +966,7 @@ function cashHTML() {
     <span style="white-space:nowrap">现金 <span class="ko i">현금</span></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
       <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${amount.toLocaleString('ko-KR').replace('-','−')} ${S.cashUnit || ''}</b>
-      ${yuan?`<small style="color:var(--muted);font-size:11px;white-space:nowrap">약 ₩${krw.toLocaleString('ko-KR')} <span class="ko i">한국 원화 환산</span></small>`:''}
+      ${yuan?`<small style="color:var(--muted);font-size:11px;white-space:nowrap">약 ₩${krw.toLocaleString('ko-KR')} <span class="ko i">한국 원화 환산 · 1위안≈201원 참고</span></small>`:''}
     </span>
   </div>`;
 }
@@ -1417,7 +1417,7 @@ function ensureThreeEventChoices(c){
       fx:hist?{wit:1}:{dream:1,bond:1}
     },{
       t:['우선순위를 정해 한 가지 목표부터 차근차근 준비한다','先排定优先顺序，从一个目标开始逐步准备'],
-      r:['모든 것을 한꺼번に 해결하려 하지 않자 부담이 줄었다. 작은 진전이 다음 자신감으로 이어졌다.','不再试图一次解决所有问题后，压力减轻了。小小的进步也带来了新的信心。'],
+      r:['모든 것을 한꺼번에 해결하려 하지 않자 부담이 줄었다. 작은 진전이 다음 자신감으로 이어졌다.','不再试图一次解决所有问题后，压力减轻了。小小的进步也带来了新的信心。'],
       fx:hist?{wit:1}:{dream:1,hp:1}
     });
   }else{
