@@ -545,7 +545,7 @@ function setup(g){
   };
 }
 
-/* 현대극 경제력: 현금 잔액을 시기별 기준표에 대입해 돈(0~10)을 항상 산출한다. */
+/* 현대극 돈(0~10)은 유동성 지표: 현금에서 일반 대출·생활 부채만 차감한다. 저축·주택 순자산은 별도 자산으로 표시한다. */
 const CASH_PER_MONEY = { hs: 50, uni: 100, ad: 1000 };
 const MONEY_STEPS = {
   hs: [100,250,500,1000,2000,4000,7000,10000,15000,25000],
@@ -555,7 +555,8 @@ const MONEY_STEPS = {
 const syncMoney=s=>{
   if(!s||s.g!=='modern'||!s.v||!('money' in s.v))return 0;
   const old=Number(s.v.money)||0,stage=STAGE(s),steps=MONEY_STEPS[stage]||MONEY_STEPS.ad;
-  s.v.money=steps.filter(t=>(Number(s.cash)||0)-(s.modernLife?.loan?.bal||0)-(s.modernLife?.debt||0)>=t).length;
+  const liquid=Math.max(0,(Number(s.cash)||0)-(Number(s.modernLife?.loan?.bal)||0)-(Number(s.modernLife?.debt)||0));
+  s.v.money=steps.filter(t=>liquid>=t).length;
   return s.v.money-old;
 };
 
