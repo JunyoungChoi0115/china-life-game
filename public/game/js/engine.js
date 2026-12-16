@@ -1393,6 +1393,7 @@ function ensureThreeEventChoices(c){
   return {...c,c:[...c.c,option]};
 }
 function show(c){
+  if(typeof c.c==='function')c={...c,c:c.c(S)}; /* 선택지가 함수인 장면(연인 이름 등을 넣는 경우)은 여기서 풀어 둔다 */
   if(curP(S)&&c.k!=='fall'){const cc=susAvoid(c.c);if(cc!==c.c)c={...c,c:cc}}
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
   c=ensureThreeEventChoices(c);
