@@ -899,14 +899,14 @@ function modernOriginOpening(s){
 
 function modernOriginFollowups(){
  return [
-  {if:s=>s.f.has('origin_zj_trade'),t:['친척 가게의 장부 경험을 살려 수학·회계에 집중한다','利用亲戚店铺的记账经验，专注数学与会计'],fx:{dream:1,money:1},set:['origin_zj_follow'],r:['숫자 뒤에 숨은 흐름을 읽는 법을 익혔다. 훗날 사업을 바라보는 눈도 달라졌다.','你学会了读懂数字背后的规律，也改变了未来看待生意的眼光。']},
-  {if:s=>s.f.has('origin_ne_scholar'),t:['장학반 친구들과 스터디 모임을 만든다','和奖学班同学组成学习小组'],fx:{dream:1,bond:1},set:['origin_ne_follow'],r:['서로의 문제집을 바꿔 풀며 경쟁은 함께 성장하는 일이 될 수도 있음을 알았다.','你们交换习题册一起练习，明白竞争也可以让彼此共同成长。']},
-  {if:s=>s.f.has('origin_west_dorm')||s.f.has('origin_west_aid'),t:['기숙사와 장학 제도를 활용해 학업 계획을 세운다','利用宿舍与助学制度制定学习计划'],fx:{dream:1,hp:-1},set:['origin_west_follow'],r:['도움을 받는 일을 부끄러워하지 않기로 했다. 그 시간으로 더 멀리 갈 준비를 했다.','你不再为接受帮助感到羞愧，而是用省下的时间为走得更远做准备。']},
-  {if:s=>s.f.has('origin_sh_choice')||s.f.has('origin_sh_schedule'),t:['관심 분야의 교내 발표회에 직접 지원한다','主动报名参加感兴趣领域的校内展示'],fx:{dream:1,bond:1},set:['origin_sh_follow'],r:['부모님이 정한 일정이 아니라 스스로 고른 목표를 처음 공개했다.','你第一次公开了自己选择的目标，而不是父母安排的日程。']},
-  {if:s=>s.f.has('origin_bj_outward')||s.f.has('origin_bj_neighbors'),t:['후퉁의 인맥을 통해 다른 지역 학교 정보를 알아본다','通过胡同人脉打听外地学校的信息'],fx:{dream:1,bond:1},set:['origin_bj_follow'],r:['익숙한 동네의 인연이 오히려 더 넓은 세상으로 가는 다리가 되었다.','熟悉街坊的人情，反而成了通往更广阔世界的桥梁。']},
-  {if:s=>s.f.has('origin_gd_tech')||s.f.has('origin_gd_club'),t:['컴퓨터 동아리에서 작은 프로그램을 만들어 발표한다','在电脑社团制作一个小程序并展示'],fx:{dream:2,hp:-1},set:['origin_gd_follow','tech'],r:['처음 만든 프로그램은 단순했지만, 친구들이 직접 써 보는 순간 자신감이 생겼다.','第一个程序虽然简单，但看到同学亲自使用时，你获得了信心。']},
-  {if:s=>s.f.has('origin_sc_stage')||s.f.has('origin_sc_diary'),t:['학교 문예지에 글과 사진을 싣는다','把文字和照片投稿到校刊'],fx:{dream:1,bond:1},set:['origin_sc_follow'],r:['짧은 글이 교지에 실렸다. 누군가 당신의 시선을 읽고 있다는 사실이 기뻤다.','短文刊登在校刊上。想到有人正在读你的视角，你感到很开心。']},
-  {if:s=>s.f.has('origin_sd_rules')||s.f.has('origin_sd_service')||s.f.has('origin_sd_secret'),t:['학생회에서 학교 규칙 개선안을 제안한다','在学生会提出改善校规的建议'],fx:{dream:1,bond:1},set:['origin_sd_follow'],r:['규칙을 따르는 것과 더 나은 규칙을 만드는 것은 다르다는 걸 배웠다.','你明白了遵守规则与制定更好的规则并不是一回事。']}
+  {if:s=>[...s.f].some(k=>k.startsWith('origin_zj_')),t:['친척 가게의 장부 경험을 살려 수학·회계에 집중한다','利用亲戚店铺的记账经验，专注数学与会计'],fx:{dream:1,money:1},set:['origin_zj_follow'],r:['숫자 뒤에 숨은 흐름을 읽는 법을 익혔다. 훗날 사업을 바라보는 눈도 달라졌다.','你学会了读懂数字背后的规律，也改变了未来看待生意的眼光。']},
+  {if:s=>[...s.f].some(k=>k.startsWith('origin_ne_')),t:['장학반 친구들과 스터디 모임을 만든다','和奖学班同学组成学习小组'],fx:{dream:1,bond:1},set:['origin_ne_follow'],r:['서로의 문제집을 바꿔 풀며 경쟁은 함께 성장하는 일이 될 수도 있음을 알았다.','你们交换习题册一起练习，明白竞争也可以让彼此共同成长。']},
+  {if:s=>[...s.f].some(k=>k.startsWith('origin_west_')),t:['기숙사와 장학 제도를 활용해 학업 계획을 세운다','利用宿舍与助学制度制定学习计划'],fx:{dream:1,hp:-1},set:['origin_west_follow'],r:['도움을 받는 일을 부끄러워하지 않기로 했다. 그 시간으로 더 멀리 갈 준비를 했다.','你不再为接受帮助感到羞愧，而是用省下的时间为走得更远做准备。']},
+  {if:s=>[...s.f].some(k=>k.startsWith('origin_sh_')),t:['관심 분야의 교내 발표회에 직접 지원한다','主动报名参加感兴趣领域的校内展示'],fx:{dream:1,bond:1},set:['origin_sh_follow'],r:['부모님이 정한 일정이 아니라 스스로 고른 목표를 처음 공개했다.','你第一次公开了自己选择的目标，而不是父母安排的日程。']},
+  {if:s=>[...s.f].some(k=>k.startsWith('origin_bj_')),t:['후퉁의 인맥을 통해 다른 지역 학교 정보를 알아본다','通过胡同人脉打听外地学校的信息'],fx:{dream:1,bond:1},set:['origin_bj_follow'],r:['익숙한 동네의 인연이 오히려 더 넓은 세상으로 가는 다리가 되었다.','熟悉街坊的人情，反而成了通往更广阔世界的桥梁。']},
+  {if:s=>[...s.f].some(k=>k.startsWith('origin_gd_')),t:['컴퓨터 동아리에서 작은 프로그램을 만들어 발표한다','在电脑社团制作一个小程序并展示'],fx:{dream:2,hp:-1},set:['origin_gd_follow','tech'],r:['처음 만든 프로그램은 단순했지만, 친구들이 직접 써 보는 순간 자신감이 생겼다.','第一个程序虽然简单，但看到同学亲自使用时，你获得了信心。']},
+  {if:s=>[...s.f].some(k=>k.startsWith('origin_sc_')),t:['학교 문예지에 글과 사진을 싣는다','把文字和照片投稿到校刊'],fx:{dream:1,bond:1},set:['origin_sc_follow'],r:['짧은 글이 교지에 실렸다. 누군가 당신의 시선을 읽고 있다는 사실이 기뻤다.','短文刊登在校刊上。想到有人正在读你的视角，你感到很开心。']},
+  {if:s=>[...s.f].some(k=>k.startsWith('origin_sd_')),t:['학생회에서 학교 규칙 개선안을 제안한다','在学生会提出改善校规的建议'],fx:{dream:1,bond:1},set:['origin_sd_follow'],r:['규칙을 따르는 것과 더 나은 규칙을 만드는 것은 다르다는 걸 배웠다.','你明白了遵守规则与制定更好的规则并不是一回事。']}
  ];
 }
 
