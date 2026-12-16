@@ -962,7 +962,7 @@ function cashHTML() {
 
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px">
     <span style="white-space:nowrap">现金 <span class="ko i">현금</span></span>
-    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${Math.floor(S.cash-(S.g==='modern'&&S.modernLife?.debt>0?S.modernLife.debt:0)).toLocaleString('ko-KR').replace('-','−')} ${S.cashUnit || ''}</b>
+    <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${Math.floor(Number(S.cash)||0).toLocaleString('ko-KR').replace('-','−')} ${S.cashUnit || ''}</b>
   </div>`;
 }
 
