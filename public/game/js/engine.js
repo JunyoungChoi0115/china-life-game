@@ -1313,9 +1313,50 @@ function introPop(c){
   ov.querySelector('.si-go').onclick=close;document.addEventListener('keydown',esc);
   document.body.appendChild(ov);ov.querySelector('.si-go').focus();
 }
+/* 두 갈래로만 끝나는 사건에 제3의 현실적인 선택지를 보충한다.
+ * 원래 선택지·조건·효과는 보존하고, 기존 선택지가 둘뿐일 때만 적용한다. */
+function ensureThreeEventChoices(c){
+  if(!c||!Array.isArray(c.c)||c.c.length!==2)return c;
+  const title=Array.isArray(c.t)?c.t.join(' '):String(c.t||'');
+  const text=c.c.map(o=>[...(Array.isArray(o.t)?o.t:[]),...(Array.isArray(o.r)?o.r:[])].join(' ')).join(' ');
+  const context=title+' '+text;
+  const hist=S.g==='hist'||['palace','tang'].includes(S.D&&S.D.key);
+  const romance=/(연인|연애|사랑|고백|결혼|이별|데이트|질투|메시지|재회|약속|마음|편지|동거|婚|恋|爱|约会|嫉妒|重逢|告白|感情|心意)/i.test(context);
+  const economy=/(돈|현금|집|주거|사업|투자|급여|저축|대출|계약|彩礼|房|钱|投资|创业|借款|存款)/i.test(context);
+  const health=/(병원|응급|아프|건강|휴식|피로|부상|질병|药|病|健康|休息|受伤)/i.test(context);
+  let option;
+  if(romance){
+    option={
+      t:['상대의 이야기를 먼저 듣고 서로 부담 없는 방법을 찾는다','先听对方把话说完，再一起找个彼此都能接受的办法'],
+      r:['서로의 사정을 차분히 나누자 감정이 누그러졌다. 서두르지 않고 다음 걸음을 정하기로 했다.','两人平静地说出各自的难处，情绪渐渐缓和。你们决定不急着下结论，再商量下一步。'],
+      fx:hist?{favor:1}:{bond:1}
+    };
+  }else if(economy){
+    option={
+      t:['당장 결정하지 않고 비용과 위험을 다시 따져 본다','不急着决定，重新核算成本与风险'],
+      r:['계산을 다시 해 보니 놓친 조건이 보였다. 무리하지 않는 선에서 선택을 미뤘다.','重新核算后，你发现了先前忽略的条件，决定暂缓行动，不让自己承担过大的风险。'],
+      fx:hist?{wit:1}:{dream:1}
+    };
+  }else if(health){
+    option={
+      t:['무리하지 않는 선에서 도움을 구하고 회복을 우선한다','量力而行，寻求帮助，把恢复状态放在首位'],
+      r:['주변의 도움을 받아 한숨 돌렸다. 당장의 성과보다 몸을 지키는 일이 먼저라는 걸 배웠다.','在身边人的帮助下，你终于缓了口气，也明白比起眼前的成绩，照顾好自己更重要。'],
+      fx:hist?{life:1}:{hp:1}
+    };
+  }else{
+    option={
+      t:['주변의 상황을 더 살핀 뒤 신중하게 결정한다','再观察一下周围情况，谨慎作出决定'],
+      r:['서두르지 않고 한 번 더 살핀 덕분에 놓칠 뻔한 사정을 알게 되었다. 선택의 폭도 조금 넓어졌다.','没有急着决定，多确认了一遍，你发现了先前忽略的细节，选择也因此多了一条路。'],
+      fx:hist?{wit:1}:{dream:1}
+    };
+  }
+  option._autoBalance=true;
+  return {...c,c:[...c.c,option]};
+}
 function show(c){
   if(curP(S)&&c.k!=='fall'){const cc=susAvoid(c.c);if(cc!==c.c)c={...c,c:cc}}
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
+  c=ensureThreeEventChoices(c);
   RELUI.mark(S,[...(c.meet||[]),...(val(c.whoF,S)||[])]);
   for(const k in S.rel)syncOne(S.rel[k]);
   if(!c.k&&S.D.slow){if(typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete');syncMoney(S);S.anc++;S.gain={};S.dN=0;neglect();{const dk=S.D.death;if(dk in S.v&&S.v[dk]<3)S.v[dk]++}if(S.coldWar&&curP(S)){let g=3;if(!isHistG(S)){g=Math.max(0,3-(S.coldN||0));S.coldN=(S.coldN||0)+1}if(g)addRelPts(S,curP(S),-g)}else S.coldN=0}
