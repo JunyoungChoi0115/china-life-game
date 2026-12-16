@@ -1801,9 +1801,9 @@ MODERN.inter.unshift(
    k:'event',t:['야근과 저녁 약속','加班与晚餐约定'],meet:[curP(s)],
    x:[['중요한 프로젝트 마감을 앞둔 날, 연인과는 오래전부터 저녁 약속을 해 두었다. 팀장은 오늘 안에 보고서를 끝내자고 한다. 휴대전화에는 “오늘도 늦어?”라는 메시지가 와 있다.','重要项目即将截止，你早就和恋人约好今晚一起吃饭。组长却要求今天必须完成报告。手机上亮起一条消息：“你今天又要晚回来吗？”']],
    c:[
-    W(['팀장에게 마감 범위를 조정해 달라고 요청하고 약속을 지킨다','和组长协商调整工作范围，按约赴约'],{fx:{dream:1,hp:1},rel:{[curP(s)]:1},set:['BJ_work_love_overtime_seen','BJ_work_love_boundary']},'팀장은 못마땅해했지만 업무 우선순위를 다시 나눴다. 약속 장소에서 연인은 당신이 시간을 지킨 것을 고마워했다.','组长虽不太满意，还是重新安排了工作的优先级。恋人在约定地点等到你，对你守约表示感谢。'),
-    W(['오늘은 야근하고 주말에 제대로 시간을 보내자고 설명한다','坦诚说明今晚加班，约好周末补上'],{fx:{money:1,hp:-1},rel:{[curP(s)]:1},set:['BJ_work_love_overtime_seen','BJ_work_love_makeup']},'연인은 아쉬워했지만 상황을 이해했다. 대신 주말 약속은 일정표에 먼저 적어 두었다.','恋人虽然失望，还是理解了你的处境。你把周末的约会优先写进了日程。'),
-    W(['상황을 숨기지 않고 함께 해결할 방법을 상의한다','不隐瞒压力，和对方商量共同解决办法'],{fx:{bond:1,dream:1},rel:{[curP(s)]:2},set:['BJ_work_love_overtime_seen','BJ_work_love_talk']},'두 사람은 바쁜 시기에는 짧게라도 서로의 하루를 나누기로 했다.','你们约定，在忙碌的日子里也要抽空分享彼此的一天。')
+    W(['팀장에게 마감 범위를 조정해 달라고 요청하고 약속을 지킨다','和组长协商调整工作范围，按约赴约'],{fx:{dream:1,hp:1},rel:{[curP(s)]:1},set:['BJ_work_love_overtime_seen','BJ_work_love_boundary'],run:s=>{s.workLoveOvertimeAnc=s.anc}},'팀장은 못마땅해했지만 업무 우선순위를 다시 나눴다. 약속 장소에서 연인은 당신이 시간을 지킨 것을 고마워했다.','组长虽不太满意，还是重新安排了工作的优先级。恋人在约定地点等到你，对你守约表示感谢。'),
+    W(['오늘은 야근하고 주말에 제대로 시간을 보내자고 설명한다','坦诚说明今晚加班，约好周末补上'],{fx:{money:1,hp:-1},rel:{[curP(s)]:1},set:['BJ_work_love_overtime_seen','BJ_work_love_makeup'],run:s=>{s.workLoveOvertimeAnc=s.anc}},'연인은 아쉬워했지만 상황을 이해했다. 대신 주말 약속은 일정표에 먼저 적어 두었다.','恋人虽然失望，还是理解了你的处境。你把周末的约会优先写进了日程。'),
+    W(['상황을 숨기지 않고 함께 해결할 방법을 상의한다','不隐瞒压力，和对方商量共同解决办法'],{fx:{bond:1,dream:1},rel:{[curP(s)]:2},set:['BJ_work_love_overtime_seen','BJ_work_love_talk'],run:s=>{s.workLoveOvertimeAnc=s.anc}},'두 사람은 바쁜 시기에는 짧게라도 서로의 하루를 나누기로 했다.','你们约定，在忙碌的日子里也要抽空分享彼此的一天。')
    ]
   })),
   EV('BJ_partner_relocation',2021,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!s.f.has('BJ_partner_relocation_seen'),s=>({
@@ -1886,7 +1886,29 @@ MODERN.inter.unshift(
      W(['재교육과 자격 과정을 거쳐 새로운 직무에 도전한다','通过再培训与资格课程，尝试新的岗位'],{fx:{money:-1,dream:2,bond:1},set:['BJ_career_reentry_care_seen','BJ_reentry_training']},'공백을 숨기기보다 돌봄 과정에서 얻은 경험과 새로 배운 기술을 경력의 일부로 정리했다.','你没有刻意隐瞒职业空档，而是把照护期间积累的经验和新学到的技能整理成职业经历的一部分。'),
      W(['돌봄을 계속 분담할 체계를 만든 뒤 유연 근무를 찾는다','先建立持续分担照护的安排，再寻找弹性工作'],{fx:{money:1,bond:1,dream:1},rel:{family:1},set:['BJ_career_reentry_care_seen','BJ_reentry_flexible']},'가족과 돌봄 일정을 다시 조정하고, 장기적으로 지속할 수 있는 근무 형태를 찾기 시작했다.','你和家人重新安排照护时间，并开始寻找能够长期坚持的工作方式。')
     ]
-   }))
+   })),
+   EV('BJ_work_love_followup',2021,2024,s=>
+    bjCanCoupleCulture(s)&&hasCareer(s)&&
+    (s.f.has('BJ_work_love_boundary')||s.f.has('BJ_work_love_makeup')||s.f.has('BJ_work_love_talk'))&&
+    s.workLoveOvertimeAnc!=null&&s.anc>s.workLoveOvertimeAnc&&
+    !s.f.has('BJ_work_love_followup_seen'),
+    s=>{
+     const p=curP(s),n=NM(s,p);
+     const path=s.f.has('BJ_work_love_boundary')?'boundary':s.f.has('BJ_work_love_makeup')?'makeup':'talk';
+     const story=path==='boundary'
+      ?[`지난번 야근 문제에서 퇴근 시간을 지키겠다고 협의한 뒤, 팀장은 다시 중요한 프로젝트를 맡겼다. 이번에는 성과와 근무 가능 시간을 함께 조율해야 한다. ${n[0]}도 당신이 무리하지 않기를 바란다.`,`上次因加班问题协商守住下班时间后，主管又把重要项目交给了你。这次需要同时协调成果目标和工作时间。${n[1]}也希望你不要勉强自己。`]
+      :path==='makeup'
+      ?[`지난번 미뤘던 약속은 주말에 지켰지만, 비슷한 일이 다시 생겼다. ${n[0]}는 이해하려고 노력하면서도 매번 보충 약속만 기다리는 관계가 되지는 않을까 걱정한다.`,`上次推迟的约会虽然在周末补上了，但类似的情况又发生了。${n[1]}努力理解你，却担心两人的关系会变成一次次等待补偿。`]
+      :[`지난번에는 업무 압박을 숨기지 않고 ${n[0]}와 함께 해결 방법을 찾았다. 덕분에 서로의 일정을 공유하는 습관이 생겼지만, 이번 프로젝트는 예상보다 길어질 듯하다.`,`上次你没有隐瞒工作压力，而是和${n[1]}一起寻找解决办法。你们因此养成了分享日程的习惯，但这次项目似乎会持续更久。`];
+     return {k:'event',t:['약속을 지키는 것도 경력이다','守住约定，也是一种职业能力'],meet:[p],
+      x:[story],
+      c:[
+       W(['업무 목표와 퇴근 가능 시간을 함께 제시하고 경계를 다시 협의한다','同时说明工作目标与可下班时间，重新协商工作边界'],{fx:{dream:2,hp:1,bond:1},rel:{[p]:2},set:['BJ_work_love_followup_seen','BJ_work_love_followup_boundary']},'성과를 포기하지 않으면서도 감당할 수 있는 일정을 제시했다. 연인과도 지킬 수 있는 약속을 정했고, 두 사람은 말뿐인 배려보다 실제 시간을 함께 지키기로 했다.','你没有放弃工作目标，也明确提出了能够承担的时间安排。你和伴侣约定用实际行动守住彼此的时间，而不只停留在口头体谅。'),
+       W(['이번 프로젝트만 기간을 정해 집중하고, 대체 휴무와 보상 일정을 확정한다','限定这次项目的集中投入期限，并确定调休与补偿安排'],{fx:{money:1,hp:-1,bond:1},rel:{[p]:1},set:['BJ_work_love_followup_seen','BJ_work_love_followup_compromise']},'바쁜 시기를 무조건 참는 대신 언제 끝나고 어떻게 회복할지 정했다. 연인도 그 일정에 맞춰 자신의 계획을 조정했다.','你没有一味忍耐忙碌，而是确定了何时结束、如何恢复。伴侣也据此调整了自己的安排。'),
+       W(['팀이나 직무를 바꿀 가능성을 알아보고 장기적으로 지속 가능한 일을 찾는다','了解转组或转岗的可能，寻找长期可持续的工作'],{fx:{dream:1,money:-1,bond:1},rel:{[p]:1},set:['BJ_work_love_followup_seen','BJ_work_love_followup_change']},'당장 회사를 떠나지는 않았지만, 자신의 시간을 존중하는 조직이 어떤 곳인지 알아보기 시작했다. 일과 관계 중 하나만 희생해야 한다는 생각에서 조금씩 벗어났다.','你没有立刻离职，却开始寻找尊重个人时间的团队。你逐渐摆脱了工作与感情只能牺牲其一的想法。')
+      ]
+     };
+    })
  );
 }
 
