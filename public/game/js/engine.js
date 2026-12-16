@@ -130,7 +130,7 @@ const singleJealEvent=s=>{
   if(curP(s)||(s.jeal||0)<1)return null;
   const stage=Math.min(3,(s.jealStage||0)+1),need=[3,6,9][stage-1];
   if((s.jeal||0)<need)return null;
-  const ids=closeOnes(s).slice(0,2);
+  const ids=closeOnes(s).sort((a,b)=>{const A=s.rel[a],B=s.rel[b];return (B.pt??B.v*10)-(A.pt??A.v*10)}).slice(0,2);
   if(ids.length<2)return null;
   const [a,b]=ids,A=NM(s,a),B=NM(s,b),hist=s.g==='hist';
   const id='single_jeal_'+stage;
