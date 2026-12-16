@@ -260,7 +260,7 @@ function modernLifeHTML(){
     ${stat('经验','실무 경험',l.experience,20)}
     ${stat('储蓄','누적 저축',l.savings,999999)}
     ${stat('压力','스트레스',l.stress,20)}
-    ${stat('债务','부채',l.debt,999999)}
+    ${stat('债务','일반 부채',(Number(l.debt)||0)+(Number(l.loan?.bal)||0),999999)}
     ${stat('信用','신용',l.creditScore===undefined?100:l.creditScore,100)}`}
     ${!student&&settled?`<div class="lb-sec">最近结算 · 최근 정산</div>
     ${cell('收入','수입',`${num((l.lastIncome||0)+(l.lastRental||0))}위안`)}
@@ -383,7 +383,11 @@ function modernLifeSummary(s){
   const work=l.jobStatus==='employed'?'정규직 재직':l.jobStatus==='contract'?'계약직 재직':l.jobStatus==='unemployed'?'구직·실직 상태':l.jobStatus==='business'?'사업 운영':l.jobStatus==='student'?'대학원 재학':l.career||'진로 탐색';
   const home=l.homeOwned?'자가 마련':({shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트',oldtown:'구도심 작은 방',studio:'일반 원룸',city_studio:'도심 오피스텔',suburb:'교외 아파트',premium_solo:'고급 풀옵션 임대'}[l.housing]||'주거 미정');
   const loan=Number(l.mortgageBalance||((Number(l.mortgage)||0)*(Number(l.mortgageMonths)||0)));
-  const stability=(l.debt||0)>=5000?'부채 부담이 큰 상태':(l.debt||0)>0?'부채를 상환 중':loan>0?'주택대출을 상환 중':(s.cash||0)>=10000?'비상자금을 확보한 상태':'생활비를 관리하는 상태';
+  const generalDebt=(Number(l.debt)||0)+(Number(l.loan?.bal)||0);
+  const homeValue=l.homeOwned?Number(l.homeValue||l.homePurchasePrice)||0:0;
+  const homeEquity=homeValue-(l.homeOwned?loan:0);
+  const netWorth=(Number(s.cash)||0)+(Number(l.savings)||0)+homeEquity-generalDebt;
+  const stability=generalDebt>=5000?'부채 부담이 큰 상태':generalDebt>0?'부채를 상환 중':loan>0?'주택대출을 상환 중':(s.cash||0)>=10000?'비상자금을 확보한 상태':'생활비를 관리하는 상태';
   const family=s.spouse?'기혼':s.fiance?(l.weddingDelayed?'약혼 · 결혼 연기':l.weddingBudgetResolved?'결혼 준비를 마친 사이':'약혼'):curP(s)?'연애 중':'미혼';
   const notes=[];
   if(l.homeOwned)notes.push('주택 마련에 성공했지만 대출 상환을 감당해야 했던 시기가 있었다.');
@@ -404,7 +408,7 @@ function modernLifeSummary(s){
   if(l.retirementPlan)notes.push(l.retirementPlan==='steady'?'사회보험 납부 내역을 확인하고 장기 저축으로 노후를 준비했다.':l.retirementPlan==='family'?'가족과 노후 주거 및 돌봄 계획을 미리 논의했다.':'현재 형편을 고려해 노후 준비 계획을 점검했다.');
   if((l.stress||0)>=8)notes.push('일과 생활의 균형이 흔들려 휴식과 건강 관리가 중요한 과제로 남았다.');
   if(!notes.length)notes.push('큰 전환보다 일상의 선택을 쌓으며 자신만의 생활 기반을 만들어 갔다.');
-  const rows=[['현재 현금',money(s.cash)],['누적 저축',money(l.savings)],['미상환 부채',money(l.debt)],[l.jobStatus==='business'?'최근 사업 손익':'월급',l.jobStatus==='business'&&l.salary<0?'−'+money(-l.salary):money(l.salary)],
+  const rows=[['현재 현금',money(s.cash)],['누적 저축',money(l.savings)],['일반 부채',money(generalDebt)],['총 순자산',Math.round(netWorth).toLocaleString('ko-KR')+'위안'],[l.jobStatus==='business'?'최근 사업 손익':'월급',l.jobStatus==='business'&&l.salary<0?'−'+money(-l.salary):money(l.salary)],
     ['직무 능력',String(l.skill||0)],['실무 경험',String(l.experience||0)],['가족 지원 누계',money(l.familySupport)],['생활 경과',(l.months||0)+'개월']];
   if(loan>0)rows.push(['주택대출 잔여',money(loan)]);
   if(l.childDecision)rows.push(['가족 계획',l.childDecision==='yes'?'자녀 '+(l.children||1)+'명':l.childDecision==='no'?'무자녀 선택':'출산 보류']);
