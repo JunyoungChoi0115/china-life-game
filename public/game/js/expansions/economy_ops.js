@@ -213,7 +213,9 @@ function tradePanelHTML(){
     const note=e.assetBuyI===S.i?'이번 시기 사업체 매입을 마쳤어요.':'사업체는 시기마다 하나씩 매입할 수 있어요. 매입 후 손익은 다음 정산부터 반영됩니다.';
     return '<b style="display:block;margin-top:12px">置业经营<span class="ko i">사업체 매입 · '+note+'</span></b><div style="'+grid+'">'+buttons+'</div>';
   })():'';
-  return '<details class="hist tradebox" style="margin-top:12px"'+(S.tradeOpen?' open':'')+' ontoggle="if(S)S.tradeOpen=this.open"><summary><b>交易<span class="ko i">거래 · 시기마다 한 번, 행동력은 줄지 않아요</span></b></summary>'+body+herd+land+office+business+'</details>';
+  const distribution=e.legacy&&e.legacy.distribution;
+  const inheritance=distribution?'<div class="hist" style="margin-top:10px"><b>家产分配<span class="ko i">가문 유산 분배 기록</span></b>'+distribution.label+' · '+Number(distribution.received||0).toLocaleString('ko-KR')+'文<span class="ko i">후손이 받은 몫 · '+Number(distribution.received||0).toLocaleString('ko-KR')+'문 / 전체 평가액 '+Number(distribution.totalValue||0).toLocaleString('ko-KR')+'문 · 다른 가족 몫 '+Number(distribution.retained||0).toLocaleString('ko-KR')+'문</span></div>':'';
+  return '<details class="hist tradebox" style="margin-top:12px"'+(S.tradeOpen?' open':'')+' ontoggle="if(S)S.tradeOpen=this.open"><summary><b>交易<span class="ko i">거래 · 시기마다 한 번, 행동력은 줄지 않아요</span></b></summary>'+body+herd+land+office+business+inheritance+'</details>';
 }
 function bindTradePanel(redraw){
   app.querySelectorAll('[data-trade]').forEach(b=>b.onclick=()=>{if(doTrade(S,b.dataset.trade)){syncDebt(S);saveGame();const y=scrollY;redraw();scrollTo(0,y)}});
