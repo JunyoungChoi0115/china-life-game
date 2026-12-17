@@ -668,7 +668,6 @@ function createHistoricalEconomy(s) {
       socialClass: 'unassigned',
       occupation: 'unassigned',
       officialRank: null,
-      occupation: 'unassigned',
       examStudy: 0,
       examPassed: false,
       examAttemptI: null,
