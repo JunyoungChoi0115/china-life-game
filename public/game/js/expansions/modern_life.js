@@ -320,7 +320,8 @@ function partnerProfileFor(s,id){
 function sharedPartnerHousehold(s,l){
  const id=s&&(s.spouse||s.fiance||curP(s));if(!id)return false;
  const h=String(l?.housing||'');
- return h.startsWith('couple')||!!(l?.coupleHousingStyle&&l.coupleHousingStyle!=='separate')||!!s.spouse||!!(s.fiance&&!l?.weddingDelayed);
+ if(l?.coupleHousingStyle==='separate'&&!s.spouse)return false;
+ return h.startsWith('couple')||!!(l?.coupleHousingStyle&&l.coupleHousingStyle!=='separate')||!!s.spouse;
 }
 function settlePartnerHousehold(s,l,costs){
  const id=s&&(s.spouse||s.fiance||curP(s));if(!id||!sharedPartnerHousehold(s,l))return null;
