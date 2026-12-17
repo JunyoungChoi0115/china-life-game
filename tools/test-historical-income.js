@@ -8,8 +8,9 @@ const end = source.indexOf('function tradePanelHTML()', start);
 assert(start >= 0 && end > start, '시대극 정산 함수를 찾을 수 없습니다.');
 
 const sandbox = {
-  BIZ_PROFIT: {},
-  BIZ_NAME: {},
+  BIZ_PROFIT: { shop:[[-300,900],[-600,900],[-1200,400]], workshop:[[-150,500],[-300,600],[-600,200]], caravan:[[-600,1500],[-900,1600],[-1800,700]] },
+  BIZ_NAME: { shop:['商铺','점포'], workshop:['作坊','공방'], caravan:['商队','대상'] },
+  Math: { random: () => 0.5 },
   syncDebt: () => {}
 };
 vm.createContext(sandbox);
@@ -107,6 +108,24 @@ test('북위에서는 동전으로 당나라 사업체를 매입할 수 없다',
   s.economy.currency.amount = 5000;
   assert.strictEqual(sandbox.buyHistoricalAsset(s, 'shop'), false);
   assert.strictEqual(s.economy.assets.shop, 0);
+});
+
+
+test('매입한 점포는 다음 시기부터 정기 손익에 반영된다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.currency.amount = 1700;
+  assert.strictEqual(sandbox.buyHistoricalAsset(s, 'shop'), true);
+  s.i = 1; s.D.scenes[1] = { y: '727' };
+  sandbox.histPeriodSettle(s, []);
+  assert.strictEqual(s.economy.currency.amount, 600);
+});
+test('안사의 난 시기 점포 손실은 부채로 남을 수 있다', () => {
+  const s = makeState('tang', 'hm', 755);
+  s.economy.currency.amount = 200;
+  s.economy.assets.shop = 1;
+  sandbox.histPeriodSettle(s, []);
+  assert.strictEqual(s.economy.currency.amount, 0);
+  assert.strictEqual(s.economy.debt.principal, 140);
 });
 
 console.log('\n결과:', passed, '통과 /', failed, '실패');
