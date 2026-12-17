@@ -11,6 +11,8 @@ const BIZ_NAME={shop:['商铺','점포'],workshop:['作坊','공방'],caravan:['
 const HERD_MODE={graze:['放养','방목'],breed:['喂粮繁育','곡식 먹여 번식'],hire:['出租干活','빌려주기']};
 const HIST_ASSET_COST={shop:1500,workshop:2200,caravan:3000};
 const HIST_ASSET_NAME={shop:['商铺','점포'],workshop:['作坊','공방'],caravan:['商队','대상']};
+const HIST_LAND_COST=1200,HIST_LAND_SELL=800,HIST_LAND_LIMIT=5;
+const HIST_OFFICE=[{name:'县丞',ko:'현승',cost:500,rep:10,pay:100},{name:'县令',ko:'현령',cost:900,rep:25,pay:180},{name:'刺史',ko:'자사',cost:1500,rep:45,pay:280}];
 const econRand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 /* 빚이 생긴 시기를 기록한다. 다음 시기부터 상환 사건이 열린다. */
@@ -45,6 +47,12 @@ function histPeriodSettle(s,fx){
       e.currency.amount+=income;
       line(income,'家族定期收入','가문 정기 수입','文');
     }
+    /* 토지 소작료: 소유 토지마다 정기 수입. 안사의 난 이후 수입·징수 안정성 하락 */
+    const land=Number(e.assets.land)||0;
+    if(land){const rent=econRand(60,90)*land*(phase===2?0.4:1);e.currency.amount+=rent;line(rent,'田租收入','토지 소작료','文')}
+    /* 관직 녹봉은 가문 수입과 별도로 지급하며 관직 단계에 따라 상승 */
+    const rank=Number(e.status.officialRank)||0,office=HIST_OFFICE[rank-1];
+    if(office){const stipend=Math.round(office.pay*(phase===2?0.6:1)/10)*10;e.currency.amount+=stipend;line(stipend,'官俸','관직 녹봉','文')}
     for(const k in BIZ_PROFIT){
       const count=e.assets[k]||0;if(!count)continue;
       const [lo,hi]=BIZ_PROFIT[k][phase],n=Math.round(econRand(lo,hi)/10)*10*count,[zh,ko]=BIZ_NAME[k];
@@ -116,6 +124,19 @@ function buyHistoricalAsset(s,key){
   e.lastAssetBuy=key;
   return true;
 }
+function manageHistoricalLand(s,action){
+  const e=s&&s.g==='hist'&&s.economy;if(!e||e.era!=='tang')return false;
+  const count=Number(e.assets.land)||0;
+  if(action==='buy'&&count<HIST_LAND_LIMIT&&e.currency.amount>=HIST_LAND_COST){e.currency.amount-=HIST_LAND_COST;e.assets.land=count+1;return true}
+  if(action==='sell'&&count>0){e.assets.land=count-1;e.currency.amount+=HIST_LAND_SELL;return true}
+  return false;
+}
+function advanceHistoricalOffice(s){
+  const e=s&&s.g==='hist'&&s.economy;if(!e||e.era!=='tang')return false;
+  const next=(Number(e.status.officialRank)||0)+1,office=HIST_OFFICE[next-1];
+  if(!office||e.status.reputation<office.rep||e.currency.amount<office.cost)return false;
+  e.currency.amount-=office.cost;e.status.officialRank=next;e.status.occupation=office.ko;return true;
+}
 function doTrade(s,id){
   const e=s&&s.economy;if(!e||e.tradeI===s.i)return false;
   const t=(TRADES[e.era]||[]).find(x=>x[0]===id);if(!t||Object.entries(t[3]).some(([k,n])=>econHave(e,k)<n))return false;
@@ -132,6 +153,8 @@ function tradePanelHTML(){
     :can.length?`<div style="${grid}">${can.map(t=>btn(` data-trade="${t[0]}"`,t[1],t[2])).join('')}</div>`
     :`<div>${L(['지금 가진 것으로는 할 수 있는 거래가 없어요.','手头的东西还做不成买卖。'])}</div>`;
   const herd=e.goods.livestock>0?'<b style="display:block;margin-top:10px">牲畜经营<span class="ko i">가축 운영 방식 · 시기마다 결과가 달라져요</span></b><div style="'+grid+';grid-template-columns:repeat(3,minmax(0,1fr))">'+Object.entries(HERD_MODE).map(([k,v])=>btn(' data-herd="'+k+'"',v[0],v[1],(e.herdMode||'graze')===k)).join('')+'</div>':'';
+  const land=e.era==='tang'?'<b style="display:block;margin-top:12px">田地经营<span class="ko i">토지 · 보유 '+(Number(e.assets.land)||0)+' / '+HIST_LAND_LIMIT+'필지 · 필지당 1,200문, 매각 800문</span></b><div style="'+grid+'">'+btn(' data-land="buy"','买入一亩田','토지 1필지 매입 · 1,200문')+btn(' data-land="sell"','卖出一亩田','토지 1필지 매각 · 800문')+'</div>':'';
+  const office=e.era==='tang'?(()=>{const rank=Number(e.status.officialRank)||0,next=HIST_OFFICE[rank];const ready=next&&e.status.reputation>=next.rep&&e.currency.amount>=next.cost;return '<b style="display:block;margin-top:12px">仕途与官俸<span class="ko i">관직 진출 · 현재 '+(rank?HIST_OFFICE[rank-1].ko:'무관')+'</span></b>'+(next?btn(' data-office="advance"',next.name+' · '+next.cost+'文',next.ko+' 임용 · 평판 '+next.rep+' 이상 · 이후 녹봉 '+next.pay+'문',false).replace('<button','<button '+(ready?'':'disabled')):'<div class="ko i">최고 관직 단계에 도달했어요.</div>')})():'';
   const business=e.era==='tang'?(()=>{
     const buttons=Object.entries(HIST_ASSET_COST).map(([k,cost])=>{
       const name=HIST_ASSET_NAME[k],count=Number(e.assets[k])||0,can=e.currency.amount>=cost&&e.assetBuyI!==S.i;
@@ -140,12 +163,14 @@ function tradePanelHTML(){
     const note=e.assetBuyI===S.i?'이번 시기 사업체 매입을 마쳤어요.':'사업체는 시기마다 하나씩 매입할 수 있어요. 매입 후 손익은 다음 정산부터 반영됩니다.';
     return '<b style="display:block;margin-top:12px">置业经营<span class="ko i">사업체 매입 · '+note+'</span></b><div style="'+grid+'">'+buttons+'</div>';
   })():'';
-  return '<details class="hist tradebox" style="margin-top:12px"'+(S.tradeOpen?' open':'')+' ontoggle="if(S)S.tradeOpen=this.open"><summary><b>交易<span class="ko i">거래 · 시기마다 한 번, 행동력은 줄지 않아요</span></b></summary>'+body+herd+business+'</details>';
+  return '<details class="hist tradebox" style="margin-top:12px"'+(S.tradeOpen?' open':'')+' ontoggle="if(S)S.tradeOpen=this.open"><summary><b>交易<span class="ko i">거래 · 시기마다 한 번, 행동력은 줄지 않아요</span></b></summary>'+body+herd+land+office+business+'</details>';
 }
 function bindTradePanel(redraw){
   app.querySelectorAll('[data-trade]').forEach(b=>b.onclick=()=>{if(doTrade(S,b.dataset.trade)){syncDebt(S);saveGame();const y=scrollY;redraw();scrollTo(0,y)}});
   app.querySelectorAll('[data-herd]').forEach(b=>b.onclick=()=>{S.economy.herdMode=b.dataset.herd;saveGame();const y=scrollY;redraw();scrollTo(0,y)});
   app.querySelectorAll('[data-buy-asset]').forEach(b=>b.onclick=()=>{if(buyHistoricalAsset(S,b.dataset.buyAsset)){syncDebt(S);saveGame();const y=scrollY;redraw();scrollTo(0,y)}});
+  app.querySelectorAll('[data-land]').forEach(b=>b.onclick=()=>{if(manageHistoricalLand(S,b.dataset.land)){saveGame();const y=scrollY;redraw();scrollTo(0,y)}});
+  app.querySelectorAll('[data-office]').forEach(b=>b.onclick=()=>{if(advanceHistoricalOffice(S)){saveGame();const y=scrollY;redraw();scrollTo(0,y)}});
 }
 
 /* 당의 기존 상환 사건: 빚이 남아 있으면 시기마다 다시 찾아온다. */
