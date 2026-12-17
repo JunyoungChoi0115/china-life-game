@@ -26,13 +26,14 @@ function test(name, fn) {
 }
 function makeState(era, origin, year) {
   return {
-    g: 'hist', i: 0, D: { scenes: [{ y: String(year) }] },
+    g: 'hist', i: 0, p: { g: 'm' }, v: { wit: 4 }, D: { scenes: [{ y: String(year) }] },
     economy: {
       era, origin, settledI: undefined,
       currency: { amount: 0 },
       goods: { grain: 0, silk: 0, livestock: 0 },
       assets: { shop: 0, workshop: 0, caravan: 0 },
-      debt: { principal: 0 }
+      debt: { principal: 0 },
+      status: { reputation: 0, officialRank: null, examStudy: 0, examPassed: false, examAttemptI: null, studyI: null, rankSinceI: null }
     }
   };
 }
@@ -128,6 +129,64 @@ test('안사의 난 시기 점포 손실은 부채로 남을 수 있다', () => 
   sandbox.histPeriodSettle(s, []);
   assert.strictEqual(s.economy.currency.amount, 0);
   assert.strictEqual(s.economy.debt.principal, 140);
+});
+
+
+test('당나라 토지는 소작료에서 유지비를 뺀 순수입을 낸다', () => {
+  const s = makeState('tang', 'hm', 740);
+  s.economy.assets.land = 1;
+  sandbox.histPeriodSettle(s, []);
+  assert.strictEqual(s.economy.currency.amount, 280);
+});
+test('안사의 난 이후 토지 소작료도 감소한다', () => {
+  const s = makeState('tang', 'hm', 755);
+  s.economy.assets.land = 1;
+  sandbox.histPeriodSettle(s, []);
+  assert.strictEqual(s.economy.currency.amount, 100);
+});
+test('토지를 매입하고 다음 시기에 매각할 수 있다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.currency.amount = 2500;
+  assert.strictEqual(sandbox.buyHistoricalAsset(s, 'land'), true);
+  assert.strictEqual(s.economy.currency.amount, 500);
+  s.i = 1; s.D.scenes[1] = { y: '727' };
+  assert.strictEqual(sandbox.sellHistoricalAsset(s, 'land'), true);
+  assert.strictEqual(s.economy.assets.land, 0);
+  assert.strictEqual(s.economy.currency.amount, 1700);
+});
+test('과거 준비는 시기마다 한 번이며 응시 비용을 차감한다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.currency.amount = 1000;
+  for (let i = 0; i < 3; i++) {
+    s.i = i; s.D.scenes[i] = { y: String(725 + i) };
+    assert.strictEqual(sandbox.prepareTangExam(s), true);
+    assert.strictEqual(sandbox.prepareTangExam(s), false);
+  }
+  assert.strictEqual(s.economy.status.examStudy, 3);
+  assert.strictEqual(s.economy.currency.amount, 700);
+});
+test('과거 합격 시 9품 문관이 되고 관직 녹봉을 받는다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.currency.amount = 1000;
+  s.economy.status.examStudy = 3;
+  s.i = 3; s.D.scenes[3] = { y: '733' };
+  const oldRandom = Math.random; Math.random = () => 0;
+  try { assert.strictEqual(sandbox.attemptTangExam(s), true); }
+  finally { Math.random = oldRandom; }
+  assert.strictEqual(s.economy.status.officialRank, 9);
+  s.i = 4; s.D.scenes[4] = { y: '734' };
+  sandbox.histPeriodSettle(s, []);
+  assert.strictEqual(s.economy.currency.amount, 880);
+});
+test('평판과 근속 기간이 쌓이면 9품에서 8품으로 승진한다', () => {
+  const s = makeState('tang', 'hm', 733);
+  s.i = 3; s.D.scenes[3] = { y: '733' };
+  s.economy.status.officialRank = 9;
+  s.economy.status.rankSinceI = 0;
+  s.economy.status.reputation = 2;
+  sandbox.histPeriodSettle(s, []);
+  assert.strictEqual(s.economy.status.officialRank, 8);
+  assert.strictEqual(s.economy.currency.amount, 240);
 });
 
 console.log('\n결과:', passed, '통과 /', failed, '실패');
