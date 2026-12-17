@@ -14,6 +14,49 @@ const HIST_ASSET_NAME={shop:['商铺','점포'],workshop:['作坊','공방'],car
 const HIST_LAND_COST=1200,HIST_LAND_SELL=800,HIST_LAND_LIMIT=5;
 const HIST_ASSET_SELL={shop:900,workshop:1300,caravan:1800};
 const HIST_OFFICE=[{name:'县丞',ko:'현승',cost:500,rep:10,pay:100},{name:'县令',ko:'현령',cost:900,rep:25,pay:180},{name:'刺史',ko:'자사',cost:1500,rep:45,pay:280}];
+const HIST_LEGACY_VALUE={
+  goods:{grain:80,silk:180,livestock:120,valuables:260,medicinal:150,instruments:180},
+  assets:{land:350,residence:500,shop:600,workshop:700,caravan:900}
+};
+/* 북위 선대의 유산은 당나라 동전으로 전부 환산하지 않는다.
+ * 이동 가능한 재화·가산의 일부만 후손 몫으로 배분하고, 가문 유산과 옛 채무 기록은 보존한다.
+ */
+function historicalInheritancePreview(s){
+  const e=s&&s.g==='hist'&&s.economy,legacy=e&&e.legacy;
+  if(!e||e.era!=='tang'||!legacy||legacy.distribution||!Array.isArray(legacy.assets))return null;
+  const items=legacy.assets.reduce((sum,item)=>{
+    const table=HIST_LEGACY_VALUE[item.category]||{},unit=table[item.name]||0;
+    return sum+unit*Math.max(0,Number(item.amount)||0);
+  },0);
+  return items>0?{totalValue:items,itemCount:legacy.assets.length,debts:Array.isArray(legacy.debts)?legacy.debts.length:0}:null;
+}
+function historicalInheritanceAvailable(s){
+  return !!historicalInheritancePreview(s);
+}
+function settleHistoricalInheritance(s,mode){
+  const e=s&&s.g==='hist'&&s.economy,legacy=e&&e.legacy,preview=historicalInheritancePreview(s);
+  if(!preview)return false;
+  const plans={
+    successor:{share:0.70,reputation:0,label:'후계자 우선 상속'},
+    equal:{share:0.45,reputation:2,label:'형제자매 균등 분배'},
+    caregiver:{share:0.60,reputation:3,label:'부모 봉양·가문 관리 몫'},
+    waive:{share:0,reputation:4,label:'상속 포기'}
+  };
+  const plan=plans[mode];if(!plan)return false;
+  const received=Math.floor(preview.totalValue*plan.share);
+  e.currency.amount=Math.max(0,Number(e.currency.amount)||0)+received;
+  e.status=e.status||{};
+  e.status.reputation=Math.max(-100,Math.min(100,(Number(e.status.reputation)||0)+plan.reputation));
+  legacy.estateValue=preview.totalValue;
+  legacy.distribution={
+    mode, label:plan.label, totalValue:preview.totalValue,
+    received, retained:preview.totalValue-received,
+    reputation:plan.reputation, year:725
+  };
+  legacy.inherited=true;
+  return {received,totalValue:preview.totalValue,retained:preview.totalValue-received,mode};
+}
+
 const econRand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 /* 빚이 생긴 시기를 기록한다. 다음 시기부터 상환 사건이 열린다. */
