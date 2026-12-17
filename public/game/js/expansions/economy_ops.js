@@ -9,6 +9,8 @@ const BIZ_PROFIT={ /* 당: 보유 1개·한 시기당 동전(문) [최소,최대
   caravan:[[-600,1500],[-900,1600],[-1800,700]]};
 const BIZ_NAME={shop:['商铺','점포'],workshop:['作坊','공방'],caravan:['商队','대상']};
 const HERD_MODE={graze:['放养','방목'],breed:['喂粮繁育','곡식 먹여 번식'],hire:['出租干活','빌려주기']};
+const HIST_ASSET_COST={shop:1500,workshop:2200,caravan:3000};
+const HIST_ASSET_NAME={shop:['商铺','점포'],workshop:['作坊','공방'],caravan:['商队','대상']};
 const econRand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 /* 빚이 생긴 시기를 기록한다. 다음 시기부터 상환 사건이 열린다. */
@@ -105,6 +107,15 @@ const TRADES={
     ['bm','五百文买药材','500문 → 약재 1',{coin:500},{medicinal:1}],
     ['sm','卖药材得三百五十文','약재 1 → 350문',{medicinal:1},{coin:350}]]};
 const econHave=(e,k)=>k==='coin'?e.currency.amount:e.goods[k]||0;
+function buyHistoricalAsset(s,key){
+  const e=s&&s.g==='hist'&&s.economy,cost=HIST_ASSET_COST[key];
+  if(!e||e.era!=='tang'||!cost||e.assetBuyI===s.i||e.currency.amount<cost)return false;
+  e.currency.amount-=cost;
+  e.assets[key]=(Number(e.assets[key])||0)+1;
+  e.assetBuyI=s.i;
+  e.lastAssetBuy=key;
+  return true;
+}
 function doTrade(s,id){
   const e=s&&s.economy;if(!e||e.tradeI===s.i)return false;
   const t=(TRADES[e.era]||[]).find(x=>x[0]===id);if(!t||Object.entries(t[3]).some(([k,n])=>econHave(e,k)<n))return false;
@@ -120,12 +131,21 @@ function tradePanelHTML(){
   const body=e.tradeI===S.i?`<div>${L([`이번 시기 거래를 마쳤어요 (${e.lastTrade[1]}).`,`这段日子的买卖已经做完（${e.lastTrade[0]}）。`])}</div>`
     :can.length?`<div style="${grid}">${can.map(t=>btn(` data-trade="${t[0]}"`,t[1],t[2])).join('')}</div>`
     :`<div>${L(['지금 가진 것으로는 할 수 있는 거래가 없어요.','手头的东西还做不成买卖。'])}</div>`;
-  const herd=e.goods.livestock>0?`<b style="display:block;margin-top:10px">牲畜经营<span class="ko i">가축 운영 방식 · 시기마다 결과가 달라져요</span></b><div style="${grid};grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(HERD_MODE).map(([k,[zh,ko]])=>btn(` data-herd="${k}"`,zh,ko,(e.herdMode||'graze')===k)).join('')}</div>`:'';
-  return `<details class="hist tradebox" style="margin-top:12px"${S.tradeOpen?' open':''} ontoggle="if(S)S.tradeOpen=this.open"><summary><b>交易<span class="ko i">거래 · 시기마다 한 번, 행동력은 줄지 않아요</span></b></summary>${body}${herd}</details>`;
+  const herd=e.goods.livestock>0?'<b style="display:block;margin-top:10px">牲畜经营<span class="ko i">가축 운영 방식 · 시기마다 결과가 달라져요</span></b><div style="'+grid+';grid-template-columns:repeat(3,minmax(0,1fr))">'+Object.entries(HERD_MODE).map(([k,v])=>btn(' data-herd="'+k+'"',v[0],v[1],(e.herdMode||'graze')===k)).join('')+'</div>':'';
+  const business=e.era==='tang'?(()=>{
+    const buttons=Object.entries(HIST_ASSET_COST).map(([k,cost])=>{
+      const name=HIST_ASSET_NAME[k],count=Number(e.assets[k])||0,can=e.currency.amount>=cost&&e.assetBuyI!==S.i;
+      return '<button type="button" class="choice" data-buy-asset="'+k+'" '+(can?'':'disabled')+' style="margin:0;padding:8px 10px;font-size:13px">'+name[0]+' · '+cost.toLocaleString('ko-KR')+'文<span class="ko i" style="display:block">'+name[1]+' · '+cost.toLocaleString('ko-KR')+'문 · 보유 '+count+'</span></button>';
+    }).join('');
+    const note=e.assetBuyI===S.i?'이번 시기 사업체 매입을 마쳤어요.':'사업체는 시기마다 하나씩 매입할 수 있어요. 매입 후 손익은 다음 정산부터 반영됩니다.';
+    return '<b style="display:block;margin-top:12px">置业经营<span class="ko i">사업체 매입 · '+note+'</span></b><div style="'+grid+'">'+buttons+'</div>';
+  })():'';
+  return '<details class="hist tradebox" style="margin-top:12px"'+(S.tradeOpen?' open':'')+' ontoggle="if(S)S.tradeOpen=this.open"><summary><b>交易<span class="ko i">거래 · 시기마다 한 번, 행동력은 줄지 않아요</span></b></summary>'+body+herd+business+'</details>';
 }
 function bindTradePanel(redraw){
   app.querySelectorAll('[data-trade]').forEach(b=>b.onclick=()=>{if(doTrade(S,b.dataset.trade)){syncDebt(S);saveGame();const y=scrollY;redraw();scrollTo(0,y)}});
   app.querySelectorAll('[data-herd]').forEach(b=>b.onclick=()=>{S.economy.herdMode=b.dataset.herd;saveGame();const y=scrollY;redraw();scrollTo(0,y)});
+  app.querySelectorAll('[data-buy-asset]').forEach(b=>b.onclick=()=>{if(buyHistoricalAsset(S,b.dataset.buyAsset)){syncDebt(S);saveGame();const y=scrollY;redraw();scrollTo(0,y)}});
 }
 
 /* 당의 기존 상환 사건: 빚이 남아 있으면 시기마다 다시 찾아온다. */
