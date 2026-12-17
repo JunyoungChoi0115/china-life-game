@@ -1192,6 +1192,8 @@ const relLabel=(p,r)=>{
   if(isSome(S,p.id))return['pos','暧昧','썸'];
   if(v===2)return['pos','亲近','가까운 사이'];return['pos','知己','깊은 인연'];
 };
+const isAff=id=>!!S.cheatWith&&S.cheatWith===id&&S.cheat>0&&!!curP(S)&&curP(S)!==id&&!(S.ex&&S.ex[id])&&!(S.rel[id]&&S.rel[id].gone);
+const affNote=id=>isAff(id)?`<div class="exn">🤫 外遇对象<span class="ko i">${NM(S,curP(S))[0]} 몰래 만나는 사람 · 들키면 의심이 크게 올라가요</span></div>`:'';
 const exNote=id=>{const k=S.ex&&S.ex[id],g=S.green&&S.green[id],P=curP(S);if(!k&&!g)return'';
   if(k==='mine')return `<div class="exn">🟩🎩 我给TA戴了绿帽<span class="ko i">내가 바람을 피워 헤어진 전 연인 · 중국에서는 바람피운 상대에게 '녹색 모자를 씌웠다(给人戴绿帽)'고 한다</span></div>`;
   if(g)return `<div class="exn">🟩🎩 TA给我戴了绿帽<span class="ko i">${id===P?'그 사람의 바람을 알고도 곁에 남았다':'그 사람의 바람으로 끝난 사이'} · 바람맞은 쪽을 '녹색 모자를 썼다(戴绿帽子)'고 한다</span></div>`;
@@ -1203,8 +1205,8 @@ function relList(){
   const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
     return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>
-</span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span></div>
-    <div class="rel-detail">${badges}${susLine(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
+</span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="tag neg" style="margin-left:4px">外遇<span class="ko i">바람 상대</span></span>':''}</div>
+    <div class="rel-detail">${badges}${susLine(p.id)}${affNote(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
 }
 function linksHTML(){
   if(!S.links.length)return '';
