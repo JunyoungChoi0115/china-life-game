@@ -1260,7 +1260,7 @@ const SCENE_SHARED=['culture_delivery','culture_996','culture_solo_er','culture_
 /* 시대극에 같은 제목이 있어 현대극에서만 쓰는 그림 */
 const SCENE_MODERN=['tri_bar','caught','breakup','cooling','phonecheck','suspicion_follow','place_hospital','place_rooftop','place_rain_street','place_restaurant','place_riverside','place_cafe','place_livingroom','place_classroom','place_art_studio','place_livehouse','place_meeting','place_station','place_photo_studio'];
 /* 2D 그림이 준비된 배경. 2D판에서 여기 없는 장면은 실사 배경을 그대로 쓴다 */
-const SCENE_2D=['tri_bar_m','tri_bar_f','archery_m','baqiao_f','baqiao_m','breakup_f','breakup_m','cooling_f','cooling_m','culture_996','culture_delivery','culture_fanzhen'];
+const SCENE_2D=['caught_m','caught_f','tri_bar_m','tri_bar_f','archery_m','baqiao_f','baqiao_m','breakup_f','breakup_m','cooling_f','cooling_m','culture_996','culture_delivery','culture_fanzhen'];
 function head(c){const key=SCENE_BG[c.t[0]],shared=key&&SCENE_SHARED.includes(key),bg=key&&(!SCENE_COUPLE[key]||canCommit(S,SCENE_COUPLE[key]))&&(!SCENE_MODERN.includes(key)||(GK(S)==='modern'&&!(key==='phonecheck'&&S.ldr&&S.ldr===curP(S))))&&(!SCENE_ONLY[key]||SCENE_ONLY[key]===S.p.g)&&(shared?key:key+'_'+S.p.g);return `<div class="hero play-hero${bg?' has-bg':''}">${bg?`<img class="scene-bg" data-k="${key}" src="img/scene/${STYLE==='2d'&&SCENE_2D.includes(bg)?'2d/':''}${bg}.jpg" alt="">`:''}<div class="hl"><span class="year">${c.y}</span><h2>${L(c.t)}</h2></div></div>`}
 /* 진행 트랙: 연도 기준. 범위 = 그 시대·파트 장면의 첫 해~마지막 해, 중간 핀 = 데이터의 segs 시작 해 */
 const PROG={modern:{k:['현대극','现代篇']},campus:{k:['교정','校园']},palace:{k:['1부 · 평성궁','第一部 · 平城宫'],D:()=>PALACE,end:['2부로','转入第二部']},tang:{k:['2부 · 장안','第二部 · 长安'],D:()=>TANG}};
