@@ -28,7 +28,8 @@ function historicalInheritancePreview(s){
     const table=HIST_LEGACY_VALUE[item.category]||{},unit=table[item.name]||0;
     return sum+unit*Math.max(0,Number(item.amount)||0);
   },0);
-  return items>0?{totalValue:items,itemCount:legacy.assets.length,debts:Array.isArray(legacy.debts)?legacy.debts.length:0}:null;
+  const heritageCount=Array.isArray(legacy.heritage)?legacy.heritage.length:0;
+  return items>0||heritageCount>0?{totalValue:items,itemCount:legacy.assets.length,heritageCount,debts:Array.isArray(legacy.debts)?legacy.debts.length:0}:null;
 }
 function historicalInheritanceAvailable(s){
   return !!historicalInheritancePreview(s);
