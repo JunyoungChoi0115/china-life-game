@@ -197,6 +197,17 @@ HIST.daily.push(
       {t:['당장의 수입보다 인맥과 시험 준비에 집중한다','比起眼前收入，更专注于人脉与应试准备'],fx:{wit:1,power:1},r:['수중의 돈은 늘지 않았지만, 훗날 더 나은 자리를 얻을 가능성을 키웠다.','手头的钱没有增加，但你为将来争取更好的位置积累了机会。']}
     ]
   }),
+  DE('CA_econ_inheritance',726,756,s=>!!s.part2&&!s.economy.legacy.inheritanceDistribution&&(((s.economy.legacy.assets||[]).length>0)||((s.economy.legacy.heritage||[]).length>0)),{
+    tz:['선대의 유산을 누구와 어떻게 나눌까?','祖辈留下的家产，该由谁来继承？'],
+    t:['가문 상속과 재산 분배','家族继承与财产分配'],
+    h:['북위에서 당나라까지 여러 세대가 흐르는 동안 토지와 물품은 흩어졌어도, 가문의 문서·기술·거래 인맥은 후손에게 전해질 수 있었다. 상속은 재산을 보존하는 일인 동시에 형제와 친족 사이의 몫을 정하는 일이었다.','从北魏到唐朝，几代人过去，土地与器物或许早已散失，但家族文书、技艺与商路人脉仍可能传给后人。继承既是保存家产，也是分配兄弟亲族之间的份额。'],
+    x:[['선대의 장부와 유품을 정리하자 친족들이 각자의 몫을 요구했다. 가문의 기반을 한 사람에게 모을지, 나누어 새 출발을 도울지 정해야 한다.','整理祖辈账册与遗物时，亲族纷纷提出各自的份额。你必须决定把家业集中给一人，还是分给众人重新开始。']],
+    c:[
+      {t:['가문의 핵심 재산을 한 후손에게 모아 사업 기반을 지킨다','将家族核心财产集中给一位后人，保住事业根基'],fx:{econ_currency:s=>Math.round(Math.max(600,Math.min(3000,(s.economy.legacy.assets||[]).reduce((n,x)=>n+x.amount*(x.category==='assets'?({land:220,residence:300,shop:400,workshop:300,caravan:600}[x.name]||100):({silk:100,grain:25,livestock:150,valuables:180,medicinal:80,instruments:100}[x.name]||50)),0))*0.65/100)*100,econ_reputation:-1},run:s=>{s.economy.legacy.inheritanceDistribution='single_heir';s.economy.legacy.inheritanceShare='concentrated'},r:['가문의 장부와 남은 자금이 한 갈래로 모였다. 기반은 단단해졌지만 친족 모두가 만족한 것은 아니었다.','家族账册与余下资金集中到一支。根基稳固了，却并非所有亲族都满意。']},
+      {t:['재산을 형제·친족과 나누고 각자 생업을 시작한다','与兄弟亲族分家，各自开始营生'],fx:{econ_currency:s=>Math.round(Math.max(600,Math.min(3000,(s.economy.legacy.assets||[]).reduce((n,x)=>n+x.amount*(x.category==='assets'?({land:220,residence:300,shop:400,workshop:300,caravan:600}[x.name]||100):({silk:100,grain:25,livestock:150,valuables:180,medicinal:80,instruments:100}[x.name]||50)),0))*0.4/100)*100,econ_reputation:2,econ_grain:1},run:s=>{s.economy.legacy.inheritanceDistribution='shared';s.economy.legacy.inheritanceShare='divided'},r:['각자의 몫은 줄었지만 다툼을 줄이고 친족의 도움을 얻었다. 새 살림은 작아도 서로 기댈 곳이 남았다.','每个人分到的少了些，却减少了争执，也保住了亲族间的互助。新家业虽小，彼此仍有依靠。']},
+      {t:['오래된 기술과 문서를 일거리로 바꾸고 재산은 나중에 정한다','先把祖传技艺与文书变成营生，财产日后再议'],fx:{econ_currency:s=>Math.round(Math.max(600,Math.min(3000,(s.economy.legacy.assets||[]).reduce((n,x)=>n+x.amount*(x.category==='assets'?({land:220,residence:300,shop:400,workshop:300,caravan:600}[x.name]||100):({silk:100,grain:25,livestock:150,valuables:180,medicinal:80,instruments:100}[x.name]||50)),0))*0.25/100)*100,econ_reputation:2,wit:1},run:s=>{s.economy.legacy.inheritanceDistribution='craft';s.economy.legacy.inheritanceShare='skills_first'},r:['유품을 팔아치우기보다 가문의 기술과 기록을 새 일에 활용했다. 당장 큰돈은 아니어도 오래 갈 밑천이 생겼다.','你没有急着变卖遗物，而是把家族技艺与记录用于新营生。眼下钱不多，却有了长久的本钱。']}
+    ]
+  }),
   DE('CA_econ_market',728,754,s=>!!s.part2,{
     tz:['서시에서 비단과 곡물의 시세를 살핀다','在西市打听绢帛与粮食行情'],
     t:['서시의 거래와 물가','西市交易与物价'],
