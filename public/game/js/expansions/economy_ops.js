@@ -44,7 +44,7 @@ function settleHistoricalInheritance(s,mode){
     waive:{share:0,reputation:4,label:'상속 포기'}
   };
   const plan=plans[mode];if(!plan)return false;
-  const received=Math.floor(preview.totalValue*plan.share);
+  const received=Math.round(preview.totalValue*plan.share);
   e.currency.amount=Math.max(0,Number(e.currency.amount)||0)+received;
   e.status=e.status||{};
   e.status.reputation=Math.max(-100,Math.min(100,(Number(e.status.reputation)||0)+plan.reputation));
