@@ -239,6 +239,10 @@ function modernLifeHTML(){
   const biz=l.jobStatus==='business';
   const plans=(l.costPlans||[]).map(k=>({meal_prep:'직접 요리',phone_plan:'저가 통신',transit_pass:'교통 정기권'}[k]||k)).join(' · ');
   const settled=l.lastExpense!==undefined;
+  const partnerRecord=l.partnerHousehold&&sharedPartnerHousehold(S,l)?l.partnerHousehold:null;
+  const partnerPerson=partnerRecord?(S.D.people||[]).find(p=>p.id===partnerRecord.personId):null;
+  const partnerName=partnerPerson?val(partnerPerson.n,S)[0]:'연인';
+
   return `<div class="lifebox">
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
     ${cell('职业','직업',student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
@@ -248,6 +252,16 @@ function modernLifeHTML(){
     ${l.homeOwned?cell('房产净值','주택 순자산',`${num(homeEquity)}위안`):''}
     ${student?cell(worker?'月薪':'零花钱',worker?'월급':'용돈',S.pocketPlan&&S.pocketPlan.allow!==undefined?`${num(S.pocketPlan.allow)}위안`:'—'):cell(biz?'营业额':'月薪',biz?'사업 매출':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
     ${student?'':cell('社保','보험',l.insured?'가입':'미가입')}
+    ${partnerRecord?`<div class="lb-sec">伴侣收入与消费 · 연인 소득과 소비</div>
+    ${cell('伴侣','함께 사는 연인',partnerName)}
+    ${cell('职业','연인 직업',partnerRecord.occupation||'기타 직업')}
+    ${cell('消费习惯','연인 씀씀이',partnerRecord.spendingStyle||'균형 소비형')}
+    ${cell('月收入','연인 최근 소득',num(partnerRecord.lastIncome)+'위안')}
+    ${cell('个人消费','연인 개인 소비',num(partnerRecord.lastPersonalExpense)+'위안')}
+    ${cell('共同生活费','공동생활비 분담',num(partnerRecord.lastContribution)+'위안')}
+    ${cell('个人余额','연인 보유 잔액',num(partnerRecord.wallet)+'위안')}
+    ${partnerRecord.sharedArrears?cell('欠缴','연인 공동생활비 미납',num(partnerRecord.sharedArrears)+'위안',' neg'):''}
+    <small class="lb-note">연인의 소득과 개인 소비는 직업·성격에 따라 자동 정산되며 플레이어 현금과 합산되지 않습니다. 직접 조정할 수 없습니다.</small>`:''}
     ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
     ${l.homeOwned?cell('房产估值','주택 시세',num(l.homeValue||l.homePurchasePrice||0)+'위안'):''}
     ${plans?cell('节省','절약 적용',plans):''}
@@ -285,6 +299,56 @@ function bizRevenueRange(l,s){
   const add=Math.round(shopCosts(l,s).reduce((a,c)=>a+c[1],0)*.85/100)*100;
   return base.map(v=>Math.max(0,v+add));
 }
+
+/* 동거·결혼 후 연인의 직업 소득과 성격 기반 소비를 별도 장부로 정산한다. */
+const PARTNER_FINANCE_PROFILES={
+ guyan:{occupation:['의료·보건 분야 종사자','医疗卫生行业'],base:9000,spend:.56,share:.62,style:['안정·절약형','稳健节俭型']},
+ xiabei:{occupation:['문화·서비스 분야 종사자','文化服务行业'],base:5600,spend:.67,share:.52,style:['균형 소비형','平衡消费型']},
+ boss:{occupation:['광고회사 크리에이티브 디렉터','广告公司创意总监'],base:12500,spend:.76,share:.50,style:['경험·취향 소비형','体验与品味消费型']},
+ rival:{occupation:['전문직·기획 분야 종사자','专业职员·策划行业'],base:7600,spend:.58,share:.62,style:['계획·저축형','计划储蓄型']},
+ chuhang:{occupation:['음악·공연 프리랜서','音乐演出自由职业者'],base:4600,spend:.73,share:.45,style:['수입 변동·문화 소비형','收入波动·文化消费型'],variable:true},
+ anxi:{occupation:['사진·문화 콘텐츠 분야 종사자','摄影与文化内容行业'],base:6500,spend:.70,share:.54,style:['취향·창작 소비형','兴趣与创作消费型']}
+};
+function partnerProfileFor(s,id){
+ if(PARTNER_FINANCE_PROFILES[id])return PARTNER_FINANCE_PROFILES[id];
+ const p=s?.D?.people?.find(x=>x.id===id),role=p?(typeof p.role==='function'?p.role(s):p.role):null,raw=Array.isArray(role)?String(role[0]||''):String(role||'');
+ if(/의사|医生|병원|医师/.test(raw))return{occupation:['의료·보건 분야 종사자','医疗卫生行业'],base:8500,spend:.58,share:.38,style:['안정 소비형','稳健消费型']};
+ if(/교사|教师|교수|教授/.test(raw))return{occupation:['교육·연구 분야 종사자','教育与研究行业'],base:7200,spend:.55,share:.38,style:['절약·계획형','节俭计划型']};
+ if(/감독|导演|디렉터|创意|미디어|媒体/.test(raw))return{occupation:['문화·미디어 분야 종사자','文化传媒行业'],base:7800,spend:.72,share:.35,style:['경험 소비형','体验消费型']};
+ if(/개발|工程|IT|程序员/.test(raw))return{occupation:['IT·기술 분야 종사자','IT与技术行业'],base:9000,spend:.63,share:.38,style:['실용·균형형','实用平衡型']};
+ return{occupation:['사무·서비스 분야 종사자','办公室与服务行业'],base:6000,spend:.64,share:.35,style:['균형 소비형','平衡消费型']};
+}
+function sharedPartnerHousehold(s,l){
+ const id=s&&(s.spouse||s.fiance||curP(s));if(!id)return false;
+ const h=String(l?.housing||'');
+ if(l?.coupleHousingStyle==='separate'&&!s.spouse)return false;
+ return h.startsWith('couple')||!!(l?.coupleHousingStyle&&l.coupleHousingStyle!=='separate')||!!s.spouse;
+}
+function settlePartnerHousehold(s,l,costs){
+ const id=s&&(s.spouse||s.fiance||curP(s));if(!id||!sharedPartnerHousehold(s,l))return null;
+ const profile=partnerProfileFor(s,id),year=+((s.D.scenes[s.i]||{}).y||2024);
+ let ph=l.partnerHousehold;
+ if(!ph||ph.personId!==id)ph=l.partnerHousehold={personId:id,months:0,wallet:0,sharedArrears:0,createdYear:year,events:{}};
+ if(ph.lastSettledAnc===s.anc)return ph;
+ ph.lastSettledAnc=s.anc;ph.months=(ph.months||0)+1;
+ const growth=1+Math.min(.30,Math.max(0,year-2014)*.022),era=year>=2016?1.22:1,vol=profile.variable?.28:.07;
+ const income=Math.max(0,Math.round(profile.base*growth*era*(1+(Math.random()*2-1)*vol)/100)*100);
+ const spendRate=Math.max(.42,Math.min(.84,profile.spend+(Math.random()-.5)*.08));
+ const personalDue=Math.round(income*spendRate/100)*100;
+ const eligible=/^(월세|식비|교통|통신|공과금|경조사·잡비)$/;
+ const sharedCosts=(costs||[]).filter(([name])=>eligible.test(name));
+ const sharedTotal=sharedCosts.reduce((sum,item)=>sum+Math.max(0,Number(item[1])||0),0);
+ const due=Math.round(sharedTotal*profile.share/100)*100,available=(Number(ph.wallet)||0)+income;
+ const personalExpense=Math.min(available,personalDue),afterPersonal=available-personalExpense;
+ const arrearsBefore=Math.max(0,Number(ph.sharedArrears)||0),totalDue=arrearsBefore+due;
+ const contribution=Math.min(afterPersonal,totalDue),currentContribution=Math.max(0,Math.min(due,contribution-arrearsBefore));
+ ph.sharedArrears=Math.max(0,totalDue-contribution);ph.wallet=Math.max(0,afterPersonal-contribution);
+ /* 현재 플레이어에게 표시된 비용은 플레이어 몫으로 유지한다.
+    연인의 분담금은 연인 장부에서 별도로 차감하며 플레이어 현금과 비용을 변경하지 않는다. */
+ Object.assign(ph,{occupation:profile.occupation[0],occupationZh:profile.occupation[1],spendingStyle:profile.style[0],spendingStyleZh:profile.style[1],lastIncome:income,lastPersonalExpense:personalExpense,lastContribution:currentContribution,lastDue:due,lastNet:income-personalExpense-contribution,lastSpendRate:spendRate,shareRate:profile.share});
+ return ph;
+}
+
 function modernLifePeriodEnd(s,reason,fx){
   if(!s||s.g!=='modern')return;
   if(STAGE(s)!=='ad'){if(typeof pocketSettle==='function')pocketSettle(s,fx);return;}
@@ -307,6 +371,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const income=biz?businessBase+businessBonus:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:0;
   if(biz){l.salary=income;l.lastBusinessBase=businessBase;l.lastBusinessBonus=businessBonus;l.lastBusinessCost=businessCost}
   const costs=modernFixedCosts(l,s);
+  const partnerFinance=settlePartnerHousehold(s,l,costs);
   if(biz&&businessCost)costs.push(['사업 운영 투자',businessCost]);
   const rental=s.p.o==='bj'&&typeof payStage==='function'&&payStage(s)?round100(econRand(HUTONG_RENT[0],HUTONG_RENT[1])):0;
   if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
@@ -372,6 +437,7 @@ function modernLifePeriodEnd(s,reason,fx){
   if((l.mortgageArrears||0)>0)l.lastSummary+=`<br>주택대출 미납 누계 ${l.mortgageArrears.toLocaleString('ko-KR')}위안 · 연속 ${l.mortgageMissStreak||0}개월`;
   if(l.housingRisk)l.lastSummary+='<br>⚠ 월세 연체가 누적되어 임대인과 퇴거 협의가 필요할 수 있습니다.';
   if(l.mortgageRisk)l.lastSummary+='<br>⚠ 주택대출 연체가 누적되어 금융기관의 상환 독촉·담보 조치 위험이 있습니다.';
+  if(partnerFinance)l.lastSummary+=`<br>연인 소득 ${(partnerFinance.lastIncome||0).toLocaleString('ko-KR')}위안 · 개인 소비 ${(partnerFinance.lastPersonalExpense||0).toLocaleString('ko-KR')}위안 · 공동생활비 분담 ${(partnerFinance.lastContribution||0).toLocaleString('ko-KR')}위안 · 연인 잔액 ${(partnerFinance.wallet||0).toLocaleString('ko-KR')}위안${partnerFinance.sharedArrears?` · 공동생활비 미납 ${partnerFinance.sharedArrears.toLocaleString('ko-KR')}위안`:''}`;
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
   if(biz){l.lastBusinessPlan=l.businessPlan||'conservative';l.businessBonus=0;l.businessCost=0;}
 }
@@ -1080,4 +1146,59 @@ function modernLifeCashFloor(s,fx){
       {t:[`${O[0]}에게 "이제 그만하자"고 말한다`,`对${O[1]}说：“到此为止吧。”`],fx:{mood:-1},rel:{[o]:-2},run:endIt,r:['답장이 오기까지 한 시간이 걸렸다. "…알았어." 그것뿐이었다. 오랜만에 푹 잤다.','等了一个小时才收到回复：“……知道了。”仅此而已。你很久没睡得这么沉。']},
       {t:[`${P[0]}에게 모든 걸 말하기로 마음먹는다`,`下决心把一切告诉${P[1]}`],fx:{bond:-1,mood:-1},rel:{[p]:-2,[o]:-1},run:x=>{endIt(x);bump(x,3)},r:['말하는 데 십 분, 침묵은 훨씬 길었다. 어떻게 끝나든 더는 숨기지 않아도 된다.','说出来只用了十分钟，沉默却长得多。无论结局如何，你不必再瞒了。']}]}});
   [carryEv,scare,anx].forEach(e=>MODERN.daily.push(e));
+})();
+
+/* 동거·공동생활 중 연인의 경제 상황에서 파생되는 관계 이벤트 */
+(()=>{
+ const partnerNow=s=>s&&(s.spouse||s.fiance||curP(s));
+ const record=s=>s?.modernLife?.partnerHousehold;
+ const ready=s=>s?.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&sharedPartnerHousehold(s,s.modernLife)&&record(s)&&record(s).personId===partnerNow(s);
+ const name=s=>NM(s,partnerNow(s));
+ MODERN.inter=MODERN.inter||[];
+ MODERN.inter.push(
+  EV('ml_partner_income_growth',2015,2024,s=>ready(s)&&record(s).months>=3&&record(s).lastIncome>=10500&&!record(s).events?.incomeGrowth,s=>{
+   const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.incomeGrowth=true;
+   return{kl:['共同生活 · 收入变化','공동생활 · 소득의 변화'],t:['연인의 월급이 달라진 날','伴侣收入增加的日子'],
+    h:['직업과 경력이 쌓이면서 연인의 소득에도 변화가 생겼다. 하지만 소득이 늘었다고 두 사람의 생활 방식까지 저절로 정해지는 것은 아니다.','随着职业发展，伴侣的收入也发生了变化。但收入增加，并不意味着两个人的生活方式会自动改变。'],
+    x:[[n[0]+'가 급여 명세서를 보다가 웃었다. 이번 달 수입이 꽤 늘었다고 한다. '+n[0]+'는 그 돈을 어떻게 쓸지 아직 정하지 않았지만, 한결 여유로운 표정이었다.',n[1]+'看着工资单笑了起来。这个月的收入增加了不少。'+n[1]+'还没决定怎么安排这笔钱，但神情明显轻松了许多。']],
+    c:[
+     {t:['고생한 만큼 좋은 일이 생겼다며 진심으로 축하한다','真心祝贺对方，告诉对方这是辛苦后的收获'],fx:{bond:2},rel:{[p]:2},r:['두 사람은 좋아하는 음식을 먹으며 작은 축하를 했다. 소득의 변화가 함께 기뻐할 일이 되었다.','你们吃了喜欢的食物，简单庆祝了一下。收入的变化也成了可以一起高兴的事。']},
+     {t:['앞으로의 생활에서 서로 원하는 것을 이야기한다','聊聊今后各自期待的生活'],fx:{bond:1,dream:1},rel:{[p]:1},r:['돈을 어떻게 쓸지 정하기보다 서로 어떤 생활을 원하는지 먼저 나눴다.','你们没有急着决定钱怎么花，而是先聊起彼此期待怎样的生活。']},
+     {t:['당장 계획을 세우기보다 지금의 여유를 함께 누린다','不急着制定计划，先享受眼前的宽裕'],fx:{hp:1,bond:1},rel:{[p]:1},r:['평소보다 조금 좋은 저녁을 먹었다. 거창한 계획이 없어도 충분히 기분 좋은 밤이었다.','你们吃了一顿比平时稍好的晚餐。即使没有宏大的计划，这也是愉快的一晚。']}
+    ]};
+  }),
+  EV('ml_partner_spending_habit',2015,2024,s=>ready(s)&&record(s).months>=3&&record(s).lastIncome>0&&record(s).lastPersonalExpense/record(s).lastIncome>=.74&&record(s).wallet<2500&&!record(s).events?.spending,s=>{
+   const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.spending=true;
+   return{kl:['共同生活 · 消费习惯','공동생활 · 소비 습관'],t:['택배 상자가 쌓인 현관','玄关堆起的快递箱'],
+    h:['함께 살다 보면 각자 돈을 쓰는 방식이 자연스럽게 드러난다. 소비 습관은 단순히 옳고 그름의 문제가 아니라, 무엇에 만족과 안정을 느끼는지와도 이어져 있다.','共同生活后，彼此的消费习惯会逐渐显现。消费方式不只是对错问题，也与一个人从什么事情中获得满足和安全感有关。'],
+    x:[[ '현관 한쪽에 택배 상자가 몇 개 놓여 있었다. '+n[0]+'는 업무에 필요한 물건과 좋아하는 취미 용품을 샀다고 설명했다. 최근 개인 소비가 늘어난 것도 사실이었다.','玄关一角放着几个快递箱。'+n[1]+'解释说，买的是工作需要的东西和喜欢的兴趣用品。最近个人消费确实增加了。']],
+    c:[
+     {t:['무엇이 필요했고 무엇이 즐거웠는지 먼저 들어 본다','先听听哪些是必需品，哪些带来了快乐'],fx:{bond:2},rel:{[p]:2},r:['상대는 자신이 돈을 쓰는 이유를 차분히 설명했다. 판단보다 이해가 먼저라는 걸 알게 됐다.','对方平静地解释了花钱的理由。你意识到，比起评判，理解更重要。']},
+     {t:['공동생활비와 개인 소비의 경계만 확인한다','只确认共同生活费与个人消费的界限'],fx:{bond:1},rel:{[p]:1},r:['각자 자유롭게 쓸 돈과 함께 책임질 비용을 구분하자 불필요한 오해가 줄었다.','区分各自可以自由支配的钱和共同承担的费用后，不必要的误会减少了。']},
+     {t:['소비를 탓하지 않고 다음 달 생활 계획을 함께 살펴본다','不责怪消费习惯，一起看看下个月的生活安排'],fx:{dream:1,bond:1},rel:{[p]:1},r:['누가 더 많이 썼는지 따지기보다 앞으로의 생활을 어떻게 꾸릴지 이야기했다.','你们没有计较谁花得更多，而是讨论今后如何安排共同生活。']}
+    ]};
+  }),
+  EV('ml_partner_savings_milestone',2016,2024,s=>ready(s)&&record(s).months>=4&&record(s).wallet>=9000&&!record(s).events?.savingsMilestone,s=>{
+   const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.savingsMilestone=true;
+   return{kl:['共同生活 · 储蓄','공동생활 · 저축'],t:['연인이 모아 둔 비상금','伴侣攒下的应急储蓄'],
+    h:['꾸준히 일하고 소비를 조절한 결과, 연인에게도 자신만의 여유 자금이 생겼다. 각자의 저축은 개인의 안전망이면서 함께 살아갈 때 서로를 안심시키는 기반이 될 수 있다.','持续工作并调整消费后，伴侣也攒下了一笔个人余钱。个人储蓄既是自己的安全网，也能成为共同生活时彼此安心的基础。'],
+    x:[[n[0]+'가 통장 잔액을 보여 주었다. 예상보다 꽤 많은 돈이 모여 있었다. '+n[0]+'는 이 돈을 당장 쓰기보다 혹시 모를 상황에 대비해 두고 싶다고 했다.',n[1]+'给你看了账户余额。里面攒下的钱比预想的多。'+n[1]+'说，比起马上花掉，更想把这笔钱留作应急。']],
+    c:[
+     {t:['스스로 만든 안전망이라며 응원한다','鼓励对方，说这是靠自己建立的安全感'],fx:{bond:2},rel:{[p]:2},r:['연인은 안도한 듯 웃었다. 서로의 경제적 독립을 존중하는 일이 관계에도 도움이 됐다.','伴侣安心地笑了。尊重彼此的经济独立，也让关系更加稳固。']},
+     {t:['언젠가 함께하고 싶은 경험을 이야기한다','聊聊以后想一起体验的事情'],fx:{bond:1,dream:1},rel:{[p]:1},r:['당장 돈을 합치지는 않았지만 함께 꾸릴 미래에 대해 조금 더 구체적으로 이야기했다.','你们没有立刻合并资金，却更具体地聊起了想共同创造的未来。']},
+     {t:['비상금은 각자 관리하는 편이 좋다고 말한다','表示应急储蓄最好仍由各自管理'],fx:{bond:1},rel:{[p]:1},r:['각자의 돈을 존중하면서도 공동생활의 책임은 함께 나누기로 했다.','你们决定尊重各自的储蓄，同时共同承担生活责任。']}
+    ]};
+  }),
+  EV('ml_partner_income_instability',2015,2024,s=>ready(s)&&record(s).months>=3&&(record(s).lastIncome<3500||record(s).sharedArrears>=1800)&&!record(s).events?.incomeInstability,s=>{
+   const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.incomeInstability=true;
+   return{kl:['共同生活 · 工作压力','공동생활 · 일과 소득의 불안'],t:['평소보다 무거운 퇴근길','比平时更沉重的下班路'],
+    h:['프리랜서의 수입 공백이나 직장의 불안정은 개인의 문제가 아니라 함께 사는 사람의 생활 리듬에도 영향을 준다. 이럴 때는 상대를 몰아붙이기보다 상황과 감정을 먼저 살피는 대화가 필요하다.','自由职业收入中断或工作不稳定，不只影响个人，也会影响共同生活的节奏。这时，比起责备，更需要先了解对方的处境和感受。'],
+    x:[[n[0]+'가 요즘 일이 예전 같지 않다고 털어놓았다. 이번 달 수입도 줄었고, 공동생활비 분담을 제때 채우지 못한 것이 마음에 걸린다고 했다.',n[1]+'坦言最近工作不如从前。这个月收入也减少了，没能按时承担共同生活费用让'+n[1]+'很介意。']],
+    c:[
+     {t:['당장 해결책을 요구하지 않고 이야기를 들어 준다','不急着要求解决办法，先认真倾听'],fx:{bond:2,hp:1},rel:{[p]:2},r:['상대는 한참 이야기를 한 뒤 조금 편안해졌다. 당장 답을 찾지 못해도 혼자가 아니라는 사실이 힘이 되었다.','对方说了很久，终于放松了一些。即使暂时找不到答案，知道自己并非独自面对，也成了力量。']},
+     {t:['상황이 나아질 때까지 공동생활의 우선순위를 함께 살핀다','在情况好转前，一起梳理共同生活的优先事项'],fx:{bond:1,dream:1},rel:{[p]:1},r:['두 사람은 꼭 필요한 비용과 미뤄도 되는 일을 구분했다. 누구 한 사람에게 책임을 몰아주지 않기로 했다.','你们区分了必要开支和可以暂缓的事项，也决定不把责任全部压在一个人身上。']},
+     {t:['일에 대한 부담을 잠시 내려놓고 함께 쉬는 시간을 만든다','暂时放下工作的压力，安排一段共同休息的时间'],fx:{bond:1,hp:1},rel:{[p]:1},r:['짧은 산책을 하며 일 이야기를 잠시 멈췄다. 숨을 돌린 뒤 다시 생각해 보기로 했다.','你们短暂散步，暂时不谈工作。决定先喘口气，再重新考虑接下来的事。']}
+    ]};
+  })
+ );
 })();
