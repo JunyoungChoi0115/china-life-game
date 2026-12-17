@@ -182,5 +182,25 @@ test('안사의 난 이후 토지 소작료와 녹봉이 함께 감소한다', (
   assert.strictEqual(s.economy.currency.amount, 60 + 30 + 60);
 });
 
+
+test('당나라 사업체를 매각하면 보유량과 동전이 갱신된다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.assets.shop = 2;
+  assert.strictEqual(sandbox.sellHistoricalAsset(s, 'shop'), true);
+  assert.strictEqual(s.economy.assets.shop, 1);
+  assert.strictEqual(s.economy.currency.amount, 900);
+});
+test('보유하지 않은 사업체는 매각할 수 없다', () => {
+  const s = makeState('tang', 'hm', 725);
+  assert.strictEqual(sandbox.sellHistoricalAsset(s, 'caravan'), false);
+  assert.strictEqual(s.economy.currency.amount, 0);
+});
+test('북위 경제에서는 당나라 사업체 매각 기능을 사용할 수 없다', () => {
+  const s = makeState('northern_wei', 'han', 436);
+  s.economy.assets.shop = 1;
+  assert.strictEqual(sandbox.sellHistoricalAsset(s, 'shop'), false);
+  assert.strictEqual(s.economy.assets.shop, 1);
+});
+
 console.log('\n결과:', passed, '통과 /', failed, '실패');
 process.exitCode = failed ? 1 : 0;
