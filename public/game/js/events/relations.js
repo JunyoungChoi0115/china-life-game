@@ -446,7 +446,7 @@ const rakeOn=(s,g)=>GK(s)===g&&(s.cheatTot||0)>=2;
 const RAKE_MEET=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('meet_'+id,y0,y1,s=>rakeOn(s,g)&&s.rel[id]&&!s.rel[id].met,s=>{const N=NM(s,id),P=curP(s),PN=P?NM(s,P):null;return{k:'event',kl:['风流 · 同类','바람 · 같은 부류'],meet:[id],t:T.t,h:T.h,x:[T.x(N,PN)],c:[
   {t:T.go(N),rom:1,rel:{[id]:2},set:['rake_in'],r:T.goR(N)},
   {t:T.play(N),rom:1,rel:{[id]:1},r:T.playR(N)},
-  {t:T.no(N),norom:1,nosus:1,trust:1,rel:{[id]:-2},set:['rake_no'],r:T.noR(N,PN)}]}})};
+  {t:T.no(N),norom:1,nosus:1,trust:1,rel:{[id]:-2},set:['rake_no'],run:x=>{if(g==='modern')x.rakeNoAt=x.anc},r:T.noR(N,PN)}]}})};
 /* 2) 큰 화: 바람이 바람을 만나면 */
 const ruin=(s,id,deg)=>{const P=curP(s);if(P){s.exKind=P===id?'theirs':'mine';dropAll(s)}s.cheat=0;s.f.add('cheater');s.f.add('rake_ruin');
   (s.green=s.green||{})[id]=1;if(!isHistG(s))(s.betrayLog=s.betrayLog||[]).push({id,by:'partner'});cands(s).forEach(k=>{if(k!==id&&s.rel[k].v>0)addRelPts(s,k,-6*deg)});addRelPts(s,id,-30)};
@@ -486,6 +486,42 @@ const RAKE_EV=[
    {t:['가진 재물을 털어 일을 무마한다','倾尽家财把事情压下来'],deg:1,fx:{power:-3,favor:-2,wit:-1},r:['탄핵문은 사라졌다. 대신 장안의 모든 문이 당신에게 값을 매기기 시작했다.','弹劾奏章不见了。可从此，长安的每一扇门都开始给你标价。']},
    {t:[`${N[0]}의 다른 정인들을 폭로해 물귀신 작전을 쓴다`,`把${N[1]}的其他情人全抖出来，拉人下水`],deg:2,set:['outcity'],fx:{favor:-3,power:-2,life:-2},r:['추문은 권신 집안까지 번졌고, 그 분노는 고스란히 당신에게 돌아왔다. 한밤중에 장안 성문을 빠져나왔다.','丑闻烧到了权臣家里，那份怒火原封不动地落回你身上。你连夜逃出了长安城门。']}]})];
 [G.modern].forEach(D=>D.inter.push(...RAKE_EV.slice(0,2)));
+
+/* ───────── 현대극: 바람둥이의 거절 이후 재접근·경계 설정·사회적 결과 ─────────
+ * 첫 거절로 끝나지 않도록, NPC가 거절을 기억하고 플레이어가 대응 방식을 선택한다.
+ * 플레이어의 외도 수치(s.cheatTot)와 NPC의 행동 기록은 별도 플래그로 관리한다.
+ */
+const RAKE_MODERN_RESPONSE_EV=[
+ EV('rake_modern_reapproach',2010,2019,s=>GK(s)==='modern'&&s.f.has('rake_no')&&!s.f.has('rake_modern_response')&&!s.f.has('rake_in')&&s.rel[RAKE.modern.id]&&s.rel[RAKE.modern.id].met&&(s.rakeNoAt==null||s.anc>=s.rakeNoAt+1),
+  s=>{const id=RAKE.modern.id,N=NM(s,id);return{k:'event',kl:['拒绝之后 · 再次越界','거절 이후 · 다시 선을 넘다'],meet:[id],
+   t:['거절을 받아들이지 않는 사람','不肯接受拒绝的人'],
+   h:['분명한 거절은 관계를 끝내는 의사 표현이다. 상대가 이를 무시하고 반복해서 연락하거나 지인을 통해 접근한다면, 개인의 호의 문제가 아니라 경계를 침범하는 행동이다.','明确拒绝就是结束关系的表达。若对方无视拒绝，反复联系或通过熟人接近，那就不是好感问题，而是越界行为。'],
+   x:[`${N[0]}에게 분명히 선을 그은 뒤에도 연락이 이어졌다. 이번에는 공통 친구가 있는 모임에 나타나 아무 일도 없었다는 듯 말을 걸었다. “그때는 네가 오해한 거잖아. 잠깐 얘기만 하자.”${curP(s)?' 연인의 이름까지 꺼내며 당신을 난처하게 만들려 한다.':''}`,
+      `你已经明确拒绝过${N[1]}，对方却仍不断联系。这次，他/她出现在有共同朋友的聚会上，若无其事地搭话：“那天是你误会了。就聊一会儿。”${curP(s)?'对方甚至提起了你的恋人，试图让你难堪。':''}`],
+   c:[
+    {t:['다시 한 번 분명히 거절하고 연락을 차단한다','再次明确拒绝，并屏蔽对方'],fx:{hp:1},trust:1,rel:{[id]:-3},set:['rake_modern_response','rake_modern_block'],r:['“이미 거절했어요. 더는 연락하지 마세요.” 짧게 말하고 연락을 차단했다. 더 설명하거나 설득할 의무는 없었다.','“我已经拒绝了。请不要再联系我。”你简短说明后屏蔽了对方。你没有义务继续解释或说服。']},
+    {t:['공통 친구와 모임 주최자에게 상황을 알리고 혼자 마주치지 않도록 한다','告诉共同朋友和活动组织者，避免单独面对'],fx:{bond:1,trust:1},set:['rake_modern_response','rake_modern_witness'],r:['믿을 만한 친구가 다음 모임에서 곁에 있겠다고 했다. 이제 이 일을 혼자 감당하지 않아도 된다.','可信赖的朋友答应下次聚会时陪在你身边。你不必再独自应付这件事。']},
+    {t:['반복된 메시지와 접근 기록을 보관하고 주최자·직장 담당자에게 공식적으로 알린다','保存反复联系与接近的记录，正式告知活动组织者或单位负责人'],fx:{dream:1},rel:{[id]:-3},set:['rake_modern_response','rake_modern_report'],r:['날짜와 메시지를 정리해 전달했다. 주최자는 상대에게 더 이상 당신에게 접근하지 말라고 통보했다.','你整理好日期与消息记录后提交。组织者正式通知对方不得再接近你。']},
+    {t:['더 얽히지 않도록 당분간 그 모임을 피한다','暂时避开那个圈子，不再与对方纠缠'],fx:{hp:-1},set:['rake_modern_response','rake_modern_avoid'],r:['당장은 마주치지 않는 편을 택했다. 마음은 편해지지 않았지만, 적어도 안전한 거리를 확보했다.','你暂时选择不再赴约。心情并未立刻轻松，但至少先 확보了安全距离。']}
+   ]}});
+ EV('rake_modern_aftermath',2011,2021,s=>GK(s)==='modern'&&s.f.has('rake_modern_response')&&!s.f.has('rake_modern_aftermath')&&(s.rakeResponseAt==null||s.anc>=s.rakeResponseAt+2),
+  s=>{const id=RAKE.modern.id,N=NM(s,id),avoided=s.f.has('rake_modern_avoid');return{k:'event',kl:['边界与后果','경계와 그 이후'],meet:[id],
+   t:avoided?['피한다고 끝나지 않았던 일','躲开之后，事情仍未结束']:['주변에도 알려진 행동','圈子里逐渐传开的行为'],
+   h:['반복적인 접근을 거절한 사람에게 책임을 돌려서는 안 된다. 신뢰할 만한 주변인의 개입과 분명한 기록은 문제를 개인 간 오해로 축소하지 않게 한다.','不应把反复越界的责任推给拒绝的一方。可信赖者的介入与清楚记录，能避免问题被缩小成私人误会。'],
+   x:[avoided?`${N[0]}는 당신이 모임에 나오지 않는다는 사실을 알고도 공통 친구에게 안부를 묻는 척 연락처를 알아보려 했다. 친구가 조심스럽게 물었다. “이제는 우리가 같이 대응해도 될까?”`:`공통 지인들 사이에서 ${N[0]}가 다른 사람에게도 거절 뒤 연락을 이어 왔다는 이야기가 나왔다. 모임 주최자는 더는 이를 사적인 오해로 넘기지 않겠다고 했다.`,
+      avoided?`${N[1]}知道你不再参加聚会后，仍借共同朋友之口打听你的联系方式。朋友谨慎地问：“这次要不要我们一起处理？”`:`共同朋友间渐渐传出消息：${N[1]}也曾在被拒绝后继续纠缠别人。活动组织者表示，不会再把这件事当作私人误会处理。`],
+   c:avoided?[
+    {t:['친구와 함께 주최자에게 접근 중단을 공식 요청한다','与朋友一起向组织者正式要求对方停止接近'],fx:{bond:2,trust:1},set:['rake_modern_aftermath','rake_modern_witness'],r:['주최자는 상대에게 모임 참석과 연락 방식에 관한 분명한 경고를 전달했다. 당신이 자리를 피해야 할 이유는 없었다.','组织者明确警告对方遵守聚会规则、停止私下联系。没有理由让你继续回避聚会。']},
+    {t:['남아 있는 메시지와 목격 기록을 모아 공식적으로 신고한다','整理剩余消息与目击记录，正式投诉'],fx:{dream:1,trust:1},set:['rake_modern_aftermath','rake_modern_report'],r:['여러 기록이 모이자 상대의 행동은 더 이상 “그냥 친근함”으로 포장되지 않았다.','多份记录汇总后，对方的行为再也无法被包装成“只是热情”。']},
+    {t:['연락처를 바꾸고 믿을 만한 사람들과 안전 계획을 세운다','更换联系方式，并与可信赖的人制定安全计划'],fx:{hp:1,bond:1},set:['rake_modern_aftermath','rake_modern_block'],r:['당신의 일상과 안전을 우선으로 두었다. 연락을 끊는 일은 패배가 아니었다.','你把日常生活与安全放在首位。切断联系并不是失败。']},
+    {t:['당분간 모임을 쉬고 다른 친구·공동체와 관계를 넓힌다','暂时离开那个圈子，拓展其他朋友与社群'],fx:{hp:1,dream:1},set:['rake_modern_aftermath','rake_modern_away'],r:['한 사람 때문에 모든 관계를 포기하지 않기로 했다. 당신이 편안한 사람들과 새로운 자리를 만들었다.','你没有因为一个人放弃所有关系，而是和让你安心的人建立了新的圈子。']}
+   ]:[
+    {t:['비슷한 일을 겪은 사람의 이야기를 듣고 필요한 도움을 연결한다','倾听有相似经历的人，并帮忙联系所需支持'],fx:{bond:2,trust:1},set:['rake_modern_aftermath','rake_modern_ally'],r:['당신의 경험은 다른 사람이 혼자라고 느끼지 않게 했다. 모임에서도 서로의 경계를 존중하자는 약속이 생겼다。','你的经历让别人不再觉得孤立。聚会里也形成了尊重彼此界限的共识。']},
+    {t:['주최자에게 재발 방지 원칙과 연락 금지 조치를 요청한다','要求组织者建立防止再犯的规则与禁止联系措施'],fx:{dream:1,trust:1},set:['rake_modern_aftermath','rake_modern_report'],r:['주최자는 상대에게 공식 경고를 전달하고, 반복되면 모임에서 배제하겠다고 밝혔다.','组织者向对方发出正式警告，并表示若再犯将取消其参加资格。']},
+    {t:['상대의 사과를 듣되 말이 아니라 행동이 달라지는지 지켜본다','听取对方道歉，但只观察实际行动是否改变'],fx:{hp:1},set:['rake_modern_aftermath','rake_modern_cautious'],r:['사과를 받아들일지 결정할 권리는 당신에게 있다. 신뢰를 회복하려면 상대가 먼저 경계를 지켜야 한다.','是否接受道歉由你决定。若想重建信任，对方必须先学会尊重界限。']},
+    {t:['더 이상의 설명 없이 관계를 끝내고 내 생활에 집중한다','不再解释，结束往来，把精力放回自己的生活'],fx:{hp:2,dream:1},set:['rake_modern_aftermath','rake_modern_block'],r:['그 사람의 행동을 바로잡는 책임까지 당신이 질 필요는 없다. 이제 자신의 일상을 되放在首位。','纠正对方行为的责任不该由你承担。现在，你把自己的生活放回第一位。']}
+   ]}});
+
 [G.palace,G.hist].forEach(D=>D.inter.push(...RAKE_EV.slice(2,4)));
 [G.tang,G.hist].forEach(D=>D.inter.push(...RAKE_EV.slice(4,6)));
 /* 연인이 생긴 뒤 한 번은 꼭 오는 유혹: 바람·의심 시스템이 실제로 드러나도록 */
