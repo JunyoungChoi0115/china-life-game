@@ -39,7 +39,7 @@ function histPeriodSettle(s,fx){
     /* 가문 기반 생계·녹봉·상단 몫·악공 품삯: 자산 보유 여부와 무관하게 지급 */
     const base=TANG_FAMILY_INCOME[e.origin]||0;
     if(base){
-      const income=Math.round(base*(phase===2?.6:1)/10)*10;
+      const income=Math.round(base*(phase===2?0.6:1)/10)*10;
       e.currency.amount+=income;
       line(income,'家族定期收入','가문 정기 수입','文');
     }
