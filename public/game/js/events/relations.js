@@ -452,7 +452,7 @@ const ruin=(s,id,deg)=>{const P=curP(s);if(P){s.exKind=P===id?'theirs':'mine';dr
   (s.green=s.green||{})[id]=1;if(!isHistG(s))(s.betrayLog=s.betrayLog||[]).push({id,by:'partner'});cands(s).forEach(k=>{if(k!==id&&s.rel[k].v>0)addRelPts(s,k,-6*deg)});addRelPts(s,id,-30)};
 const RAKE_FALL=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('ruin_'+id,y0,y1,s=>GK(s)===g&&s.f.has('rake_in')&&!s.f.has('rake_ruin')&&s.rel[id]&&s.rel[id].met&&((s.cheatTot||0)>=3||(g==='modern'?s.p.g==='m'?s.f.has('rake_linmei_story_done'):s.f.has('rake_luxiao_done'):g==='palace'?s.f.has('rake_palace_done'):s.f.has('rake_tang_done')))&&s.anc>=(s.rakeAt||0)+3,s=>{const N=NM(s,id),P=curP(s),PN=P?NM(s,P):null;return{k:'event',kl:['大祸 · 风流债','큰 화 · 바람의 빚'],meet:[id],t:T.t,h:T.h,x:[T.x(N,PN)],c:T.c(N,PN).map(o=>({...o,nosus:1,norom:1,run:x=>{ruin(x,id,o.deg||1);if(o.run2)o.run2(x)}}))}})};
 const RAKE_EV=[
- RAKE_MEET('modern',2010,2019,{t:['같은 부류','同道中人'],h:['2010년대 중국 인터넷에서는 연애 상대를 여러 명 두고 "양어(养鱼, 물고기 기르기)"를 하는 사람을 \'해왕(海王)\'이라 불렀다.','2010年代的中国网络上，把同时吊着好几个人、“养鱼”的人叫作“海王”。'],
+ RAKE_MEET('modern',2010,2024,{t:['같은 부류','同道中人'],h:['2010년대 중국 인터넷에서는 연애 상대를 여러 명 두고 "양어(养鱼, 물고기 기르기)"를 하는 사람을 \'해왕(海王)\'이라 불렀다.','2010年代的中国网络上，把同时吊着好几个人、“养鱼”的人叫作“海王”。'],
   x:(N,PN)=>[`싼리툰의 한 파티. ${N[0]+josa(N[0],'가')} 잔을 들고 다가와 웃었다. "소문 들었어. 너도 '물고기 기르는' 사람이라며? 우리 같은 사람끼리는 서로 알아보지."${PN?` 휴대폰에는 ${PN[0]}의 메시지가 와 있었다.`:''}`,`三里屯的一场派对。${N[1]}端着酒杯走过来笑：“听说了，你也是个养鱼的？咱们这种人，一眼就认得出彼此。”${PN?`手机上，${PN[1]}的消息刚刚弹出来。`:''}`],
   go:N=>[`${N[0]}의 차를 타고 2차를 간다`,`上了${N[1]}的车，去下一场`],goR:N=>['새벽 네 시, 창밖으로 궈마오(国贸)의 불빛이 흘렀다. 그 사람은 휴대폰을 세 대 가지고 있었다.','凌晨四点，国贸的灯光从车窗外流过。那个人有三部手机。'],
   play:N=>['위챗만 교환하고 웃어넘긴다','只加了个微信，笑着带过'],playR:N=>['그날 밤부터 "자?"라는 메시지가 매일 새벽에 왔다.','从那晚起，每天凌晨都会收到一句“睡了吗？”']
