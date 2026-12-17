@@ -3,7 +3,7 @@ const vm = require('vm');
 const assert = require('assert');
 
 const source = fs.readFileSync('public/game/js/expansions/economy_ops.js', 'utf8');
-const start = source.indexOf('function histPeriodSettle(s,fx)');
+const start = source.indexOf('const WEI_FAMILY_INCOME=');
 const end = source.indexOf('/* ───── 월간 거래', start);
 assert(start >= 0 && end > start, '시대극 정산 함수를 찾을 수 없습니다.');
 
