@@ -19,6 +19,15 @@ function syncDebt(s){
 }
 const debtDue=s=>!!s.economy&&s.economy.debt.principal>0&&s.economy.debtSince!==undefined&&s.i>s.economy.debtSince&&s.economy.repayI!==s.i;
 
+/* 가문·출신별 기본 생계 수입.
+ * 북위는 동전 유통이 제한적이므로 곡물·비단 현물로 지급하고,
+ * 당은 문(文)으로 지급한다. 본편 장면(시기)마다 1회 정산한다.
+ */
+const WEI_FAMILY_INCOME={
+  han:{grain:1,silk:1}, xb:{grain:2}, mer:{grain:1,silk:1}, tu:{grain:2}
+};
+const TANG_FAMILY_INCOME={gl:180,sog:240,hm:100,jf:140,meat:200};
+
 /* 본편 장면을 하나 지날 때마다 한 번 정산한다. */
 function histPeriodSettle(s,fx){
   const e=s&&s.g==='hist'&&s.economy;if(!e||e.settledI===s.i)return;
@@ -27,6 +36,13 @@ function histPeriodSettle(s,fx){
   const line=(n,zh,ko,unit)=>{if(!n||!fx)return;const t=(n>0?'+':'−')+Math.abs(n).toLocaleString('ko-KR')+unit;
     fx.push(`<span class="${n>0?'up':'down'}">${zh} ${t}<span class="ko i">${ko} ${t}</span></span>`)};
   if(tang){
+    /* 가문 기반 생계·녹봉·상단 몫·악공 품삯: 자산 보유 여부와 무관하게 지급 */
+    const base=TANG_FAMILY_INCOME[e.origin]||0;
+    if(base){
+      const income=Math.round(base*(phase===2?.6:1)/10)*10;
+      e.currency.amount+=income;
+      line(income,'家族定期收入','가문 정기 수입','文');
+    }
     for(const k in BIZ_PROFIT){
       const count=e.assets[k]||0;if(!count)continue;
       const [lo,hi]=BIZ_PROFIT[k][phase],n=Math.round(econRand(lo,hi)/10)*10*count,[zh,ko]=BIZ_NAME[k];
@@ -35,9 +51,21 @@ function histPeriodSettle(s,fx){
       line(n,zh+(n<0?'亏损':'收益'),ko+(n<0?' 손실':' 수익'),'文');
       if(after<0){e.debt.principal+=-after;e.debt.unit='文';e.debt.creditor=e.debt.creditor||'거래처';line(-after,'欠款','모자라 진 빚','文')}
     }
-  }else if(e.assets.caravan>0){
-    const before=e.goods.silk,n=econRand(-1,2)*e.assets.caravan;
-    e.goods.silk=Math.max(0,before+n);line(e.goods.silk-before,'商队绢帛','대상 거래 비단','匹');
+  }else{
+    /* 북위: 문 대신 가문별 소작료·노동 대가를 곡물과 비단으로 지급 */
+    const income=WEI_FAMILY_INCOME[e.origin]||{};
+    if(income.grain){
+      e.goods.grain+=income.grain;
+      line(income.grain,'家族粮租','가문 소작료·품삯','斛');
+    }
+    if(income.silk){
+      e.goods.silk+=income.silk;
+      line(income.silk,'家族绢帛收入','가문 비단 수입','匹');
+    }
+    if(e.assets.caravan>0){
+      const before=e.goods.silk,n=econRand(-1,2)*e.assets.caravan;
+      e.goods.silk=Math.max(0,before+n);line(e.goods.silk-before,'商队绢帛','대상 거래 비단','匹');
+    }
   }
   const herd=e.goods.livestock||0;
   if(herd>0){
