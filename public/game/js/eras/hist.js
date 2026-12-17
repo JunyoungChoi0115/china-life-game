@@ -36,6 +36,20 @@ const BRIDGE={y:'725',t:['몇 대 뒤, 장안으로','数代之后，入长安']
   ]};
 /* 2부 장안 · 시련과 음모 줄기 (사건 슬롯 1개 규칙 그대로) */
 const T_CHAIN=[
+ EV('tc_legacy_inheritance',725,729,s=>!!s.part2&&typeof historicalInheritanceAvailable==='function'&&historicalInheritanceAvailable(s),s=>{
+  const estate=historicalInheritancePreview(s);
+  const fmt=n=>Number(n||0).toLocaleString('ko-KR');
+  return {t:['선대의 유산과 형제자매의 몫','先祖遗产与兄弟姐妹的份额'],
+   h:['북위에서 당나라까지 이어진 세월 동안 토지와 물품, 가문의 문서가 후손에게 전해졌다. 오래된 가산을 모두 동전으로 바꿀 수는 없지만, 장안에 가져온 재화와 가산의 일부는 나눌 수 있다. 형제자매와 어떤 몫을 나눌지 결정해야 한다.','从北魏到唐朝，田地、物品与家族文书传给了后人。旧日家产不能全部折成铜钱，但带到长安的部分财物可以分配。你必须决定如何与兄弟姐妹分配。'],
+   x:[[`선대의 상자와 장부를 펼치자 물려받은 재화와 가산의 평가액은 약 ${fmt(estate.totalValue)}문이었다. 옛 채무 ${estate.debts}건은 당나라 동전으로 환산하지 않고 별도의 가문 기록으로 남겨 두었다. 누구에게 어느 몫을 돌릴지 가족들이 당신의 결정을 기다린다.`,`打开先祖留下的箱子与账册，继承的财物估值约为${fmt(estate.totalValue)}文。旧债共${estate.debts}笔，不折算成唐代铜钱，而是另存为家族记录。家人们正等着你决定如何分配。`]],
+   c:[
+    {t:['가문의 후계자 몫을 우선해 재산을 이어받는다','优先承接家族继承人的份额'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'successor')},r:x=>[`가문의 후계자로서 약 ${fmt(x.legacyInheritanceResult?.received)}문을 받았다. 나머지는 다른 가족의 몫으로 남겼다.`,`作为家族继承人，你获得了约${fmt(x.legacyInheritanceResult?.received)}文，其余留给其他家人。`]},
+    {t:['형제자매와 균등하게 나누어 갈등을 줄인다','与兄弟姐妹均分，减少争执'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'equal')},r:x=>[`약 ${fmt(x.legacyInheritanceResult?.received)}문을 몫으로 받고, 형제자매와의 신뢰를 지켰다.`,`你分得约${fmt(x.legacyInheritanceResult?.received)}文，也保住了与兄弟姐妹之间的信任。`]},
+    {t:['부모 봉양과 가문 관리를 맡은 몫을 받는다','承担奉养父母与管理家族事务，领取相应份额'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'caregiver')},r:x=>[`부모 봉양과 가문 일을 맡는 조건으로 약 ${fmt(x.legacyInheritanceResult?.received)}문을 받았다. 가족들은 당신의 책임을 인정했다.`,`你承担奉养父母与家族事务，获得约${fmt(x.legacyInheritanceResult?.received)}文。家人认可了你的担当。`]},
+    {t:['상속을 포기하고 다른 형제자매에게 넘긴다','放弃继承，把份额留给其他兄弟姐妹'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'waive')},r:['재산은 받지 않았지만 가족 사이의 다툼을 피했다. 선대의 기록과 가문의 이름은 계속 지켜 나가기로 했다.','你没有领取财产，却避免了家人之间的争执。先祖的记录与家族名声仍将由你守护。']}
+   ]};
+ }),
+
  EV('tc_trial',726,729,s=>!!s.part2,s=>s.p.g==='m'?{t:['보증인이 없다','没有保人'],h:['당나라 과거 응시생은 응시 전에 같은 처지의 응시생끼리 서로 보증을 서는 「결보(结保)」를 해야 했다. 보증인을 못 구하면 시험장에 들어갈 수 없었다.','唐代举子应考前须互相「结保」担保。找不到保人，就进不了考场。'],
   x:[['시험이 열흘 남았는데, 보증을 서 주기로 한 동향 서생이 갑자기 발을 뺐다. 「자네 집안 내력이 좀… 문제가 될까 봐.」','离考试只剩十天，答应作保的同乡书生突然反悔：「你家的来历……怕是要惹麻烦。」']],
   c:[{t:['{cui}에게 부탁한다','去求{cui}'],rel:{tcui:2},r:['{cui}가 망설임 없이 이름을 적었다. 「같이 들어가고 같이 나오는 거야.」','{cui}毫不犹豫地写下名字：「一起进，一起出。」']},
