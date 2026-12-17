@@ -31,7 +31,8 @@ function makeState(era, origin, year) {
       era, origin, settledI: undefined,
       currency: { amount: 0 },
       goods: { grain: 0, silk: 0, livestock: 0 },
-      assets: { shop: 0, workshop: 0, caravan: 0 },
+      assets: { land: 0, shop: 0, workshop: 0, caravan: 0 },
+      status: { reputation: 0, officialRank: null, occupation: 'unassigned' },
       debt: { principal: 0 }
     }
   };
