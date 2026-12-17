@@ -41,7 +41,13 @@ const T_CHAIN=[
   const fmt=n=>Number(n||0).toLocaleString('ko-KR');
   return {t:['선대의 유산과 형제자매의 몫','先祖遗产与兄弟姐妹的份额'],
    h:['북위에서 당나라까지 이어진 세월 동안 토지와 물품, 가문의 문서가 후손에게 전해졌다. 오래된 가산을 모두 동전으로 바꿀 수는 없지만, 장안에 가져온 재화와 가산의 일부는 나눌 수 있다. 형제자매와 어떤 몫을 나눌지 결정해야 한다.','从北魏到唐朝，田地、物品与家族文书传给了后人。旧日家产不能全部折成铜钱，但带到长安的部分财物可以分配。你必须决定如何与兄弟姐妹分配。'],
-   x:[[`선대의 상자와 장부를 펼치자 물려받은 재화와 가산의 평가액은 약 ${fmt(estate.totalValue)}문이었다. 옛 채무 ${estate.debts}건은 당나라 동전으로 환산하지 않고 별도의 가문 기록으로 남겨 두었다. 누구에게 어느 몫을 돌릴지 가족들이 당신의 결정을 기다린다.`,`打开先祖留下的箱子与账册，继承的财物估值约为${fmt(estate.totalValue)}文。旧债共${estate.debts}笔，不折算成唐代铜钱，而是另存为家族记录。家人们正等着你决定如何分配。`]],
+   x:estate.totalValue>0?[[
+    `선대의 상자와 장부를 펼치자 물려받은 재화와 가산의 평가액은 약 ${fmt(estate.totalValue)}문이었다. 가문의 무형 유산 ${estate.heritageCount}건도 함께 전해졌다. 옛 채무 ${estate.debts}건은 당나라 동전으로 환산하지 않고 별도의 가문 기록으로 남겨 두었다. 누구에게 어느 몫을 돌릴지 가족들이 당신의 결정을 기다린다.`,
+    `打开先祖留下的箱子与账册，继承的财物估值约为${fmt(estate.totalValue)}文。另有${estate.heritageCount}项家族传统一并传下。旧债共${estate.debts}笔，不折算成唐代铜钱，而是另存为家族记录。家人们正等着你决定如何分配。`
+   ]]:[[
+    `선대가 남긴 문서와 인맥, 기술이 가문의 유산으로 전해졌다. 물려받은 무형 유산은 ${estate.heritageCount}건이며, 동전으로 바꿀 수 있는 재산은 없다. 옛 채무 ${estate.debts}건은 별도의 가문 기록으로 보존했다. 이 유산을 어떻게 이어갈지 결정해야 한다.`,
+    `先祖留下的文书、人脉与技艺成为家族遗产。传下来的无形遗产共有${estate.heritageCount}项，没有可折成铜钱的财物。旧债共${estate.debts}笔，另存为家族记录。你必须决定如何延续这份遗产。`
+   ]],
    c:[
     {t:['가문의 후계자 몫을 우선해 재산을 이어받는다','优先承接家族继承人的份额'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'successor')},r:x=>[`가문의 후계자로서 약 ${fmt(x.legacyInheritanceResult?.received)}문을 받았다. 나머지는 다른 가족의 몫으로 남겼다.`,`作为家族继承人，你获得了约${fmt(x.legacyInheritanceResult?.received)}文，其余留给其他家人。`]},
     {t:['형제자매와 균등하게 나누어 갈등을 줄인다','与兄弟姐妹均分，减少争执'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'equal')},r:x=>[`약 ${fmt(x.legacyInheritanceResult?.received)}문을 몫으로 받고, 형제자매와의 신뢰를 지켰다.`,`你分得约${fmt(x.legacyInheritanceResult?.received)}文，也保住了与兄弟姐妹之间的信任。`]},
