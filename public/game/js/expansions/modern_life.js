@@ -662,8 +662,22 @@ function modernLifeCashFloor(s,fx){
     l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;
     if(typeof syncMoney==='function')syncMoney(s);
   };
+  /* 바람이 이어지는 중이면 집을 보기 전에 '누구와 함께 살지'부터 고른다 */
+  const affairNow=s=>s.g==='modern'&&!s.spouse&&s.cheat>0&&!!s.cheatWith&&!!curP(s)&&!!s.rel[s.cheatWith]&&!s.rel[s.cheatWith].gone;
+  const cohabWho=DE('ml_couple_housing_who',2014,2024,
+    s=>STAGE(s)==='ad'&&s.modernLife?.started&&affairNow(s)&&!s.modernLife.coupleHousingResolved&&!s.modernLife.cohabWhoDone,
+    {
+      tz:['두 사람 중 누구와 살림을 합칠지 정해야 한다','得决定和两个人中的谁住到一起'],
+      t:['同居 · 누구와 함께 살까','同居 · 和谁一起住'],
+      h:['중국에서는 연인이 함께 집을 구하면 보증금·월세와 임대 계약을 공동으로 부담하는 일이 많다. 계약서와 이웃, 공과금 고지서에 이름이 남기 때문에 비밀을 유지하기가 훨씬 어려워진다.','在中国，情侣合租或同居时，押金、房租和租赁合同往往要共同承担。合同、邻居和水电账单上都会留下名字，想继续瞒着就难多了。'],
+      x:s=>{const P=NM(s,curP(s)),O=NM(s,s.cheatWith);return[[`${P[0]}는 "이제 같이 살 집을 보자"고 한다. 그런데 ${O[0]}도 같은 말을 꺼냈다. 두 사람 모두와 이어 온 관계라, 이번에는 한쪽을 골라야 한다.`,`${P[1]}说“该一起找房子了”。可${O[1]}也说了同样的话。你同时维系着两段关系，这一次，必须选一个。`]]},
+      c:s=>{const p=curP(s),o=s.cheatWith,P=NM(s,p),O=NM(s,o);return[
+        {t:[`${P[0]}와 함께 살 집을 구하고, ${O[0]}와의 관계는 비밀로 이어 간다`,`和${P[1]}一起找房子，继续瞒着和${O[1]}的关系`],rel:{[p]:1,[o]:-1},fx:{mood:-1},run:x=>{x.modernLife.cohabWhoDone=true;susSync(x);x.susT=Math.min(10,(x.susT||0)+2)},r:[`계약서에는 ${P[0]}의 이름이 나란히 적혔다. 휴대폰은 이제 한 집 안에서 숨겨야 한다.`,`合同上并排写下了${P[1]}的名字。从今往后，你得在同一个屋檐下藏好手机。`]},
+        {t:[`${O[0]}와 함께 살기로 하고, ${P[0]}와는 헤어진다`,`选择和${O[1]}同居，和${P[1]}分手`],rel:{[o]:2,[p]:-3},fx:{bond:-1},run:x=>{x.modernLife.cohabWhoDone=true;x.exKind='mine';dropAll(x);choosePartner(o)(x);x.f.add('cheater')},r:[`${P[0]}에게 모든 걸 말하고 짐을 쌌다. 오래 끌어 온 선택이었다. ${O[0]}와 새 집의 열쇠를 나눠 가졌다.`,`你把一切告诉${P[1]}，收拾了行李。这是拖了很久的选择。你和${O[1]}各拿了一把新家的钥匙。`]},
+        {t:['둘 다 정리하고 당분간 혼자 산다','两边都了断，暂时一个人住'],rel:{[p]:-2,[o]:-2},fx:{mood:-1,dream:1},run:x=>{x.modernLife.cohabWhoDone=true;x.modernLife.coupleHousingResolved=true;x.exKind='mine';dropAll(x)},r:['두 사람 모두에게 따로 이야기했다. 한동안 연락이 끊겼고, 집은 혼자 쓰기로 했다.','你分别找两个人谈了。联系断了一阵，你决定先一个人住。']}]}});
+  MODERN.daily.push(cohabWho);
   const cohabit=DE('ml_couple_housing',2014,2024,
-    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&(!!curP(s)||!!s.spouse||!!s.fiance)&&!s.modernLife.coupleHousingResolved,
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&(!!curP(s)||!!s.spouse||!!s.fiance)&&!s.modernLife.coupleHousingResolved&&(!affairNow(s)||!!s.modernLife.cohabWhoDone),
     {
       tz:['연인과 함께 살 집을 알아보기 시작했다','开始寻找和伴侣一起居住的房子'],
       t:['同居 · 함께 살 집 정하기','同居 · 选择共同住所'],

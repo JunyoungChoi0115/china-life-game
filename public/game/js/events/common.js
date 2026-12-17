@@ -921,7 +921,8 @@ Object.values(G).forEach(D=>{const g=D===PALACE?'palace':D===TANG?'tang':null;D.
  * 조건을 만족했을 때만 등장한다. 이미지·연애 성별 분기는 필요할 때만 별도 적용한다.
  * 각 이벤트는 한 인생에서 한 번만 발생하며, 기존 일반 이벤트/연애 루트와 독립적이다. */
 (()=>{
- const make=(id,y0,y1,cond,build)=>({id,y0,y1,k:'secret',cond,make:build});
+ /* x가 선택지 문구를 한 줄씩 나열한 형태였다 → 상황 설명 문단(h) 하나로 합쳐 읽히게 한다 */
+ const make=(id,y0,y1,cond,build)=>({id,y0,y1,k:'secret',cond,make:s=>{const r=build(s);if(r&&Array.isArray(r.x)&&r.x.length>=2&&Array.isArray(r.h)&&r.x.every(l=>Array.isArray(l)&&String(l[0]).length<40))r.x=[r.h];return r}});
  const modern=[
   make('secret_modern_letter',2012,2024,s=>s.g==='modern'&&s.v.dream>=6&&s.v.bond>=4,s=>{
    s.f.add('secret_modern_letter_seen');
