@@ -717,6 +717,7 @@ function modernLifeCashFloor(s,fx){
 
 /* 연인·배우자와의 동거, 주택 매도 및 재매입 */
 (()=>{
+  const life=s=>s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
   const region=s=>({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1);
   const price=(s,base)=>Math.round(base*region(s)/10000)*10000;
   const buy=(s,base,type)=>{
@@ -726,6 +727,16 @@ function modernLifeCashFloor(s,fx){
     l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;
     l.mortgageBalance=loan;l.mortgagePrincipalMonthly=Math.round(loan/240);
     l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;
+    if(typeof syncMoney==='function')syncMoney(s);
+  };
+  /* 다른 파일(이벤트 선택지)에서 집 구매·증여를 반영할 수 있게 내보낸다 */
+  window.mlHomePrice=price;
+  window.mlBuyHome=buy;
+  window.mlGiftHome=(s,base,type)=>{
+    const l=life(s),value=price(s,base),year=+((s.D.scenes[s.i]||{}).y||2018);
+    l.homeOwned=true;l.housing='owned';l.rent=0;l.rentDeposit=0;l.homeType=type;l.homeValue=value;l.homePurchasePrice=value;
+    l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;
+    l.mortgageBalance=0;l.mortgagePrincipalMonthly=0;l.mortgage=0;l.mortgageMonths=0;l.homeSalePrompted=false;
     if(typeof syncMoney==='function')syncMoney(s);
   };
   /* 바람이 이어지는 중이면 집을 보기 전에 '누구와 함께 살지'부터 고른다 */
