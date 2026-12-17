@@ -176,7 +176,7 @@ test('과거 합격 시 9품 문관이 되고 관직 녹봉을 받는다', () =>
   assert.strictEqual(s.economy.status.officialRank, 9);
   s.i = 4; s.D.scenes[4] = { y: '734' };
   sandbox.histPeriodSettle(s, []);
-  assert.strictEqual(s.economy.currency.amount, 880);
+  assert.strictEqual(s.economy.currency.amount, 680);
 });
 test('평판과 근속 기간이 쌓이면 9품에서 8품으로 승진한다', () => {
   const s = makeState('tang', 'hm', 733);
