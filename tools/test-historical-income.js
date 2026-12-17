@@ -31,7 +31,8 @@ function makeState(era, origin, year) {
       era, origin, settledI: undefined,
       currency: { amount: 0 },
       goods: { grain: 0, silk: 0, livestock: 0 },
-      assets: { shop: 0, workshop: 0, caravan: 0 },
+      assets: { land: 0, shop: 0, workshop: 0, caravan: 0 },
+      status: { reputation: 0, officialRank: null, occupation: 'unassigned' },
       debt: { principal: 0 }
     }
   };
@@ -128,6 +129,78 @@ test('안사의 난 시기 점포 손실은 부채로 남을 수 있다', () => 
   sandbox.histPeriodSettle(s, []);
   assert.strictEqual(s.economy.currency.amount, 0);
   assert.strictEqual(s.economy.debt.principal, 140);
+});
+
+
+test('당나라 토지 매입은 비용을 차감하고 보유량을 늘린다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.currency.amount = 1500;
+  assert.strictEqual(sandbox.manageHistoricalLand(s, 'buy'), true);
+  assert.strictEqual(s.economy.currency.amount, 300);
+  assert.strictEqual(s.economy.assets.land, 1);
+});
+test('토지 보유 한도 5필지를 넘길 수 없다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.currency.amount = 10000;
+  for (let i = 0; i < 5; i++) assert.strictEqual(sandbox.manageHistoricalLand(s, 'buy'), true);
+  assert.strictEqual(sandbox.manageHistoricalLand(s, 'buy'), false);
+  assert.strictEqual(s.economy.assets.land, 5);
+});
+test('토지는 800문에 매각되고 보유량이 감소한다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.assets.land = 2;
+  assert.strictEqual(sandbox.manageHistoricalLand(s, 'sell'), true);
+  assert.strictEqual(s.economy.assets.land, 1);
+  assert.strictEqual(s.economy.currency.amount, 800);
+});
+test('토지는 시기별 소작료를 지급한다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.assets.land = 1;
+  sandbox.histPeriodSettle(s, []);
+  assert.strictEqual(s.economy.currency.amount, 175);
+});
+test('평판과 비용 조건을 충족해야 관직에 진출한다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.currency.amount = 1000;
+  s.economy.status.reputation = 9;
+  assert.strictEqual(sandbox.advanceHistoricalOffice(s), false);
+  s.economy.status.reputation = 10;
+  assert.strictEqual(sandbox.advanceHistoricalOffice(s), true);
+  assert.strictEqual(s.economy.status.officialRank, 1);
+  assert.strictEqual(s.economy.currency.amount, 500);
+});
+test('관직 임용 이후 가문 수입과 별도로 녹봉이 지급된다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.status.officialRank = 1;
+  sandbox.histPeriodSettle(s, []);
+  assert.strictEqual(s.economy.currency.amount, 200);
+});
+test('안사의 난 이후 토지 소작료와 녹봉이 함께 감소한다', () => {
+  const s = makeState('tang', 'hm', 755);
+  s.economy.assets.land = 1;
+  s.economy.status.officialRank = 1;
+  sandbox.histPeriodSettle(s, []);
+  assert.strictEqual(s.economy.currency.amount, 60 + 30 + 60);
+});
+
+
+test('당나라 사업체를 매각하면 보유량과 동전이 갱신된다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.assets.shop = 2;
+  assert.strictEqual(sandbox.sellHistoricalAsset(s, 'shop'), true);
+  assert.strictEqual(s.economy.assets.shop, 1);
+  assert.strictEqual(s.economy.currency.amount, 900);
+});
+test('보유하지 않은 사업체는 매각할 수 없다', () => {
+  const s = makeState('tang', 'hm', 725);
+  assert.strictEqual(sandbox.sellHistoricalAsset(s, 'caravan'), false);
+  assert.strictEqual(s.economy.currency.amount, 0);
+});
+test('북위 경제에서는 당나라 사업체 매각 기능을 사용할 수 없다', () => {
+  const s = makeState('northern_wei', 'han', 436);
+  s.economy.assets.shop = 1;
+  assert.strictEqual(sandbox.sellHistoricalAsset(s, 'shop'), false);
+  assert.strictEqual(s.economy.assets.shop, 1);
 });
 
 console.log('\n결과:', passed, '통과 /', failed, '실패');
