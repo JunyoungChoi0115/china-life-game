@@ -255,12 +255,13 @@ function modernLifeHTML(){
     ${partnerRecord?`<div class="lb-sec">伴侣收入与消费 · 연인 소득과 소비</div>
     ${cell('伴侣','함께 사는 연인',partnerName)}
     ${cell('职业','연인 직업',partnerRecord.occupation||'기타 직업')}
+    ${cell('消费习惯','연인 씀씀이',partnerRecord.spendingStyle||'균형 소비형')}
     ${cell('月收入','연인 최근 소득',num(partnerRecord.lastIncome)+'위안')}
     ${cell('个人消费','연인 개인 소비',num(partnerRecord.lastPersonalExpense)+'위안')}
     ${cell('共同生活费','공동생활비 분담',num(partnerRecord.lastContribution)+'위안')}
     ${cell('个人余额','연인 보유 잔액',num(partnerRecord.wallet)+'위안')}
     ${partnerRecord.sharedArrears?cell('欠缴','연인 공동생활비 미납',num(partnerRecord.sharedArrears)+'위안',' neg'):''}
-    <small class="lb-note">직업과 성격·씀씀이에 따라 자동 정산되며 플레이어가 직접 조정하지 않습니다.</small>`:''}
+    <small class="lb-note">연인의 소득과 개인 소비는 직업·성격에 따라 자동 정산되며 플레이어 현금과 합산되지 않습니다. 직접 조정할 수 없습니다.</small>`:''}
     ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
     ${l.homeOwned?cell('房产估值','주택 시세',num(l.homeValue||l.homePurchasePrice||0)+'위안'):''}
     ${plans?cell('节省','절약 적용',plans):''}
