@@ -109,8 +109,9 @@ const exLong=(s,id)=>!s.cal||!s.exAt||s.exAt[id]==null||s.cal.y*12+s.cal.m-s.exA
 const closeOnes=s=>{const P=curP(s);return romCands(s).filter(id=>id===P||(s.rel[id].v>=2&&!(s.ex&&s.ex[id])))};
 const pair=(s,m)=>{const c=romCands(s).filter(id=>s.rel[id].v>=m&&!(s.ex&&s.ex[id]));return c.length>=2?[c[0],c[1]]:null};
 const NM=(s,id)=>{const p=s?.D?.people?.find(x=>x.id===id);return p&&p.n?val(p.n,s):['알 수 없는 인물','未知人物']};
+const cheatTarget=(o,s,cw)=>Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(s)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],s)>0);
 const choosePartner=id=>s=>{const old=curP(s);if(!isHistG(s)){if(s._cw&&old===s._cw&&id!==s._cw)return;if(old!==id)s.jeal=0}if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
-const dropAll=s=>{const P=curP(s);s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
+const dropAll=s=>{const P=curP(s);if(s.ldr===P)s.ldr=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
 const tri=(cond,y0,y1,id,build)=>({id,y0,y1,cond:s=>!!cond(s),make:s=>{const[a,b]=cond(s),A=NM(s,a),B=NM(s,b),r=build(a,b,A,B);r.c.forEach(o=>{if(!o.norom)o.rom=1});return r}});
 const EV=(id,y0,y1,cond,make)=>({id,y0,y1,k:'event',cond:s=>!!cond(s),make});
 const topRel=(s,min,ex=[])=>s.D.people.filter(p=>!ex.includes(p.id)&&s.rel[p.id].met&&!s.rel[p.id].gone&&s.rel[p.id].v>=min).sort((a,b)=>s.rel[b.id].v-s.rel[a.id].v).map(p=>p.id);
@@ -1284,12 +1285,13 @@ function layout(inner){
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
-  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${typeof debtHTML==='function'?debtHTML():''}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary>${relList()}${linksHTML()}</details></div>`;
+  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${typeof debtHTML==='function'?debtHTML():''}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary><div class="rp-body">${relList()}${linksHTML()}</div></details></div>`;
   if(typeof redMoney==='function')document.body.classList.toggle('in-debt',redMoney(S));
   const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
   app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
   const rb=document.getElementById('relbox'),gm=app.querySelector('.game');
   rb.ontoggle=()=>{S.relOpen=rb.open;if(gm)gm.classList.toggle('rel-collapsed',!rb.open)};
+  {const t=String((yEl?yEl.textContent:'')||(last&&(last.d||last.y))||''),mm=t.match(/(\d{4})(?:\D+?(\d{1,2}))?/),d=mm?mm[1]+(mm[2]?'.'+mm[2].padStart(2,'0'):''):'';rb.dataset.d=d;const sm=rb.querySelector('summary');if(sm)sm.dataset.d=d}  // 폰 화면 상태바에 표시할 현재 연월
   fitPlay();requestAnimationFrame(fitPlay);
 }
 /* 넓은 화면에서 선택지가 화면 아래로 넘치면: ① 3열 ② 그래도 넘치면 본문 칸을 조금씩 축소(최저 76%) */
@@ -1472,7 +1474,7 @@ function show(c){
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
   const chips=o=>{const ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));
-    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`)}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
+    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`);const tg=cheatTarget(o,S,cw);if(tg){const W=NM(S,tg);a.push(`<span class="chip warn">💔 外遇对象 · ${W[1]}<span class="ko i" style="color:inherit">바람 상대 ${W[0]}</span></span>`)}}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
     if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
     return a.length?`<span class="chips">${a.join('')}</span>`:''};
   const cnt=opts.length,gridCls=cnt<=1?'n-1':cnt===2?'n-2':cnt===3?'n-3':cnt===4?'n-4':cnt<=6?'n-6':'n-many';
@@ -1497,7 +1499,7 @@ function choose(c,o){
   const choiceHistory=c.c.map((opt,idx)=>({idx,t:ctext(opt),o:opt.o||null}));
   S._chg={};
   const t=ctext(o),r=cheatText(o,S)||val(o.r,S),fx=[],cards=[];
-  S.lastRel={};S.focus=new Set();const cw=cheatWarn(o,S);
+  S.lastRel={};S.focus=new Set();S._cwNow=null;const cw=cheatWarn(o,S);
   
 /* 현대극: '돈'은 현금에서 계산한다. 현금 효과가 없는 기존 money 효과만 현금으로 환산한다. */
   if(S.g==='modern'&&!(o.fx&&'cash' in o.fx)){
@@ -1565,7 +1567,7 @@ for(const k in (o.postRunFx||{})){
     {const romish=o.rom||o.flirt||o.spark;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=1&&closeOnes(S).some(x=>x!==k)){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
   /* 썸·호감이 깊은 인연이 둘 이상이면 질투 수치가 뜬다 */
   {const two=closeOnes(S).length>=2;if(two&&!S.jeal){S.jeal=1;cards.push(['jeal'])}else if(!two&&S.jeal===1)S.jeal=0}
-  if(cw){const ow=Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],S)>0);S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.affairOn=typeof STAGE==='function'&&STAGE(S)==='hs'; /* 고등학생 때 시작한 바람은 대학에서도 그대로 이어진다 */if(!isHistG(S))(S.betrayLog=S.betrayLog||[]).push({id:cw,with:ow,by:'player'});S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
+  if(cw){const ow=cheatTarget(o,S,cw);S._cwNow=ow;S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.affairOn=typeof STAGE==='function'&&STAGE(S)==='hs'; /* 고등학생 때 시작한 바람은 대학에서도 그대로 이어진다 */if(!isHistG(S))(S.betrayLog=S.betrayLog||[]).push({id:cw,with:ow,by:'player'});S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
   for(const id in prePt){const R=S.rel[id],p=S.D.people.find(x=>x.id===id),pre=prePt[id];if(!R||R.gone)continue;const diff=ptOf(R)-pre.pt,l=relLabel(p,R);
     if(diff||l[1]!==pre.l[1]){S.lastRel[id]=(S.lastRel[id]||0)+diff;cards.push([p,diff,pre.l,l,Math.sign(diff)])}}
   RELUI.mark(S,[...cards.filter(x=>typeof x[0]==='object').map(x=>x[0].id),...(o.run===toPart2?[]:Object.keys(S.rel).filter(k=>S.rel[k].met&&!preMet.has(k)))]);
@@ -1580,7 +1582,7 @@ for(const k in (o.postRunFx||{})){
   {const rc=cards.filter(x=>typeof x[0]==='object'&&x[2][1]!==x[3][1]).map(x=>[x[0].id,x[2],x[3]]);if(rc.length)le.rc=rc;if(curP(S)!==preP)le.pc=curP(S)}
   S.log.push(le);
   moveLoc(c,o);
-  const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠️ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0&&b[1]!==a[1]?'':(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 ${isHistG(S)?14:8}점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`):`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
+  const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠️ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b>${S._cwNow&&p.id===S._cwNow?`<span class="tag neg" style="margin-left:6px">外遇对象<span class="ko i">바람 상대</span></span>`:''}<div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0&&b[1]!==a[1]?'':(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 ${isHistG(S)?14:8}점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`):`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
   layout(`${statsHTML()}${head(c)}
    <div class="picked">选择 · 선택：${L(t)}</div>
    <div class="result">${L(r)}${fx.length?`<div class="fx">${fx.join('')}</div>`:''}</div>${S.rescueTxt?(()=>{const t=S.rescueTxt;S.rescueTxt=null;return `<div class="rc susc"><div><b>九死一生<span class="ko i">구사일생 · 이번 한 번만 살아남았다</span></b><div class="chg">${L(t)}</div></div></div>`})():''}${obgH}${noteH}

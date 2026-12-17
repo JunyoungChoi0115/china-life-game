@@ -743,7 +743,7 @@ function modernLifeCashFloor(s,fx){
         {t:['둘 다 정리하고 당분간 혼자 산다','两边都了断，暂时一个人住'],rel:{[p]:-2,[o]:-2},fx:{mood:-1,dream:1},run:x=>{x.modernLife.cohabWhoDone=true;x.modernLife.coupleHousingResolved=true;x.exKind='mine';dropAll(x)},r:['두 사람 모두에게 따로 이야기했다. 한동안 연락이 끊겼고, 집은 혼자 쓰기로 했다.','你分别找两个人谈了。联系断了一阵，你决定先一个人住。']}]}});
   MODERN.daily.push(cohabWho);
   const cohabit=DE('ml_couple_housing',2014,2024,
-    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&(!!curP(s)||!!s.spouse||!!s.fiance)&&!s.modernLife.coupleHousingResolved&&(!affairNow(s)||!!s.modernLife.cohabWhoDone),
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&(!!curP(s)||!!s.spouse||!!s.fiance)&&!s.modernLife.coupleHousingResolved&&(!affairNow(s)||!!s.modernLife.cohabWhoDone)&&!(s.ldr&&s.ldr===curP(s)),
     {
       tz:['연인과 함께 살 집을 알아보기 시작했다','开始寻找和伴侣一起居住的房子'],
       t:['同居 · 함께 살 집 정하기','同居 · 选择共同住所'],
@@ -916,7 +916,7 @@ function modernLifeCashFloor(s,fx){
   s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!!curP(s)&&!s.spouse&&!s.fiance&&(s.rel[curP(s)]?.v||0)>=1&&marriageAge(s)>=25&&marriageAge(s)<=36&&(!s.modernLife.lastProposalYear||year(s)-s.modernLife.lastProposalYear>=2),{
   tz:['오랜 연인과 앞으로의 관계를 이야기한다','你和交往已久的伴侣开始谈论未来'],t:['결혼할까, 조금 더 함께 걸어갈까?','要结婚吗，还是再一起走一段时间？'],
   h:['결혼은 연애의 당연한 다음 단계가 아니다. 두 사람의 의사, 경제적 기반, 주거, 직업 계획과 가족의 기대를 함께 이야기한 뒤 결정할 수 있다.','结婚并不是恋爱的必然下一步。可以先讨论双方意愿、经济基础、住房、职业规划和家庭期待，再作决定。'],
-  x:[['저녁 산책을 하던 중 연인이 미래에 대해 물었다. “우리는 앞으로 어떤 모습으로 함께 살고 싶어?”','晚饭后散步时，伴侣问起未来：“我们希望以后怎样一起生活？”']],
+  x:s=>[s.ldr&&s.ldr===curP(s)?['저녁 영상 통화 중 연인이 미래에 대해 물었다. “우리는 앞으로 어떤 모습으로 함께 살고 싶어?”','晚上视频通话时，伴侣问起未来：“我们希望以后怎样一起生活？”']:['저녁 산책을 하던 중 연인이 미래에 대해 물었다. “우리는 앞으로 어떤 모습으로 함께 살고 싶어?”','晚饭后散步时，伴侣问起未来：“我们希望以后怎样一起生活？”']],
   c:[
    {t:['결혼을 약속하고 양가에 인사를 드린다','约定结婚，并拜访双方父母'],set:['engaged'],fx:{bond:2},run:s=>{const l=life(s);l.engagedYear=year(s);l.lastProposalYear=year(s);l.weddingBudgetResolved=false;l.weddingDelayed=false},r:['두 사람은 결혼을 약속했다. 이제 양가와 결혼 비용, 주거와 일정을 상의해야 한다.','你们约定了婚事。接下来需要和双方家庭商量婚礼费用、住房和时间安排。']},
    {t:['결혼을 배제하지 않되 1~2년 더 생활 기반을 다진다','不排斥结婚，但再用一两年稳定生活基础'],fx:{bond:1,dream:1},run:s=>{const l=life(s);l.lastProposalYear=year(s);l.marriageTalk='later';s.fired.delete('ml_marriage_proposal')},r:['서두르기보다 두 사람이 감당할 수 있는 시기를 찾기로 했다.','你们决定不急于一时，而是寻找双方都能承担的时机。']},
@@ -983,7 +983,8 @@ function modernLifeCashFloor(s,fx){
           ['“……你怎么知道的？” 상대가 잠시 말을 잇지 못했다. 서운했던 건 바쁜 일이 아니라, 기다리는 동안 자신이 뒷전이 된 것 같은 기분이었다. 업적 「연애 영역 100점」을 획득했다.','“……你怎么知道的？”对方一时说不出话。真正让对方难过的不是你忙，而是等待时觉得自己被放在了次要位置。获得成就「恋爱领域100分」。']:
           ['“那你说说，你错哪儿了？” 서술형 문제가 추가됐다. 사과만으로는 마음이 풀리지 않는 모양이다.','“那你说说，你错哪儿了？”看来光道歉还不够，追加了一道问答题。']},
         {t:['“你没事，我有事。我想你了。” 보고 싶다고 솔직히 말한다','“你没事，我有事。我想你了。”坦率地说自己想念对方'],rel:{[p]:1},r:['“少来。……你在哪儿？” 됐다는 말과 달리 목소리가 조금 부드러워졌다.','“少来。……你在哪儿？”嘴上说着少来，语气却柔和了一些。']},
-        {t:['말없이 상대 취향대로 당도 30% 밀크티를 사 들고 찾아간다','不说什么，买一杯对方喜欢的三分糖奶茶去找对方'],show:s=>(s.cash||0)>=35,rel:{[p]:2},fx:{cash:-35},r:['“谁让你来的？……还是三分糖。” 문이 열렸다. 말보다 정확한 기억이 마음을 풀었다.','“谁让你来的？……还是三分糖。”门开了。比起解释，你记得对方的喜好更让人心软。']}
+        {t:['말없이 상대 취향대로 당도 30% 밀크티를 사 들고 찾아간다','不说什么，买一杯对方喜欢的三分糖奶茶去找对方'],show:s=>(s.cash||0)>=35&&s.ldr!==p,rel:{[p]:2},fx:{cash:-35},r:['“谁让你来的？……还是三分糖。” 문이 열렸다. 말보다 정확한 기억이 마음을 풀었다.','“谁让你来的？……还是三分糖。”门开了。比起解释，你记得对方的喜好更让人心软。']}
+        ,{t:['말없이 상대 취향대로 당도 30% 밀크티를 배달 앱으로 보낸다','不说什么，用外卖软件给对方点一杯三分糖奶茶'],show:s=>(s.cash||0)>=35&&s.ldr===p,rel:{[p]:2},fx:{cash:-35},r:['“……谁点的？还是三分糖。” 한참 뒤 사진 한 장이 왔다. 말보다 정확한 기억이, 먼 거리를 건너 마음을 풀었다.','“……谁点的？还是三分糖。”过了好久，对方发来一张照片。比起解释，你记得对方的喜好，隔着距离也让人心软。']}
       ];
     }
   });
@@ -1010,7 +1011,7 @@ function modernLifeCashFloor(s,fx){
     ]
    }),
   DE('ml_couple_midlife_routine',2021,2024,
-   s=>adult(s)&&s.modernLife?.started&&!!curP(s)&&!!s.rel?.[curP(s)]&&s.rel[curP(s)].met&&!s.modernLife.coupleRoutineResolved,{
+   s=>adult(s)&&s.modernLife?.started&&!!curP(s)&&!!s.rel?.[curP(s)]&&s.rel[curP(s)].met&&!s.modernLife.coupleRoutineResolved&&!(s.ldr&&s.ldr===curP(s)),{
     tz:['함께한 시간이 길어지며 생활의 역할을 다시 나눈다','相处久了，开始重新分配日常生活责任'],
     t:['익숙함 속에서 관계를 돌보는 법','在熟悉的日常里继续经营关系'],
     h:['오래 만난 연인이나 부부는 큰 사건보다 집안일, 부모 돌봄, 개인 시간처럼 반복되는 생활 문제에서 갈등을 겪기도 한다. 누가 더 희생하는지 겨루기보다 보이지 않는 노동과 각자의 휴식을 함께 살피는 것이 중요하다.','长期相处的伴侣或夫妻，有时不是因大事，而是因家务、照顾父母和个人时间等日常问题产生矛盾。与其比较谁牺牲更多，不如一起看见隐形劳动，并尊重彼此休息的需要。'],

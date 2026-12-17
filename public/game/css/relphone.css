@@ -1,0 +1,78 @@
+/* ═══ 인물 관계표 · 핸드폰 화면 ═══
+ * 관계표(.relbox)를 스마트폰 화면처럼 보여 준다: 검정 테두리 · 상태바(현재 연월) · 검색창 · 관계 단계별 묶음 · 한 줄 카드.
+ * 681px 이상에서만 폰 틀을 씌우고, 그보다 좁은 화면(이미 폰)은 목록·묶음 모양만 쓴다.
+ * 색은 테마 변수(--ui-*)를 따르므로 현대·평성궁·장안 테마가 각각의 색으로 보인다. */
+
+/* ── 공통: 묶음 머리줄 · 검색창 ── */
+.relbox ul li.rel-sec{display:flex!important;justify-content:space-between;align-items:baseline;background:var(--ui-bg,transparent)!important;border:0!important;border-radius:0!important;
+  margin:0!important;padding:10px 16px 5px!important;font-size:12.5px;color:var(--ui-mute);cursor:default;position:sticky;top:0;z-index:2}
+.relbox ul li.rel-sec b{font-size:13px;color:var(--ui-ink)}
+.relbox ul li.rel-sec span{font-size:11px}
+.relbox ul li[hidden]{display:none!important}
+.relbox .rel-search{display:block;box-sizing:border-box;width:100%;height:34px;margin:0 0 8px;padding:0 13px;border-radius:12px;border:1px solid var(--ui-line);background:var(--ui-surface-2);color:var(--ui-ink);font:inherit;font-size:12.5px;outline:none}
+.relbox .rel-search:focus{border-color:var(--ui-primary)}
+
+/* ── 목록(전 폭 공통) ── */
+/* 목록 */
+#app .game .relbox .rp-body ul{display:block!important;margin:0;padding:0;list-style:none}
+#app .game .relbox .rp-body .rel-item{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;width:100%;
+  margin:0!important;padding:9px 16px!important;border:0!important;border-bottom:1px solid var(--ui-line)!important;border-radius:0!important;background:var(--ui-surface)!important}
+#app .game .relbox .rp-body .rel-item.focus,#app .game .relbox .rp-body .rel-item.hot{background:var(--ui-soft)!important}
+#app .game .relbox .rp-body .rel-item .avw{--s:54px!important;width:54px!important;height:54px!important}
+#app .game .relbox .rp-body .rel-item .rb{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm tag" "dt tag";align-items:center;column-gap:10px;row-gap:2px;
+  flex:1;width:auto;min-width:0;text-align:left!important}
+#app .game .relbox .rp-body .rel-item .top{display:contents!important}
+#app .game .relbox .rp-body .rel-item .nm{grid-area:nm;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:baseline!important;gap:0 7px!important;width:auto;min-width:0;white-space:nowrap;overflow:hidden}
+#app .game .relbox .rp-body .rel-item .nm .nm-zh{order:-1;flex:none;font-size:16px;font-weight:800;color:var(--ui-ink)}
+#app .game .relbox .rp-body .rel-item .nm .nm-ko{order:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:400;color:var(--ui-mute);line-height:1.35}
+.komode #app .game .relbox .rp-body .rel-item .nm .nm-ko{order:-1;font-size:16px;font-weight:800;color:var(--ui-ink)}
+.komode #app .game .relbox .rp-body .rel-item .nm .nm-zh{order:0;font-size:12px;font-weight:400;color:var(--ui-mute)}
+body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-weight:800;color:var(--ui-ink)}
+#app .game .relbox .rp-body .rel-item .nm .sex{flex:none;order:1}
+#app .game .relbox .rp-body .rel-item .tag{grid-area:tag;align-self:center;white-space:normal!important;text-align:center;font-size:13px;font-weight:800;padding:5px 11px!important;border-radius:14px!important;line-height:1.15;max-width:none!important}
+#app .game .relbox .rp-body .rel-item .tag .ko{display:block;font-size:9.5px;font-weight:400;opacity:.85}
+/* 한 줄 카드에는 역할 한 줄과 호감도 막대만 둔다(나머지는 눌러서 여는 상세 창에 있다) */
+#app .game .relbox .rp-body .rel-item .rel-detail{grid-area:dt;display:block!important;margin:0!important;padding:0!important;border:0!important;min-width:0}
+#app .game .relbox .rp-body .rel-item .rel-detail>*{display:none!important}
+#app .game .relbox .rp-body .rel-item .rel-detail>.role,#app .game .relbox .rp-body .rel-item .rel-detail>.meter{display:block!important}
+#app .game .relbox .rp-body .rel-item .rel-detail .role{font-size:11.5px;color:var(--ui-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 2px}
+#app .game .relbox .rp-body .rel-item .rel-detail .meter{margin-top:3px}
+
+@media (min-width:681px){
+  /* 칸을 옆으로 넓힌다 */
+  /* 폰 틀 */
+  #app .game>.relbox{--rp-a:var(--ui-primary,#14605f);--rp-b:color-mix(in srgb,var(--ui-primary,#14605f) 78%,#000);
+    background:#10181a!important;border:0!important;border-radius:46px!important;padding:11px!important;overflow:hidden!important;
+    box-shadow:0 26px 54px rgba(20,35,40,.30),inset 0 0 0 2px #2c3b3d!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box}
+  /* 화면 위쪽: 상태바 + 제목 */
+  #app .game>.relbox>summary{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:0 20px 14px!important;min-height:0!important;margin:0;
+    background:linear-gradient(180deg,var(--rp-a),var(--rp-b));color:#fff!important;border-radius:36px 36px 0 0;font-size:18px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='30'%3E%3Crect width='104' height='30' rx='15' fill='%230b1011'/%3E%3C/svg%3E"),linear-gradient(180deg,var(--rp-a),var(--rp-b));
+    background-repeat:no-repeat;background-position:center 9px,0 0}
+  #app .game>.relbox>summary::before{content:attr(data-d) " ";flex:0 0 100%;box-sizing:border-box;height:50px;padding:16px 4px 0;font-size:13.5px;font-weight:700;letter-spacing:.02em;color:#fff}
+  #app .game>.relbox>summary>span{color:#fff;font-weight:900;font-size:17px;white-space:nowrap}
+  #app .game>.relbox>summary>span>span[style]{color:rgba(255,255,255,.85)!important}
+  #app .game>.relbox>summary::after{margin-left:auto;color:rgba(255,255,255,.8)!important;background:rgba(255,255,255,.18);border-radius:10px;padding:1px 9px;font-size:11.5px!important}
+  #app .game>.relbox:not([open])>summary{border-radius:36px;padding-bottom:12px!important}
+  /* 화면 본문: 안에서만 스크롤 */
+  #app .game>.relbox>.rp-body{background:var(--ui-bg,var(--ui-surface-2));border-radius:0 0 34px 34px;max-height:calc(100dvh - 180px);overflow-y:auto;overflow-x:hidden;padding-bottom:16px;scrollbar-width:thin}
+  .rp-body .rel-toolbar{background:linear-gradient(180deg,var(--rp-b) 0,var(--rp-b) 52px,transparent 52px);padding:0 14px 2px}
+  .rp-body .rel-search{margin-top:0;background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+  .rp-body .rel-search::placeholder{color:rgba(255,255,255,.88)}
+  .rp-body .rel-search:focus{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.55)}
+  .rp-body .rel-tabs{margin:10px 0 2px!important}
+  .rp-body .links{padding:12px 16px 0}
+}
+@media (min-width:681px) and (max-width:1079px){
+  #app.wide .game:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5):not(.z6):not(.z7){grid-template-columns:minmax(0,1fr) 330px!important}
+}
+@media (min-width:1180px){
+  #app.wide .game:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5):not(.z6):not(.z7){grid-template-columns:minmax(190px,15%) minmax(0,1fr) 340px!important}
+  #app.wide .game.rel-collapsed:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5):not(.z6):not(.z7){grid-template-columns:minmax(190px,15%) minmax(0,1fr) auto!important}
+}
+@media (min-width:1280px){
+  #app.wide .game:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5):not(.z6):not(.z7):has(.side .lifebox,.side>.econbar){grid-template-columns:450px minmax(0,1fr) 340px!important}
+  #app.wide .game.rel-collapsed:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5):not(.z6):not(.z7):has(.side .lifebox,.side>.econbar){grid-template-columns:450px minmax(0,1fr) auto!important}
+}
+
+@media (max-width:680px){.rp-body .rel-toolbar{padding:0 0 2px}}

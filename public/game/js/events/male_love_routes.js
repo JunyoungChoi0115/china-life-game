@@ -199,7 +199,7 @@ const partnerFuture=(id,y0,y1,cond,make)=>EV(id,y0,y1,s=>{
     &&!(s.spouse||s.fiance)&&!s.f.has('married_ok')&&cond(s,P);
 },s=>{const P=curP(s),N=NM(s,P);return make(s,P,N)});
 MODERN.inter.unshift(
-  partnerFuture('BJ_partner_living_together',2020,2022,(s,P)=>!s.modernLife?.partnerHomeResolved,
+  partnerFuture('BJ_partner_living_together',2020,2022,(s,P)=>!s.modernLife?.partnerHomeResolved&&s.ldr!==P,
     (s,P,N)=>({t:['함께 살 집을 구할까','要不要一起找个住处'],meet:[P],
       h:['오래 만난 연인과 생활 반경을 합칠지 고민하게 됐다. 중국 대도시에서는 보증금과 월세, 출퇴근 거리, 집안일 분담까지 함께 따져야 한다.','交往已久的恋人开始考虑是否住在一起。在中国大城市，需要一起考虑押金、房租、通勤距离和家务分工。'],
       x:[[`${N[0]}가 집을 알아보던 휴대폰 화면을 보여 주었다. “우리도 이제 같이 사는 걸 생각해 볼까?”`,`${N[1]}把正在看的租房页面递给你：“我们是不是也该考虑一起住了？”`]],
@@ -213,8 +213,8 @@ MODERN.inter.unshift(
       h:['경력이 쌓이면 더 좋은 일자리가 다른 도시에서 찾아오기도 한다. 연인의 직업과 자신의 기회, 주거와 가족 계획을 함께 고려해야 한다.','随着工作经验增加，更好的职位有时会出现在另一座城市。需要同时考虑恋人的职业、自己的机会、住房和家庭计划。'],
       x:[[`${N[0]}에게 다른 도시의 일자리 제안이 왔다. 당신에게도 지금 도시에서 지켜 온 일과 관계가 있다. 어느 한쪽의 꿈만으로 결정하기는 어렵다.`,`${N[1]}收到了来自另一座城市的工作邀请。你在现在的城市也有工作和人际关系，很难只凭一方的梦想作决定。`]],
       c:[
-        {t:['함께 이주해 새로운 생활을 시작한다','一起搬去新的城市，开始新生活'],fx:{cash:-400,dream:2,bond:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerCityResolved=true;l.partnerCity='move'},r:['두 사람은 집과 일자리를 다시 알아보기로 했다. 익숙한 곳을 떠나는 만큼 서로에게 의지하기로 했다.','你们决定重新寻找住处和工作。离开熟悉的地方后，也约定彼此扶持。']},
-        {t:['한동안 장거리 연애를 하며 각자의 경력을 지킨다','暂时维持异地恋，各自发展事业'],fx:{dream:1,hp:-1,bond:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerCityResolved=true;l.partnerCity='distance'},r:['만날 날짜와 연락 방식을 미리 정했다. 거리는 생겼지만 관계를 이어 갈 방법도 찾았다.','你们提前约定见面日期和联系方法。虽然有了距离，也找到了维系关系的方式。']},
+        {t:['함께 이주해 새로운 생활을 시작한다','一起搬去新的城市，开始新生活'],fx:{cash:-400,dream:2,bond:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerCityResolved=true;l.partnerCity='move';x.ldr=null},r:['두 사람은 집과 일자리를 다시 알아보기로 했다. 익숙한 곳을 떠나는 만큼 서로에게 의지하기로 했다.','你们决定重新寻找住处和工作。离开熟悉的地方后，也约定彼此扶持。']},
+        {t:['한동안 장거리 연애를 하며 각자의 경력을 지킨다','暂时维持异地恋，各自发展事业'],fx:{dream:1,hp:-1,bond:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerCityResolved=true;l.partnerCity='distance';x.ldr=P},r:['만날 날짜와 연락 방식을 미리 정했다. 거리는 생겼지만 관계를 이어 갈 방법도 찾았다.','你们提前约定见面日期和联系方法。虽然有了距离，也找到了维系关系的方式。']},
         {t:['각자의 우선순위를 다시 이야기하고 결정을 미룬다','重新讨论彼此的优先事项，暂缓决定'],fx:{hp:1,bond:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.partnerCityResolved=true;l.partnerCity='review'},r:['당장 답을 내리지는 않았다. 대신 서로 포기할 수 없는 조건을 솔직하게 나눴다.','你们没有立刻做决定，而是坦诚说出了各自无法放弃的条件。']}
       ]}))
 );

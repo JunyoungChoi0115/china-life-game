@@ -1,6 +1,7 @@
 /* ═══ ui_relations.js · 인물 관계도 패널 (Hybrid UI Redesign) ═══ */
 const RELUI = (() => {
   let filter = 'all';
+  let query = '';
 
   function cfg(s) {
     const g = (typeof GK === 'function') ? GK(s) : s.g;
@@ -77,6 +78,26 @@ const RELUI = (() => {
       ['neg', '경계·원수']
     ];
 
+    /* 핸드폰 연락처처럼 관계 단계별로 묶는다: 연인 → 가까운·호감 → 보통 → 경계·원수 → 떠난 사람 */
+    const grp = p => {
+      const r = s.rel[p.id];
+      if (s.partner === p.id) return 0;
+      if (r.gone) return 4;
+      return r.v > 0 ? 1 : r.v === 0 ? 2 : 3;
+    };
+    const GT = [['♥ 恋人', '연인'], ['亲近 · 好感', '가까운 사이 · 호감'], ['一般', '보통'], ['提防 · 仇敌', '경계 · 원수'], ['远去', '떠난 사람']];
+    const grouped = filtered.map((p, i) => [p, i]).sort((a, b) => grp(a[0]) - grp(b[0]) || a[1] - b[1]).map(x => x[0]);
+    let lastG = -1, listHTML = '';
+    grouped.forEach(p => {
+      const g = grp(p);
+      if (g !== lastG) {
+        const n = grouped.filter(q => grp(q) === g).length;
+        listHTML += `<li class="rel-sec" data-g="${g}"><b>${GT[g][0]}</b><span>${GT[g][1]} · ${n}</span></li>`;
+        lastG = g;
+      }
+      listHTML += rowFn(p, badgesFor(s, p));
+    });
+
     setTimeout(() => {
       const box = document.getElementById('rel-filter-tabs');
       if (!box) return;
@@ -84,27 +105,43 @@ const RELUI = (() => {
         btn.onclick = (e) => {
           e.preventDefault();
           filter = btn.dataset.f;
-          const ul = box.parentElement.nextElementSibling;
-          if (ul) {
-            const boxWrap = document.getElementById('relbox');
-            if (boxWrap && typeof relList === 'function') {
-              const summary = boxWrap.querySelector('summary');
-              boxWrap.innerHTML = '';
-              if (summary) boxWrap.appendChild(summary);
-              boxWrap.insertAdjacentHTML('beforeend', relList() + (typeof linksHTML === 'function' ? linksHTML() : ''));
-            }
+          const boxWrap = document.getElementById('relbox');
+          if (boxWrap && typeof relList === 'function') {
+            const summary = boxWrap.querySelector('summary');
+            boxWrap.innerHTML = '';
+            if (summary) boxWrap.appendChild(summary);
+            boxWrap.insertAdjacentHTML('beforeend', '<div class="rp-body">' + relList() + (typeof linksHTML === 'function' ? linksHTML() : '') + '</div>');
           }
         };
       });
+      /* 이름·직업 검색: 다시 그리지 않고 줄만 숨긴다(입력 중 포커스가 유지된다) */
+      const inp = document.getElementById('rel-search');
+      const apply = () => {
+        const q = query.trim().toLowerCase();
+        const ul = inp && inp.closest('.rp-body') ? inp.closest('.rp-body').querySelector('ul') : null;
+        if (!ul) return;
+        const secs = {};
+        ul.querySelectorAll('.rel-item').forEach(li => {
+          const hit = !q || li.textContent.toLowerCase().includes(q);
+          li.hidden = !hit;
+        });
+        ul.querySelectorAll('.rel-sec').forEach(sec => {
+          let n = sec.nextElementSibling, any = false;
+          while (n && !n.classList.contains('rel-sec')) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+          sec.hidden = !any;
+        });
+      };
+      if (inp) { inp.oninput = () => { query = inp.value; apply(); }; apply(); }
     }, 0);
 
     return `
       <div class="rel-toolbar">
+        <input type="search" id="rel-search" class="rel-search" placeholder="🔍 搜索联系人 · 이름·직업 검색" value="${query.replace(/"/g, '&quot;')}" autocomplete="off" aria-label="인물 검색">
         <div class="rel-tabs" id="rel-filter-tabs">
           ${tabs.map(([k, lb]) => `<button type="button" data-f="${k}" class="${filter === k ? 'on' : ''}">${lb}</button>`).join('')}
         </div>
       </div>
-      <ul>${filtered.map(p => rowFn(p, badgesFor(s, p))).join('')}</ul>
+      <ul>${listHTML}</ul>
     `;
   }
 
