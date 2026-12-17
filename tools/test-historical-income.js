@@ -13,7 +13,6 @@ const sandbox = {
   Math: math,
   BIZ_PROFIT: { shop:[[-300,900],[-600,900],[-1200,400]], workshop:[[-150,500],[-300,600],[-600,200]], caravan:[[-600,1500],[-900,1600],[-1800,700]] },
   BIZ_NAME: { shop:['商铺','점포'], workshop:['作坊','공방'], caravan:['商队','대상'] },
-  Math: { random: () => 0.5 },
   syncDebt: () => {}
 };
 vm.createContext(sandbox);
