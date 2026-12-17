@@ -50,14 +50,6 @@ test('북위 경제 초기화', () => {
   assert.strictEqual(s.economy.currency.amount, 0);
 });
 
-test('당나라 경제는 과거·관직·상속 상태를 초기화한다', () => {
-  const s = makeState(true);
-  assert.strictEqual(s.economy.status.examStudy, 0);
-  assert.strictEqual(s.economy.status.examPassed, false);
-  assert.strictEqual(s.economy.status.officialRank, null);
-  assert.strictEqual(s.economy.status.inheritanceDistribution, null);
-});
-
 test('당나라 경제 초기화', () => {
   const s = makeState(true);
   assert.strictEqual(s.economy.era, 'tang');

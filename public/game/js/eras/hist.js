@@ -36,6 +36,26 @@ const BRIDGE={y:'725',t:['몇 대 뒤, 장안으로','数代之后，入长安']
   ]};
 /* 2부 장안 · 시련과 음모 줄기 (사건 슬롯 1개 규칙 그대로) */
 const T_CHAIN=[
+ EV('tc_legacy_inheritance',725,729,s=>!!s.part2&&typeof historicalInheritanceAvailable==='function'&&historicalInheritanceAvailable(s),s=>{
+  const estate=historicalInheritancePreview(s);
+  const fmt=n=>Number(n||0).toLocaleString('ko-KR');
+  return {t:['선대의 유산과 형제자매의 몫','先祖遗产与兄弟姐妹的份额'],
+   h:['북위에서 당나라까지 이어진 세월 동안 토지와 물품, 가문의 문서가 후손에게 전해졌다. 오래된 가산을 모두 동전으로 바꿀 수는 없지만, 장안에 가져온 재화와 가산의 일부는 나눌 수 있다. 형제자매와 어떤 몫을 나눌지 결정해야 한다.','从北魏到唐朝，田地、物品与家族文书传给了后人。旧日家产不能全部折成铜钱，但带到长安的部分财物可以分配。你必须决定如何与兄弟姐妹分配。'],
+   x:estate.totalValue>0?[[
+    `선대의 상자와 장부를 펼치자 물려받은 재화와 가산의 평가액은 약 ${fmt(estate.totalValue)}문이었다. 가문의 무형 유산 ${estate.heritageCount}건도 함께 전해졌다. 옛 채무 ${estate.debts}건은 당나라 동전으로 환산하지 않고 별도의 가문 기록으로 남겨 두었다. 누구에게 어느 몫을 돌릴지 가족들이 당신의 결정을 기다린다.`,
+    `打开先祖留下的箱子与账册，继承的财物估值约为${fmt(estate.totalValue)}文。另有${estate.heritageCount}项家族传统一并传下。旧债共${estate.debts}笔，不折算成唐代铜钱，而是另存为家族记录。家人们正等着你决定如何分配。`
+   ]]:[[
+    `선대가 남긴 문서와 인맥, 기술이 가문의 유산으로 전해졌다. 물려받은 무형 유산은 ${estate.heritageCount}건이며, 동전으로 바꿀 수 있는 재산은 없다. 옛 채무 ${estate.debts}건은 별도의 가문 기록으로 보존했다. 이 유산을 어떻게 이어갈지 결정해야 한다.`,
+    `先祖留下的文书、人脉与技艺成为家族遗产。传下来的无形遗产共有${estate.heritageCount}项，没有可折成铜钱的财物。旧债共${estate.debts}笔，另存为家族记录。你必须决定如何延续这份遗产。`
+   ]],
+   c:[
+    {t:['가문의 후계자 몫 70%를 우선해 재산을 이어받는다','优先承接家族继承人份额（70%）'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'successor')},r:['가문의 후계자로서 재산의 큰 몫을 이어받았다. 나머지는 다른 가족의 몫으로 남겼다.','作为家族继承人，你承接了较大一份家产，其余留给其他家人。']},
+    {t:['형제자매와 균등하게 나누어 45%를 받는다','与兄弟姐妹均分，领取45%份额'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'equal')},r:['재산을 형제자매와 나누어 가졌다. 몫은 줄었지만 서로의 신뢰를 지켰다.','你与兄弟姐妹平分家产。虽然所得减少，却保住了彼此的信任。']},
+    {t:['부모 봉양과 가문 관리를 맡고 60%를 받는다','承担奉养父母与管理家族事务，领取60%份额'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'caregiver')},r:['부모 봉양과 가문 일을 맡는 조건으로 상응하는 몫을 받았다. 가족들은 당신의 책임을 인정했다.','你承担奉养父母与家族事务，获得相应份额。家人认可了你的担当。']},
+    {t:['상속을 포기하고 다른 형제자매에게 넘긴다 (0%)'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'waive')},r:['재산은 받지 않았지만 가족 사이의 다툼을 피했다. 선대의 기록과 가문의 이름은 계속 지켜 나가기로 했다.','你没有领取财产，却避免了家人之间的争执。先祖的记录与家族名声仍将由你守护。']}
+   ]};
+ }),
+
  EV('tc_trial',726,729,s=>!!s.part2,s=>s.p.g==='m'?{t:['보증인이 없다','没有保人'],h:['당나라 과거 응시생은 응시 전에 같은 처지의 응시생끼리 서로 보증을 서는 「결보(结保)」를 해야 했다. 보증인을 못 구하면 시험장에 들어갈 수 없었다.','唐代举子应考前须互相「结保」担保。找不到保人，就进不了考场。'],
   x:[['시험이 열흘 남았는데, 보증을 서 주기로 한 동향 서생이 갑자기 발을 뺐다. 「자네 집안 내력이 좀… 문제가 될까 봐.」','离考试只剩十天，答应作保的同乡书生突然反悔：「你家的来历……怕是要惹麻烦。」']],
   c:[{t:['{cui}에게 부탁한다','去求{cui}'],rel:{tcui:2},r:['{cui}가 망설임 없이 이름을 적었다. 「같이 들어가고 같이 나오는 거야.」','{cui}毫不犹豫地写下名字：「一起进，一起出。」']},
@@ -150,13 +170,6 @@ G.hist=HIST;
  * 당: 동전(문) 거래, 점포·공방·대상 투자와 부채 관리 중심.
  * 금액·수량은 게임 밸런스용 추상 단위이며 역사적 가격표가 아니다.
  */
-const histLegacyValue=s=>{
-  const assets=s&&s.economy&&s.economy.legacy&&Array.isArray(s.economy.legacy.assets)?s.economy.legacy.assets:[];
-  const assetValues={land:220,residence:300,shop:400,workshop:300,caravan:600};
-  const goodValues={silk:100,grain:25,livestock:150,valuables:180,medicinal:80,instruments:100};
-  const total=assets.reduce((sum,x)=>sum+(Number(x.amount)||0)*(x.category==='assets'?(assetValues[x.name]||100):(goodValues[x.name]||50)),0);
-  return Math.max(600,Math.min(3000,total));
-};
 HIST.daily.push(
   DE('PC_econ_household',438,452,s=>!s.part2,{
     tz:['평성 장터에서 겨울나기 물자를 마련한다','平城集市上，准备过冬的物资'],
@@ -202,17 +215,6 @@ HIST.daily.push(
       {t:['글과 글씨를 가르치거나 문서를 베껴 수입을 얻는다','教人识字写字，或抄写文书赚取收入'],fx:{econ_currency:1200,econ_reputation:1},r:['큰돈은 아니지만 꾸준한 수입이 생겼다. 글공부도 계속할 수 있었다.','收入虽不算丰厚，却比较稳定，你也能继续读书。']},
       {t:['교방·연회에서 재주를 선보이고 사례를 받는다','在教坊或宴席展示才艺，领取酬谢'],if:s=>s.p.g==='f'||s.p.o2==='jf',fx:{econ_currency:2000,econ_reputation:1},r:['연회에서 이름을 알렸다. 다음 초청도 들어올 듯했다.','你在宴席上渐渐有了名气，似乎还会收到下一次邀请。']},
       {t:['당장의 수입보다 인맥과 시험 준비에 집중한다','比起眼前收入，更专注于人脉与应试准备'],fx:{wit:1,power:1},r:['수중의 돈은 늘지 않았지만, 훗날 더 나은 자리를 얻을 가능성을 키웠다.','手头的钱没有增加，但你为将来争取更好的位置积累了机会。']}
-    ]
-  }),
-  DE('CA_econ_inheritance',726,756,s=>!!s.part2&&!s.economy.legacy.inheritanceDistribution&&(((s.economy.legacy.assets||[]).length>0)||((s.economy.legacy.heritage||[]).length>0)),{
-    tz:['선대의 유산을 누구와 어떻게 나눌까?','祖辈留下的家产，该由谁来继承？'],
-    t:['가문 상속과 재산 분배','家族继承与财产分配'],
-    h:['북위에서 당나라까지 여러 세대가 흐르는 동안 토지와 물품은 흩어졌어도, 가문의 문서·기술·거래 인맥은 후손에게 전해질 수 있었다. 상속은 재산을 보존하는 일인 동시에 형제와 친족 사이의 몫을 정하는 일이었다.','从北魏到唐朝，几代人过去，土地与器物或许早已散失，但家族文书、技艺与商路人脉仍可能传给后人。继承既是保存家产，也是分配兄弟亲族之间的份额。'],
-    x:[['선대의 장부와 유품을 정리하자 친족들이 각자의 몫을 요구했다. 가문의 기반을 한 사람에게 모을지, 나누어 새 출발을 도울지 정해야 한다.','整理祖辈账册与遗物时，亲族纷纷提出各自的份额。你必须决定把家业集中给一人，还是分给众人重新开始。']],
-    c:[
-      {t:['가문의 핵심 재산을 한 후손에게 모아 사업 기반을 지킨다','将家族核心财产集中给一位后人，保住事业根基'],fx:{econ_currency:s=>Math.round(histLegacyValue(s)*0.65/100)*100,econ_reputation:-1},run:s=>{s.economy.legacy.inheritanceDistribution='single_heir';s.economy.legacy.inheritanceShare='concentrated'},r:['가문의 장부와 남은 자금이 한 갈래로 모였다. 기반은 단단해졌지만 친족 모두가 만족한 것은 아니었다.','家族账册与余下资金集中到一支。根基稳固了，却并非所有亲族都满意。']},
-      {t:['재산을 형제·친족과 나누고 각자 생업을 시작한다','与兄弟亲族分家，各自开始营生'],fx:{econ_currency:s=>Math.round(histLegacyValue(s)*0.4/100)*100,econ_reputation:2,econ_grain:1},run:s=>{s.economy.legacy.inheritanceDistribution='shared';s.economy.legacy.inheritanceShare='divided'},r:['각자의 몫은 줄었지만 다툼을 줄이고 친족의 도움을 얻었다. 새 살림은 작아도 서로 기댈 곳이 남았다.','每个人分到的少了些，却减少了争执，也保住了亲族间的互助。新家业虽小，彼此仍有依靠。']},
-      {t:['오래된 기술과 문서를 일거리로 바꾸고 재산은 나중에 정한다','先把祖传技艺与文书变成营生，财产日后再议'],fx:{econ_currency:s=>Math.round(histLegacyValue(s)*0.25/100)*100,econ_reputation:2,wit:1},run:s=>{s.economy.legacy.inheritanceDistribution='craft';s.economy.legacy.inheritanceShare='skills_first'},r:['유품을 팔아치우기보다 가문의 기술과 기록을 새 일에 활용했다. 당장 큰돈은 아니어도 오래 갈 밑천이 생겼다.','你没有急着变卖遗物，而是把家族技艺与记录用于新营生。眼下钱不多，却有了长久的本钱。']}
     ]
   }),
   DE('CA_econ_market',728,754,s=>!!s.part2,{
