@@ -21,7 +21,73 @@ vm.runInContext(source.slice(start, end), sandbox);
 let passed = 0;
 let failed = 0;
 function test(name, fn) {
-  try { fn(); passed++; console.log('PASS', name); }
+  try { fn(); passed++; 
+test('북위에서 물려받은 재화와 가산의 평가액을 계산한다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.legacy.assets = [
+    { category: 'goods', name: 'grain', amount: 2 },
+    { category: 'goods', name: 'silk', amount: 1 },
+    { category: 'assets', name: 'land', amount: 1 }
+  ];
+  const preview = sandbox.historicalInheritancePreview(s);
+  assert.strictEqual(preview.totalValue, 690);
+  assert.strictEqual(preview.itemCount, 3);
+});
+test('유산이 없거나 북위 단계에서는 당나라 상속 분배가 열리지 않는다', () => {
+  const s = makeState('tang', 'hm', 725);
+  assert.strictEqual(sandbox.historicalInheritanceAvailable(s), false);
+  s.economy.era = 'northern_wei';
+  s.economy.legacy.assets = [{ category: 'goods', name: 'grain', amount: 2 }];
+  assert.strictEqual(sandbox.historicalInheritanceAvailable(s), false);
+});
+test('현물 재산이 없어도 가문의 무형 유산이 있으면 계승 사건이 열린다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.legacy.heritage = [{ id: 'scribal_records', name: '문서·법도 전통' }];
+  assert.strictEqual(sandbox.historicalInheritanceAvailable(s), true);
+  const result = sandbox.settleHistoricalInheritance(s, 'caregiver');
+  assert.strictEqual(result.received, 0);
+  assert.strictEqual(s.economy.status.reputation, 3);
+});
+test('후계자 우선 상속은 평가액의 70퍼센트를 지급한다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.legacy.assets = [{ category: 'goods', name: 'silk', amount: 2 }];
+  const result = sandbox.settleHistoricalInheritance(s, 'successor');
+  assert.strictEqual(result.received, 252);
+  assert.strictEqual(s.economy.currency.amount, 252);
+  assert.strictEqual(s.economy.legacy.distribution.retained, 108);
+});
+test('형제자매 균등 분배는 평가액의 45퍼센트와 평판을 지급한다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.legacy.assets = [{ category: 'goods', name: 'grain', amount: 10 }];
+  const result = sandbox.settleHistoricalInheritance(s, 'equal');
+  assert.strictEqual(result.received, 360);
+  assert.strictEqual(s.economy.status.reputation, 2);
+});
+test('부모 봉양과 가문 관리를 맡으면 60퍼센트와 평판을 얻는다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.legacy.assets = [{ category: 'assets', name: 'residence', amount: 1 }];
+  const result = sandbox.settleHistoricalInheritance(s, 'caregiver');
+  assert.strictEqual(result.received, 300);
+  assert.strictEqual(s.economy.status.reputation, 3);
+});
+test('상속을 포기하면 동전은 받지 않고 평판이 오른다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.legacy.assets = [{ category: 'goods', name: 'grain', amount: 3 }];
+  const result = sandbox.settleHistoricalInheritance(s, 'waive');
+  assert.strictEqual(result.received, 0);
+  assert.strictEqual(s.economy.currency.amount, 0);
+  assert.strictEqual(s.economy.status.reputation, 4);
+});
+test('상속 분배는 한 번만 가능하고 옛 채무 기록은 유지된다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.legacy.assets = [{ category: 'goods', name: 'silk', amount: 1 }];
+  s.economy.legacy.debts = [{ principal: 20, era: 'northern_wei' }];
+  assert.ok(sandbox.settleHistoricalInheritance(s, 'equal'));
+  assert.strictEqual(sandbox.settleHistoricalInheritance(s, 'successor'), false);
+  assert.strictEqual(s.economy.legacy.debts.length, 1);
+});
+
+console.log('PASS', name); }
   catch (error) { failed++; console.log('FAIL', name, '-', error.message); }
 }
 function makeState(era, origin, year) {
@@ -33,6 +99,7 @@ function makeState(era, origin, year) {
       goods: { grain: 0, silk: 0, livestock: 0 },
       assets: { land: 0, shop: 0, workshop: 0, caravan: 0 },
       status: { reputation: 0, officialRank: null, occupation: 'unassigned' },
+      legacy: { inherited: true, assets: [], debts: [] },
       debt: { principal: 0 }
     }
   };
