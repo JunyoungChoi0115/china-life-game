@@ -304,8 +304,8 @@ function bizRevenueRange(l,s){
 const PARTNER_FINANCE_PROFILES={
  guyan:{occupation:['의료·보건 분야 종사자','医疗卫生行业'],base:9000,spend:.56,share:.62,style:['안정·절약형','稳健节俭型']},
  xiabei:{occupation:['문화·서비스 분야 종사자','文化服务行业'],base:5600,spend:.67,share:.52,style:['균형 소비형','平衡消费型']},
- boss:{occupation:['광고회사 크리에이티브 디렉터','广告公司创意总监'],base:12500,spend:.76,share:.38,style:['경험·취향 소비형','体验与品味消费型']},
- rival:{occupation:['전문직·기획 분야 종사자','专业职员·策划行业'],base:7600,spend:.58,share:.38,style:['계획·저축형','计划储蓄型']},
+ boss:{occupation:['광고회사 크리에이티브 디렉터','广告公司创意总监'],base:12500,spend:.76,share:.50,style:['경험·취향 소비형','体验与品味消费型']},
+ rival:{occupation:['전문직·기획 분야 종사자','专业职员·策划行业'],base:7600,spend:.58,share:.62,style:['계획·저축형','计划储蓄型']},
  chuhang:{occupation:['음악·공연 프리랜서','音乐演出自由职业者'],base:4600,spend:.73,share:.45,style:['수입 변동·문화 소비형','收入波动·文化消费型'],variable:true},
  anxi:{occupation:['사진·문화 콘텐츠 분야 종사자','摄影与文化内容行业'],base:6500,spend:.70,share:.54,style:['취향·창작 소비형','兴趣与创作消费型']}
 };
