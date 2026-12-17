@@ -67,6 +67,8 @@
     study:['学习用品','학용품·교재',.1,{save:[.6,{}],mid:[1,{}]}]};
   /* 대학생: 시기마다 큰 지출이 하나씩 온다. [중, 한, 아끼는 쪽[금액,중,한,영향], 제대로[...]] 수치는 초안 */
   const TUITION=['学费和住宿费','등록금·기숙사비 자부담',[700,'住六人间、申请助学金','6인실·장학금 신청',{}],[1500,'正常缴费','그대로 내기',{}]];
+  /* 집에서 통학하는 경우(local): 기숙사비가 없으니 등록금·통학비만 */
+  const TUITION_HOME=['学费和通勤','등록금·통학비 자부담',[500,'申请助学金，走读','장학금 신청 · 집에서 통학',{}],[1100,'正常缴费','등록금 그대로 내기',{}]];
   /* 대학에 가지 않은 경우: 등록금·노트북·학원 대신 일하는 생활의 큰 지출 */
   const WORK_BIG=[
     ['宿舍和饭补','기숙사비·식비 자부담',[200,'住厂里宿舍','공장 기숙사에 계속 살기',{}],[900,'搬出去合租','밖에서 합숙·월세로 살기',{mood:1}]],
@@ -100,7 +102,7 @@
     let big=null;
     if(stage==='uni'){
       const bigList=work?WORK_BIG:BIG;
-      const[zh,ko,save,full]=bigList[(s.uniBig||0)%bigList.length],level=pick.big==='save'?'save':'full';
+      const item=bigList[(s.uniBig||0)%bigList.length],[zh,ko,save,full]=item===TUITION&&s.f.has('local')?TUITION_HOME:item,level=pick.big==='save'?'save':'full';
       const c=level==='save'?save:full;big={zh,ko,level,save,full,amount:c[0],eff:c[3]};
     }
     const expense=rows.reduce((a,r)=>a+r.amount,0)+(big?big.amount:0),income=pl.allow+wage;

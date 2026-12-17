@@ -637,13 +637,19 @@ const clampS=v=>Math.max(0,Math.min(10,v));
 /* 고교 시절은 좁은 교실이라 소문이 빨리 돈다: 의심이 더 잘 오르고, 따지는 사건·냉전도 더 일찍 온다 */
 const hsSus=s=>GK(s)==='modern'&&mStage(s)==='hs';
 const susTH=s=>hsSus(s)?[3,5,10]:[4,7,10];
+/* 선택지로 호감이 오르는 사람들의 구성: 이성 후보 한 명과 단둘이(alone) / 이성만 여럿인 자리(group) */
+const skewInfo=(o,s)=>{const P=curP(s);if(!P||!o.rel)return null;const cs=cands(s),up=Object.keys(o.rel).filter(k=>(val(o.rel[k],s)||0)>0);
+  const oth=up.filter(k=>k!==P&&cs.includes(k));if(!oth.length)return null;
+  const only=up.every(k=>k===P||cs.includes(k)),alone=up.length===1;
+  return{n:oth.length,alone,group:oth.length>=2&&only,d:Math.max(...oth.map(k=>val(o.rel[k],s)||0))}};
 const susOf=(o,s)=>{const P=curP(s);if(!P||o.nosus)return 0;
   if(hsSus(s)){
     let n=o.sus!=null?val(o.sus,s)||0:0;if(n<0)return n;if(n>0)n+=1;
     /* 연인이 아닌 이성과 조금만 가까워져도 눈에 띈다 */
-    const cs=cands(s),d=Math.max(0,...Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)).map(k=>val(o.rel[k],s)||0));
-    return Math.max(n,d>=2?2:d>0?1:0)}
+    const cs=cands(s),d=Math.max(0,...Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)).map(k=>val(o.rel[k],s)||0)),sk=skewInfo(o,s);
+    return Math.max(n,d>=2?2:d>0?1:0,sk&&sk.group?(sk.n>=3?3:2):0)}
   if(o.sus!=null)return val(o.sus,s)||0;
+  {const sk=skewInfo(o,s);if(sk&&!o.rom&&!o.flirt){if(sk.group)return sk.n>=3?2:1;if(sk.alone)return sk.d>=2?2:1}}
   const cs=cands(s),others=Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)&&val(o.rel[k],s)>=2&&s.rel[k].v>=2);
   return others.length&&!o.rom&&!o.flirt?1:0};
 /* 모든 선택지가 오해 소지면, 선을 긋는 선택지를 하나 더 */
@@ -652,12 +658,12 @@ function susAvoid(list){const P=curP(S);if(!P)return list;const av=list.filter(o
   return list.concat([{t:['정중히 선을 긋고 거리를 둔다','礼貌地划清界限，保持距离'],nosus:1,trust:1,rel:other?{[other]:-1}:{},r:[`"나 만나는 사람 있어." 짧게 말하고 돌아섰다. 그날 밤 ${N[0]}에게 먼저 ${isHistG(S)?'서신을 보냈다':'연락했다'}.`,isHistG(S)?`“我有对象了。”你简短地说完就转身走了。那天晚上，你先给${N[1]}写了一封信。`:`“我有对象了。”你简短地说完就转身走了。那天晚上，你先给${N[1]}打了电话。`]}])}
 function susApply(o,c,pre){const P0=S.susP,P=susSync(S);if(!P)return[];const same=pre&&P0===P,out=[],N=NM(S,P),t0=same?pre.t:S.susT,m0=same?pre.m:S.susM;
   let dT=susOf(o,S)+(cheatWarn(o,S)?4:0),dM=0;
-  if(o.rel&&val(o.rel[P],S)>0){dT-=1;dM-=1}
+  {const sk=skewInfo(o,S);if(o.rel&&val(o.rel[P],S)>0&&!(sk&&(sk.group||sk.alone))){dT-=1;dM-=1}}
   if(o.trust){dT-=o.trust;dM-=o.trust}
   if(o.susM)dM+=val(o.susM,S);
   S.susT=clampS(S.susT+dT);S.susM=clampS(S.susM+dM);
   if(S.coldWar&&S.susT<=4&&(isHistG(S)||o.trust)){S.coldWar=false;S.coldN=0}
-  if(S.susT>t0)out.push(`<div class="rc susc"><div><b>🟡 疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`])])}</div></div></div>`);
+  if(S.susT>t0)out.push(`<div class="rc susc"><div><b>🟡 疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:(()=>{const sk=skewInfo(o,S),w=S.p.g==='f';return sk&&sk.group?[`그 자리에 ${w?'남자':'여자'}들만 모여 있었다는 걸 ${N[0]}가 알게 됐다. 마음이 편할 리 없다.`,`${N[1]}知道在场的几乎全是${w?'男生':'女生'}，心里很难踏实。`]:sk&&sk.alone?[`${w?'다른 남자':'다른 여자'}와 단둘이 있었다는 걸 ${N[0]}가 알게 됐다. 수상쩍어하는 눈치다.`,`${N[1]}得知你和${w?'别的男生':'别的女生'}单独待在一起，起了疑心。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`]})())])}</div></div></div>`);
   if(S.susM<m0)out.push(`<div class="rc up"><div><b>我的疑心 −${m0-S.susM}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`${N[0]}에 대한 의심이 풀렸다.`,`你对${N[1]}的疑心解开了。`])}</div></div></div>`);
   if(S.susM>m0)out.push(`<div class="rc susc"><div><b>🟡 我的疑心 +${S.susM-m0}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`나도 ${N[0]}를 온전히 믿지 못하게 되었다. 10이 되면 내가 먼저 끝을 말하게 된다.`,`你也开始没法完全相信${N[1]}了。到了10，就会由你先说出分手。`])}</div></div></div>`);
   {const TH=susTH(S),lv=TH.find(v=>t0<v&&S.susT>=v);if(lv){const ch=S.cheat>0&&S.cheatWith;const txt=lv===TH[0]?(isHistG(S)?[`${N[0]}가 곧 "서신을 보여 달라"고 할 것이다.`,`${N[1]}很快就会要你“把书信拿出来看看”。`]:[`${N[0]}가 곧 "휴대폰을 보여 달라"고 할 것이다.`,`${N[1]}很快就会要你“把手机拿出来看看”。`]):lv===TH[1]?(ch?[`이제 숨긴 일이 들통나는 건 시간문제다.`,`瞒着的事败露，只是时间问题了。`]:[`${N[0]}와의 냉전이 시작된다. 그동안 정이 조금씩 식는다.`,`你和${N[1]}的冷战要开始了，感情会一点点变冷。`]):[`${N[0]}가 이별을 꺼낼 것이다.`,`${N[1]}要提分手了。`];
