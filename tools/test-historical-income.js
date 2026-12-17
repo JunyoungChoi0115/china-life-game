@@ -7,7 +7,10 @@ const start = source.indexOf('const HIST_ASSET_COST=');
 const end = source.indexOf('function tradePanelHTML()', start);
 assert(start >= 0 && end > start, '시대극 정산 함수를 찾을 수 없습니다.');
 
+const math = Object.create(Math);
+math.random = () => 0.5;
 const sandbox = {
+  Math: math,
   BIZ_PROFIT: { shop:[[-300,900],[-600,900],[-1200,400]], workshop:[[-150,500],[-300,600],[-600,200]], caravan:[[-600,1500],[-900,1600],[-1800,700]] },
   BIZ_NAME: { shop:['商铺','점포'], workshop:['作坊','공방'], caravan:['商队','대상'] },
   Math: { random: () => 0.5 },
