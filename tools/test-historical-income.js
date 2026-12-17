@@ -40,6 +40,14 @@ test('유산이 없거나 북위 단계에서는 당나라 상속 분배가 열�
   s.economy.legacy.assets = [{ category: 'goods', name: 'grain', amount: 2 }];
   assert.strictEqual(sandbox.historicalInheritanceAvailable(s), false);
 });
+test('현물 재산이 없어도 가문의 무형 유산이 있으면 계승 사건이 열린다', () => {
+  const s = makeState('tang', 'hm', 725);
+  s.economy.legacy.heritage = [{ id: 'scribal_records', name: '문서·법도 전통' }];
+  assert.strictEqual(sandbox.historicalInheritanceAvailable(s), true);
+  const result = sandbox.settleHistoricalInheritance(s, 'caregiver');
+  assert.strictEqual(result.received, 0);
+  assert.strictEqual(s.economy.status.reputation, 3);
+});
 test('후계자 우선 상속은 평가액의 70퍼센트를 지급한다', () => {
   const s = makeState('tang', 'hm', 725);
   s.economy.legacy.assets = [{ category: 'goods', name: 'silk', amount: 2 }];
