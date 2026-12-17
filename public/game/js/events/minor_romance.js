@@ -88,7 +88,7 @@ const SCENES=[
 ['rival',2006,2007,null,['문제집 한 권','一本习题册'],['시험을 앞둔 중국 고등학생에게 문제집을 빌려주는 건 꽤 큰 호의다.','对备考的高中生来说，借出习题册是不小的人情。'],
  ['{n}{이} 빼곡히 필기한 문제집을 책상 위로 밀었다. "너 여기 약하잖아."','{n}把写满笔记的习题册推过来：“你这块不是弱吗？”'],
  [['"그럼 모르는 건 방과 후에 네가 알려 줘."','“那不会的地方，放学后你教我。”'],['{n}{은} 못 들은 척하다가 작게 "다섯 시"라고 했다.','{n}装作没听见，过了一会儿小声说：“五点。”']],
- [['고맙다며 매점 음료를 하나 올려놓는다','道谢，放了一瓶小卖部的饮料'],['다음 날 빈 병에 정답 번호가 붙어 돌아왔다.','第二天空瓶子回来了，上面贴着答案。']],
+ [['고맙다며 매점 음료를 하나 올려놓는다','道谢，放了一瓶小卖部的饮料'],['다음 날 빈 병에 정답 번호가 붙어 돌아왔다.','第二天空瓶子回来了，上面贴着答案。'],{cash:-5}],
  [['"필요 없어" 하고 밀어낸다','推回去：“不用。”'],['{n}{은} 말없이 문제집을 가방에 넣었다.','{n}默默把习题册塞回了书包。']]],
 ['anxi',2009,2010,uni,['필름 한 롤','一卷胶卷'],['사진 동아리에서는 남은 필름을 함께 쓰며 캠퍼스를 걷곤 한다.','摄影社的人常一起拍完剩下的胶卷，顺便逛校园。'],
  ['{n}{이} 카메라를 흔들었다. "딱 한 장 남았어. 뭘 찍을까?"','{n}晃了晃相机：“就剩一张了，拍什么？”'],
@@ -317,7 +317,7 @@ SCENES.forEach(([id,y0,y1,cond,t,h,x,love,friend,cold],i)=>{
   const early=cond===uni||['BJ_mr_zhou_19','BJ_mr_gul_24','BJ_mr_lu_26'].includes(key),   // 차례가 거의 안 오던 장면
     turn=s=>!early||picks(s).includes(id)||((s.mrRoll??={})[key]??=Math.random()<UNI_RATE);
   MODERN.inter[early?'unshift':'push'](Object.assign(EV(key,y0,y1,s=>turn(s)&&!!s.rel[id]&&!s.rel[id].gone&&!curP(s)&&opposite(s,id)&&ageOK(id)&&focusAllows(s,id,key)&&(!cond||cond(s))&&(!s.farewell||s.farewell.id!==id),s=>{
-    const o=([t,r],extra)=>({t:fill(s,id,t),r:fill(s,id,r),...extra});
+    const o=([t,r,f],extra)=>({t:fill(s,id,t),r:fill(s,id,r),...extra,...((f||(extra&&extra.fx))?{fx:{...f,...(extra&&extra.fx)}}:{})});
     const R=s.rel[id],G2=after(s,'졸업, 그리고 첫 직장')&&AFTER_GRAD[t[0]];
     const body=fill(s,id,G2?G2[1]:x),who=s.D.people.find(p=>p.id===id),N=NM(s,id),role=val(who.role,s);
     const intro=!R.met&&role?[`${role[0]} ${N[0]}. 오가며 몇 번 인사를 나누다 어느새 자주 마주치는 사이가 되었다. `,`${role[1]}${N[1]}——打过几次招呼，不知不觉就常常碰面了。`]:['',''];

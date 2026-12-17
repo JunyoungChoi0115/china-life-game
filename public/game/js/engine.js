@@ -181,11 +181,11 @@ const FOE=(id,y0,y1,ex)=>EV(id,y0,y1,s=>foeOf(s,ex).length,s=>{const e=foeOf(s,e
   /* 내 바람 때문에 헤어진 전 연인이면: 소문 대신 '복수'로 나올 수도 있고, 맞받아치는 복수 선택지도 생긴다 */
   const cx=M&&((s.betrayLog||[]).some(b=>b.id===e&&b.by==='player')||(s.f.has('cheater')&&s.exKind==='mine'));
   if(!cx)return out;
-  const revenge={t:[`${E[0]}가 한 것과 똑같이 되갚아 준다`,`以牙还牙，照${E[1]}的做法还回去`],fx:{bond:-2,mood:-1},rel:{[e]:-3},set:['revenge_war'],r:['후련함은 하루였다. 소문은 이제 양쪽에서 돌았고, 서로의 친구들이 하나둘 입을 다물었다.','痛快只有一天。流言变成两边在传，双方的朋友一个个闭了嘴。']};
+  const revenge={t:[`${E[0]}가 한 것과 똑같이 되갚아 준다`,`以牙还牙，照${E[1]}的做法还回去`],fx:{bond:-2,hp:-1},rel:{[e]:-3},set:['revenge_war'],r:['후련함은 하루였다. 소문은 이제 양쪽에서 돌았고, 서로의 친구들이 하나둘 입을 다물었다.','痛快只有一天。流言变成两边在传，双方的朋友一个个闭了嘴。']};
   if(Math.random()>=.5)return{...out,c:[...out.c,revenge]};
   return{...out,t:['복수의 시작','报复开始了'],
     x:[[`${E[0]}는 소문만 퍼뜨리지 않았다. 당신이 바람을 피웠다는 캡처와 실명이 거래처·직장 단체방, SNS에 한꺼번에 올라왔다. 이건 소문이 아니라 계획된 복수다.`,`${E[1]}没有只停留在传闲话。你出轨的聊天截图和真名，同时出现在客户群、同事群和朋友圈里。这不是流言，是有预谋的报复。`]],
-    c:[{t:['공개 사과문을 올리고 책임을 인정한다','发公开道歉信，承认责任'],fx:{mood:-1,bond:1},rel:{[e]:2},r:['댓글은 차가웠지만 사과문은 더 번지지 않았다. 며칠 뒤 게시물이 내려갔다.','评论很冷，但道歉信没有被继续扩散。几天后，帖子被撤了。']},
+    c:[{t:['공개 사과문을 올리고 책임을 인정한다','发公开道歉信，承认责任'],fx:{hp:-1,bond:1},rel:{[e]:2},r:['댓글은 차가웠지만 사과문은 더 번지지 않았다. 며칠 뒤 게시물이 내려갔다.','评论很冷，但道歉信没有被继续扩散。几天后，帖子被撤了。']},
        {t:['변호사를 통해 명예훼손으로 대응한다','请律师，以名誉侵权应对'],fx:{money:-1,dream:1},rel:{[e]:-2},r:['내용증명이 오가고 게시물은 삭제됐다. 변호사 비용이 적지 않았다.','律师函发出去，帖子被删了。律师费不是小数目。']},
        {t:['합의금을 내고 조용히 끝낸다','赔一笔钱，私下了结'],fx:{money:-2},rel:{[e]:1},r:['"여기까지만 해." 합의서에 서명하고 나서야 게시물이 사라졌다.','“到此为止。”签完和解协议，帖子才消失。']},
        revenge,
@@ -1199,6 +1199,8 @@ const relLabel=(p,r)=>{
   if(isSome(S,p.id))return['pos','暧昧','썸'];
   if(v===2)return['pos','亲近','가까운 사이'];return['pos','知己','깊은 인연'];
 };
+const isAff=id=>!!S.cheatWith&&S.cheatWith===id&&S.cheat>0&&!!curP(S)&&curP(S)!==id&&!(S.ex&&S.ex[id])&&!(S.rel[id]&&S.rel[id].gone);
+const affNote=id=>isAff(id)?`<div class="exn">🤫 外遇对象<span class="ko i">${NM(S,curP(S))[0]} 몰래 만나는 사람 · 들키면 의심이 크게 올라가요</span></div>`:'';
 const exNote=id=>{const k=S.ex&&S.ex[id],g=S.green&&S.green[id],P=curP(S);if(!k&&!g)return'';
   if(k==='mine')return `<div class="exn">🟩🎩 我给TA戴了绿帽<span class="ko i">내가 바람을 피워 헤어진 전 연인 · 중국에서는 바람피운 상대에게 '녹색 모자를 씌웠다(给人戴绿帽)'고 한다</span></div>`;
   if(g)return `<div class="exn">🟩🎩 TA给我戴了绿帽<span class="ko i">${id===P?'그 사람의 바람을 알고도 곁에 남았다':'그 사람의 바람으로 끝난 사이'} · 바람맞은 쪽을 '녹색 모자를 썼다(戴绿帽子)'고 한다</span></div>`;
@@ -1210,8 +1212,8 @@ function relList(){
   const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
     return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>
-</span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span></div>
-    <div class="rel-detail">${badges}${susLine(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
+</span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="tag neg" style="margin-left:4px">外遇<span class="ko i">바람 상대</span></span>':''}</div>
+    <div class="rel-detail">${badges}${susLine(p.id)}${affNote(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
 }
 function linksHTML(){
   if(!S.links.length)return '';
