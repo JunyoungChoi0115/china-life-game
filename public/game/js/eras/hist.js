@@ -49,9 +49,9 @@ const T_CHAIN=[
     `先祖留下的文书、人脉与技艺成为家族遗产。传下来的无形遗产共有${estate.heritageCount}项，没有可折成铜钱的财物。旧债共${estate.debts}笔，另存为家族记录。你必须决定如何延续这份遗产。`
    ]],
    c:[
-    {t:['가문의 후계자 몫을 우선해 재산을 이어받는다','优先承接家族继承人的份额'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'successor')},r:x=>[`가문의 후계자로서 약 ${fmt(x.legacyInheritanceResult?.received)}문을 받았다. 나머지는 다른 가족의 몫으로 남겼다.`,`作为家族继承人，你获得了约${fmt(x.legacyInheritanceResult?.received)}文，其余留给其他家人。`]},
-    {t:['형제자매와 균등하게 나누어 갈등을 줄인다','与兄弟姐妹均分，减少争执'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'equal')},r:x=>[`약 ${fmt(x.legacyInheritanceResult?.received)}문을 몫으로 받고, 형제자매와의 신뢰를 지켰다.`,`你分得约${fmt(x.legacyInheritanceResult?.received)}文，也保住了与兄弟姐妹之间的信任。`]},
-    {t:['부모 봉양과 가문 관리를 맡은 몫을 받는다','承担奉养父母与管理家族事务，领取相应份额'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'caregiver')},r:x=>[`부모 봉양과 가문 일을 맡는 조건으로 약 ${fmt(x.legacyInheritanceResult?.received)}문을 받았다. 가족들은 당신의 책임을 인정했다.`,`你承担奉养父母与家族事务，获得约${fmt(x.legacyInheritanceResult?.received)}文。家人认可了你的担当。`]},
+    {t:['가문의 후계자 몫을 우선해 재산을 이어받는다','优先承接家族继承人的份额'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'successor')},r:['가문의 후계자로서 재산의 큰 몫을 이어받았다. 나머지는 다른 가족의 몫으로 남겼다.','作为家族继承人，你承接了较大一份家产，其余留给其他家人。']},
+    {t:['형제자매와 균등하게 나누어 갈등을 줄인다','与兄弟姐妹均分，减少争执'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'equal')},r:['재산을 형제자매와 나누어 가졌다. 몫은 줄었지만 서로의 신뢰를 지켰다.','你与兄弟姐妹平分家产。虽然所得减少，却保住了彼此的信任。']},
+    {t:['부모 봉양과 가문 관리를 맡은 몫을 받는다','承担奉养父母与管理家族事务，领取相应份额'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'caregiver')},r:['부모 봉양과 가문 일을 맡는 조건으로 상응하는 몫을 받았다. 가족들은 당신의 책임을 인정했다.','你承担奉养父母与家族事务，获得相应份额。家人认可了你的担当。']},
     {t:['상속을 포기하고 다른 형제자매에게 넘긴다','放弃继承，把份额留给其他兄弟姐妹'],run:x=>{x.legacyInheritanceResult=settleHistoricalInheritance(x,'waive')},r:['재산은 받지 않았지만 가족 사이의 다툼을 피했다. 선대의 기록과 가문의 이름은 계속 지켜 나가기로 했다.','你没有领取财产，却避免了家人之间的争执。先祖的记录与家族名声仍将由你守护。']}
    ]};
  }),
