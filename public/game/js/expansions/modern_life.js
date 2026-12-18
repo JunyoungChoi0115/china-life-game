@@ -454,7 +454,12 @@ function modernLifePeriodEnd(s,reason,fx){
     if(l.jobStatus==='unemployed')why.push('구직 불안');
     if(why.length){l.stress=Math.min(20,(l.stress||0)+Math.min(2,why.length));notes.push('스트레스 ▲ ('+why.join('·')+')')}
     else{l.stress=Math.max(0,(l.stress||0)-(s.v&&s.v.hp>=8?2:1))}
-    if((l.stress||0)>=8&&Math.random()<.35&&s.v&&'hp' in s.v){s.v.hp=Math.max(1,(Number(s.v.hp)||0)-1);notes.push('스트레스가 높아 체력 −1')}
+    /* 체력: 일 때문에 몸이 상할 때만 깎이고(구직·돈 걱정은 체력과 무관), 과로가 아니면 매달 조금씩 회복한다 */
+    if(s.v&&'hp' in s.v){
+      const over=why.includes('업무 강도');
+      if(over&&(l.stress||0)>=8&&Math.random()<.3){s.v.hp=Math.max(1,(Number(s.v.hp)||0)-1);notes.push('과로로 체력 −1')}
+      else if(!over&&(Number(s.v.hp)||0)<8&&Math.random()<.4){s.v.hp=Math.min(10,(Number(s.v.hp)||0)+1);notes.push('몸을 추스르며 체력 +1')}
+    }
     if((l.debt||0)>0)l.creditScore=Math.max(0,l.creditScore-1);
     l.lastDelta={skill:(l.skill||0)-snap.skill,experience:(l.experience||0)-snap.experience,savings:Math.round((l.savings||0)-snap.savings),stress:(l.stress||0)-snap.stress,credit:l.creditScore-snap.credit};
     l.lastNotes=notes;
