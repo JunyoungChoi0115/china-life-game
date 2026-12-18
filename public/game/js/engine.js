@@ -196,7 +196,7 @@ const AID=(y0,y1,stat,low,ns='')=>EV(ns+'aid',y0,y1,s=>s.v[stat]<=low&&topRel(s,
      {t:['폐를 끼칠 수 없다며 거절한다','不想拖累对方，婉拒'],nosus:other?1:0,trust:other?1:0,run:hurt(6),fx:M?{dream:1}:{wit:1},rel:{[g]:-1},r:['자존심은 지켰다. 대신 혼자 버텨야 했다.','面子保住了，可接下来只能一个人扛。']}]}});
 /* ───────── 일상 이벤트（역사 사건 사이 · 선택지 후보 풀 · 상태별 말투 · 중국 문화 문항） ───────── */
 const RV=(id,arr)=>s=>{const v=s.rel[id]?s.rel[id].v:0;for(const[m,t]of arr)if(v>=m)return t;return arr[arr.length-1][1]};
-const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>(o.q&&(s.cuA=s.anc),{id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,x:val(o.x,s),c:o.q?[...val(o.c,s),...ctxOpts(s,o.t,id)]:val(o.c,s)})});
+const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>(o.q&&(s.cuA=s.anc),{id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,video:o.video,x:val(o.x,s),c:o.q?[...val(o.c,s),...ctxOpts(s,o.t,id)]:val(o.c,s)})});
 const isM=(s,id)=>s.rel[id]&&s.rel[id].met&&!s.rel[id].gone;
 const uni=s=>!s.f.has('nouni');
 const after=(s,t)=>s.log.some(l=>l.t&&l.t[0]===t);
@@ -1500,8 +1500,11 @@ function show(c){
      </details>
    </div>
    <div class="story play-story">${c.x.map(P).join('')}</div>
+   ${c.video?`<div class="vid-box"><button type="button" class="btn vid-btn" id="vidBtn">▶ 원본 영상 보기·듣기 <span class="ko i">${c.video.title||''}</span></button><div id="vidSlot"></div><div class="vid-src">출처: ${c.video.credit||'Bilibili'} · 빌리빌리 공식 플레이어로 재생됩니다 (인터넷 필요)</div></div>`:''}
    <div class="choices play-choices ${gridCls}">${opts.map(([o,j])=>{const lk=reqFail(o),sk=LAST_PICK[skey(c,'')]===j;return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}<div class="ch-main">${L(ctext(o))}</div>${o.obg?obgCard(o):''}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk&&!lk?'<span class="seen">✓ 上次选的<span class="ko i">직전에 고른 선택</span></span>':''}</button>`}).join('')}</div>`);
   app.querySelectorAll('.choice:not(.locked)').forEach(b=>b.onclick=()=>choose(c,c.c[+b.dataset.j]));
+  {const vb=document.getElementById('vidBtn');if(vb&&c.video)vb.onclick=()=>{const sl=document.getElementById('vidSlot');if(sl.firstChild){sl.innerHTML='';vb.firstChild.textContent='▶ 원본 영상 보기·듣기 ';return}
+    sl.innerHTML=`<iframe src="https://player.bilibili.com/player.html?bvid=${c.video.bvid}&page=1&autoplay=1&danmaku=0&high_quality=1" title="Bilibili" allowfullscreen scrolling="no" frameborder="0" sandbox="allow-scripts allow-same-origin allow-popups" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:8px"></iframe>`;vb.firstChild.textContent='■ 영상 닫기 '}}
   introPop(c);
   scrollTo(0,0);
 }
