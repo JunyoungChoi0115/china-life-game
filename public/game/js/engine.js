@@ -1595,9 +1595,9 @@ for(const k in (o.postRunFx||{})){
   if(typeof syncDebt==='function'){if(!c.k)histPeriodSettle(S,fx);syncDebt(S)}
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
-    {const romish=o.rom||o.flirt||o.spark;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=1&&closeOnes(S).some(x=>x!==k)){S.jeal++;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
+    {const romish=o.rom||o.flirt||o.spark;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=1&&closeOnes(S).some(x=>x!==k)){S.jeal++;S._ja=0;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
   /* 썸·호감이 깊은 인연이 둘 이상이면 질투 수치가 뜬다 */
-  {const two=closeOnes(S).length>=2;if(two&&!S.jeal){S.jeal=1;cards.push(['jeal'])}else if(!two&&S.jeal===1)S.jeal=0}
+  {const two=closeOnes(S).length>=2;if(two&&!S.jeal){S.jeal=1;S._ja=1;cards.push(['jeal'])}else if(!two&&S.jeal===1&&S._ja){S.jeal=0;S._ja=0}} /* 선택지로 쌓은 질투는 자동 규칙이 지우지 않는다 */
   if(cw){const ow=cheatTarget(o,S,cw);S._cwNow=ow;S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.affairOn=typeof STAGE==='function'&&STAGE(S)==='hs'; /* 고등학생 때 시작한 바람은 대학에서도 그대로 이어진다 */if(!isHistG(S))(S.betrayLog=S.betrayLog||[]).push({id:cw,with:ow,by:'player'});S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
   for(const id in prePt){const R=S.rel[id],p=S.D.people.find(x=>x.id===id),pre=prePt[id];if(!R||R.gone)continue;const diff=ptOf(R)-pre.pt,l=relLabel(p,R);
     if(diff||l[1]!==pre.l[1]){S.lastRel[id]=(S.lastRel[id]||0)+diff;cards.push([p,diff,pre.l,l,Math.sign(diff)])}}

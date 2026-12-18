@@ -159,8 +159,16 @@
       ${fee()?`<div class="bp-sum"><span>搬家费<span class="ko i">이사 비용</span></span><b>−${won(fee())}元</b></div>`:''}
       ${biz?`<div class="bp-sum"><span>预计经营结余<span class="ko i">예상 월 순수익 범위 · 매출 + 임대수입 − 전체 지출</span></span><b>${netText}</b></div>
       <div class="bp-sum bp-left${projected.some(v=>v<0)?' neg':''}"><span>结算后现金估算<span class="ko i">정산 후 예상 현금 범위 · 연체 부채 상환 전</span></span><b>${projected.map(won).join(' ~ ')}元</b></div>`:
-      `<div class="bp-sum bp-left${left<0?' neg':''}"><span>结算后余额<span class="ko i">정산 뒤 예상 잔액${left<0?' · 모자란 금액은 빚이 돼요':''}</span></span><b>${won(left)}元</b></div>`}`;
+      `<div class="bp-sum bp-left${left<0?' neg':''}"><span>结算后余额<span class="ko i">정산 뒤 예상 잔액${left<0?' · 모자란 금액은 빚이 돼요':''}</span></span><b>${won(left)}元</b></div>`}${assetBox(left)}`;
   }
+  /* 자금이 모자라거나 돈 수치가 1 이하일 때: 가진 자산을 처분해 메운다 */
+  const assetBox=left=>{
+    if(typeof ASSET==='undefined'||!ASSET.any(S)||!(left<0||(S.v?.money??9)<=1))return '';
+    const p=ASSET.plan(S),b=(k,zh,ko,sub)=>opt(`data-asset="${k}"`,false,zh,ko,sub);
+    return`<div class="bp-asset"><div class="bp-h"><span>资金吃紧<span class="ko i">자금이 빠듯해요 · 가진 자산을 처분해 메울 수 있어요</span></span></div><div class="bp-opts">
+      ${p.savings>=300?b('savings','取出存款','저축 인출',`+${won(p.savings)}元`):''}
+      ${p.used>0?b('used','二手变卖','중고 처분 (최대 3번)','+600元'):''}
+      ${p.home&&p.home.net>0?b('home','急售房产','집 급매 · 시세 95%',`+${won(p.home.net)}元`):''}</div></div>`};
   function open(go){
     moved=S.modernLife?.housing||null;
     layout(`<section class="bp"><h2>每月预算<span class="ko i">한 달 예산 · 다음 시기 동안 매달 나가는 돈</span></h2>
@@ -175,6 +183,7 @@
       else if(b.dataset.spend)S.studentBudget[b.dataset.spend]=b.dataset.level;
       else if(b.dataset.item)levels(S)[b.dataset.item]=b.dataset.level;
       else if(b.dataset.save!==undefined)l.saveRate=+b.dataset.save;
+      else if(b.dataset.asset){ASSET.do(S,b.dataset.asset)}
       else if(b.dataset.house){l.housing=b.dataset.house;l.rent=HOUSING[l.housing][0]}
       box.innerHTML=body();saveGame();
     };
@@ -197,7 +206,7 @@
 .bp-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .bp-opt{border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:6px 10px;cursor:pointer;font-size:13px;text-align:left}
 .bp-opt.on{border:2px solid var(--acc);font-weight:700}
-.bp-left b{font-size:18px}.bp-left.neg{color:#c0392b}
+.bp-asset{margin-top:8px;padding:8px 10px;border:1px dashed #c0392b;border-radius:10px;background:rgba(192,57,43,.05)}.bp-left b{font-size:18px}.bp-left.neg{color:#c0392b}
 #bp-go{margin-top:12px}#bp-go .ko{color:inherit;opacity:.9}
 </style>`);
 })();
