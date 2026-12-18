@@ -392,8 +392,8 @@ function boardHTML(items){
   const shown=items.filter(x=>cat==='전체'||x.category===cat);
   const chips=ACHV_CATS.map(([name,icon])=>{const g=items.filter(x=>name==='전체'||x.category===name);
     return`<button type="button" data-a="cat" data-c="${name}" class="${cat===name?'on':''}" aria-pressed="${cat===name}">${icon} ${name} <small>${g.filter(x=>x.done).length}/${g.length}</small></button>`}).join('');
-  return`<div class="lvtabs lvcats">${chips}</div><ul class="lva">${shown.map(x=>{const secret=x.hidden&&!x.done,condition=x.done?ACHV_CONDITION[x.id]:''; 
-    return`<li class="${x.done?'ok':''}" ${condition?`title="${esc(condition)}" aria-label="${esc(x.name+' · 획득 조건: '+condition)}"`:''}><i aria-hidden="true">${secret?'❓':ACHV_ICON[x.id]||'⭐'}</i><b>${secret?'???':esc(x.name)}</b><span class="lvbar"><span style="width:${secret?0:Math.round(x.cur/x.max*100)}%"></span></span><small>${x.done?'✓ 달성':secret?'숨겨진 업적':x.cur+'/'+x.max}</small>${x.done&&x.rewardData.length?`<em>🎁 ${esc(x.rewardData.map(r=>r.name).join(' · '))}</em>`:''}</li>`}).join('')}</ul>`;
+  return`<div class="lvtabs lvcats">${chips}</div><ul class="lva">${shown.map(x=>{const secret=x.hidden&&!x.done,condition=secret?'숨겨진 업적이에요. 달성하기 전에는 조건이 공개되지 않아요. 여러 인생을 살며 찾아보세요.':(ACHV_CONDITION[x.id]||x.name);
+    return`<li class="${x.done?'ok':''}" tabindex="0" aria-label="${esc((secret?'숨겨진 업적':x.name)+' · '+(x.done?'달성 조건: ':'획득 조건: ')+condition)}"><i aria-hidden="true">${secret?'❓':ACHV_ICON[x.id]||'⭐'}</i><b>${secret?'???':esc(x.name)}</b><span class="lvbar"><span style="width:${secret?0:Math.round(x.cur/x.max*100)}%"></span></span><small>${x.done?'✓ 달성':secret?'숨겨진 업적':x.cur+'/'+x.max}</small>${x.done&&x.rewardData.length?`<em>🎁 ${esc(x.rewardData.map(r=>r.name).join(' · '))}</em>`:''}<span class="lvtip" role="tooltip"><b>${secret?'???':esc(x.name)}</b>${esc(condition)}</span></li>`}).join('')}</ul>`;
 }
 function home_(){
   const a=list().sort((x,y)=>y.t-x.t),items=achievements(),rewards=unlockedRewards();
@@ -449,4 +449,13 @@ function bind(){
   addEventListener('pageshow',e=>{if(e.persisted)startVisit()});
 }
 return{record,list,remove,removeAll,achievements,sync,bind,trackAnalytics,open:detail,email:()=>{const s=session();return s&&s.email||null}};
+})();
+
+/* 업적 카드: 마우스를 올리거나 누르면(포커스) 달성 조건 설명이 나타난다. 화면 밖으로 나가면 안쪽으로 밀어 넣는다. */
+(()=>{
+  const fit=e=>{const li=e.target.closest&&e.target.closest('.lva li');if(!li)return;const tip=li.querySelector('.lvtip');if(!tip)return;
+    tip.style.marginLeft='0';const box=li.closest('#lvbox')||document.body,bw=box.getBoundingClientRect(),r=tip.getBoundingClientRect();
+    let dx=0;if(r.left<bw.left+6)dx=bw.left+6-r.left;else if(r.right>bw.right-6)dx=bw.right-6-r.right;tip.style.marginLeft=dx+'px'};
+  document.addEventListener('mouseover',fit);document.addEventListener('focusin',fit);
+  document.addEventListener('click',e=>{const li=e.target.closest&&e.target.closest('.lva li');if(li&&li!==document.activeElement)li.focus()});
 })();

@@ -27,7 +27,7 @@ const CAMPUS={
   {id:'czhou',img:'cp_zhou',n:['저우 선생님','周老师'],g:'m',role:['엄격한 담임(老班)','严厉的班主任'],met:1},
   {id:'cliu',img:'cliu',n:['류 아주머니','刘阿姨'],g:'f',role:['기숙사 사감','宿管阿姨']},
   {id:'cwang',img:'cp_wang',n:['왕 아저씨','王叔'],g:'m',role:['학교 앞 마라탕 가게 사장','校门口麻辣烫店老板']},
-  {id:'crm',img:s=>s.p.g==='f'?'rm_f':'rm_m',n:s=>s.p.g==='f'?['천시','陈曦']:['한둥','韩冬'],g:'same',role:['대학 룸메이트','大学室友']},
+  {id:'crm',img:s=>s.p.g==='f'?(HAS.has('rival_f_uni')?'rival_f_uni':'wenyan_uni'):'rm_m',n:s=>s.p.g==='f'?['천시','陈曦']:['한둥','韩冬'],g:'same',role:['대학 룸메이트','大学室友']},
   {id:'liang',img:'cp_liang',n:['량쓰위안','梁思远'],g:'m',role:['대학 밴드 보컬','大学乐队主唱']},
   {id:'sujin',img:'sujin',n:['쓰진','苏瑾'],g:'f',role:['대학 토론 동아리 회장','大学辩论社社长']},
   {id:'gushan',img:'gushan',n:['구산','顾山'],g:'m',role:['대학원 조교, 진로 멘토','研究生助教，人生导师']}],
