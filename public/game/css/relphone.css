@@ -118,14 +118,9 @@ body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-w
 .gigbox .gg-res>b{display:block;margin-bottom:3px}
 .gigbox .gg-warn{margin-top:6px;padding:5px 8px;border-radius:7px;background:#fdecea;color:#a12622;font-weight:700}
 
-/* 부업 상자: 폰 안, 검색·필터 아래에 접이식으로 둔다 */
-.relbox .gigbox.gig-phone{margin:8px 14px 10px;padding:0;border-radius:14px;overflow:hidden}
-.relbox .gigbox.gig-phone>summary{cursor:pointer;list-style:none;flex-direction:row;align-items:center;justify-content:space-between;padding:9px 12px;margin:0}
-.relbox .gigbox.gig-phone>summary::-webkit-details-marker{display:none}
-.relbox .gigbox.gig-phone>summary::after{content:'▾';margin-left:8px;color:#0f766e}
-.relbox .gigbox.gig-phone[open]>summary::after{content:'▴'}
-.relbox .gigbox.gig-phone>summary .gg-m{margin-left:auto}
-.relbox .gigbox.gig-phone>.gg-t,.relbox .gigbox.gig-phone>.gg-b,.relbox .gigbox.gig-phone>.gg-res{margin-left:12px;margin-right:12px}
-.relbox .gigbox.gig-phone>.gg-res{margin-bottom:10px}.relbox .gigbox.gig-phone>.gg-b{margin-bottom:10px}
-.relbox .gigbox.gig-phone .gg-b button{font-size:13px}
-.relbox .gigbox.gig-phone>summary{display:flex!important;flex-wrap:nowrap}.relbox .gigbox.gig-phone>summary b{white-space:nowrap}
+
+.lb-cell b em.dl{font-style:normal;font-size:10.5px;font-weight:700;margin-left:3px}.lb-cell b em.dl.up{color:#15803d}.lb-cell b em.dl.dn{color:#c0392b}
+
+/* 부업 탭 */
+.relbox .gigbox.gig-tab{margin:10px 14px 14px}
+.relbox .gigbox.gig-tab .gg-h{flex-direction:row;justify-content:space-between;align-items:center}

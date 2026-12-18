@@ -293,14 +293,14 @@ window.gigHTML=()=>{
   const btns=g.offers.map((o,k)=>{const d=by(o.id);if(!d)return'';
     return`<button type="button" data-gig="${k}"${g.left<=0?' disabled':''} title="${(d.note[0]||'').replace(/"/g,'&quot;')}">${d.e} ${d.n[1]}<span class="ko i">${d.n[0]}</span><small>시급 약 ${o.rate}위안 · ${o.hrs}시간 → +${o.pay}위안${d.hp<0?' · 체력 −1':''}</small></button>`}).join('');
   const m=g.msg?`<div class="gg-res"><b>${g.msg.h[1]}<span class="ko i">${g.msg.h[0]}</span></b>${L(g.msg.r)}${g.msg.warn?`<div class="gg-warn">${L(g.msg.warn)}</div>`:''}</div>`:'';
-  return`<details class="gigbox gig-phone" aria-label="부업"${S.gigOpen?' open':''}><summary class="gg-h"><b>副业<span class="ko i">부업</span></b><span class="gg-m"><b>${g.left}</b>/${GIG_MAX}</span></summary>
+  return`<div class="gigbox gig-tab" role="group" aria-label="부업"><div class="gg-h"><b>副业<span class="ko i">부업</span></b><span class="gg-m"><b>${g.left}</b>/${GIG_MAX}</span></div>
     <p class="gg-t">${L(['下一件事开始前，最多还能做几次（共三次）。','다음 사건이 시작되기 전까지 남은 횟수입니다.'])}</p><p class="gg-t">${L([`${y}年的流行语：${tr[0]}。连做三次会累垮身体。`,`${y}년 유행어: ${tr[0]} — ${tr[1].split(':')[0]}. 세 번을 몰아서 하면 몸이 상한다.`])}</p>
-    <div class="gg-b">${btns}</div>${m}</details>`};
+    <div class="gg-b">${btns}</div>${m}</div>`};
+window.gigTabOn=()=>typeof S!=='undefined'&&gigOn(S);
 function gigRefresh(){
   if(typeof app==='undefined')return;
   const html=window.gigHTML(),old=app.querySelector('.gigbox');
   if(old){if(html)old.outerHTML=html;else old.remove()}
-  else if(html){const ul=app.querySelector('.relbox .rp-body>ul');if(ul)ul.insertAdjacentHTML('beforebegin',html)}
   const sm=app.querySelector('.side-main');if(sm&&typeof meHTML==='function'&&typeof statsHTML==='function')sm.innerHTML=meHTML()+statsHTML(true);
   if(typeof debtRefresh==='function')debtRefresh();
   if(typeof sleuthRefresh==='function')try{sleuthRefresh()}catch(e){}
@@ -324,4 +324,3 @@ function gigDo(k){
   if(typeof saveGame==='function')saveGame();
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gig]');if(b&&!b.disabled)gigDo(+b.dataset.gig)});
-document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gigbox'))S.gigOpen=e.target.open},true);

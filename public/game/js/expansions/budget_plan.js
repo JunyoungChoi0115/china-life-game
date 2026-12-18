@@ -142,6 +142,8 @@
       const it=ITEMS[n];
       const opts=it?Object.entries(it.levels).map(([k,[,ko,zh,eff]])=>btn(`data-item="${n}" data-level="${k}"`,levelOf(S,n)===k,zh,ko,eff)).join(''):'';
       return`<li><div class="bp-h"><span>${it?it.zh:EXTRA[n]||n}<span class="ko i">${n}</span></span><b>${won(v)}元</b></div>${opts?`<div class="bp-opts">${opts}</div>`:''}</li>`}).join('');
+    const sr=l.saveRate===undefined?.1:l.saveRate;
+    const saveRow=`<li><div class="bp-h"><span>自动储蓄<span class="ko i">자동 저축 · 흑자인 달 남는 돈의 일부를 저축 (연 2% 이자)</span></span><b>${won(l.savings||0)}元</b></div><div class="bp-opts">${[0,.1,.2,.3].map(v=>btn(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}</div></li>`;
     const canMove=!l.homeOwned&&HOUSING[l.housing];
     const local=typeof LOCAL_HOME!=='undefined'&&LOCAL_HOME.includes(S.p.o);
     const house=canMove?`<li><div class="bp-h"><span>住房<span class="ko i">주거 형태 · 바꾸면 이사 비용이 들어요</span></span></div><div class="bp-opts">${Object.entries(HOUSING).map(([k,[,ko,zh,st]])=>k==='shared'&&local
@@ -152,7 +154,7 @@
     return`<div class="bp-sum"><span>现金<span class="ko i">현재 현금</span></span><b>${won(cash)}元</b></div>
       <div class="bp-sum"><span>预计收入<span class="ko i">예상 수입${biz?' · 매출 추정 범위':l.jobStatus==='unemployed'?' · 구직 중':''}</span></span><b>${inc}</b></div>
       ${biz&&rental?`<div class="bp-sum"><span>租赁收入<span class="ko i">후퉁 임대 예상 수입 · 실제 수입은 변동</span></span><b>+${won(rental)}元</b></div>`:''}
-      <ul class="bp-list">${rows}${house}</ul>
+      <ul class="bp-list">${rows}${house}${saveRow}</ul>
       <div class="bp-sum"><span>预计支出<span class="ko i">예상 지출 합계 · 사업 운영비 포함</span></span><b>−${won(total)}元</b></div>
       ${fee()?`<div class="bp-sum"><span>搬家费<span class="ko i">이사 비용</span></span><b>−${won(fee())}元</b></div>`:''}
       ${biz?`<div class="bp-sum"><span>预计经营结余<span class="ko i">예상 월 순수익 범위 · 매출 + 임대수입 − 전체 지출</span></span><b>${netText}</b></div>
@@ -172,6 +174,7 @@
       if(b.dataset.job)S.studentBudget.job=b.dataset.job;
       else if(b.dataset.spend)S.studentBudget[b.dataset.spend]=b.dataset.level;
       else if(b.dataset.item)levels(S)[b.dataset.item]=b.dataset.level;
+      else if(b.dataset.save!==undefined)l.saveRate=+b.dataset.save;
       else if(b.dataset.house){l.housing=b.dataset.house;l.rent=HOUSING[l.housing][0]}
       box.innerHTML=body();saveGame();
     };
