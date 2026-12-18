@@ -432,11 +432,15 @@ function modernLifePeriodEnd(s,reason,fx){
   /* ── 매달 자동으로 움직이는 능력치 ── 기술·경험·저축·스트레스·신용 */
   {
     const notes=[],working=['employed','contract'].includes(l.jobStatus)||biz;
-    if(working){l.workMonths=(l.workMonths||0)+1;l.idleMonths=0;
+    if(working){l.workMonths=(l.workMonths||0)+1;l.idleMonths=0;l.benefitMonths=0;
+      if(!biz&&(l.salary||0)>0)l.lastWage=l.salary;
+      if(s.fired){s.fired.delete('BJ_ml_headhunt');s.fired.delete('BJ_ml_jobless_aid')}
       if(l.workMonths%6===0){l.experience=(l.experience||0)+1;notes.push('일하며 실무 경험 +1')}
       if(l.workMonths%12===0){l.skill=(l.skill||0)+1;notes.push('현장에서 배워 직무 능력 +1')}
     }else if(l.jobStatus==='unemployed'){
       l.idleMonths=(l.idleMonths||0)+1;
+      /* 실업급여(失业金): 직전 월급이 있었다면 최대 6개월, 월급의 30%를 받는다 */
+      if((l.benefitMonths||0)<6&&(l.lastWage||0)>0){const ben=Math.round(l.lastWage*.3/10)*10;s.cash=(Number(s.cash)||0)+ben;l.benefitMonths=(l.benefitMonths||0)+1;l.lastBenefit=ben;notes.push('실업급여 +'+ben.toLocaleString('ko-KR')+'위안 ('+l.benefitMonths+'/6개월)')}else l.lastBenefit=0;
       if(l.idleMonths%6===0&&(l.skill||0)>0){l.skill--;notes.push('일을 쉰 시간이 길어 직무 능력 −1')}
     }
     /* 자동 저축: 흑자인 달에 예산 화면에서 정한 비율(기본 10%)만큼 저축한다. 저축에는 연 2% 이자가 붙는다. */
@@ -614,6 +618,34 @@ function modernLifeEndingHTML(s){
   MODERN.daily.push({...first,id:'BJ_ml_job_reoffer',y0:2014,y1:2024,tz:['면접 결과가 왔다, 새 직장을 받아들일까?','面试结果来了，要接受新工作吗？'],
     cond:s=>s.g==='modern'&&STAGE(s)==='ad'&&!!s.modernLife?.reemploy&&s.modernLife.jobStatus==='unemployed'&&s.modernLife.applications>=3,
     make:s=>({...first.make(s),id:'BJ_ml_job_reoffer',t:title,x:[['지원했던 회사에서 연락이 왔다. 제시한 조건을 보고 다시 일을 시작할지 정해야 한다.','投过简历的公司来消息了。看过条件后，你得决定是否重新开始工作。']]})});
+})();
+
+/* 구직이 길어질 때의 구제: 헤드헌터 연락(4개월 뒤), 가족·친구의 손길(6개월 뒤 또는 부채 5,000위안 이상). 지원 횟수·연도 제한 없음 */
+(()=>{
+  const life=s=>s.modernLife;
+  const un=s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.jobStatus==='unemployed';
+  const wage=l=>Math.max(4500,Math.round((l.lastWage||6000)*.95/100)*100);
+  const hire=(s,l,st,pay,career,exp)=>{l.jobStatus=st;l.salary=pay;l.career=career;l.reemploy=false;l.applications=0;l.started=true;l.experience=(l.experience||0)+exp;l.headhuntDone=true};
+  MODERN.daily.push(DE('BJ_ml_headhunt',2011,2024,s=>un(s)&&(life(s).idleMonths||0)>=4&&!life(s).headhuntDone,{
+    tz:['오래 쉬자 연락이 먼저 왔다','歇了一阵子，对方主动联系了你'],
+    t:['지인의 소개와 헤드헌터의 연락','熟人介绍与猎头来电'],
+    h:['중국에서는 구직 사이트 지원과 별개로 지인 추천(内推)과 헤드헌터를 통한 채용이 흔했다. 쉬는 동안에도 이력서와 인맥을 관리해 두면 먼저 연락이 오기도 한다.','在中国，除了在招聘网站投简历，熟人内推和猎头也是常见的入职途径。休息期间只要维护好简历和人脉，机会有时会主动找上门。'],
+    x:s=>[['예전 동료가 메신저로 소식을 보냈다. 자기 회사에 자리가 났는데 내부 추천을 넣어 주겠다고 한다. 같은 날 헤드헌터에게서도 전화가 왔다.','以前的同事发来消息，说他们公司有个空缺，可以帮你内推。同一天，猎头也打来了电话。']],
+    c:s=>{const l=life(s),w=wage(l);return[
+      {t:['예전 동료의 내부 추천으로 정규직에 들어간다','通过老同事内推，入职正式岗位'],fx:{dream:1,bond:1},run:x=>hire(x,x.modernLife,'employed',w,'재취업 · 내부 추천',1),r:[`면접은 형식에 가까웠다. 월급 ${w.toLocaleString('ko-KR')}위안으로 다시 출근하게 됐다.`,`面试更像走个形式。你以${w.toLocaleString('ko-KR')}元的月薪重新开始上班。`]},
+      {t:['헤드헌터가 소개한 계약직으로 일단 시작한다','先接猎头介绍的合同岗位'],fx:{cash:300},run:x=>hire(x,x.modernLife,'contract',Math.round(w*.8/100)*100,'재취업 · 계약직',0),r:['급여는 이전보다 낮지만 당장 수입이 생겼고, 정규직 전환 가능성도 열려 있다.','薪资比之前低，但马上有了收入，也有转正的可能。']},
+      {t:['조건이 안 맞아 정중히 거절하고 더 쉬며 찾는다','条件不合适，婉拒并继续观望'],fx:{dream:1},run:x=>{x.modernLife.headhuntDone=true},r:['아쉽지만 서두르지 않기로 했다. 다만 통장 잔고는 계속 줄고 있다.','虽然可惜，你决定不急着入职。只是账户余额还在不断减少。']}]}
+  }));
+  MODERN.daily.push(DE('BJ_ml_jobless_aid',2011,2024,s=>un(s)&&((life(s).idleMonths||0)>=6||(life(s).debt||0)>=5000)&&!life(s).aidDone,{
+    tz:['가족과 친구가 먼저 안부를 물어 왔다','家人和朋友主动问起了你的近况'],
+    t:['쉬는 동안 받은 도움의 손길','失业期间伸来的援手'],
+    h:['중국에서는 어려울 때 가족과 친구가 서로 돕는 것을 자연스럽게 여기지만, 받는 쪽은 체면(面子) 때문에 마음이 무거워지기도 한다.','在中国，困难时家人朋友互相帮衬被视为理所当然，但接受帮助的一方常因面子而心里发沉。'],
+    x:s=>[['부모님이 전화로 "밥은 먹고 다니니?"라고 물으셨다. 얼마 뒤 친한 친구도 술 한잔하자며 연락했다. 힘든 티를 숨겼는데도 다들 눈치챈 모양이다.','爸妈打电话问"饭吃了没"。过了不久，好朋友也约你喝一杯。你明明藏着没说，他们还是察觉到了。']],
+    c:s=>[
+      {t:['부모님이 보내 주시는 생활비를 받는다','收下父母寄来的生活费'],fx:{cash:2000,dream:-1},rel:{family:1},run:x=>{const l=x.modernLife;l.aidDone=true;l.familyAid=(l.familyAid||0)+2000;l.stress=Math.max(0,(l.stress||0)-2)},r:['부모님 마음이 고마우면서도 미안했다. 한동안 숨통은 트였지만, 얼른 자리를 잡아야겠다고 다짐했다.','既感激又愧疚。生活暂时喘过气来，你下定决心要尽快站稳脚跟。']},
+      {t:['친구가 소개한 단기 알바 자리를 같이 알아본다','和朋友一起找短期兼职'],fx:{cash:700,bond:1},run:x=>{const l=x.modernLife;l.aidDone=true;l.experience=(l.experience||0)+1;l.stress=Math.max(0,(l.stress||0)-1)},r:['친구 덕에 며칠 일하며 용돈 벌이를 했고, 사람 만나는 일이 마음을 가볍게 해 주었다.','靠朋友介绍做了几天零工，赚了点零花钱，和人见面也让心情轻松了些。']},
+      {t:['괜찮다고 하고 도움은 사양한다','说自己没事，婉拒帮助'],fx:{dream:1},run:x=>{const l=x.modernLife;l.aidDone=true;l.stress=(l.stress||0)+1},r:['자존심은 지켰다. 하지만 혼자 버티는 시간이 길어질수록 마음이 점점 무거워진다.','面子是保住了，但一个人撑得越久，心里越沉。']}]
+  }));
 })();
 
 /* 현금보다 비싼 생활 선택은 잠근다. 모두 살 수 없으면 가장 싼 선택은 열어 두어 진행이 막히지 않는다(부족분은 부채). */
