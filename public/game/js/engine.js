@@ -1517,7 +1517,7 @@ function show(c){
   {const vo=document.getElementById('voiceBtn');if(vo&&c.voice)vo.onclick=()=>{const ss=window.speechSynthesis;if(!ss){alert('이 브라우저는 음성 재생을 지원하지 않아요.');return}
     if(ss.speaking){ss.cancel();return}
     const vs=ss.getVoices().filter(v=>/^zh/i.test(v.lang)),fv=vs.find(v=>/xiaoxiao|xiaoyi|female|婷|ting|mei/i.test(v.name))||vs[0],mv=vs.find(v=>/yunxi|yunyang|male|kang|yunjian/i.test(v.name)&&v!==fv)||vs.find(v=>v!==fv)||fv;
-    c.voice.forEach(l=>{const u=new SpeechSynthesisUtterance(l.zh);u.lang='zh-CN';const v=l.w==='f'?fv:mv;if(v)u.voice=v;u.pitch=l.w==='f'?1.25:0.8;u.rate=l.r||1;ss.speak(u)})}}
+    c.voice.forEach(l=>{const u=new SpeechSynthesisUtterance(l.zh);u.lang='zh-CN';const v=l.w==='f'?fv:mv;if(v)u.voice=v;u.pitch=Math.min(2,l.p||(l.w==='f'?1.25:0.8));u.rate=Math.min(2,l.r||1);u.volume=1;ss.speak(u)})}}
   introPop(c);
   scrollTo(0,0);
 }
