@@ -202,7 +202,7 @@ const AID=(y0,y1,stat,low,ns='')=>EV(ns+'aid',y0,y1,s=>s.v[stat]<=low&&topRel(s,
      {t:['폐를 끼칠 수 없다며 거절한다','不想拖累对方，婉拒'],nosus:other?1:0,trust:other?1:0,run:hurt(6),fx:M?{dream:1}:{wit:1},rel:{[g]:-1},r:['자존심은 지켰다. 대신 혼자 버텨야 했다.','面子保住了，可接下来只能一个人扛。']}]}});
 /* ───────── 일상 이벤트（역사 사건 사이 · 선택지 후보 풀 · 상태별 말투 · 중국 문화 문항） ───────── */
 const RV=(id,arr)=>s=>{const v=s.rel[id]?s.rel[id].v:0;for(const[m,t]of arr)if(v>=m)return t;return arr[arr.length-1][1]};
-const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>(o.q&&(s.cuA=s.anc),{id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,video:o.video,x:val(o.x,s),c:o.q?[...val(o.c,s),...ctxOpts(s,o.t,id)]:val(o.c,s)})});
+const DE=(id,y0,y1,cond,o)=>({id,y0,y1,k:'daily',q:!!o.q,who:o.who||[],tz:o.tz,cond:s=>!!cond(s),make:s=>(o.q&&(s.cuA=s.anc),{id,k:'daily',whoF:o.who,kl:o.q?['日常 · 文化','일상 · 중국 문화']:['日常 · 일상','이번 시기의 하루'],pool:o.q?4:(o.pool??3),meet:o.meet||[],t:o.t,h:o.h,video:o.video,voice:o.voice,x:val(o.x,s),c:o.q?[...val(o.c,s),...ctxOpts(s,o.t,id)]:val(o.c,s)})});
 const isM=(s,id)=>s.rel[id]&&s.rel[id].met&&!s.rel[id].gone;
 const uni=s=>!s.f.has('nouni');
 const after=(s,t)=>s.log.some(l=>l.t&&l.t[0]===t);
@@ -1167,7 +1167,7 @@ function econBarHTML(){
   return `<div class="econbar ec2" aria-label="보유 자산">${org?`<div class="eb-org">${head('家世','출신 가문')}<b><span class="ko i">${org[0]}</span><span class="zh">${org[1]}</span></b>${her?`<span class="ko i">가문 전승: ${her}</span>`:''}</div>`:''}<span class="eb-g eb-goods">${head('物资','물자')}${coin+goods||none}</span><span class="eb-g eb-list">${head('产业','산업·토지')}${assets||none}</span><span class="eb-g eb-list">${debt}${rep}</span>${old?`<div class="eb-old"><span class="ko i">선대 자산: ${old}</span></div>`:''}${oldDebt?`<div class="eb-old"><span class="ko i">선대의 빚(기록): ${oldDebt}</span></div>`:''}</div>`;
 }
 function statsHTML(noEcon){
-  return `${cashHTML()}${noEcon?'':historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
+  return `${cashHTML()}${noEcon?'':historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);const mnote=k==='money'&&S.g==='modern'&&((Number(S.modernLife?.loan?.bal)||0)+(Number(S.modernLife?.debt)||0))>0?`<span class="ko i" style="display:block;font-size:11px;font-weight:400">대출·적자 반영</span>`:'';return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span>${mnote}</b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
 }
 const isFem=(s,id)=>{const p=s.D.people.find(x=>x.id===id);if(!p)return false;return(p.g==='opp'?(s.p.g==='f'?'m':'f'):p.g==='same'?s.p.g:p.g)==='f'};
 const FV=(s,id,f,m)=>isFem(s,id)?f:m;
@@ -1180,7 +1180,7 @@ const relLabel=(p,r)=>{
   if(r.gone)return['gone','已故','세상을 떠남'];
   if((p.love&&S.f.has(p.love))||S.partner===p.id){
     if(S.spouse===p.id)return isFem(S,p.id)?['love','妻子','아내']:['love','丈夫','남편'];
-    if(S.fiance===p.id)return isFem(S,p.id)?['love','未婚妻','약혼자']:['love','未婚夫','약혼자'];
+    if(S.fiance===p.id)return isFem(S,p.id)?['love fiance','💍 未婚妻','약혼자']:['love fiance','💍 未婚夫','약혼자'];
     return['love','恋人','연인']}
   if(S.ex&&S.ex[p.id]){
     if(S.exSp&&S.exSp[p.id])return isFem(S,p.id)?['ex','前妻','전처']:['ex','前夫','전남편'];
@@ -1334,6 +1334,8 @@ const ROM_RE=/^(top_|conf_|lk_|tp_|t_lantern|t_qiqiao|qiqiao|txj|jeal|caught|col
 const isRomEv=e=>ROM_RE.test(baseId(e.id));
 function next(){
   const sc=S.D.scenes;
+  if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
+  if(typeof window.sideGig==='function'&&!dead()){const gc=window.sideGig(S);if(gc){gc.y=gc.y||(sc[S.i]?sc[S.i].y:'');return show(gc)}}
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
   if(!dead()&&sc[j]){const fw=farewellDue(S,+sc[j].y);if(fw){fw.y=sc[j].y;return show(fw)}}
@@ -1509,11 +1511,15 @@ function show(c){
      </details>
    </div>
    <div class="story play-story">${c.x.map(P).join('')}</div>
-   ${c.video?`<div class="vid-box"><button type="button" class="btn vid-btn" id="vidBtn">▶ 원본 영상 보기·듣기 <span class="ko i">${c.video.title||''}</span></button><div id="vidSlot"></div><div class="vid-src">출처: ${c.video.credit||'Bilibili'} · 빌리빌리 공식 플레이어로 재생됩니다 (인터넷 필요)</div></div>`:''}
+   ${c.video?`<div class="vid-box"><button type="button" class="btn vid-btn" id="vidBtn">▶ 원본 영상 보기·듣기 <span class="ko i">${c.video.title||''}</span></button><div id="vidSlot"></div><div class="vid-src">출처: ${c.video.credit||'Bilibili'} · 빌리빌리 공식 플레이어로 재생됩니다 (인터넷 필요)</div>${c.voice?'<button type="button" class="btn vid-btn" id="voiceBtn" style="margin-top:8px">🔊 새로 쓴 대사 음성으로 듣기 <span class="ko i">기기 내장 중국어 음성(두 사람 목소리 구분)</span></button>':''}</div>`:''}
    <div class="choices play-choices ${gridCls}">${opts.map(([o,j])=>{const lk=reqFail(o),sk=LAST_PICK[skey(c,'')]===j;return `<button class="choice${lk?' locked':''}${o.gold?' gold':''}" data-j="${j}" type="button"${lk?' disabled aria-disabled="true"':''}>${o.gold&&!lk?'<span class="goldt">✦ 文化选项<span class="ko i">중국 문화를 알아서 열린 선택지</span></span>':''}<div class="ch-main">${L(ctext(o))}</div>${o.obg?obgCard(o):''}${lk?`<span class="lockr">🔒 ${lk[1]}<span class="ko i">${lk[0]}</span></span>`:''}${chips(o)}${sk&&!lk?'<span class="seen">✓ 上次选的<span class="ko i">직전에 고른 선택</span></span>':''}</button>`}).join('')}</div>`);
   app.querySelectorAll('.choice:not(.locked)').forEach(b=>b.onclick=()=>choose(c,c.c[+b.dataset.j]));
   {const vb=document.getElementById('vidBtn');if(vb&&c.video)vb.onclick=()=>{const sl=document.getElementById('vidSlot');if(sl.firstChild){sl.innerHTML='';vb.firstChild.textContent='▶ 원본 영상 보기·듣기 ';return}
     sl.innerHTML=`<iframe src="https://player.bilibili.com/player.html?bvid=${c.video.bvid}&page=1&autoplay=1&danmaku=0&high_quality=1" title="Bilibili" allowfullscreen scrolling="no" frameborder="0" sandbox="allow-scripts allow-same-origin allow-popups" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:8px"></iframe>`;vb.firstChild.textContent='■ 영상 닫기 '}}
+  {const vo=document.getElementById('voiceBtn');if(vo&&c.voice)vo.onclick=()=>{const ss=window.speechSynthesis;if(!ss){alert('이 브라우저는 음성 재생을 지원하지 않아요.');return}
+    if(ss.speaking){ss.cancel();return}
+    const vs=ss.getVoices().filter(v=>/^zh/i.test(v.lang)),fv=vs.find(v=>/xiaoxiao|xiaoyi|female|婷|ting|mei/i.test(v.name))||vs[0],mv=vs.find(v=>/yunxi|yunyang|male|kang|yunjian/i.test(v.name)&&v!==fv)||vs.find(v=>v!==fv)||fv;
+    c.voice.forEach(l=>{const u=new SpeechSynthesisUtterance(l.zh);u.lang='zh-CN';const v=l.w==='f'?fv:mv;if(v)u.voice=v;u.pitch=Math.min(2,l.p||(l.w==='f'?1.25:0.8));u.rate=Math.min(2,l.r||1);u.volume=1;ss.speak(u)})}}
   introPop(c);
   scrollTo(0,0);
 }

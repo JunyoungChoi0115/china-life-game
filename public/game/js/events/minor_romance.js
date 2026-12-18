@@ -330,7 +330,7 @@ SCENES.forEach(([id,y0,y1,cond,t,h,x,love,friend,cold],i)=>{
   }),{mr:id}));
 });
 /* 고유 이벤트 추가기: 기존 장면을 보존하고 인물별 부족분만 보충한다. */
-const registerMinorExpansion=events=>events.forEach(e=>{
+function registerMinorExpansion(events){events.forEach(e=>{
  const key='BJ_mr6_'+e.id+'_'+e.no;
  MODERN.inter.push(Object.assign(EV(key,e.y,e.y,s=>{
   const r=s.rel[e.id];
@@ -349,7 +349,7 @@ const registerMinorExpansion=events=>events.forEach(e=>{
   return v;
  })};
  }),{mr:e.id}));
-});
+})}
 
 const MINOR_HISTORY={
  rival:[['BJ_R6_rival_album','졸업 앨범에 적었던 약속은 아직 두 사람의 기억 속에 남아 있었다.','毕业纪念册上写下的约定，仍留在两人的记忆里。'],['BJ_R6_rival_housing','함께 계산했던 집 예산표도 여전히 보관하고 있었다.','两人一起算过的租房预算表，也一直保存着。']],

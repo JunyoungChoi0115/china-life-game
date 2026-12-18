@@ -90,8 +90,11 @@ const ACHV_ICON={hist_happy:'🌸',hist_wit:'🖌️',hist_changan:'🐫',first_
   social_butterfly:'🦋',close_circle:'🫂',reunion:'🔁',jealousy:'🌶️',first_job:'👔',career_change:'🚪',promotion:'🪜',
   skill_master:'🥋',first_salary:'🧧',first_business:'🏪',home_owner:'🏡',savings_10k:'🐷',savings_100k:'💎',debt_recovery:'🌅',
   family_events:'🥟',parent_care:'🫖',parenthood:'🍼',varied_choices:'🎲',survivor:'⛰️',balanced_life:'⚖️',
-  old_friend:'🪁',comeback:'🚀',many_loves:'🎐',perfect_life:'🌈',unexpected_encounter:'🗝️'};
+  old_friend:'🪁',comeback:'🚀',many_loves:'🎐',perfect_life:'🌈',unexpected_encounter:'🗝️',kenlao:'🪹',lr_good:'🧩',lr_perf:'🙇'};
 const ACHV_CONDITION={
+  kenlao:'부모님께 두 번 이상 돈을 빌려 啃老族(캥거루족·부모 등골 빼먹는 청년)이 되세요. 중국에서는 성인이 되어서도 부모의 돈에 기대는 사람을 \'啃老族(컨라오주)\', 부모 마음을 아프게 하는 자식을 \'不孝子(불효자)\'라고 부릅니다.',
+  lr_good:'연인의 \'뭐가 잘못인지 말해 봐\' 추가 문제에서 구체적으로 감정을 짚어 정답을 말하세요. 중국 연애 밈 \'送命题(쑹밍티)\'를 무사히 통과한 사람입니다.',
+  lr_perf:'추가 문제에서 \'다 내 잘못\'이라고만 말해 보세요. 중국어로 구체적 이유 없는 사과를 \'万能认错(만능 사과)\'라고 부릅니다.',
   first_end:'인생을 한 번 끝내고 결말을 기록하세요.',
   happy:'현대극 또는 시대극에서 해피 엔딩을 달성하세요.',
   three_kinds:'배드·중도·해피 엔딩을 각각 한 번 이상 경험하세요.',
@@ -195,6 +198,9 @@ function achievements(){
     A('savings_100k','든든한 자산',cashValues.some(x=>x>=100000)?1:0,1,'경제'),
     A('debt_recovery','다시 일어서다',hasNote(/재취업|생활 재정비|부채.*상환/)?1:0,1,'경제'),
     A('family_events','가족의 시간',countEvents(/family|parent|child|wedding|care|가족|부모|자녀|결혼/i),5,'가족'),
+    A('kenlao','啃老族 · 부모 등골 빼먹는 청년',data.some(d=>flags(d).includes('kenlao'))?1:0,1,'가족',{hidden:true}),
+    A('lr_good','送命题幸存者 · 송명제 생존자',data.some(d=>flags(d).includes('lr_good'))?1:0,1,'연애',{hidden:true}),
+    A('lr_perf','万能认错 · 만능 사과',data.some(d=>flags(d).includes('lr_perf'))?1:0,1,'연애',{hidden:true}),
     A('parent_care','곁을 지키는 마음',hasNote(/부모님|노후|돌봄/)?1:0,1,'가족'),
     A('parenthood','새로운 가족',hasNote(/자녀를 맞이|양육|출산/)?1:0,1,'가족'),
     A('varied_choices','다양한 선택',seen,50,'도전'),

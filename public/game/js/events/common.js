@@ -83,9 +83,12 @@ const CTXW={
 /* 주제명이 "하지 않는 행동"인 이벤트는 결과 문장에서 이 이름을 쓴다 (예: 우산 대신 다른 선물을 골랐는데 "우산 선물 사진"이 되지 않게) */
 const CTX_DID={c_umbrella:['선물','礼物'],c_saodi:['설날 아침','大年初一']};
 const COMP_IDS=['xinger','yifu','qinshi','zhengyuan','suqi','anyan','shilang'];
+const WORKCTX=new Set(['m_teatap','c_quanjiu']);
 const ctxOpts=(s,t,id)=>{const W=CTXW[id],out=[],P=curP(s),M=s.g==='modern';if(!W)return out;
   const [n0,n1,k0,k1,home]=W,[d0,d1]=CTX_DID[id]||[n0,n1];
   if(P&&s.rel[P]&&!s.rel[P].gone&&M&&s.ldr===P){const N=NM(s,P);out.push({t:[`연인 ${N[0]+josa(N[0],'와')} 영상 통화로 ${k0}`,`和恋人${N[1]}开着视频，${k1}`],nosus:1,fx:{bond:1},rel:{[P]:1},r:[`화면 너머에서 ${N[0]+josa(N[0],'가')} "멀리 있어도 이런 건 같이 해야지"라며 웃었다. 그날의 ${d0} 통화 화면 캡처가 휴대폰 배경 화면이 되었다.`,`屏幕那头，${N[1]}笑着说：“就算隔得远，这种事也得一起。”那天${d1}的视频截图成了手机壁纸。`]})}
+  else if(M&&P&&s.rel[P]&&!s.rel[P].gone&&WORKCTX.has(id)){const N=NM(s,P);out.push({t:[`쉬는 시간에 연인 ${N[0]}에게 전화해 방금 있었던 일을 이야기한다`,`休息时给恋人${N[1]}打个电话，聊聊刚才发生的事`],nosus:1,fx:{bond:1},rel:{[P]:1},
+    r:[`${N[0]+josa(N[0],'가')} "일하는 중에도 내 생각 했구나"라며 웃었다. 짧은 통화였지만 남은 오후가 한결 가벼워졌다.`,`${N[1]}笑着说：“工作的时候还想着我呀。”电话不长，剩下的下午却轻松了不少。`]})}
   else if(P&&s.rel[P]&&!s.rel[P].gone){const N=NM(s,P);out.push({t:M?[`연인 ${N[0]+josa(N[0],'와')} 함께 ${k0}`,`和恋人${N[1]}一起${k1}`]:[`${N[0]+josa(N[0],'와')} 함께 ${k0}`,`和${N[1]}一起${k1}`],nosus:1,fx:M?{bond:1}:{favor:1},rel:{[P]:1},
     r:M?[`${N[0]+josa(N[0],'가')} "이런 건 둘이 해야 제맛이지"라며 웃었다. 그날의 ${d0} 사진이 휴대폰 배경 화면이 되었다.`,`${N[1]}笑着说：“这种事就得两个人一起。”那天的${d1}照片成了手机壁纸。`]
      :[`${N[0]+josa(N[0],'가')} 조용히 웃었다. "${n0}, 당신과 하니 올해는 다르네요."`,`${N[1]}轻轻笑了：“${n1}，和你一起，今年不一样。”`]})}
