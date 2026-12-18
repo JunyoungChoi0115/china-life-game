@@ -1293,7 +1293,7 @@ function progressHTML(year){
   const pct=v=>Math.max(0,Math.min(100,(v-a)/(b-a)*100)),has=Number.isFinite(y),now=has?pct(y):0;
   const mids=[...new Set((D.segs||[]).map(x=>x[0]))].filter(v=>v>a&&v<b);
   const pin=(v,cls,t)=>`<span class="pg-pin ${cls}${has&&y>=v?' on':''}" style="left:${pct(v)}%"><i></i>${t||(pct(v)>14&&pct(v)<80)?`<em>${t?L(t,1)+' ':''}${v}</em>`:''}</span>`;
-  return `<div class="prog" role="progressbar" aria-label="진행도 进度" aria-valuemin="${a}" aria-valuemax="${b}"${has?` aria-valuenow="${Math.max(a,Math.min(b,y))}"`:''}><div class="pg-h"><b>${L(c.k,1)}</b><span>${has?Math.max(a,Math.min(b,y)):''}</span></div><div class="pg-t"><div class="pg-f" style="width:${now}%"></div>${pin(a,'pg-first',['시작','开端'])}${mids.map(v=>pin(v,'pg-mid')).join('')}${pin(b,'pg-last',c.end||['종료','终点'])}${has?`<span class="pg-now" style="left:${now}%"></span>`:''}</div></div>`;
+  return `<div class="prog${S.fut&&S.fut.wedding&&GK(S)==='modern'?' has-wed':''}" role="progressbar" aria-label="진행도 进度" aria-valuemin="${a}" aria-valuemax="${b}"${has?` aria-valuenow="${Math.max(a,Math.min(b,y))}"`:''}><div class="pg-h"><b>${L(c.k,1)}</b><span>${has?Math.max(a,Math.min(b,y)):''}</span></div><div class="pg-t"><div class="pg-f" style="width:${now}%"></div>${pin(a,'pg-first',['시작','开端'])}${mids.map(v=>pin(v,'pg-mid')).join('')}${S.fut&&S.fut.wedding&&S.fut.wedding>a&&S.fut.wedding<=b&&GK(S)==='modern'?pin(S.fut.wedding,'pg-wed',['결혼 예정','婚期']):''}${pin(b,'pg-last',c.end||['종료','终点'])}${has?`<span class="pg-now" style="left:${now}%"></span>`:''}</div></div>`;
 }
 function layout(inner){
   syncMoney(S);
