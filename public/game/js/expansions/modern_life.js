@@ -440,6 +440,7 @@ function modernLifePeriodEnd(s,reason,fx){
   if(partnerFinance)l.lastSummary+=`<br>연인 소득 ${(partnerFinance.lastIncome||0).toLocaleString('ko-KR')}위안 · 개인 소비 ${(partnerFinance.lastPersonalExpense||0).toLocaleString('ko-KR')}위안 · 공동생활비 분담 ${(partnerFinance.lastContribution||0).toLocaleString('ko-KR')}위안 · 연인 잔액 ${(partnerFinance.wallet||0).toLocaleString('ko-KR')}위안${partnerFinance.sharedArrears?` · 공동생활비 미납 ${partnerFinance.sharedArrears.toLocaleString('ko-KR')}위안`:''}`;
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
   if(biz){l.lastBusinessPlan=l.businessPlan||'conservative';l.businessBonus=0;l.businessCost=0;}
+  if(typeof debtWatch==='function')debtWatch(s,l);
 }
 
 /* 현대극 경제·직업·가족 결과. 엔딩 화면과 '나의 인생 기록'이 같은 값을 쓴다. */

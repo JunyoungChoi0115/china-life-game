@@ -76,3 +76,12 @@ body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-w
 }
 
 @media (max-width:680px){.rp-body .rel-toolbar{padding:0 0 2px}}
+
+/* 현대극 왼쪽 패널: 기록 칸을 두 단으로 흘려, 능력치 아래의 빈 공간까지 채운다 */
+@media (min-width:1280px){
+  #app.wide .game .side:has(>.lifebox){display:block!important;column-count:2;column-gap:12px;max-height:none!important;overflow:visible!important;align-self:start}
+  #app.wide .game .side:has(>.lifebox) .side-main{display:flex!important;flex-direction:column;break-inside:avoid;grid-column:auto!important;margin:0 0 8px!important}
+  #app.wide .game .side:has(>.lifebox) .lifebox{display:block!important;break-inside:auto;margin:0!important;padding:0!important;border:0!important;background:none!important;grid-column:auto!important}
+  #app.wide .game .side:has(>.lifebox) .lifebox>*{break-inside:avoid;margin-bottom:4px}
+  #app.wide .game .side:has(>.lifebox) .lifebox>.lb-title{margin-top:0}
+}
