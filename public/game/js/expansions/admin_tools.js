@@ -57,6 +57,10 @@ const hasGame=()=>typeof S!=='undefined'&&S&&S.D&&S.D.scenes;
 const need=()=>{if(!hasGame()){alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');return false}return true};
 
 /* 1) 시점 점프 */
+const evList=()=>{const seen=new Set(),out=[];const y=(()=>{const sc=S.D.scenes,at=sc[Math.max(0,Math.min(sc.length-1,S.i<0?0:S.i))];return at?+at.y:0})();
+  [S.D.inter,S.D.daily,(typeof MODERN!=='undefined'&&MODERN&&MODERN.daily)||[]].forEach(L=>(L||[]).forEach(e=>{if(!e||!e.id||e.between||seen.has(e.id)||typeof e.make!=='function')return;seen.add(e.id);
+    let st='fail';if(S.fired&&S.fired.has(e.id))st='fired';else{try{st=e.cond(S)?'pass':'fail'}catch(x){st='fail'}}out.push({id:e.id,y0:e.y0,y1:e.y1,st,near:y>=e.y0&&y<=e.y1})}));
+  return out.sort((a,b)=>(b.near-a.near)||(a.y0-b.y0)||String(a.id).localeCompare(String(b.id)))};
 const jumpHTML=()=>{
   if(!hasGame())return'<p class="adm-m">게임을 시작하면 쓸 수 있어요.</p>';
   const sc=S.D.scenes,cur=S.i;
@@ -65,6 +69,8 @@ const jumpHTML=()=>{
   const years=[...new Set(sc.map(s=>s.y))];
   return`<div class="adm-r"><label>연도로 이동</label><select id="adm-jy"><option value="">연도 선택</option>${years.map(y=>`<option value="${y}">${esc2(y)}</option>`).join('')}</select><button id="adm-jy-go">이동</button></div>
   <div class="adm-r"><label>장면으로 이동</label><select id="adm-js">${opts}</select><button id="adm-js-go">이동</button></div>
+  <div class="adm-r"><label>이벤트 바로 띄우기</label><select id="adm-je" style="max-width:300px">${evList().map(e=>`<option value="${esc2(e.id)}">${e.y0}~${e.y1} · ${esc2(e.id)}${e.st==='pass'?' ✔':e.st==='fired'?' (발생함)':e.st==='fail'?' ✘조건불가':''}</option>`).join('')}</select><button id="adm-je-go">띄우기</button></div>
+  <p class="adm-m">조건(연인 유무·플래그 등)을 무시하고 선택한 이벤트를 지금 화면에 바로 띄워요. 조건이 안 맞으면 연인·호감을 먼저 맞춘 뒤 띄우면 자연스러워요.</p>
   <p class="adm-m">건너뛴 장면의 선택 결과·플래그는 생기지 않아요. 필요하면 아래 관계·플래그 설정으로 맞춰 주세요.<br>조건에 안 맞는 장면은 자동으로 다음 가능한 장면으로 넘어가요.</p>`;
 };
 const jumpTo=idx=>{
@@ -105,8 +111,8 @@ const candHTML=filter=>{
   if(!hasGame()||S.i<0&&!S.D.scenes[0])return'<p class="adm-m">게임을 시작하면 쓸 수 있어요.</p>';
   const sc=S.D.scenes,at=sc[Math.max(0,Math.min(sc.length-1,S.i<0?0:S.i))],y=at?+at.y:0;
   const rows=[];
-  [['inter',S.D.inter],['daily',S.D.daily]].forEach(([kind,L])=>(L||[]).forEach(e=>{
-    if(!e||e.between)return;
+  const seenC=new Set();[['inter',S.D.inter],['daily',S.D.daily],['daily',(typeof MODERN!=='undefined'&&MODERN&&MODERN.daily)||[]]].forEach(([kind,L])=>(L||[]).forEach(e=>{
+    if(!e||e.between||seenC.has(e.id))return;seenC.add(e.id);
     let st='',err='';
     if(S.fired&&S.fired.has(e.id))st='fired';
     else if(y<e.y0||y>e.y1)st='out';
@@ -138,6 +144,9 @@ const bindBody=()=>{
     const gy=$('adm-jy-go');
     if(gy)gy.onclick=()=>{const y=$('adm-jy').value;if(!y||!need())return;const i=S.D.scenes.findIndex(s=>String(s.y)===y);jumpTo(i)};
     const gs=$('adm-js-go');if(gs)gs.onclick=()=>jumpTo(Number($('adm-js').value));
+    const ge=$('adm-je-go');if(ge)ge.onclick=()=>{if(!need())return;const id=$('adm-je').value;
+      try{const all=[S.D.inter,S.D.daily,(typeof MODERN!=='undefined'&&MODERN&&MODERN.daily)||[]].flatMap(L=>L||[]);const e=all.find(x=>x&&x.id===id);if(!e)throw new Error('이벤트를 찾지 못함: '+id);
+        document.querySelectorAll('.scene-intro').forEach(x=>x.remove());show(e.make(S))}catch(x){pushErr('이벤트 띄우기 실패: '+x.message,'admin_tools');alert('이벤트를 띄우지 못했어요: '+x.message)}};
   }
   if(tab==='rel'){
     const sel=$('adm-rp');if(!sel)return;
