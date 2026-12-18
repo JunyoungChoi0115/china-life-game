@@ -141,6 +141,7 @@ const RELUI = (() => {
           ${tabs.map(([k, lb]) => `<button type="button" data-f="${k}" class="${filter === k ? 'on' : ''}">${lb}</button>`).join('')}
         </div>
       </div>
+      ${typeof gigHTML === 'function' ? gigHTML() : ''}
       <ul>${listHTML}</ul>
     `;
   }
