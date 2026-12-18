@@ -272,28 +272,55 @@ const GIGS=[
   note:['\'City Walk\'는 목적지 없이 도시 골목을 걸으며 즐기는 산책으로, 2022~2023년 중국 SNS에서 크게 유행했다. 베이징 후통(胡同), 상하이 옛 골목이 인기였다.','“City Walk”指没有目的地、边走边逛城市街巷，2022至2023年在中国社交平台火了起来，北京胡同、上海老弄堂尤受欢迎。'],
   r:['후통 담벼락 앞에서 “松弛感” 이라는 말이 왜 유행하는지 알 것 같았다. 걷는 것도 일이 되는 시대였다.','在胡同的墙根下，你有点明白“松弛感”为什么会火。走路也能成为工作的年代。']}
 ];
-window.sideGig=s=>{
-  if(!s||s.g!=='modern'||s.i<0)return null;
-  const st=STAGE(s);if(st!=='ad'&&st!=='uni')return null;
-  const l=s.modernLife||{},y=+((s.D.scenes[s.i]||{}).y||0);
-  if(st==='ad'&&!l.started)return null;
-  if(s._gigAt!=null&&s.i-s._gigAt<2)return null;
-  const debt=(l.debt||0)>0,boost=(l.gigBoost||0)>0,poor=(Number(s.cash)||0)<300;
-  const p=boost?.7:debt?.5:l.jobStatus==='unemployed'?.42:st==='uni'?(poor?.38:.22):.2;
-  if(Math.random()>=p)return null;
-  if(boost)l.gigBoost--;
-  s._gigAt=s.i;
-  const idx=interp(WAGE_IDX,y),minw=Math.round(interp(MINW,y)),r5=n=>Math.max(5,Math.round(n/5)*5);
-  const pool=GIGS.filter(g=>y>=g.y[0]&&y<=g.y[1]).sort(()=>Math.random()-.5).slice(0,3);
-  const tr=trendOf(y);
-  const opt=g=>{
-    const rate=Math.max(minw,Math.round(g.w*idx)),hrs=g.hr[0]+Math.floor(Math.random()*(g.hr[1]-g.hr[0]+1));
-    const pay=r5(rate*hrs*(.9+Math.random()*.25));
-    return{t:[`${g.e} ${g.n[0]} (시급 약 ${rate}위안 · ${hrs}시간)`,`${g.e} ${g.n[1]}（时薪约${rate}元 · ${hrs}小时）`],note:g.note,cul:1,
-      fx:g.hp?{cash:pay,hp:g.hp}:{cash:pay},
-      r:[`${g.r[0]} (${rate}위안 × ${hrs}시간)`,`${g.r[1]}（${rate}元 × ${hrs}小时）`]}};
-  return{id:'ml_side_gig',k:'event',kl:['日常 · 副业','일상 · 부업 제안'],t:['짬이 난 하루, 들어온 일거리','闲下来的一天，送上门的零活'],
-    h:[`중국에서는 본업 외에 하는 일을 \'副业\'라 부르고, 여러 수입원으로 사는 젊은이를 \'斜杠青年\'이라 부른다. ${y}년 베이징의 최저 시급은 약 ${minw}위안이었다. 그해 유행어: ${tr[0]} — ${tr[1]}`,`在中国，本职之外的工作叫“副业”，靠多份收入生活的年轻人被称为“斜杠青年”。${y}年北京最低时薪约${minw}元。当年流行语：“${tr[0]}”。`],
-    x:[[`다음 일을 고르기 전, 잠깐 숨을 돌리는 사이 몇 가지 일거리 연락이 들어왔다. ${y}년 베이징의 시급으로 계산한 금액이다. 큰돈은 아니지만 이번 달 생활비에는 보탬이 된다.`,`在选下一件事之前，趁着喘口气的空隙，收到了几条零活的消息。报酬按${y}年北京的时薪计算。钱不多，但够给这个月的生活费添点底。`]],
-    c:[...pool.map(opt),{t:['오늘은 일하지 않고 푹 쉰다','今天不干活，好好休息'],fx:{hp:1},r:['돈은 한 푼도 벌지 못했지만, 몸이 가벼워졌다. 쉬는 것도 다음 일을 위한 준비다.','一分钱没赚，身子却轻快了。休息也是为下一件事做准备。']}]};
-};
+/* ── 부업 상자(상시) ──
+ * 이벤트 카드 대신 왼쪽 패널에 계속 떠 있다. 새 사건이 시작되기 전까지 최대 3번 할 수 있고(next()에서 초기화),
+ * 3번을 모두 하면 몸이 상해 수치 하나(돈·꿈·연애·체력)가 -1, 60% 확률로 직무 능력·실무 경험이 +1 된다. */
+window.sideGig=()=>null;
+const GIG_MAX=3,STAT4=[['money','金钱','돈'],['dream','梦想','꿈'],['bond','心动','연애'],['hp','体力','체력']];
+const gigOn=s=>{if(!s||s.g!=='modern'||s.i<0)return false;const st=STAGE(s);if(st!=='ad'&&st!=='uni')return false;if(st==='ad'&&!(s.modernLife||{}).started)return false;return true};
+const gigYear=s=>+((s.D.scenes[s.i]||{}).y||0);
+const gigRoll=(s,g)=>{const y=gigYear(s),idx=interp(WAGE_IDX,y),minw=Math.round(interp(MINW,y)),r5=n=>Math.max(5,Math.round(n/5)*5);
+  const rate=Math.max(minw,Math.round(g.w*idx)),hrs=g.hr[0]+Math.floor(Math.random()*(g.hr[1]-g.hr[0]+1));
+  return{id:g.id,rate,hrs,pay:r5(rate*hrs*(.9+Math.random()*.25))}};
+const gigState=s=>{
+  if(!s.gig||s.gig.i!==s.i){const y=gigYear(s),pool=GIGS.filter(g=>y>=g.y[0]&&y<=g.y[1]).sort(()=>Math.random()-.5).slice(0,3);
+    s.gig={i:s.i,left:GIG_MAX,used:0,offers:pool.map(g=>gigRoll(s,g)),msg:null}}
+  return s.gig};
+window.gigReset=s=>{if(s)s.gig=null};     // next()가 새 사건으로 넘어갈 때 부른다
+window.gigHTML=()=>{
+  if(typeof S==='undefined'||!gigOn(S))return'';
+  const g=gigState(S),y=gigYear(S),tr=trendOf(y),by=id=>GIGS.find(x=>x.id===id);
+  const btns=g.offers.map((o,k)=>{const d=by(o.id);if(!d)return'';
+    return`<button type="button" data-gig="${k}"${g.left<=0?' disabled':''} title="${(d.note[0]||'').replace(/"/g,'&quot;')}">${d.e} ${d.n[1]}<span class="ko i">${d.n[0]}</span><small>시급 약 ${o.rate}위안 · ${o.hrs}시간 → +${o.pay}위안${d.hp<0?' · 체력 −1':''}</small></button>`}).join('');
+  const m=g.msg?`<div class="gg-res"><b>${g.msg.h[1]}<span class="ko i">${g.msg.h[0]}</span></b>${L(g.msg.r)}${g.msg.warn?`<div class="gg-warn">${L(g.msg.warn)}</div>`:''}</div>`:'';
+  return`<div class="gigbox" role="group" aria-label="부업"><div class="gg-h"><b>副业<span class="ko i">부업</span></b><span class="gg-m">${L(['这一回合还能做','다음 사건 전까지'])} <b>${g.left}</b>/${GIG_MAX}</span></div>
+    <p class="gg-t">${L([`${y}年的流行语：${tr[0]}。连做三次会累垮身体。`,`${y}년 유행어: ${tr[0]} — ${tr[1].split(':')[0]}. 세 번을 몰아서 하면 몸이 상한다.`])}</p>
+    <div class="gg-b">${btns}</div>${m}</div>`};
+function gigRefresh(){
+  if(typeof app==='undefined')return;
+  const html=window.gigHTML(),old=app.querySelector('.gigbox');
+  if(old){if(html)old.outerHTML=html;else old.remove()}
+  else if(html){const side=app.querySelector('aside.side,.side-body');if(side)side.insertAdjacentHTML('beforeend',html)}
+  const sm=app.querySelector('.side-main');if(sm&&typeof meHTML==='function'&&typeof statsHTML==='function')sm.innerHTML=meHTML()+statsHTML(true);
+  if(typeof debtRefresh==='function')debtRefresh();
+  if(typeof sleuthRefresh==='function')try{sleuthRefresh()}catch(e){}
+}
+function gigDo(k){
+  const s=S;if(!gigOn(s))return;const g=gigState(s);if(g.left<=0)return;
+  const o=g.offers[k],d=o&&GIGS.find(x=>x.id===o.id);if(!d)return;
+  s.cash=(Number(s.cash)||0)+o.pay;
+  if(d.hp&&s.v&&'hp' in s.v)s.v.hp=Math.max(1,(Number(s.v.hp)||0)+d.hp);
+  g.left--;g.used++;
+  g.msg={h:[d.n[0],d.n[1]],r:[`${d.r[0]} (+${o.pay}위안)`,`${d.r[1]}（+${o.pay}元）`]};
+  g.offers[k]=gigRoll(s,d);
+  if(g.used>=GIG_MAX){
+    const st=STAT4[Math.floor(Math.random()*4)],l=s.modernLife||(s.modernLife={});
+    if(s.v&&st[0] in s.v)s.v[st[0]]=Math.max(0,(Number(s.v[st[0]])||0)-1);
+    let up=null;if(Math.random()<.6){if(Math.random()<.5){l.skill=(l.skill||0)+1;up=['직무 능력 +1','职务能力 +1']}else{l.experience=(l.experience||0)+1;up=['실무 경험 +1','实务经验 +1']}}
+    g.msg.warn=[`세 번 연달아 뛰었더니 몸이 버티질 못했다. ${st[2]} −1${up?' · '+up[0]:''}`,`连着干了三次，身体吃不消了。${st[1]} −1${up?' · '+up[1]:''}`];
+  }
+  if(typeof syncMoney==='function')syncMoney(s);
+  gigRefresh();
+  if(typeof saveGame==='function')saveGame();
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gig]');if(b&&!b.disabled)gigDo(+b.dataset.gig)});

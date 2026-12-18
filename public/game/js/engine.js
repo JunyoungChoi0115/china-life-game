@@ -1302,7 +1302,7 @@ function layout(inner){
   const isMob=matchMedia('(max-width:680px)').matches;
   /* 휴대폰에서는 캐릭터 패널이 화면에 나오지 않으므로, 자산은 이야기 카드 위쪽에 넣는다 */
   const sideShown=!isMob,econ=econBarHTML();
-  const sideInner=`<div class="side-main">${meHTML()}${statsHTML(true)}</div>${sideShown?econ:''}${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}${typeof sleuthHTML==='function'?sleuthHTML():''}`;
+  const sideInner=`<div class="side-main">${meHTML()}${statsHTML(true)}</div>${sideShown?econ:''}${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}${typeof sleuthHTML==='function'?sleuthHTML():''}${typeof gigHTML==='function'?gigHTML():''}`;
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
@@ -1335,7 +1335,7 @@ const isRomEv=e=>ROM_RE.test(baseId(e.id));
 function next(){
   const sc=S.D.scenes;
   if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
-  if(typeof window.sideGig==='function'&&!dead()){const gc=window.sideGig(S);if(gc){gc.y=gc.y||(sc[S.i]?sc[S.i].y:'');return show(gc)}}
+  if(typeof window.gigReset==='function')window.gigReset(S);   // 부업 상자: 새 사건마다 3번 다시 충전
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   const direct=!!S._jumpDirect;S._jumpDirect=false;   // 관리자 '장면으로 이동': 사이 사건 없이 그 장면을 바로 띄운다
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();

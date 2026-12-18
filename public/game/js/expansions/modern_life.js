@@ -263,7 +263,7 @@ function modernLifeHTML(){
     ${partnerRecord.sharedArrears?cell('欠缴','연인 공동생활비 미납',num(partnerRecord.sharedArrears)+'위안',' neg'):''}
     <small class="lb-note">연인의 소득과 개인 소비는 직업·성격에 따라 자동 정산되며 플레이어 현금과 합산되지 않습니다. 직접 조정할 수 없습니다.</small>`:''}
     ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
-    ${l.homeOwned?cell('房产估值','주택 시세',num(l.homeValue||l.homePurchasePrice||0)+'위안'):''}
+    ${l.homeOwned?(()=>{const v=Number(l.homeValue||l.homePurchasePrice||0),b=Number(l.homePurchasePrice||v),d=v-b,pc=b?Math.round(d/b*1000)/10:0;const tr=d>0?`<em class="hv up">▲ 매입가보다 +${pc}%</em>`:d<0?`<em class="hv dn">▼ 매입가보다 ${pc}%</em>`:`<em class="hv">– 매입가와 같음</em>`;return cell('房产估值','주택 시세',num(v)+'위안'+tr+`<small class="hv-b">매입 ${num(b)}위안</small>`,d<0?' neg':d>0?' pos':'')})():''}
     ${plans?cell('节省','절약 적용',plans):''}
     ${student?(S.pocket?`<div class="lb-sec">最近结算 · 최근 정산</div>
     ${cell('收入','수입',`${num(S.pocket.income)}위안`)}
