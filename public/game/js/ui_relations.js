@@ -77,6 +77,8 @@ const RELUI = (() => {
       ['pos', '호감·인연'],
       ['neg', '경계·원수']
     ];
+    if (typeof window.gigTabOn === 'function' && window.gigTabOn()) tabs.push(['gig', '副业 · 부업']);
+    else if (filter === 'gig') filter = 'all';
 
     /* 핸드폰 연락처처럼 관계 단계별로 묶는다: 연인 → 가까운·호감 → 보통 → 경계·원수 → 떠난 사람 */
     const grp = p => {
@@ -141,7 +143,7 @@ const RELUI = (() => {
           ${tabs.map(([k, lb]) => `<button type="button" data-f="${k}" class="${filter === k ? 'on' : ''}">${lb}</button>`).join('')}
         </div>
       </div>
-      <ul>${listHTML}</ul>
+      ${filter === 'gig' ? gigHTML() : `<ul>${listHTML}</ul>`}
     `;
   }
 

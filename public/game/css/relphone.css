@@ -98,3 +98,29 @@ body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-w
 .sleuth .sl-res{margin-top:8px;padding:8px 10px;border-radius:9px;background:#fff;border-left:4px solid #999}
 .sleuth .sl-res>b{display:block;margin-bottom:3px}
 .sleuth .sl-res.aff{border-left-color:#b91c1c}.sleuth .sl-res.fling{border-left-color:#d97706}.sleuth .sl-res.none{border-left-color:#15803d}.sleuth .sl-res.miss{border-left-color:#6b7280}
+
+/* 주택 시세: 매입가 대비 등락 */
+.lb-cell b em.hv{display:block;font-style:normal;font-size:11px;font-weight:700;color:#6b7280}
+.lb-cell b em.hv.up{color:#15803d}.lb-cell b em.hv.dn{color:#c0392b}
+.lb-cell b small.hv-b{display:block;margin:0;font-size:10.5px;font-weight:400;color:var(--muted)}
+.lb-cell.pos b{color:inherit}
+
+/* 부업 상자(상시) */
+.gigbox{margin:10px 0 0;padding:10px 12px;border:1.5px solid #4a9a8a;border-radius:12px;background:#eefaf6;break-inside:avoid;font-size:12px;line-height:1.5}
+.gigbox .gg-h{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:4px}
+.gigbox .gg-h>b{font-size:13px;color:#0f5c4e}.gigbox .gg-m{font-size:11px;color:#2f6f62}.gigbox .gg-m b{color:#0f766e;font-size:13px}
+.gigbox .gg-t{margin:4px 0;color:#3d6a60;font-size:11.5px}
+.gigbox .gg-b{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.gigbox .gg-b button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 9px;border:1px solid #4a9a8a;border-radius:9px;background:#fff;color:#164a40;font-size:12px;font-weight:700;text-align:left;cursor:pointer}
+.gigbox .gg-b button small{font-weight:400;color:#2f6f62;font-size:10.5px}
+.gigbox .gg-b button:hover:not(:disabled){background:#d9f3ea}.gigbox .gg-b button:disabled{opacity:.45;cursor:not-allowed}
+.gigbox .gg-res{margin-top:8px;padding:8px 10px;border-radius:9px;background:#fff;border-left:4px solid #0f766e}
+.gigbox .gg-res>b{display:block;margin-bottom:3px}
+.gigbox .gg-warn{margin-top:6px;padding:5px 8px;border-radius:7px;background:#fdecea;color:#a12622;font-weight:700}
+
+
+.lb-cell b em.dl{font-style:normal;font-size:10.5px;font-weight:700;margin-left:3px}.lb-cell b em.dl.up{color:#15803d}.lb-cell b em.dl.dn{color:#c0392b}
+
+/* 부업 탭 */
+.relbox .gigbox.gig-tab{margin:10px 14px 14px}
+.relbox .gigbox.gig-tab .gg-h{flex-direction:row;justify-content:space-between;align-items:center}

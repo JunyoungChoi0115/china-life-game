@@ -209,10 +209,7 @@ header #home{font-weight:700!important}
   #app.wide .game .play-choices .choice{padding:6px 12px!important;min-height:0;line-height:1.4}
   #app.wide .game .play-choices.n-many{max-height:none}
 }
-@media (min-width:1180px){
-  #app.wide .col.fit3 .play-choices{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-height:none}
-  #app.wide .col.fit3 .play-choices .choice{grid-column:auto!important;padding:6px 10px!important}
-}
+/* 선택지 3열(fit3)은 쓰지 않는다: 항상 가로 한 줄씩 */
 @media (min-width:1180px){#app.wide .play-choices.n-many{max-height:none;overflow:visible}}
 @media (min-width:1180px){
   #app.wide .game .side .culbar .ko{font-size:10px}

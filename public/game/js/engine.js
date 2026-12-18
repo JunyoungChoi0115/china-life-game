@@ -1324,7 +1324,7 @@ function fitPlay(){
   if(!matchMedia('(min-width:1180px)').matches)return;
   window.scrollTo(0,0);
   const over=()=>ch.getBoundingClientRect().bottom>innerHeight-6;
-  if(over()&&ch.children.length>3)col.classList.add('fit3');
+  
   for(let z=96;z>=76&&over();z-=4)col.style.zoom=z+'%';
 }
 addEventListener('resize',()=>{if(app.classList.contains('wide'))fitPlay()});
@@ -1335,7 +1335,7 @@ const isRomEv=e=>ROM_RE.test(baseId(e.id));
 function next(){
   const sc=S.D.scenes;
   if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
-  if(typeof window.sideGig==='function'&&!dead()){const gc=window.sideGig(S);if(gc){gc.y=gc.y||(sc[S.i]?sc[S.i].y:'');return show(gc)}}
+  if(typeof window.gigReset==='function')window.gigReset(S);   // 부업 상자: 새 사건마다 3번 다시 충전
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   const direct=!!S._jumpDirect;S._jumpDirect=false;   // 관리자 '장면으로 이동': 사이 사건 없이 그 장면을 바로 띄운다
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();

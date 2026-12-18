@@ -230,7 +230,7 @@ function modernLifeHTML(){
   const stuCareer=stg==='hs'?'고등학생':worker?(S.f.has('trade')?'장사 수습':'공장 노동자'):'대학생';
   const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
   const cell=(zh,ko,value,cls='')=>`<div class="lb-cell${cls}"><span>${zh}<small>${ko}</small></span><b>${value}</b></div>`;
-  const stat=(zh,ko,value,max)=>cell(zh,ko,num(Math.max(0,Math.min(max,value||0))));
+  const stat=(zh,ko,value,max,dk)=>{const d=dk&&(l.lastDelta||{})[dk];const dl=d?` <em class="dl ${d>0?(dk==='stress'?'dn':'up'):(dk==='stress'?'up':'dn')}">${d>0?'▲':'▼'}${num(Math.abs(d))}</em>`:'';return cell(zh,ko,num(Math.max(0,Math.min(max,value||0)))+dl)};
   const housingNow=student?(stg==='hs'?'가족과 거주':worker?'공장 기숙사 · 일터 인근':S.f.has('local')?'집에서 통학':'대학 기숙사'):null;
   const housing=housingNow||{shared:'룸메이트와 공동 거주',solo:'직장 인근 독립',family:'가족과 거주',outer:'외곽 거주',owned:'자가 거주',dorm:'기숙사',couple:'연인과 공동 임대',couple_city:'연인과 도심 아파트',couple_premium:'연인과 고급 아파트',oldtown:'구도심 작은 방',studio:'일반 원룸',city_studio:'도심 오피스텔',suburb:'교외 아파트',premium_solo:'고급 풀옵션 임대'}[l.housing]||'주거 미정';
   const status={employed:'재직',contract:'계약직',unemployed:'구직 중',business:'사업',student:'학생'}[l.jobStatus];
@@ -263,19 +263,19 @@ function modernLifeHTML(){
     ${partnerRecord.sharedArrears?cell('欠缴','연인 공동생활비 미납',num(partnerRecord.sharedArrears)+'위안',' neg'):''}
     <small class="lb-note">연인의 소득과 개인 소비는 직업·성격에 따라 자동 정산되며 플레이어 현금과 합산되지 않습니다. 직접 조정할 수 없습니다.</small>`:''}
     ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
-    ${l.homeOwned?cell('房产估值','주택 시세',num(l.homeValue||l.homePurchasePrice||0)+'위안'):''}
+    ${l.homeOwned?(()=>{const v=Number(l.homeValue||l.homePurchasePrice||0),b=Number(l.homePurchasePrice||v),d=v-b,pc=b?Math.round(d/b*1000)/10:0;const tr=d>0?`<em class="hv up">▲ 매입가보다 +${pc}%</em>`:d<0?`<em class="hv dn">▼ 매입가보다 ${pc}%</em>`:`<em class="hv">– 매입가와 같음</em>`;return cell('房产估值','주택 시세',num(v)+'위안'+tr+`<small class="hv-b">매입 ${num(b)}위안</small>`,d<0?' neg':d>0?' pos':'')})():''}
     ${plans?cell('节省','절약 적용',plans):''}
     ${student?(S.pocket?`<div class="lb-sec">最近结算 · 최근 정산</div>
     ${cell('收入','수입',`${num(S.pocket.income)}위안`)}
     ${cell('支出','지출',`${num(S.pocket.expense)}위안`)}
     ${cell('变化','잔액 변화',`${S.pocket.income-S.pocket.expense>0?'+':''}${num(S.pocket.income-S.pocket.expense)}위안`,S.pocket.income<S.pocket.expense?' neg':'')}`:''):`<div class="lb-sec">能力·状态</div>
     ${stat('结算','정산 횟수',l.months,999)}
-    ${stat('技能','직무 능력',l.skill,20)}
-    ${stat('经验','실무 경험',l.experience,20)}
-    ${stat('储蓄','누적 저축',l.savings,999999)}
-    ${stat('压力','스트레스',l.stress,20)}
+    ${stat('技能','직무 능력',l.skill,20,'skill')}
+    ${stat('经验','실무 경험',l.experience,20,'experience')}
+    ${stat('储蓄','누적 저축',l.savings,999999,'savings')}
+    ${stat('压力','스트레스',l.stress,20,'stress')}
     ${stat('债务','일반 부채',(Number(l.debt)||0)+(Number(l.loan?.bal)||0),999999)}
-    ${stat('信用','신용',l.creditScore===undefined?100:l.creditScore,100)}`}
+    ${stat('信用','신용',l.creditScore===undefined?100:l.creditScore,100,'credit')}`}
     ${!student&&settled?`<div class="lb-sec">最近结算 · 최근 정산</div>
     ${cell('收入','수입',`${num((l.lastIncome||0)+(l.lastRental||0))}위안`)}
     ${cell('支出','지출',`${num(l.lastExpense)}위안`)}
@@ -363,6 +363,8 @@ function modernLifePeriodEnd(s,reason,fx){
   /* 보유 주택 시세는 게임 내 연도별 지역 시장 흐름에 따라 갱신한다. */
   if(l.homeOwned&&l.homeValue){const year=+((s.D.scenes[s.i]||{}).y||2024);if(l.homeMarketYear===undefined)l.homeMarketYear=l.homePurchaseYear||year;for(let y=l.homeMarketYear+1;y<=year;y++){const base=({bj:.022,sh:.022,sz:.02,gd:.018,zj:.015}[l.homeRegion||s.p.o]||.012);const change=y%6===0?-.025:base;l.homeValue=Math.max(10000,Math.round(l.homeValue*(1+change)/1000)*1000)}l.homeMarketYear=year}
   if(!l.started){l.lastSummary=`${l.months}번째 시기 · 아직 독립 생활을 시작하지 않았습니다.`;return;}
+  if(l.creditScore===undefined)l.creditScore=65;   // 갓 사회에 나온 사람은 신용 기록이 짧다: 65에서 시작해 제때 갚을수록 오른다
+  const snap={skill:l.skill||0,experience:l.experience||0,savings:l.savings||0,stress:l.stress||0,credit:l.creditScore};
   const biz=l.jobStatus==='business'&&l.bizRange;
   const businessRange=biz?bizRevenueRange(l,s):null;
   const businessBase=biz?Math.round(econRand(businessRange[0],businessRange[1])/100)*100:0;
@@ -382,7 +384,8 @@ function modernLifePeriodEnd(s,reason,fx){
   const before=Number(s.cash)||0;
   const cut=['tech','finance'].includes(TRACK[l.storyJob])&&+((s.D.scenes[s.i]||{}).y||0)>=2022&&!biz; /* 2022년 이후 감봉 */
   const paid=cut?round100(income*.85):income;
-  const available=Math.max(0,before+paid+rental);
+  const draw=(before+paid+rental<expense&&(l.savings||0)>0)?Math.min(l.savings,expense-(before+paid+rental)):0;   // 모자라면 저축부터 헐어 쓴다
+  const available=Math.max(0,before+paid+rental+draw);
   /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
   const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'점포 임대료':1.6,'사무실 임대료':1.6,'인건비':2.9,'외주 인건비':2.9,'재료비':3.5,'상품 사입비':3.5,'서버·장비비':3.6,'배송·포장비':3.6,'영업비':3.6,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'대출 상환':8.5,'통신':9,'부모 생활비':10,'경조사·잡비':11};
   let funds=available;
@@ -395,7 +398,9 @@ function modernLifePeriodEnd(s,reason,fx){
   const rentArrearsPaid=payments.find(x=>x.name==='월세 연체 상환')?.paid||0;
   const mortgageArrearsPaid=payments.find(x=>x.name==='주택대출 연체 상환')?.paid||0;
   const net=paid+rental-expense;
-  const after=before+net;
+  const after=before+net+draw;
+  if(draw){l.savings-=draw}
+  l.lastDraw=draw;
   l.debt=(l.debt||0)+Math.max(0,-after);
   if(unpaid>0){
     l.missedPaymentStreak=(l.missedPaymentStreak||0)+1;
@@ -424,6 +429,45 @@ function modernLifePeriodEnd(s,reason,fx){
   /* 대출 잔액은 실제로 낸 만큼만 줄인다. */
   const loanPaid=payments.find(x=>x.name==='대출 상환')?.paid||0;
   if(loanPaid){l.loan.bal=Math.max(0,l.loan.bal-loanPaid);if(!l.loan.bal){l.loan.pay=0;l.familyLoan=0}}
+  /* ── 매달 자동으로 움직이는 능력치 ── 기술·경험·저축·스트레스·신용 */
+  {
+    const notes=[],working=['employed','contract'].includes(l.jobStatus)||biz;
+    if(working){l.workMonths=(l.workMonths||0)+1;l.idleMonths=0;l.benefitMonths=0;
+      if(!biz&&(l.salary||0)>0)l.lastWage=l.salary;
+      if(s.fired){s.fired.delete('BJ_ml_headhunt');s.fired.delete('BJ_ml_jobless_aid')}
+      if(l.workMonths%6===0){l.experience=(l.experience||0)+1;notes.push('일하며 실무 경험 +1')}
+      if(l.workMonths%12===0){l.skill=(l.skill||0)+1;notes.push('현장에서 배워 직무 능력 +1')}
+    }else if(l.jobStatus==='unemployed'){
+      l.idleMonths=(l.idleMonths||0)+1;
+      /* 실업급여(失业金): 직전 월급이 있었다면 최대 6개월, 월급의 30%를 받는다 */
+      if((l.benefitMonths||0)<6&&(l.lastWage||0)>0){const ben=Math.round(l.lastWage*.3/10)*10;s.cash=(Number(s.cash)||0)+ben;l.benefitMonths=(l.benefitMonths||0)+1;l.lastBenefit=ben;notes.push('실업급여 +'+ben.toLocaleString('ko-KR')+'위안 ('+l.benefitMonths+'/6개월)')}else l.lastBenefit=0;
+      if(l.idleMonths%6===0&&(l.skill||0)>0){l.skill--;notes.push('일을 쉰 시간이 길어 직무 능력 −1')}
+    }
+    /* 자동 저축: 흑자인 달에 예산 화면에서 정한 비율(기본 10%)만큼 저축한다. 저축에는 연 2% 이자가 붙는다. */
+    const rate=l.saveRate===undefined?.1:l.saveRate;
+    l.lastSaved=0;l.lastInterest=0;
+    if(net>0&&!unpaid&&!(l.debt>0)&&rate>0&&!draw){const put=Math.min(Math.round(net*rate/10)*10,Math.max(0,(Number(s.cash)||0)-500));if(put>0){s.cash-=put;l.savings=(l.savings||0)+put;l.lastSaved=put;notes.push('자동 저축 +'+put.toLocaleString('ko-KR')+'위안')}}
+    if((l.savings||0)>0){const it=Math.round(l.savings*.02/12);if(it>0){l.savings+=it;l.lastInterest=it}}
+    if(draw)notes.push('생활비가 모자라 저축 '+Math.round(draw).toLocaleString('ko-KR')+'위안을 헐어 썼다');
+    /* 스트레스: 압박 요인이 있으면 쌓이고, 없으면 풀린다. 높으면 몸이 상한다. */
+    const why=[];
+    if(biz||['tech','finance'].includes(TRACK[l.storyJob]))why.push('업무 강도');
+    if(net<0||unpaid>0||(l.debt||0)>0)why.push('돈 걱정');
+    if(s.v&&'hp' in s.v&&s.v.hp<=3)why.push('낮은 체력');
+    if(s.coldWar||(s.susT||0)>=6)why.push('연인과의 갈등');
+    if(l.jobStatus==='unemployed')why.push('구직 불안');
+    if(why.length){l.stress=Math.min(20,(l.stress||0)+Math.min(2,why.length));notes.push('스트레스 ▲ ('+why.join('·')+')')}
+    else{l.stress=Math.max(0,(l.stress||0)-(s.v&&s.v.hp>=8?2:1))}
+    /* 체력: 일 때문에 몸이 상할 때만 깎이고(구직·돈 걱정은 체력과 무관), 과로가 아니면 매달 조금씩 회복한다 */
+    if(s.v&&'hp' in s.v){
+      const over=why.includes('업무 강도');
+      if(over&&(l.stress||0)>=8&&Math.random()<.3){s.v.hp=Math.max(1,(Number(s.v.hp)||0)-1);notes.push('과로로 체력 −1')}
+      else if(!over&&(Number(s.v.hp)||0)<8&&Math.random()<.4){s.v.hp=Math.min(10,(Number(s.v.hp)||0)+1);notes.push('몸을 추스르며 체력 +1')}
+    }
+    if((l.debt||0)>0)l.creditScore=Math.max(0,l.creditScore-1);
+    l.lastDelta={skill:(l.skill||0)-snap.skill,experience:(l.experience||0)-snap.experience,savings:Math.round((l.savings||0)-snap.savings),stress:(l.stress||0)-snap.stress,credit:l.creditScore-snap.credit};
+    l.lastNotes=notes;
+  }
   l.lastIncome=paid;l.lastRental=rental;l.lastExpense=expense;l.lastNet=net;l.lastUnpaid=unpaid;
   l.lastRentUnpaid=rentUnpaid;l.lastMortgageUnpaid=mortgageUnpaid;
   l.lastUnpaidItems=payments.filter(x=>x.unpaid>0).map(x=>({name:x.name,amount:x.unpaid}));
@@ -437,6 +481,7 @@ function modernLifePeriodEnd(s,reason,fx){
   if((l.mortgageArrears||0)>0)l.lastSummary+=`<br>주택대출 미납 누계 ${l.mortgageArrears.toLocaleString('ko-KR')}위안 · 연속 ${l.mortgageMissStreak||0}개월`;
   if(l.housingRisk)l.lastSummary+='<br>⚠ 월세 연체가 누적되어 임대인과 퇴거 협의가 필요할 수 있습니다.';
   if(l.mortgageRisk)l.lastSummary+='<br>⚠ 주택대출 연체가 누적되어 금융기관의 상환 독촉·담보 조치 위험이 있습니다.';
+  if(l.lastNotes&&l.lastNotes.length)l.lastSummary+='<br>'+l.lastNotes.join(' · ');
   if(partnerFinance)l.lastSummary+=`<br>연인 소득 ${(partnerFinance.lastIncome||0).toLocaleString('ko-KR')}위안 · 개인 소비 ${(partnerFinance.lastPersonalExpense||0).toLocaleString('ko-KR')}위안 · 공동생활비 분담 ${(partnerFinance.lastContribution||0).toLocaleString('ko-KR')}위안 · 연인 잔액 ${(partnerFinance.wallet||0).toLocaleString('ko-KR')}위안${partnerFinance.sharedArrears?` · 공동생활비 미납 ${partnerFinance.sharedArrears.toLocaleString('ko-KR')}위안`:''}`;
   if(fx&&net)fx.push(`<span class="${net>=0?'up':'down'}">月结算 ${sign}${Math.abs(net).toLocaleString('ko-KR')}元<span class="ko i">월 생활 정산 ${sign}${Math.abs(net).toLocaleString('ko-KR')}위안</span></span>`);
   if(biz){l.lastBusinessPlan=l.businessPlan||'conservative';l.businessBonus=0;l.businessCost=0;}
@@ -573,6 +618,34 @@ function modernLifeEndingHTML(s){
   MODERN.daily.push({...first,id:'BJ_ml_job_reoffer',y0:2014,y1:2024,tz:['면접 결과가 왔다, 새 직장을 받아들일까?','面试结果来了，要接受新工作吗？'],
     cond:s=>s.g==='modern'&&STAGE(s)==='ad'&&!!s.modernLife?.reemploy&&s.modernLife.jobStatus==='unemployed'&&s.modernLife.applications>=3,
     make:s=>({...first.make(s),id:'BJ_ml_job_reoffer',t:title,x:[['지원했던 회사에서 연락이 왔다. 제시한 조건을 보고 다시 일을 시작할지 정해야 한다.','投过简历的公司来消息了。看过条件后，你得决定是否重新开始工作。']]})});
+})();
+
+/* 구직이 길어질 때의 구제: 헤드헌터 연락(4개월 뒤), 가족·친구의 손길(6개월 뒤 또는 부채 5,000위안 이상). 지원 횟수·연도 제한 없음 */
+(()=>{
+  const life=s=>s.modernLife;
+  const un=s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.jobStatus==='unemployed';
+  const wage=l=>Math.max(4500,Math.round((l.lastWage||6000)*.95/100)*100);
+  const hire=(s,l,st,pay,career,exp)=>{l.jobStatus=st;l.salary=pay;l.career=career;l.reemploy=false;l.applications=0;l.started=true;l.experience=(l.experience||0)+exp;l.headhuntDone=true};
+  MODERN.daily.push(DE('BJ_ml_headhunt',2011,2024,s=>un(s)&&(life(s).idleMonths||0)>=4&&!life(s).headhuntDone,{
+    tz:['오래 쉬자 연락이 먼저 왔다','歇了一阵子，对方主动联系了你'],
+    t:['지인의 소개와 헤드헌터의 연락','熟人介绍与猎头来电'],
+    h:['중국에서는 구직 사이트 지원과 별개로 지인 추천(内推)과 헤드헌터를 통한 채용이 흔했다. 쉬는 동안에도 이력서와 인맥을 관리해 두면 먼저 연락이 오기도 한다.','在中国，除了在招聘网站投简历，熟人内推和猎头也是常见的入职途径。休息期间只要维护好简历和人脉，机会有时会主动找上门。'],
+    x:s=>[['예전 동료가 메신저로 소식을 보냈다. 자기 회사에 자리가 났는데 내부 추천을 넣어 주겠다고 한다. 같은 날 헤드헌터에게서도 전화가 왔다.','以前的同事发来消息，说他们公司有个空缺，可以帮你内推。同一天，猎头也打来了电话。']],
+    c:s=>{const l=life(s),w=wage(l);return[
+      {t:['예전 동료의 내부 추천으로 정규직에 들어간다','通过老同事内推，入职正式岗位'],fx:{dream:1,bond:1},run:x=>hire(x,x.modernLife,'employed',w,'재취업 · 내부 추천',1),r:[`면접은 형식에 가까웠다. 월급 ${w.toLocaleString('ko-KR')}위안으로 다시 출근하게 됐다.`,`面试更像走个形式。你以${w.toLocaleString('ko-KR')}元的月薪重新开始上班。`]},
+      {t:['헤드헌터가 소개한 계약직으로 일단 시작한다','先接猎头介绍的合同岗位'],fx:{cash:300},run:x=>hire(x,x.modernLife,'contract',Math.round(w*.8/100)*100,'재취업 · 계약직',0),r:['급여는 이전보다 낮지만 당장 수입이 생겼고, 정규직 전환 가능성도 열려 있다.','薪资比之前低，但马上有了收入，也有转正的可能。']},
+      {t:['조건이 안 맞아 정중히 거절하고 더 쉬며 찾는다','条件不合适，婉拒并继续观望'],fx:{dream:1},run:x=>{x.modernLife.headhuntDone=true},r:['아쉽지만 서두르지 않기로 했다. 다만 통장 잔고는 계속 줄고 있다.','虽然可惜，你决定不急着入职。只是账户余额还在不断减少。']}]}
+  }));
+  MODERN.daily.push(DE('BJ_ml_jobless_aid',2011,2024,s=>un(s)&&((life(s).idleMonths||0)>=6||(life(s).debt||0)>=5000)&&!life(s).aidDone,{
+    tz:['가족과 친구가 먼저 안부를 물어 왔다','家人和朋友主动问起了你的近况'],
+    t:['쉬는 동안 받은 도움의 손길','失业期间伸来的援手'],
+    h:['중국에서는 어려울 때 가족과 친구가 서로 돕는 것을 자연스럽게 여기지만, 받는 쪽은 체면(面子) 때문에 마음이 무거워지기도 한다.','在中国，困难时家人朋友互相帮衬被视为理所当然，但接受帮助的一方常因面子而心里发沉。'],
+    x:s=>[['부모님이 전화로 "밥은 먹고 다니니?"라고 물으셨다. 얼마 뒤 친한 친구도 술 한잔하자며 연락했다. 힘든 티를 숨겼는데도 다들 눈치챈 모양이다.','爸妈打电话问"饭吃了没"。过了不久，好朋友也约你喝一杯。你明明藏着没说，他们还是察觉到了。']],
+    c:s=>[
+      {t:['부모님이 보내 주시는 생활비를 받는다','收下父母寄来的生活费'],fx:{cash:2000,dream:-1},rel:{family:1},run:x=>{const l=x.modernLife;l.aidDone=true;l.familyAid=(l.familyAid||0)+2000;l.stress=Math.max(0,(l.stress||0)-2)},r:['부모님 마음이 고마우면서도 미안했다. 한동안 숨통은 트였지만, 얼른 자리를 잡아야겠다고 다짐했다.','既感激又愧疚。生活暂时喘过气来，你下定决心要尽快站稳脚跟。']},
+      {t:['친구가 소개한 단기 알바 자리를 같이 알아본다','和朋友一起找短期兼职'],fx:{cash:700,bond:1},run:x=>{const l=x.modernLife;l.aidDone=true;l.experience=(l.experience||0)+1;l.stress=Math.max(0,(l.stress||0)-1)},r:['친구 덕에 며칠 일하며 용돈 벌이를 했고, 사람 만나는 일이 마음을 가볍게 해 주었다.','靠朋友介绍做了几天零工，赚了点零花钱，和人见面也让心情轻松了些。']},
+      {t:['괜찮다고 하고 도움은 사양한다','说自己没事，婉拒帮助'],fx:{dream:1},run:x=>{const l=x.modernLife;l.aidDone=true;l.stress=(l.stress||0)+1},r:['자존심은 지켰다. 하지만 혼자 버티는 시간이 길어질수록 마음이 점점 무거워진다.','面子是保住了，但一个人撑得越久，心里越沉。']}]
+  }));
 })();
 
 /* 현금보다 비싼 생활 선택은 잠근다. 모두 살 수 없으면 가장 싼 선택은 열어 두어 진행이 막히지 않는다(부족분은 부채). */
