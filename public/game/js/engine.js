@@ -1167,7 +1167,7 @@ function econBarHTML(){
   return `<div class="econbar ec2" aria-label="보유 자산">${org?`<div class="eb-org">${head('家世','출신 가문')}<b><span class="ko i">${org[0]}</span><span class="zh">${org[1]}</span></b>${her?`<span class="ko i">가문 전승: ${her}</span>`:''}</div>`:''}<span class="eb-g eb-goods">${head('物资','물자')}${coin+goods||none}</span><span class="eb-g eb-list">${head('产业','산업·토지')}${assets||none}</span><span class="eb-g eb-list">${debt}${rep}</span>${old?`<div class="eb-old"><span class="ko i">선대 자산: ${old}</span></div>`:''}${oldDebt?`<div class="eb-old"><span class="ko i">선대의 빚(기록): ${oldDebt}</span></div>`:''}</div>`;
 }
 function statsHTML(noEcon){
-  return `${cashHTML()}${noEcon?'':historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span></b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
+  return `${cashHTML()}${noEcon?'':historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);const mnote=k==='money'&&S.g==='modern'&&((Number(S.modernLife?.loan?.bal)||0)+(Number(S.modernLife?.debt)||0))>0?`<span class="ko i" style="display:block;font-size:11px;font-weight:400">현금에서 대출·적자를 뺀 값 기준</span>`:'';return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span>${mnote}</b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
 }
 const isFem=(s,id)=>{const p=s.D.people.find(x=>x.id===id);if(!p)return false;return(p.g==='opp'?(s.p.g==='f'?'m':'f'):p.g==='same'?s.p.g:p.g)==='f'};
 const FV=(s,id,f,m)=>isFem(s,id)?f:m;
@@ -1334,6 +1334,7 @@ const ROM_RE=/^(top_|conf_|lk_|tp_|t_lantern|t_qiqiao|qiqiao|txj|jeal|caught|col
 const isRomEv=e=>ROM_RE.test(baseId(e.id));
 function next(){
   const sc=S.D.scenes;
+  if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
   if(!dead()&&sc[j]){const fw=farewellDue(S,+sc[j].y);if(fw){fw.y=sc[j].y;return show(fw)}}
