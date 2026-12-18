@@ -1324,7 +1324,7 @@ function fitPlay(){
   if(!matchMedia('(min-width:1180px)').matches)return;
   window.scrollTo(0,0);
   const over=()=>ch.getBoundingClientRect().bottom>innerHeight-6;
-  if(over()&&ch.children.length>3)col.classList.add('fit3');
+  
   for(let z=96;z>=76&&over();z-=4)col.style.zoom=z+'%';
 }
 addEventListener('resize',()=>{if(app.classList.contains('wide'))fitPlay()});
