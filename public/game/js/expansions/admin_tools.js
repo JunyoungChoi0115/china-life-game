@@ -57,15 +57,47 @@ const hasGame=()=>typeof S!=='undefined'&&S&&S.D&&S.D.scenes;
 const need=()=>{if(!hasGame()){alert('먼저 시대를 선택해 게임을 시작한 뒤 눌러주세요.');return false}return true};
 
 /* 1) 시점 점프 */
+/* 이벤트 분류: 아이디·제목·등장인물로 어떤 주제인지 나눈다 */
+const CATS=['연애·결혼','가족','친구·인맥','학업·대학','직장·커리어','돈·주거','건강·일상','시대·사회','중국 문화','기타'];
+const CAT_RX=[
+ ['연애·결혼',/^(BJ_mr|BJ_mr6|BJ_some|BJ_xy|BJ_zmy|BJ_zs|BJ_pb|BJ_CP|BJ_solo|BJ_ev_|BJ_partner|BJ_child|BJ_farewell|xb\d|ex$|cold\d|520|qixi|bday|blind|i_umb|i_three|lk_|ml_partner|ml_after_marriage|ml_childcare|m_quiz_caili|ktv|gg$|cj$|zq$|meet_|ruin_)|연인|사랑|고백|바람|외도|이별|헤어|전 연인|결혼|신혼|동거|청혼|썸|데이트|질투|의심|상견례|기념일|연애|love|romance|cheat|affair|couple|wed|marry|cohab|breakup|sus|jeal|date|confess|caught|foe|crush|xiabei|guyan|nomean|slowtrain|tri_|i_back|exchange_ex/i],
+ ['가족',/가족|부모|명절|춘절|설날|효도|고향|친척|family|parent|newyear|spring|shake|home/i],
+ ['친구·인맥',/^(peak_bond|hi_bond|lo_bond|aid$|top_modern)|친구|룸메|동창|모임|술자리|friend|party|gather|roommate|rm\b|best|wang/i],
+ ['학업·대학',/^(peak_dream|hi_dream|lo_dream|m_quiz_gk|BJ_mr_rival|BJ_mr6_rival)|시험|수능|입시|대학|학점|동아리|졸업|장학|교환|캠퍼스|공부|군사훈련|exam|uni\b|u_|study|class|campus|school|grad|gaokao/i],
+ ['직장·커리어',/^(BJ_dyn|BJ_wfh|BJ_return|BJ_lockdown|BJ_supply|BJ_recovery|BJ_cult|credit$|ml_layoff|ml_skill|BJ_watch|i_duty)|취업|직장|회사|이직|퇴사|승진|야근|996|월급|창업|사업|면접|업무|job|work|career|boss|office|biz|startup|promot|salary|resume|intern/i],
+ ['돈·주거',/^(ml_|BJ_renewal|BJ_permit|m_quiz_hukou)|집값|월세|대출|주식|투자|보험|세금|소비|저축|빚|house|rent|loan|stock|invest|insurance|tax|money|buy|bonus|econ/i],
+ ['건강·일상',/^(peak_hp|lo_hp|hi_hp|hosp|m_smog|m_moment|m_birds|BJ_tl_|secret_)|병원|건강|응급|운동|감기|아프|health|hospital|sick|er\b/i],
+ ['시대·사회',/올림픽|지진|엑스포|쌍11|쌍십일|코로나|폭우|춘윈|뉴스|olymp|expo|covid|flood|quake|double11|sars|snow/i]];
+const _evInfo=new Map();
+const evInfo=e=>{if(_evInfo.has(e.id))return _evInfo.get(e.id);
+  let title='';const cuA=S.cuA;try{const m=e.make(S);title=pair(m&&m.t)||'';if(!title&&m&&m.tz)title=pair(m.tz)}catch(x){}S.cuA=cuA;
+  if(!title&&e.tz)title=pair(e.tz);
+  const who=(()=>{try{const w=typeof e.who==='function'?e.who(S):e.who;return Array.isArray(w)?w.join(' '):''}catch(x){return''}})();
+  const hay=e.id+' '+title+' '+who;
+  let cat=(CAT_RX.find(([c,rx])=>rx.test(hay))||[])[0];
+  if(!cat&&typeof ROM!=='undefined'&&ROM){const rl=(ROM[typeof GK==='function'?GK(S):'']||[]);if(who.split(' ').some(w=>rl.includes(w)))cat='연애·결혼'}
+  if(!cat&&(e.q||e.k==='culture'))cat='중국 문화';
+  const r={title,cat:cat||'기타'};_evInfo.set(e.id,r);return r};
+const evList=()=>{const seen=new Set(),out=[];const y=(()=>{const sc=S.D.scenes,at=sc[Math.max(0,Math.min(sc.length-1,S.i<0?0:S.i))];return at?+at.y:0})();
+  [S.D.inter,S.D.daily,(typeof MODERN!=='undefined'&&MODERN&&MODERN.daily)||[]].forEach(L=>(L||[]).forEach(e=>{if(!e||!e.id||e.between||seen.has(e.id)||typeof e.make!=='function')return;seen.add(e.id);
+    let st='fail';if(S.fired&&S.fired.has(e.id))st='fired';else{try{st=e.cond(S)?'pass':'fail'}catch(x){st='fail'}}
+    const inf=evInfo(e);out.push({id:e.id,y0:e.y0,y1:e.y1,st,near:y>=e.y0&&y<=e.y1,title:inf.title,cat:inf.cat})}));
+  return out.sort((a,b)=>(a.y0-b.y0)||String(a.id).localeCompare(String(b.id)))};
+let jumpCat='전체';
+const jumpOpts=cat=>{const sc=S.D.scenes,cur=S.i;
+  const scenes=cat==='전체'||cat==='장면'?`<optgroup label="📜 장면 (연도별 주요 사건)">${sc.map((s,i)=>{let ok2=true;try{ok2=typeof ok==='function'?ok(s,S):true}catch(e){ok2=false}
+    return`<option value="s:${i}"${i===cur?' selected':''}>${esc2(s.y)} · ${esc2(pair(s.t))}${ok2?'':' (조건 불가)'}${i===cur?' ◀현재':''}</option>`}).join('')}</optgroup>`:'';
+  const evs=evList().filter(e=>cat==='전체'||e.cat===cat);
+  const groups=cat==='장면'?'':CATS.map(c=>{const L=evs.filter(e=>e.cat===c);return L.length?`<optgroup label="🎭 ${c} (${L.length})">${L.map(e=>`<option value="e:${esc2(e.id)}">${e.y0===e.y1?e.y0:e.y0+'~'+e.y1} · ${esc2(e.title||e.id)}${e.st==='pass'?' ✔':e.st==='fired'?' (발생함)':' ✘'}${e.near?' ★':''}</option>`).join('')}</optgroup>`:''}).join('');
+  return scenes+groups};
 const jumpHTML=()=>{
   if(!hasGame())return'<p class="adm-m">게임을 시작하면 쓸 수 있어요.</p>';
   const sc=S.D.scenes,cur=S.i;
-  const opts=sc.map((s,i)=>{let ok2=true;try{ok2=typeof ok==='function'?ok(s,S):true}catch(e){ok2=false}
-    return`<option value="${i}"${i===cur?' selected':''}>${esc2(s.y)} · ${esc2(pair(s.t))}${ok2?'':' (조건 불가)'}${i===cur?' ◀현재':''}</option>`}).join('');
   const years=[...new Set(sc.map(s=>s.y))];
   return`<div class="adm-r"><label>연도로 이동</label><select id="adm-jy"><option value="">연도 선택</option>${years.map(y=>`<option value="${y}">${esc2(y)}</option>`).join('')}</select><button id="adm-jy-go">이동</button></div>
-  <div class="adm-r"><label>장면으로 이동</label><select id="adm-js">${opts}</select><button id="adm-js-go">이동</button></div>
-  <p class="adm-m">건너뛴 장면의 선택 결과·플래그는 생기지 않아요. 필요하면 아래 관계·플래그 설정으로 맞춰 주세요.<br>조건에 안 맞는 장면은 자동으로 다음 가능한 장면으로 넘어가요.</p>`;
+  <div class="adm-r"><label>분류</label><select id="adm-jc">${["전체","장면",...CATS].map(c=>`<option value="${c}"${c===jumpCat?" selected":""}>${c}</option>`).join("")}</select><span class="adm-m" style="margin:0">✔조건 통과 · ✘조건 불가(그래도 띄움) · ★현재 연도</span></div>
+  <div class="adm-r"><label>장면·이벤트로 이동</label><select id="adm-js" style="max-width:340px">${jumpOpts(jumpCat)}</select><button id="adm-js-go">이동</button></div>
+  <p class="adm-m">건너뛴 장면의 선택 결과·플래그는 생기지 않아요. 필요하면 아래 관계·플래그 설정으로 맞춰 주세요.<br>조건에 안 맞는 장면은 자동으로 다음 가능한 장면으로 넘어가요.<br>이벤트(🎭)는 조건을 무시하고 지금 화면에 바로 띄워요. 연인이 필요한 이벤트는 관계 탭에서 연인을 먼저 지정하세요.</p>`;
 };
 const jumpTo=idx=>{
   if(!need())return;
@@ -105,8 +137,8 @@ const candHTML=filter=>{
   if(!hasGame()||S.i<0&&!S.D.scenes[0])return'<p class="adm-m">게임을 시작하면 쓸 수 있어요.</p>';
   const sc=S.D.scenes,at=sc[Math.max(0,Math.min(sc.length-1,S.i<0?0:S.i))],y=at?+at.y:0;
   const rows=[];
-  [['inter',S.D.inter],['daily',S.D.daily]].forEach(([kind,L])=>(L||[]).forEach(e=>{
-    if(!e||e.between)return;
+  const seenC=new Set();[['inter',S.D.inter],['daily',S.D.daily],['daily',(typeof MODERN!=='undefined'&&MODERN&&MODERN.daily)||[]]].forEach(([kind,L])=>(L||[]).forEach(e=>{
+    if(!e||e.between||seenC.has(e.id))return;seenC.add(e.id);
     let st='',err='';
     if(S.fired&&S.fired.has(e.id))st='fired';
     else if(y<e.y0||y>e.y1)st='out';
@@ -137,7 +169,11 @@ const bindBody=()=>{
   if(tab==='jump'){
     const gy=$('adm-jy-go');
     if(gy)gy.onclick=()=>{const y=$('adm-jy').value;if(!y||!need())return;const i=S.D.scenes.findIndex(s=>String(s.y)===y);jumpTo(i)};
-    const gs=$('adm-js-go');if(gs)gs.onclick=()=>jumpTo(Number($('adm-js').value));
+    const gc=$('adm-jc');if(gc)gc.onchange=()=>{jumpCat=gc.value;paint()};
+    const gs=$('adm-js-go');if(gs)gs.onclick=()=>{if(!need())return;const v=$('adm-js').value||'';
+      if(v.startsWith('s:'))return jumpTo(Number(v.slice(2)));
+      try{const id=v.slice(2),all=[S.D.inter,S.D.daily,(typeof MODERN!=='undefined'&&MODERN&&MODERN.daily)||[]].flatMap(L=>L||[]),e=all.find(x=>x&&x.id===id);if(!e)throw new Error('이벤트를 찾지 못함: '+id);
+        document.querySelectorAll('.scene-intro').forEach(x=>x.remove());show(e.make(S))}catch(x){pushErr('이벤트 띄우기 실패: '+x.message,'admin_tools');alert('이 이벤트는 특정 상태(연인·이별·직업 등)가 갖춰져야 열려요. 관계 탭에서 연인을 지정하거나 해당 상황을 만든 뒤 다시 시도하세요.\n('+x.message+')')}};
   }
   if(tab==='rel'){
     const sel=$('adm-rp');if(!sel)return;
