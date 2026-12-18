@@ -153,6 +153,24 @@ const candHTML=filter=>{
   <span class="adm-m">통과 ${cnt('pass')} · 불가 ${cnt('fail')} · 오류 ${cnt('error')} · 발생 ${cnt('fired')}</span></div>
   <table class="adm-t"><thead><tr><th>구분</th><th>ID</th><th>연도</th><th>상태</th></tr></thead><tbody>${shown.slice(0,250).map(r=>`<tr><td>${r.kind}</td><td>${esc2(r.id)}</td><td>${r.y0}~${r.y1}</td><td style="color:${col[r.st]}">${lab[r.st]}${r.err?' · '+esc2(r.err):''}</td></tr>`).join('')||'<tr><td colspan="4">없음</td></tr>'}</tbody></table>`;
 };
+const moneyHTML=()=>{
+  if(!hasGame()||S.cash==null)return'<p class="adm-m">게임을 시작한 뒤(현금 시스템이 있는 장면에서) 쓸 수 있어요.</p>';
+  const l=S.modernLife||{};
+  return`<div class="adm-r"><label>현재 현금</label><b id="adm-cashnow">${Math.round(Number(S.cash)||0).toLocaleString('ko-KR')} ${esc2(S.cashUnit||'')}</b></div>
+  <div class="adm-r"><label>빠른 추가</label>${[-10000,-1000,1000,10000,100000,1000000].map(n=>`<button type="button" data-m="${n}">${n>0?'+':''}${n.toLocaleString('ko-KR')}</button>`).join('')}</div>
+  <div class="adm-r"><label>직접 입력</label><input id="adm-mv" type="number" step="100" value="5000" style="width:110px"><button type="button" id="adm-madd">더하기</button><button type="button" id="adm-mset">이 금액으로 설정</button></div>
+  <div class="adm-r"><label>빚·대출</label><button type="button" id="adm-mdebt">밀린 돈(적자) 0으로</button><button type="button" id="adm-mloan">대출 잔액 0으로</button><span class="adm-m" style="margin:0">현재 밀린 돈 ${Math.round(l.debt||0).toLocaleString('ko-KR')} · 대출 ${Math.round((l.loan&&l.loan.bal)||0).toLocaleString('ko-KR')}</span></div>
+  <p class="adm-m">누르면 바로 반영돼요. 왼쪽 패널의 돈·금전 능력치도 같이 갱신돼요.</p>`;
+};
+const moneyApply=fn=>{
+  try{fn();if(typeof syncMoney==='function')syncMoney(S);
+    const sm=document.querySelector('.side-main');if(sm&&typeof meHTML==='function'&&typeof statsHTML==='function')sm.innerHTML=meHTML()+statsHTML(true);
+    document.querySelectorAll('.econbar').forEach(e=>{if(typeof econBarHTML==='function'){const t=document.createElement('div');t.innerHTML=econBarHTML();if(t.firstElementChild)e.replaceWith(t.firstElementChild)}});
+    if(typeof debtRefresh==='function')debtRefresh();
+    if(typeof saveGame==='function')saveGame();
+  }catch(e){pushErr('돈 조정 실패: '+e.message,'admin_tools')}
+  paint();
+};
 const errHTML=()=>`<table class="adm-t"><thead><tr><th>시각</th><th>오류</th><th>위치</th></tr></thead><tbody>${ERR.slice().reverse().map(r=>`<tr><td>${r.at}</td><td style="color:#fca5a5">${esc2(r.m)}</td><td>${esc2(r.src)}</td></tr>`).join('')||'<tr><td colspan="3">오류 없음</td></tr>'}</tbody></table>
   <p class="adm-m">게임이 멈추면 여기에 원인(파일:줄)이 남아요. <button id="adm-errclr">지우기</button></p>`;
 
@@ -161,7 +179,7 @@ const paint=()=>{
   if(!panel)return;
   const body=panel.querySelector('.adm-body');
   panel.querySelectorAll('.adm-tabs button').forEach(b=>b.style.background=b.dataset.t===tab?'#0d9488':'#374151');
-  body.innerHTML=tab==='jump'?jumpHTML():tab==='rel'?relHTML():tab==='log'?logHTML():tab==='cand'?candHTML(candFilter):errHTML();
+  body.innerHTML=tab==='jump'?jumpHTML():tab==='rel'?relHTML():tab==='log'?logHTML():tab==='cand'?candHTML(candFilter):tab==='money'?moneyHTML():errHTML();
   bindBody();
 };
 const bindBody=()=>{
@@ -185,6 +203,14 @@ const bindBody=()=>{
     $('adm-rdrop').onclick=()=>{try{dropAll(S)}catch(e){pushErr('연인 해제 실패: '+e.message,'admin_tools')}paint()};
     $('adm-refresh').onclick=()=>{if(need())jumpTo(Math.max(0,S.i))};
   }
+  if(tab==='money'){
+    panel.querySelectorAll('button[data-m]').forEach(b=>b.onclick=()=>moneyApply(()=>{S.cash=(Number(S.cash)||0)+Number(b.dataset.m)}));
+    const v=()=>Number(panel.querySelector('#adm-mv').value)||0;
+    const a=$('adm-madd');if(a)a.onclick=()=>moneyApply(()=>{S.cash=(Number(S.cash)||0)+v()});
+    const t=$('adm-mset');if(t)t.onclick=()=>moneyApply(()=>{S.cash=v()});
+    const d=$('adm-mdebt');if(d)d.onclick=()=>moneyApply(()=>{if(S.modernLife){S.modernLife.debt=0;S.modernLife.debtStreak=0}});
+    const o=$('adm-mloan');if(o)o.onclick=()=>moneyApply(()=>{if(S.modernLife&&S.modernLife.loan){S.modernLife.loan.bal=0;S.modernLife.loan.pay=0}});
+  }
   if(tab==='cand'){const f=$('adm-cf');if(f)f.onchange=()=>{candFilter=f.value;paint()}}
   if(tab==='err'){const c=$('adm-errclr');if(c)c.onclick=()=>{ERR.length=0;badge();paint()}}
 };
@@ -198,12 +224,12 @@ const build=bar=>{
   #adm-panel .adm-t{width:100%;border-collapse:collapse}#adm-panel .adm-t th,#adm-panel .adm-t td{border-bottom:1px solid #374151;padding:3px 5px;text-align:left;vertical-align:top}#adm-panel .adm-d{color:#93c5fd}`;
   document.head.appendChild(css);
   panel=document.createElement('div');panel.id='adm-panel';
-  panel.innerHTML=`<div class="adm-tabs">${[['jump','시점 점프'],['rel','관계 설정'],['log','이벤트 로그'],['cand','후보 목록'],['err','오류']].map(([t,l])=>`<button type="button" data-t="${t}">${l}</button>`).join('')}<button type="button" id="adm-close" style="margin-left:auto">닫기</button></div><div class="adm-body"></div>`;
+  panel.innerHTML=`<div class="adm-tabs">${[['jump','시점 점프'],['rel','관계 설정'],['money','자금'],['log','이벤트 로그'],['cand','후보 목록'],['err','오류']].map(([t,l])=>`<button type="button" data-t="${t}">${l}</button>`).join('')}<button type="button" id="adm-close" style="margin-left:auto">닫기</button></div><div class="adm-body"></div>`;
   document.body.appendChild(panel);
   panel.querySelectorAll('.adm-tabs button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;paint()});
   panel.querySelector('#adm-close').onclick=()=>panel.classList.remove('on');
   const mk=(txt,t)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.style.cssText='color:#fff;background:#4b5563;border:1px solid #6b7280;padding:4px 8px;border-radius:5px;font-size:12px;cursor:pointer';b.onclick=()=>{tab=t;panel.classList.add('on');paint()};bar.appendChild(b);return b};
-  mk('점프','jump');mk('관계','rel');errBtn=mk('로그','log');
+  mk('점프','jump');mk('관계','rel');mk('자금','money');errBtn=mk('로그','log');
   errBtn.onclick=()=>{tab=ERR.length?'err':'log';panel.classList.add('on');paint()};
   badge();
 };

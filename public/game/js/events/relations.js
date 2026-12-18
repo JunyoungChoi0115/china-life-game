@@ -594,8 +594,6 @@ const RAKE_MODERN_RESPONSE_EV=[
    c:[
     {t:['다시 한 번 분명히 거절하고 연락을 차단한다','再次明确拒绝，并屏蔽对方'],fx:{hp:1},trust:1,rel:{[id]:-3},set:['rake_modern_response','rake_modern_block'],run:x=>{x.rakeResponseAt=x.anc},r:['“이미 거절했어요. 더는 연락하지 마세요.” 짧게 말하고 연락을 차단했다. 더 설명하거나 설득할 의무는 없었다.','“我已经拒绝了。请不要再联系我。”你简短说明后屏蔽了对方。你没有义务继续解释或说服。']},
     {t:['공통 친구와 모임 주최자에게 상황을 알리고 혼자 마주치지 않도록 한다','告诉共同朋友和活动组织者，避免单独面对'],fx:{bond:1},trust:1,set:['rake_modern_response','rake_modern_witness'],run:x=>{x.rakeResponseAt=x.anc},r:['믿을 만한 친구가 다음 모임에서 곁에 있겠다고 했다. 이제 이 일을 혼자 감당하지 않아도 된다.','可信赖的朋友答应下次聚会时陪在你身边。你不必再独自应付这件事。']},
-    {t:['반복된 메시지와 접근 기록을 보관하고 주최자·직장 담당자에게 공식적으로 알린다','保存反复联系与接近的记录，正式告知活动组织者或单位负责人'],fx:{dream:1},rel:{[id]:-3},set:['rake_modern_response','rake_modern_report'],run:x=>{x.rakeResponseAt=x.anc},r:['날짜와 메시지를 정리해 전달했다. 주최자는 상대에게 더 이상 당신에게 접근하지 말라고 통보했다.','你整理好日期与消息记录后提交。组织者正式通知对方不得再接近你。']},
-    {t:['더 얽히지 않도록 당분간 그 모임을 피한다','暂时避开那个圈子，不再与对方纠缠'],fx:{hp:-1},set:['rake_modern_response','rake_modern_avoid'],run:x=>{x.rakeResponseAt=x.anc},r:['당장은 마주치지 않는 편을 택했다. 마음은 편해지지 않았지만, 적어도 안전한 거리를 확보했다.','你暂时选择不再赴约。心情并未立刻轻松，但至少先保持了安全距离。']},
     {t:['솔직히 조금 흔들려서, 자리를 옮겨 이야기만 들어 본다','说实话有点动摇，换个地方先听他/她说'],sus:2,norom:1,fx:{hp:-1},rel:{[id]:1},set:['rake_modern_listen'],run:x=>{x.rakeAt=x.anc},r:['이야기만 들어 보겠다고 했지만, 상대의 말은 처음 들었을 때보다 훨씬 그럴듯하게 들렸다. 돌아오는 길에 마음이 편하지 않았다. 흔들린 건 상대의 말 때문일까, 내 마음 때문일까.','你说只是听听，可对方的话比第一次听起来动人得多。回家的路上，心里并不踏实。动摇的是对方的话，还是你自己？'],
      show:s=>s.rel[id]&&s.rel[id].v>=-3},
     {t:['“그때 일은 오해였을지도 모른다”는 말에 끌려 다시 연락을 받는다','被“那次也许真是误会”这句话打动，重新接起了联系'],sus:3,rom:1,rel:{[id]:2},set:['rake_in'],run:x=>{x.rakeAt=x.anc},r:['휴대폰 화면에 다시 뜬 이름을 한참 바라보다가 답장을 눌렀다. 선을 그었던 사람이 다시 선 안으로 들어오는 데는 메시지 한 통이면 충분했다.','你盯着手机上重新跳出来的名字看了很久，还是点了回复。重新划出去的那条线，一条消息就被越过了。']},
@@ -893,8 +891,8 @@ const SUSEV=(id,g,y0,y1,d)=>({id,y0,y1,k:'event',g,cond:s=>GK(s)===g&&!!curP(s)&
   return{kl:['疑心 · 可疑的迹象 · '+tier[1],'의심 · 수상한 기색 · '+tier[0]],meet:[P],t:d.t,h:d.h,x:[d.x(N)],c:[
    {t:['믿기로 한다','选择相信'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(1));addRelPts(x,P,-4)}else{x.susM=clampS(x.susM-1);addRelPts(x,P,4)}},r:T(d.fake,d.realLate)},
    {t:['직접 물어본다','直接问'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(2))}else{x.susM=clampS(x.susM-2);x.susT=clampS(x.susT+1)}},r:T(d.fakeAsk,d.realAsk)},
-   {t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3))}else x.susM=clampS(x.susM-3);if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4)}},
-    r:x=>{const a=R()?d.realSpy(N):d.fake(N);return x.susCaught?[a[0]+' 그리고 그날 밤, 당신이 뒤져 본 것을 그 사람도 알아챘다.',a[1]+'可那天晚上，对方也发现你偷偷查过了。']:a}},
+   ...(M?[]:[{t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3))}else x.susM=clampS(x.susM-3);if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4)}},
+    r:x=>{const a=R()?d.realSpy(N):d.fake(N);return x.susCaught?[a[0]+' 그리고 그날 밤, 당신이 뒤져 본 것을 그 사람도 알아챘다.',a[1]+'可那天晚上，对方也发现你偷偷查过了。']:a}}]),
    ...extra]}}});
 const SUS_EV=[
  SUSEV('sus_m_moments','modern',2014,2019,{t:['나만 못 보는 모멘트','只对我不可见的朋友圈'],
