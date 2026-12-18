@@ -323,3 +323,8 @@ body.noko .nm .nm-zh{font-size:15px;font-weight:800;color:var(--ui-ink)}
 #app.wide .game .side .lifebox>span{justify-content:space-between}
 #app.wide .game .side .lifebox>span{padding:3px 7px!important;line-height:1.35}
 #app.wide .game .side .lifebox{padding:7px 8px!important}
+
+/* 원본 영상(빌리빌리) 재생 박스 */
+.vid-box{margin:14px 0 4px;padding:10px 12px;border:1px dashed #c9d8d0;border-radius:12px;background:rgba(255,255,255,.55)}
+.vid-box .vid-btn{width:auto;padding:8px 14px;font-size:14px}
+.vid-box .vid-src{margin-top:6px;font-size:12px;color:#6b7c75}
