@@ -880,19 +880,12 @@ const SUSEV=(id,g,y0,y1,d)=>({id,y0,y1,k:'event',g,cond:s=>GK(s)===g&&!!curP(s)&
   const dg=d.deg||SUS_DEG[id]||2,sc=b=>Math.max(0,b+dg-2),tier=SUS_TIER[dg][0];
   const T=(a,b)=>x=>R()?b(N):a(N);
   const M=g==='modern';
-  const extra=M?[
-   {t:['퇴근길에 몰래 뒤를 밟는다','下班后悄悄跟踪'],nosus:1,fx:{hp:-1},run:x=>{x.susTail=Math.random()<.5;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3))}else x.susM=clampS(x.susM-3);if(x.susTail){x.susT=clampS(x.susT+3);addRelPts(x,P,-5)}},
-    r:x=>{const a=R()?['골목 모퉁이에서 본 장면은 오해로 넘기기 어려웠다. 숨이 멎는 것 같았다.','拐角处看到的画面，很难再当成误会。你几乎屏住了呼吸。']:['한 시간을 따라다녔지만 상대는 평범한 곳만 들렀다 곧장 집으로 갔다. 허탈했다.','跟了一个小时，对方只去了寻常的地方，然后径直回了家。你只觉得一阵空落落。'];
-      return x.susTail?[a[0]+' 그러다 뒤돌아본 상대와 눈이 마주쳤다. "…지금 나 따라온 거야?"','' +a[1]+'回头的瞬间，对方与你四目相对：“……你在跟踪我？”']:a}},
-   {t:['사설탐정에게 의뢰한다 (비용 500위안)','请私家侦探调查（费用500元）'],nosus:1,show:s=>(Number(s.cash)||0)>=500,fx:{cash:-500},run:x=>{x.susFound=Math.random()<.15;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(4))}else x.susM=clampS(x.susM-4);if(x.susFound){x.susT=clampS(x.susT+2);addRelPts(x,P,-3)}},
-    r:x=>{const a=R()?['사흘 뒤 받은 보고서에는 날짜와 장소, 사진이 정리되어 있었다. 오해라고 믿고 싶었던 마음이 한 장씩 무너졌다.','三天后收到的报告里，日期、地点和照片一一列明。你想当成误会的那点侥幸，被一页页翻了过去。']:['보고서는 한 줄로 끝났다. "특이 사항 없음." 비싼 돈으로 산 것은 아무 일도 없었다는 확인뿐이었다.','报告只有一句话：“无异常。”花大钱买来的，只是“什么事都没有”的确认。'];
-      return x.susFound?[a[0]+' 하지만 탐정이 주변을 탐문했다는 소문이 상대 귀에도 들어갔다.',a[1]+'可私家侦探四处打听的消息，也传到了对方耳朵里。']:a}}
-  ]:[];
+  const extra=[];   /* 미행·탐정 조사는 의심이 커지면 왼쪽 패널(sleuth.js)에서 한다 */
   return{kl:['疑心 · 可疑的迹象 · '+tier[1],'의심 · 수상한 기색 · '+tier[0]],meet:[P],t:d.t,h:d.h,x:[d.x(N)],c:[
    {t:['믿기로 한다','选择相信'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(1));addRelPts(x,P,-4)}else{x.susM=clampS(x.susM-1);addRelPts(x,P,4)}},r:T(d.fake,d.realLate)},
    {t:['직접 물어본다','直接问'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(2))}else{x.susM=clampS(x.susM-2);x.susT=clampS(x.susT+1)}},r:T(d.fakeAsk,d.realAsk)},
-   ...(M?[]:[{t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3))}else x.susM=clampS(x.susM-3);if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4)}},
-    r:x=>{const a=R()?d.realSpy(N):d.fake(N);return x.susCaught?[a[0]+' 그리고 그날 밤, 당신이 뒤져 본 것을 그 사람도 알아챘다.',a[1]+'可那天晚上，对方也发现你偷偷查过了。']:a}}]),
+   {t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3))}else x.susM=clampS(x.susM-3);if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4)}},
+    r:x=>{const a=R()?d.realSpy(N):d.fake(N);return x.susCaught?[a[0]+' 그리고 그날 밤, 당신이 뒤져 본 것을 그 사람도 알아챘다.',a[1]+'可那天晚上，对方也发现你偷偷查过了。']:a}},
    ...extra]}}});
 const SUS_EV=[
  SUSEV('sus_m_moments','modern',2014,2019,{t:['나만 못 보는 모멘트','只对我不可见的朋友圈'],
@@ -965,8 +958,6 @@ SUS_EV.push({id:'sus_m_obsess',y0:2008,y1:2024,k:'event',g:'modern',cond:s=>GK(s
    h:['중국 연애 담론에서는 의심이 깊어진 사람이 \'查岗(차강, 상대가 있어야 할 곳에 있는지 확인하는 일)\'을 하거나 사설탐정(私家侦探)에게 의뢰하는 이야기가 자주 소재가 된다. 하지만 이런 확인은 사실이든 아니든 신뢰에 흠집을 남긴다.','在中国的恋爱话题里，疑心太重的人会“查岗”，甚至找私家侦探，这类情节很常见。可无论查出什么，信任都会留下裂痕。'],
    x:[[`${N[0]}에 대한 의심이 머릿속에서 멈추지 않는다. 불을 끄고 누워도 지난 장면들이 다시 재생된다. 이대로는 일도 손에 잡히지 않는다.`,`你对${N[1]}的疑心在脑子里停不下来。关了灯躺着，那些画面还是一遍遍回放。这样下去，连工作都做不进去。`]],
    c:[
-    {t:['사설탐정에게 정식으로 의뢰한다 (비용 800위안)','正式委托私家侦探（费用800元）'],nosus:1,show:s=>(Number(s.cash)||0)>=800,fx:{cash:-800},run:x=>{if(real){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+1);addRelPts(x,P,-4)}else{x.susM=clampS(x.susM-6)}},r:real?['일주일 뒤 보고서가 도착했다. 확실한 증거였다. 확인하고 싶었던 마음과 확인하고 싶지 않았던 마음이 동시에 무너졌다.','一周后报告送到。证据确凿。想确认的心和不想确认的心，同时垮掉了。']:['보고서에는 평범한 출퇴근과 모임뿐이었다. 의심이 허무하게 가라앉았지만, 이 사실을 알게 된 것에 대한 쑥스러움이 남았다.','报告里只有平常的上下班和聚会。疑心空落落地沉了下去，只剩下一点难为情。']},
-    {t:['몰래 뒤를 밟으며 직접 확인한다','亲自悄悄跟踪确认'],nosus:1,fx:{hp:-1},run:x=>{const caught=Math.random()<.5;if(real){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+2)}else x.susM=clampS(x.susM-4);if(caught){x.susT=clampS(x.susT+3);addRelPts(x,P,-5)}x._susObsCaught=caught},r:x=>{const a=real?['며칠을 따라다니다 결국 보고 말았다. 모르는 편이 나았을까.','跟了几天，终究还是看到了。也许不知道更好。']:['며칠을 따라다녔지만 아무 일도 없었다. 두 사람 모두 지쳤다는 사실만 확인했다.','跟了几天，什么也没发生。只确认了一件事：你自己累坏了。'];return x._susObsCaught?[a[0]+' 그러다 상대에게 들켰다. "나를 이렇게 의심하고 있었어?"',a[1]+'然后被对方发现了：“你一直就是这样怀疑我的？”']:a}},
     {t:['의심을 숨기지 않고 마주 앉아 솔직하게 이야기한다','不再藏着疑心，坐下来坦率谈谈'],nosus:1,trust:1,run:x=>{x.susM=clampS(x.susM-3);x.susT=clampS(x.susT-1)},rel:{[P]:1},r:['"사실 한동안 불안했어." 서툴게 꺼낸 말에 상대는 한참 뒤에 답했다. "말해 줘서 고마워." 모든 의문이 풀린 건 아니었지만, 혼자 끙끙대던 밤은 줄었다.','“其实我这阵子一直不安。”你笨拙地开了口，对方过了很久才回答：“谢谢你告诉我。”疑问没有全部解开，可独自煎熬的夜少了。']},
     {t:['휴대폰을 내려놓고 운동과 일에 집중하며 마음을 가라앉힌다','放下手机，用运动和工作让自己冷静'],nosus:1,fx:{hp:1,dream:1},run:x=>{x.susM=clampS(x.susM-2)},r:['땀에 젖은 채 돌아오는 길, 머릿속이 조금 조용해졌다. 답이 나온 것은 아니지만, 적어도 오늘 밤은 잠들 수 있었다.','满身是汗地走回家，脑子里安静了一些。答案没有出现，但至少今晚睡得着了。']}
    ]}}});

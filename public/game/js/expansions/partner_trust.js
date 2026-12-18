@@ -16,6 +16,7 @@
     if([...(c.meet||[]),...(val(c.whoF,S)||[])].includes(P))return null;
     const opposite=S.p.g==='f'?'m':'f';
     return Object.keys(o.rel||{}).find(k=>{
+      if((k==='boss'||k==='mentor')&&!o.rom)return false;   // 직장 상사·멘토와의 업무 장면은 '단둘이 있었다'로 보지 않는다
       const person=S.D.people.find(x=>x.id===k);
       return k!==P&&person&&val(o.rel[k],S)>0&&(ROM[GK(S)]||[]).includes(k)&&ageOK(k)&&sexOf(person)[0]===opposite
         &&!(S.links||[]).some(l=>(l[0]===P&&l[1]===k)||(l[1]===P&&l[0]===k));

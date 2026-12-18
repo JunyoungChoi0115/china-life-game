@@ -102,7 +102,7 @@ const jumpHTML=()=>{
 const jumpTo=idx=>{
   if(!need())return;
   try{
-    S.i=Math.max(-1,idx-1);S.evAt=null;S.evN=0;S.dN=0;S.plan=null;
+    S.i=Math.max(-1,idx-1);S.evAt=null;S.evN=0;S.dN=0;S.plan=null;S._jumpDirect=true;S.planAnc=S.anc;S._follow=null;S._gigAt=S.i;
     document.querySelectorAll('.scene-intro').forEach(e=>e.remove());
     next();
   }catch(e){pushErr('점프 실패: '+e.message,'admin_tools');}

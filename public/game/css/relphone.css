@@ -85,3 +85,16 @@ body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-w
   #app.wide .game .side:has(>.lifebox) .lifebox>*{break-inside:avoid;margin-bottom:4px}
   #app.wide .game .side:has(>.lifebox) .lifebox>.lb-title{margin-top:0}
 }
+
+/* 의심 조사 상자(sleuth.js): 왼쪽 패널 맨 아래, 정산 상세 밑 빈 자리 */
+.sleuth{margin:10px 0 0;padding:10px 12px;border:1.5px solid #d9a441;border-radius:12px;background:#fff8e8;break-inside:avoid;font-size:12px;line-height:1.5}
+.sleuth .sl-h{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:4px}
+.sleuth .sl-h>b{font-size:13px;color:#7a4b00}.sleuth .sl-m{font-size:11px;color:#8a6a2a}.sleuth .sl-m b{color:#b45309}
+.sleuth .sl-t{margin:4px 0;color:#6b5a3a;font-size:11.5px}
+.sleuth .sl-b{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.sleuth .sl-b button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 9px;border:1px solid #d9a441;border-radius:9px;background:#fff;color:#4a3410;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+.sleuth .sl-b button small{font-weight:400;color:#8a6a2a;font-size:10.5px}
+.sleuth .sl-b button:hover:not(:disabled){background:#fff1cc}.sleuth .sl-b button:disabled{opacity:.45;cursor:not-allowed}
+.sleuth .sl-res{margin-top:8px;padding:8px 10px;border-radius:9px;background:#fff;border-left:4px solid #999}
+.sleuth .sl-res>b{display:block;margin-bottom:3px}
+.sleuth .sl-res.aff{border-left-color:#b91c1c}.sleuth .sl-res.fling{border-left-color:#d97706}.sleuth .sl-res.none{border-left-color:#15803d}.sleuth .sl-res.miss{border-left-color:#6b7280}

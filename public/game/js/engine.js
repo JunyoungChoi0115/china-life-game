@@ -1302,7 +1302,7 @@ function layout(inner){
   const isMob=matchMedia('(max-width:680px)').matches;
   /* 휴대폰에서는 캐릭터 패널이 화면에 나오지 않으므로, 자산은 이야기 카드 위쪽에 넣는다 */
   const sideShown=!isMob,econ=econBarHTML();
-  const sideInner=`<div class="side-main">${meHTML()}${statsHTML(true)}</div>${sideShown?econ:''}${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}`;
+  const sideInner=`<div class="side-main">${meHTML()}${statsHTML(true)}</div>${sideShown?econ:''}${sideShown&&typeof modernLifeHTML==='function'?modernLifeHTML():''}${typeof sleuthHTML==='function'?sleuthHTML():''}`;
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
@@ -1337,9 +1337,10 @@ function next(){
   if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
   if(typeof window.sideGig==='function'&&!dead()){const gc=window.sideGig(S);if(gc){gc.y=gc.y||(sc[S.i]?sc[S.i].y:'');return show(gc)}}
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
+  const direct=!!S._jumpDirect;S._jumpDirect=false;   // 관리자 '장면으로 이동': 사이 사건 없이 그 장면을 바로 띄운다
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
   if(!dead()&&sc[j]){const fw=farewellDue(S,+sc[j].y);if(fw){fw.y=sc[j].y;return show(fw)}}
-  if(!dead()&&j<sc.length){const y=+sc[j].y,H=isHistG(S);const sj=singleJealEvent(S);if(sj){S.fired.add(sj.id);sj.y=sc[j].y;return show(sj)}const elig=e=>!e.between&&!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
+  if(!dead()&&!direct&&j<sc.length){const y=+sc[j].y,H=isHistG(S);const sj=singleJealEvent(S);if(sj){S.fired.add(sj.id);sj.y=sc[j].y;return show(sj)}const elig=e=>!e.between&&!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
     {const py=S.i>=0?+sc[S.i].y:0,b=(S.D.inter||[]).find(e=>e.between&&!S.fired.has(e.id)&&e.y0>=py&&e.y0<y&&e.cond(S));if(b){S.fired.add(b.id);const ec=b.make(S);ec.y=String(b.y0);ec.k='event';return show(ec)}}
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const mine=e=>!H&&typeof mrSlot!=='undefined'&&mrSlot.owns(S,e);
