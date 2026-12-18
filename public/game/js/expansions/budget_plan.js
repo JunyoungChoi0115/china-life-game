@@ -3,7 +3,7 @@
   /* 항목 이름은 modernFixedCosts 의 이름과 같아야 한다. [배율, 한, 중, 효과 설명] */
   const ITEMS={
     '식비':{zh:'餐饮',levels:{save:[.7,'아끼기','节省','체력 −1'],mid:[1,'보통','普通',''],comfy:[1.4,'넉넉히','宽裕','체력 +1']}},
-    '교통':{zh:'交通',levels:{save:[.7,'아끼기','节省','스트레스 +1'],mid:[1,'보통','普通',''],comfy:[1.6,'택시도 타기','偶尔打车','스트레스 −1']}},
+    '교통':{zh:'交通',levels:{save:[.7,'아끼기','节省','스트레스 +1'],mid:[1,'보통','普通',''],comfy:[1.6,'택시도 타기','偶尔打车','스트레스 −1'],car:[3,'자가용 · 유류·주차·보험 포함','自驾 · 含油费停车费保险','스트레스 −1']}},
     '통신':{zh:'通讯',levels:{save:[.6,'아끼기','节省',''],mid:[1,'보통','普通','']}},
     '공과금':{zh:'水电费',levels:{save:[.8,'아끼기','节省',''],mid:[1,'보통','普通','']}},
     '경조사·잡비':{zh:'人情与杂费',levels:{save:[.5,'아끼기','节省','스트레스 +1'],mid:[1,'보통','普通',''],comfy:[1.8,'넉넉히','宽裕','스트레스 −1']}}};
@@ -12,6 +12,8 @@
   Object.assign(EXTRA,{'점포 임대료':'店面租金','사무실 임대료':'办公室租金','재료비':'食材费','상품 사입비':'进货款','인건비':'员工工资','외주 인건비':'外包人工费','서버·장비비':'服务器与设备','배송·포장비':'物流包装费','영업비':'业务费','사업 운영 투자':'经营投入'});
   const won=n=>Math.round(n).toLocaleString('ko-KR').replace('-','−');
   const levels=s=>(s.budget||(s.budget={}));
+  const CAR_PRICE=s=>s.p.o==='bj'?32000:25000;   // 베이징은 번호판 추첨(摇号) 비용을 반영
+  const carOk=s=>STAGE(s)==='ad'&&s.modernLife?.started&&['employed','contract','business'].includes(s.modernLife.jobStatus)&&+((s.D.scenes[s.i]||{}).y||0)>=2011;
   const levelOf=(s,name)=>ITEMS[name].levels[levels(s)[name]]?levels(s)[name]:'mid';
 
   const baseCosts=modernFixedCosts;
@@ -22,7 +24,7 @@
   modernLifePeriodEnd=(s,reason,fx)=>{
     const before=s?.modernLife?.lastSettledAnc,result=baseEnd(s,reason,fx),l=s?.modernLife;
     if(!l||!l.started||l.lastSettledAnc===before||STAGE(s)!=='ad')return result;
-    const lv=n=>levelOf(s,n),dir=n=>lv(n)==='save'?1:lv(n)==='comfy'?-1:0;
+    const lv=n=>levelOf(s,n),dir=n=>lv(n)==='save'?1:(lv(n)==='comfy'||lv(n)==='car')?-1:0;
     const hp=-dir('식비'),stress=dir('교통')+dir('경조사·잡비')+(!l.homeOwned&&HOUSING[l.housing]?HOUSING[l.housing][3]:0);
     if(hp&&'hp'in s.v)s.v.hp=Math.max(1,Math.min(10,s.v.hp+hp));
     if(stress)l.stress=Math.max(0,Math.min(20,(l.stress||0)+stress));
@@ -46,7 +48,7 @@
     const businessCost=biz?Math.round(Number(l.businessCost)||0):0;
     const businessBonus=biz?Math.round(Number(l.businessBonus)||0):0;
     if(biz&&businessCost)costs.push(['사업 운영 투자',businessCost]);
-    if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
+    if(l.insured&&(income>0||biz)){const d=insureDue(l,(l.months||0)+1,biz);if(d>0)costs.push(['社保',d])}
     if(l.loan?.bal>0)costs.push(['대출 상환',Math.min(l.loan.pay,l.loan.bal)]);
     const rental=S.p.o==='bj'&&year>=2016?3000:0; /* 실제 1,500~4,500위안의 중간값 */
     const total=costs.reduce((a,c)=>a+c[1],0);
@@ -140,10 +142,14 @@
     const btn=opt;
     const rows=costs.map(([n,v])=>{
       const it=ITEMS[n];
-      const opts=it?Object.entries(it.levels).map(([k,[,ko,zh,eff]])=>btn(`data-item="${n}" data-level="${k}"`,levelOf(S,n)===k,zh,ko,eff)).join(''):'';
+      const opts=it?Object.entries(it.levels).filter(([k])=>k!=='car'||carOk(S)).map(([k,[,ko,zh,eff]])=>{
+        const car=k==='car',need=car&&!l.hasCar,dis=need&&cash<CAR_PRICE(S);
+        return btn(`data-item="${n}" data-level="${k}"${dis?' disabled':''}`,levelOf(S,n)===k,zh,ko,car?(l.hasCar?'보유 중 · '+eff:`중고차 구입 ${won(CAR_PRICE(S))}위안${dis?' · 현금 부족':''} · ${eff}`):eff)}).join(''):'';
       return`<li><div class="bp-h"><span>${it?it.zh:EXTRA[n]||n}<span class="ko i">${n}</span></span><b>${won(v)}元</b></div>${opts?`<div class="bp-opts">${opts}</div>`:''}</li>`}).join('');
     const sr=l.saveRate===undefined?.1:l.saveRate;
     const saveRow=`<li><div class="bp-h"><span>自动储蓄<span class="ko i">자동 저축 · 흑자인 달 남는 돈의 일부를 저축 (연 2% 이자)</span></span><b>${won(l.savings||0)}元</b></div><div class="bp-opts">${[0,.1,.2,.3].map(v=>btn(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}</div></li>`;
+    const insOn=l.insured?(l.insureCycle||'month'):'none',insNow=l.insured&&(income>0||biz)?insureDue(l,(l.months||0)+1,biz):0;
+    const insRow=(income>0||biz)?`<li><div class="bp-h"><span>保险缴纳<span class="ko i">보험 납부 방식 · 분기납 3%·연납 8% 할인${l.insured?` · 이번 달 납부 ${won(insNow)}위안`:''}</span></span></div><div class="bp-opts">${[['none','不缴','미가입',''],['month','月缴','월납',biz?'400/월':'200/월'],['quarter','季缴','분기납','3% 할인'],['year','年缴','연납','8% 할인']].map(([k,zh,ko,sub])=>btn(`data-ins="${k}"`,insOn===k,zh,ko,sub)).join('')}</div></li>`:'';
     const canMove=!l.homeOwned&&HOUSING[l.housing];
     const local=typeof LOCAL_HOME!=='undefined'&&LOCAL_HOME.includes(S.p.o);
     const house=canMove?`<li><div class="bp-h"><span>住房<span class="ko i">주거 형태 · 바꾸면 이사 비용이 들어요</span></span></div><div class="bp-opts">${Object.entries(HOUSING).map(([k,[,ko,zh,st]])=>k==='shared'&&local
@@ -154,7 +160,7 @@
     return`<div class="bp-sum"><span>现金<span class="ko i">현재 현금</span></span><b>${won(cash)}元</b></div>
       <div class="bp-sum"><span>预计收入<span class="ko i">예상 수입${biz?' · 매출 추정 범위':l.jobStatus==='unemployed'?' · 구직 중':''}</span></span><b>${inc}</b></div>
       ${biz&&rental?`<div class="bp-sum"><span>租赁收入<span class="ko i">후퉁 임대 예상 수입 · 실제 수입은 변동</span></span><b>+${won(rental)}元</b></div>`:''}
-      <ul class="bp-list">${rows}${house}${saveRow}</ul>
+      <ul class="bp-list">${rows}${insRow}${house}${saveRow}</ul>
       <div class="bp-sum"><span>预计支出<span class="ko i">예상 지출 합계 · 사업 운영비 포함</span></span><b>−${won(total)}元</b></div>
       ${fee()?`<div class="bp-sum"><span>搬家费<span class="ko i">이사 비용</span></span><b>−${won(fee())}元</b></div>`:''}
       ${biz?`<div class="bp-sum"><span>预计经营结余<span class="ko i">예상 월 순수익 범위 · 매출 + 임대수입 − 전체 지출</span></span><b>${netText}</b></div>
@@ -181,7 +187,10 @@
       const l=S.modernLife;
       if(b.dataset.job)S.studentBudget.job=b.dataset.job;
       else if(b.dataset.spend)S.studentBudget[b.dataset.spend]=b.dataset.level;
-      else if(b.dataset.item)levels(S)[b.dataset.item]=b.dataset.level;
+      else if(b.dataset.item){
+        if(b.dataset.item==='교통'&&b.dataset.level==='car'&&!l.hasCar){if((Number(S.cash)||0)<CAR_PRICE(S))return;S.cash-=CAR_PRICE(S);l.hasCar=true;if(typeof syncMoney==='function')syncMoney(S)}
+        levels(S)[b.dataset.item]=b.dataset.level}
+      else if(b.dataset.ins!==undefined){if(b.dataset.ins==='none')l.insured=false;else{l.insured=true;l.insureCycle=b.dataset.ins}}
       else if(b.dataset.save!==undefined)l.saveRate=+b.dataset.save;
       else if(b.dataset.asset){ASSET.do(S,b.dataset.asset)}
       else if(b.dataset.house){l.housing=b.dataset.house;l.rent=HOUSING[l.housing][0]}

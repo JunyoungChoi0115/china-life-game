@@ -251,7 +251,8 @@ function modernLifeHTML(){
     ${cell('净资产','총 순자산',`${num(netWorth)}위안`)}
     ${l.homeOwned?cell('房产净值','주택 순자산',`${num(homeEquity)}위안`):''}
     ${student?cell(worker?'月薪':'零花钱',worker?'월급':'용돈',S.pocketPlan&&S.pocketPlan.allow!==undefined?`${num(S.pocketPlan.allow)}위안`:'—'):cell(biz?'营业额':'月薪',biz?'사업 매출':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
-    ${student?'':cell('社保','보험',l.insured?'가입':'미가입')}
+    ${biz&&l.bizTrend?cell('经营状态','사업 상태',({growth:'▲ 성장',steady:'― 보합',decline:'▼ 쇠퇴'})[l.bizTrend]+(l.bizNote?' · '+l.bizNote:'')):''}
+    ${student?'':cell('社保','보험',l.insured?'가입 · '+(INSURE[l.insureCycle]||INSURE.month)[3]:'미가입')}
     ${partnerRecord?`<div class="lb-sec">伴侣收入与消费 · 연인 소득과 소비</div>
     ${cell('伴侣','함께 사는 연인',partnerName)}
     ${cell('职业','연인 직업',partnerRecord.occupation||'기타 직업')}
@@ -294,10 +295,36 @@ function modernLifeMarkAction(s,id){
 }
 /* 업종별 월 매출 범위: 운영비 85% 보정 후 평균이 기본 생활비+운영비를 대체로 충당하도록 조정. 낮은 달의 손실 위험은 유지한다. */
 const BIZ_RANGES={food:[[-1000,6400],[0,10500]],it:[[-500,5500],[-1000,12000]],retail:[[-800,6000],[0,11200]],service:[[-500,5300],[500,10500]]};
+/* 시기별 업종 경기(1.0 = 평년). 실제 중국의 경기·정책 흐름을 단순화한 값 */
+const BIZ_ERA={
+ food:{2013:.9,2015:1.05,2016:1.05,2017:1.08,2018:1.08,2019:1.05,2020:.5,2021:.75,2022:.55,2023:1.05,2024:.95},
+ it:{2013:1.1,2014:1.15,2015:1.2,2016:1.2,2017:1.15,2018:1.1,2019:1,2020:1.05,2021:.85,2022:.8,2023:.9,2024:1},
+ retail:{2013:1.05,2014:1.1,2015:1.1,2016:1.05,2017:1,2018:.95,2019:.95,2020:.7,2021:.85,2022:.7,2023:1,2024:.95},
+ service:{2015:1.05,2016:1.05,2017:1.05,2018:1,2019:1,2020:.55,2021:.8,2022:.6,2023:1.1,2024:1}};
+const BIZ_NOTE={
+ food:{2017:'배달 플랫폼(美团·饿了么) 성장으로 주문이 늘었다',2020:'코로나 봉쇄로 매장 영업이 막혔다',2022:'반복되는 방역 봉쇄로 매출이 급감했다',2023:'방역 해제로 외식 수요가 살아났다'},
+ it:{2015:'모바일 인터넷과 창업 열풍으로 투자와 수요가 몰렸다',2021:'플랫폼 규제와 사교육 단속으로 업계가 위축됐다',2022:'기업들이 IT 지출을 줄여 수주가 줄었다',2023:'경기 회복이 더뎌 신규 계약이 신중해졌다'},
+ retail:{2014:'온라인 쇼핑이 폭발적으로 늘었다',2018:'대형 플랫폼 경쟁으로 마진이 얇아졌다',2020:'봉쇄로 물류와 오프라인 판매가 막혔다',2022:'물류 차질로 재고와 배송이 꼬였다'},
+ service:{2016:'소비 업그레이드로 전문 서비스 수요가 늘었다',2020:'대면 서비스가 멈췄다',2022:'봉쇄와 재택으로 일정이 자주 취소됐다',2023:'방역 해제 뒤 의뢰가 한꺼번에 몰렸다'}};
+function bizEra(l,s){
+  const y=+((s.D.scenes[s.i]||{}).y||0),kind=l.businessType||({startup:'it',homeshop:'retail'}[l.storyJob])||'service';
+  const tbl=BIZ_ERA[kind]||{},ys=Object.keys(tbl).map(Number).sort((a,b)=>a-b);
+  const k=ys.filter(v=>v<=y).pop(),f=k===undefined?1:tbl[k];
+  const ab=Math.max(.8,Math.min(1.25,1+(((l.skill||0)+(l.experience||0))-6)*.025));   // 직무 능력·경험이 매출에 영향
+  const nk=Object.keys((BIZ_NOTE[kind]||{})).map(Number).filter(v=>v<=y&&y-v<=1).pop();
+  return{kind,f,ab,total:f*ab,note:nk?BIZ_NOTE[kind][nk]:''};
+}
 function bizRevenueRange(l,s){
   const base=BIZ_RANGES[l.businessType]?BIZ_RANGES[l.businessType][+((s.D.scenes[s.i]||{}).y||0)>=2016?1:0]:l.bizRange;
-  const add=Math.round(shopCosts(l,s).reduce((a,c)=>a+c[1],0)*.85/100)*100;
-  return base.map(v=>Math.max(0,v+add));
+  const add=Math.round(shopCosts(l,s).reduce((a,c)=>a+c[1],0)*.85/100)*100,k=bizEra(l,s).total;
+  return base.map(v=>Math.max(0,Math.round((v+add)*k/100)*100));
+}
+/* 사회보험 납부 주기: 월납 / 분기납(3% 할인) / 연납(8% 할인). 선납한 기간에는 다시 내지 않는다. */
+const INSURE={month:[1,1,'月缴','월납'],quarter:[3,.97,'季缴','분기납'],year:[12,.92,'年缴','연납']};
+function insureDue(l,m,biz){
+  if(!l.insured)return 0;const[n,disc]=INSURE[l.insureCycle]||INSURE.month;
+  if(m<=(l.insureThru||0))return 0;
+  return Math.round(200*(biz?2:1)*n*disc/10)*10;
 }
 
 /* 동거·결혼 후 연인의 직업 소득과 성격 기반 소비를 별도 장부로 정산한다. */
@@ -376,7 +403,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const partnerFinance=settlePartnerHousehold(s,l,costs);
   if(biz&&businessCost)costs.push(['사업 운영 투자',businessCost]);
   const rental=s.p.o==='bj'&&typeof payStage==='function'&&payStage(s)?round100(econRand(HUTONG_RENT[0],HUTONG_RENT[1])):0;
-  if(income>0&&l.insured&&!biz)costs.push(['社保',200]);
+  if(l.insured&&(income>0||biz)){const due=insureDue(l,l.months,biz);if(due>0){costs.push(['社保',due]);l.insureThru=l.months+(INSURE[l.insureCycle]||INSURE.month)[0]-1}}
   l.loanNote=null;
   if(l.loan?.bal>0){const due=Math.min(l.loan.pay,l.loan.bal);costs.push(['대출 상환',due])}
   const mortgage=l.mortgage||0;
@@ -464,6 +491,19 @@ function modernLifePeriodEnd(s,reason,fx){
       if(over&&(l.stress||0)>=8&&Math.random()<.3){s.v.hp=Math.max(1,(Number(s.v.hp)||0)-1);notes.push('과로로 체력 −1')}
       else if(!over&&(Number(s.v.hp)||0)<8&&Math.random()<.4){s.v.hp=Math.min(10,(Number(s.v.hp)||0)+1);notes.push('몸을 추스르며 체력 +1')}
     }
+    if(biz){
+      const e=bizEra(l,s);l.bizNote=e.note;
+      if(net<0)l.bizLoss=(l.bizLoss||0)+1;else l.bizLoss=Math.max(0,(l.bizLoss||0)-1);
+      l.bizTrend=(e.total>=1.08&&l.bizLoss===0)?'growth':(e.total<.85||l.bizLoss>=2)?'decline':'steady';
+      if(l.bizTrend==='growth')notes.push('사업 성장세'+(e.note?' · '+e.note:''));
+      else if(l.bizTrend==='decline')notes.push('사업 쇠퇴 조짐'+(e.note?' · '+e.note:''));
+      const ability=(l.skill||0)+(l.experience||0);
+      if(l.bizLoss>=5&&Math.random()<Math.max(.1,.55-ability*.04)){
+        l.jobStatus='unemployed';l.salary=0;l.career='사업 실패 · 재기 준비';l.failedBiz=l.businessType||l.storyJob||'biz';l.businessType=null;l.bizRange=null;
+        l.debt=(l.debt||0)+3000;l.stress=Math.min(20,(l.stress||0)+3);l.reemploy=true;l.applications=0;l.bizLoss=0;l.bizTrend=null;
+        if(s.fired)s.fired.delete('BJ_ml_job_reoffer');s.f.add('biz_failed');notes.push('사업 실패: 가게·사무실을 정리하고 부채 3,000위안이 남았다');
+      }
+    }else l.bizTrend=null;
     if((l.debt||0)>0)l.creditScore=Math.max(0,l.creditScore-1);
     l.lastDelta={skill:(l.skill||0)-snap.skill,experience:(l.experience||0)-snap.experience,savings:Math.round((l.savings||0)-snap.savings),stress:(l.stress||0)-snap.stress,credit:l.creditScore-snap.credit};
     l.lastNotes=notes;
