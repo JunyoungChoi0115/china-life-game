@@ -126,7 +126,7 @@
  const isRake=id=>IDS.includes(id);
  const current=s=>{const id=curP(s);return isRake(id)?id:null};
  const relReady=(s,id)=>!!(s.rel&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone);
- const routeActive=(s,id)=>relReady(s,id)&&(curP(s)===id||s.cheatWith===id||(id==='sumanqing'&&(s.f.has('sm_6')||s.f.has('sm_open_final')))||(id==='rake_m'&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))));
+ const routeActive=(s,id)=>relReady(s,id)&&!s.f.has('sm_closed')&&!s.f.has('rake_linmei_left')&&(curP(s)===id||s.cheatWith===id||(id==='sumanqing'&&(s.f.has('sm_6')||s.f.has('sm_open_final')))||(id==='rake_m'&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))));
  const exTargets=s=>Object.keys(s.ex||{}).filter(id=>!isRake(id)&&s.rel&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone)
    .sort((a,b)=>(s.exAt&&s.exAt[b]||0)-(s.exAt&&s.exAt[a]||0));
  const applyDamage=(s,severe=false)=>{
@@ -157,7 +157,7 @@
  const POST=[];
  /* 다른 인물에게도 연애를 시도하면 현재 바람둥이와 즉시 결별하고 호감도 급락 */
  POST.push(EV('CM_rake_affair_new_romance',2018,2024,s=>{
-   const id=current(s)||((s.f.has('sm_open_final')||s.f.has('sm_6'))?'sumanqing':(s.f.has('rake_linmei_open')||s.f.has('rake_linmei_committed'))?'rake_m':null);if(!id||s.f.has('rake_affair_finalized')||s.f.has('rake_affair_new_romance_declined'))return false;
+   const id=current(s)||((s.f.has('sm_open_final')||s.f.has('sm_6'))?'sumanqing':(s.f.has('rake_linmei_open')||s.f.has('rake_linmei_committed'))?'rake_m':null);if(!id||!routeActive(s,id)||s.f.has('rake_affair_finalized')||s.f.has('rake_affair_new_romance_declined'))return false;
    return (ROM.modern||[]).some(k=>!isRake(k)&&k!==id&&s.rel[k]&&s.rel[k].met&&!s.rel[k].gone&&s.rel[k].v>=2&&!(s.ex&&s.ex[k]));
  },s=>{
    const id=current(s)||((s.f.has('sm_open_final')||s.f.has('sm_6'))?'sumanqing':(s.f.has('rake_linmei_open')||s.f.has('rake_linmei_committed'))?'rake_m':null),N=NM(s,id),targets=(ROM.modern||[]).filter(k=>!isRake(k)&&k!==id&&s.rel[k]&&s.rel[k].met&&!s.rel[k].gone&&s.rel[k].v>=2&&!(s.ex&&s.ex[k])).slice(0,2);
