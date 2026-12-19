@@ -1213,7 +1213,7 @@ const loveOf=id=>((S.links||[]).filter(l=>l[3]==='love'&&(l[0]===id||l[1]===id))
 function relList(){
   const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
-    return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>${S.ldr===p.id&&curP(S)===p.id?'<span class="ldr-ic" title="장거리 연애 · 長距離戀愛">✈️</span>':''}
+    return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot sel':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>${S.ldr===p.id&&curP(S)===p.id?'<span class="ldr-ic" title="장거리 연애 · 長距離戀愛">✈️</span>':''}
 </span><span class="tagcol"><span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="aff-sm">外遇<span class="ko i">바람 상대</span></span>':''}</span></div>
     <div class="rel-detail">${badges}${loveOf(p.id).map(q=>{const Q=NM(S,q);return `<div class="charm lk-love">💞 ${Q[1]}와(과) 연인 사이<span class="ko i">${Q[0]}와 연인 사이 (내가 이어 준 사람)</span></div>`}).join('')}${susLine(p.id)}${affNote(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
 }
@@ -1334,7 +1334,7 @@ addEventListener('resize',()=>{if(app.classList.contains('wide'))fitPlay()});
 const isHistG=s=>['palace','tang'].includes(GK(s));
 const ROM_RE=/^(top_|conf_|lk_|tp_|t_lantern|t_qiqiao|qiqiao|txj|jeal|caught|cold|sus)/;
 const isRomEv=e=>ROM_RE.test(baseId(e.id));
-function next(){S.lastRel={};
+function next(){S.lastRel={};if(typeof rakeBothCheck==='function')rakeBothCheck(S);
   const sc=S.D.scenes;
   if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
   if(typeof window.gigReset==='function')window.gigReset(S);   // 부업 상자: 새 사건마다 3번 다시 충전

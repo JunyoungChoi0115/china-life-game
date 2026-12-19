@@ -124,3 +124,7 @@ body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-w
 /* 부업 탭 */
 .relbox .gigbox.gig-tab{margin:10px 14px 14px}
 .relbox .gigbox.gig-tab .gg-h{flex-direction:row;justify-content:space-between;align-items:center}
+
+/* 이번 선택으로 호감이 바뀐 인물: 위치와 상관없이 맨 위에 초록 박스로 선택 표시 → 다음 장면에서 제자리로 */
+#app .game .relbox .rp-body .rel-item.sel{outline:2.5px solid #1f8f5f;outline-offset:-2px;border-radius:14px;background:rgba(31,143,95,.12)!important;box-shadow:0 0 0 3px rgba(31,143,95,.18)}
+#app .game .relbox .rp-body .rel-sec[data-g="6"]{color:#1f8f5f}

@@ -83,13 +83,15 @@ const RELUI = (() => {
     /* 핸드폰 연락처처럼 관계 단계별로 묶는다: 연인 → 가까운·호감 → 보통 → 경계·원수 → 떠난 사람 */
     const grp = p => {
       const r = s.rel[p.id];
+      if (s.lastRel && s.lastRel[p.id]) return 6;
       if (s.partner === p.id) return 0;
       if (typeof isAff === 'function' && isAff(p.id)) return 1;
       if (r.gone) return 5;
       return r.v > 0 ? 2 : r.v === 0 ? 3 : 4;
     };
-    const GT = [['♥ 恋人', '연인'], ['外遇 · 暗线', '바람 상대 · 몰래 만나는 사이'], ['亲近 · 好感', '가까운 사이 · 호감'], ['一般', '보통'], ['提防 · 仇敌', '경계 · 원수'], ['远去', '떠난 사람']];
-    const grouped = filtered.map((p, i) => [p, i]).sort((a, b) => grp(a[0]) - grp(b[0]) || a[1] - b[1]).map(x => x[0]);
+    const GT = [['♥ 恋人', '연인'], ['外遇 · 暗线', '바람 상대 · 몰래 만나는 사이'], ['亲近 · 好感', '가까운 사이 · 호감'], ['一般', '보통'], ['提防 · 仇敌', '경계 · 원수'], ['远去', '떠난 사람'], ['本次选择 · 受影响', '이번 선택의 영향 · 다음 장면에서 제자리로']];
+    const ord = g => g === 6 ? -1 : g;
+    const grouped = filtered.map((p, i) => [p, i]).sort((a, b) => ord(grp(a[0])) - ord(grp(b[0])) || a[1] - b[1]).map(x => x[0]);
     let lastG = -1, listHTML = '';
     grouped.forEach(p => {
       const g = grp(p);
