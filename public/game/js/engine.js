@@ -1200,7 +1200,7 @@ const relLabel=(p,r)=>{
   if(isSome(S,p.id))return['pos','暧昧','썸'];
   if(v===2)return['pos','亲近','가까운 사이'];return['pos','知己','깊은 인연'];
 };
-const isAff=id=>!!S.cheatWith&&S.cheatWith===id&&S.cheat>0&&!!curP(S)&&curP(S)!==id&&!(S.ex&&S.ex[id])&&!(S.rel[id]&&S.rel[id].gone);
+const isAff=id=>!!S.cheatWith&&(S.cheatWith===id||(S.affSet||[]).includes(id))&&S.cheat>0&&!!curP(S)&&curP(S)!==id&&!(S.ex&&S.ex[id])&&!(S.rel[id]&&S.rel[id].gone);
 const affNote=id=>isAff(id)?`<div class="exn">🤫 外遇对象<span class="ko i">${NM(S,curP(S))[0]} 몰래 만나는 사람 · 들키면 의심이 크게 올라가요</span></div>`:'';
 const exNote=id=>{const k=S.ex&&S.ex[id],g=S.green&&S.green[id],P=curP(S);if(!k&&!g)return'';
   if(k==='mine')return `<div class="exn">🟩🎩 我给TA戴了绿帽<span class="ko i">내가 바람을 피워 헤어진 전 연인 · 중국에서는 바람피운 상대에게 '녹색 모자를 씌웠다(给人戴绿帽)'고 한다</span></div>`;
@@ -1334,7 +1334,7 @@ addEventListener('resize',()=>{if(app.classList.contains('wide'))fitPlay()});
 const isHistG=s=>['palace','tang'].includes(GK(s));
 const ROM_RE=/^(top_|conf_|lk_|tp_|t_lantern|t_qiqiao|qiqiao|txj|jeal|caught|cold|sus)/;
 const isRomEv=e=>ROM_RE.test(baseId(e.id));
-function next(){
+function next(){S.lastRel={};
   const sc=S.D.scenes;
   if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
   if(typeof window.gigReset==='function')window.gigReset(S);   // 부업 상자: 새 사건마다 3번 다시 충전
@@ -1600,7 +1600,7 @@ for(const k in (o.postRunFx||{})){
     {const romish=o.rom||o.flirt||o.spark;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=1&&closeOnes(S).some(x=>x!==k)){S.jeal++;S._ja=0;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
   /* 썸·호감이 깊은 인연이 둘 이상이면 질투 수치가 뜬다 */
   {const two=closeOnes(S).length>=2;if(two&&!S.jeal){S.jeal=1;S._ja=1;cards.push(['jeal'])}else if(!two&&S.jeal===1&&S._ja){S.jeal=0;S._ja=0}} /* 선택지로 쌓은 질투는 자동 규칙이 지우지 않는다 */
-  if(cw){const ow=cheatTarget(o,S,cw);S._cwNow=ow;S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;S.betrayed=cw;S.cheatWith=ow;S.affairOn=typeof STAGE==='function'&&STAGE(S)==='hs'; /* 고등학생 때 시작한 바람은 대학에서도 그대로 이어진다 */if(!isHistG(S))(S.betrayLog=S.betrayLog||[]).push({id:cw,with:ow,by:'player'});S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
+  if(cw){const ow=cheatTarget(o,S,cw);S._cwNow=ow;S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;if(!(S.cheat>1))S.affSet=[];S.affSet=[...new Set([...(S.affSet||[]),ow])];S.betrayed=cw;S.cheatWith=ow;S.affairOn=typeof STAGE==='function'&&STAGE(S)==='hs'; /* 고등학생 때 시작한 바람은 대학에서도 그대로 이어진다 */if(!isHistG(S))(S.betrayLog=S.betrayLog||[]).push({id:cw,with:ow,by:'player'});S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
   for(const id in prePt){const R=S.rel[id],p=S.D.people.find(x=>x.id===id),pre=prePt[id];if(!R||R.gone)continue;const diff=ptOf(R)-pre.pt,l=relLabel(p,R);
     if(diff||l[1]!==pre.l[1]){S.lastRel[id]=(S.lastRel[id]||0)+diff;cards.push([p,diff,pre.l,l,Math.sign(diff)])}}
   RELUI.mark(S,[...cards.filter(x=>typeof x[0]==='object').map(x=>x[0].id),...(o.run===toPart2?[]:Object.keys(S.rel).filter(k=>S.rel[k].met&&!preMet.has(k)))]);

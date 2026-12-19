@@ -84,10 +84,11 @@ const RELUI = (() => {
     const grp = p => {
       const r = s.rel[p.id];
       if (s.partner === p.id) return 0;
-      if (r.gone) return 4;
-      return r.v > 0 ? 1 : r.v === 0 ? 2 : 3;
+      if (typeof isAff === 'function' && isAff(p.id)) return 1;
+      if (r.gone) return 5;
+      return r.v > 0 ? 2 : r.v === 0 ? 3 : 4;
     };
-    const GT = [['♥ 恋人', '연인'], ['亲近 · 好感', '가까운 사이 · 호감'], ['一般', '보통'], ['提防 · 仇敌', '경계 · 원수'], ['远去', '떠난 사람']];
+    const GT = [['♥ 恋人', '연인'], ['外遇 · 暗线', '바람 상대 · 몰래 만나는 사이'], ['亲近 · 好感', '가까운 사이 · 호감'], ['一般', '보통'], ['提防 · 仇敌', '경계 · 원수'], ['远去', '떠난 사람']];
     const grouped = filtered.map((p, i) => [p, i]).sort((a, b) => grp(a[0]) - grp(b[0]) || a[1] - b[1]).map(x => x[0]);
     let lastG = -1, listHTML = '';
     grouped.forEach(p => {
