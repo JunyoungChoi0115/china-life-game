@@ -286,13 +286,13 @@
  ]);
  /* 공식 관계에 진입한 뒤에는 무조건 최종 파국. 재회·해피엔딩은 차단 */
  POST.push(EV('CM_rake_affair_forced_bad_ending',2018,2024,s=>{
-   if(s.f.has('rake_affair_finalized')||s.f.has('sm_closed')||s.f.has('rake_linmei_left')||s.f.has('sm_forced_bad_end')||s.f.has('rake_linmei_forced_bad_end'))return false;
-   const id=current(s);
-   if(id==='sumanqing'||(!id&&(s.f.has('sm_6')||s.f.has('sm_open_final'))))return routeActive(s,'sumanqing')&&s.f.has('cm_sm_11')&&s.anc >= (s.smAt||0)+1;
-   if(id==='rake_m'||(!id&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))))return routeActive(s,'rake_m')&&s.f.has('cm_lm_11')&&s.anc>=1;
+   if(s.f.has('rake_affair_finalized'))return false;
+   const id=current(s)||(routeActive(s,'sumanqing')?'sumanqing':routeActive(s,'rake_m')?'rake_m':null);
+   if(id==='sumanqing')return !s.f.has('sm_forced_bad_end')&&routeActive(s,'sumanqing')&&s.f.has('cm_sm_11')&&s.anc >= (s.smAt||0)+1;
+   if(id==='rake_m')return !s.f.has('rake_linmei_forced_bad_end')&&routeActive(s,'rake_m')&&s.f.has('cm_lm_11')&&s.anc>=1;
    return false;
  },s=>{
-   const id=current(s)||(s.f.has('sm_open_final')||s.f.has('sm_6')?'sumanqing':'rake_m'),N=NM(s,id),lin=id==='rake_m';
+   const id=current(s)||(routeActive(s,'sumanqing')?'sumanqing':'rake_m'),N=NM(s,id),lin=id==='rake_m';
    return {k:'event',kl:['风流债 · 最后的代价','바람의 빚 · 마지막 대가'],meet:[id],t:[lin?'마지막 게시물':'마지막 계약',lin?'最后一条动态':'最后一份合同'],h:['외도로 시작된 관계는 기존의 신뢰와 생활을 이미 흔들었다. 이 관계는 더 이상 회복되거나 재회하는 결말로 이어지지 않는다. 오늘의 선택은 마지막 이별의 방식만 정한다.','从出轨开始的关系已经动摇了原有的信任与生活。这段关系不会再走向修复或复合。今天的选择只能决定最后如何分手。'],x:[[lin?N[0]+'의 SNS에 새로운 남자와 찍은 사진이 올라왔다. 당신이 항의하자 그녀는 휴대전화를 내려놓았다. “네가 내 생활을 통제할 수 있다고 생각했어?”':'호텔 브랜드 행사에서 쑤만칭과 다른 남자가 함께 있는 사진이 업계 단체방에 돌았다. 그녀는 담담하게 말했다. “내가 네 선택에 맞춰 살아야 할 이유는 없어요.”',lin?N[1]+'的社交账号上传了她与新男人的合照。你质问她时，她放下手机：“你真以为自己能控制我的生活？”':'酒店品牌活动上，苏曼青与另一名男子同框的照片在业内群聊里流传。她平静地说：“我没有理由按照你的选择生活。”']],c:[
     {t:['더는 붙잡지 않고 관계를 끝낸다','不再挽留，结束关系'],fx:{money:-2,dream:-2,bond:-3,hp:-2},set:['rake_affair_finalized'],run:x=>{applyDamage(x,true);endOne(x,id);x.f.delete('rake_in');x.f.add('rake_ruin');x.f.add('rake_affair_finalized');x.cheat=0;x.cheatWith=null;x.viaAffair=null},r:['그녀는 뒤돌아보지 않았다. 당신에게 남은 것은 끝난 관계와 줄어든 저축, 흔들린 일상이었다.','她没有回头。留给你的只有结束的关系、减少的积蓄和动荡的生活。']},
     {t:['상대의 행동을 공개적으로 폭로하며 맞선다','公开揭露对方的行为并反击'],fx:{money:-4,dream:-3,bond:-4,hp:-3},set:['rake_affair_finalized'],run:x=>{applyDamage(x,true);endOne(x,id);x.f.delete('rake_in');x.f.add('rake_ruin');x.f.add('rake_affair_finalized');x.cheat=0;x.cheatWith=null;x.viaAffair=null;const l=x.modernLife;if(l){l.jobStatus='unemployed';l.career='퇴사·구직 중';l.reemploy=true;l.salary=0;delete l.payKey}},r:['폭로는 잠깐의 통쾌함만 남겼다. 거래처와 직장에도 이야기가 퍼졌고, 결국 일을 잃었다.','揭露只带来短暂的痛快。事情传到了客户和单位，最终你失去了工作。']},
