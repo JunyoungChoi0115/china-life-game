@@ -287,7 +287,7 @@ function applyPay(s){
   const st=payStage(s),job=l.storyJob;
   if(l.jobStatus==='unemployed'){delete l.payKey;return}
   if(l.jobStatus==='business'){
-    const range=job==='sales'?PAY.sales:BIZ_PAY[s.p.o==='zj'?'zj':BIZ_PAY[job]?job:'trade'];l.bizRange=range[st];return;
+    const range=job==='sales'?PAY.sales:BIZ_PAY[s.p.o==='zj'?'zj':BIZ_PAY[job]?job:'trade'],cut=Math.min(.35,Math.max(0,Number(l.affairSalaryCut)||0));l.bizRange=range[st].map(n=>Math.round(n*(1-cut)));return;
   }
   if(l.jobStatus!=='employed'&&l.jobStatus!=='contract')return;
   const track=TRACK[job]||'office',key=track+'|'+st+'|'+l.jobStatus;
@@ -295,7 +295,7 @@ function applyPay(s){
   if(l.payPos===undefined)l.payPos=Math.random();
   const [lo,hi]=PAY[track][st],base=round100((lo+(hi-lo)*l.payPos)*(l.jobStatus==='contract'?.8:1));
   const raised=l.payKey?Math.max(0,(l.salary||0)-l.payBase):0;
-  l.payKey=key;l.payBase=base;l.salary=base+raised;
+  l.payKey=key;l.payBase=base;l.salary=Math.round((base+raised)*(1-Math.min(.35,Math.max(0,Number(l.affairSalaryCut)||0))));
 }
 
 /* 학생 때의 용돈·생활비: 시기마다 받고 대부분 쓴다 */
