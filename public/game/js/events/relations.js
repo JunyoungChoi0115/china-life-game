@@ -603,7 +603,7 @@ G.modern.inter.push(...RAKE_STORY_EV.filter(e=>['rake_luxiao_1','rake_luxiao_2',
  * 플레이어의 외도 수치(s.cheatTot)와 NPC의 행동 기록은 별도 플래그로 관리한다.
  */
 const RAKE_MODERN_RESPONSE_EV=[
- EV('rake_modern_reapproach',2010,2024,s=>GK(s)==='modern'&&s.f.has('rake_no')&&!s.f.has('rake_modern_response')&&!s.f.has('rake_in')&&s.rel[RAKE.modern.id]&&s.rel[RAKE.modern.id].met&&(s.rakeNoAt==null||s.anc>=s.rakeNoAt+1),
+ EV('rake_modern_reapproach',2010,2024,s=>GK(s)==='modern'&&s.f.has('rake_no')&&!s.f.has('rake_modern_response')&&!s.f.has('rake_in')&&s.rel[RAKE.modern.id]&&s.rel[RAKE.modern.id].met&&s.anc>=((s.rakeNoAt??s.rakeAt??s.anc)+1),
   s=>{const id=RAKE.modern.id,N=NM(s,id);return{k:'event',kl:['拒绝之后 · 再次越界','거절 이후 · 다시 선을 넘다'],meet:[id],
    t:['거절을 받아들이지 않는 사람','不肯接受拒绝的人'],
    h:['분명한 거절은 관계를 끝내는 의사 표현이다. 상대가 이를 무시하고 반복해서 연락하거나 지인을 통해 접근한다면, 개인의 호의 문제가 아니라 경계를 침범하는 행동이다.','明确拒绝就是结束关系的表达。若对方无视拒绝，反复联系或通过熟人接近，那就不是好感问题，而是越界行为。'],
@@ -705,7 +705,7 @@ G.modern.inter.push(...RAKE_MODERN_RESPONSE_EV);
  * 재접근은 한 번만 발생하며, 거절·경계 유지·재수락 중 플레이어가 선택한다.
  */
 const RAKE_HIST_RESPONSE_EV=[
- EV('rake_palace_reapproach',441,452,s=>GK(s)==='palace'&&s.f.has('rake_no')&&!s.f.has('rake_palace_response')&&!s.f.has('rake_in')&&s.rel[RAKE.palace.id]&&s.rel[RAKE.palace.id].met&&(s.rakeNoAt==null||s.anc>=s.rakeNoAt+1),
+ EV('rake_palace_reapproach',441,452,s=>GK(s)==='palace'&&s.f.has('rake_no')&&!s.f.has('rake_palace_response')&&!s.f.has('rake_in')&&s.rel[RAKE.palace.id]&&s.rel[RAKE.palace.id].met&&s.anc>=((s.rakeNoAt??s.rakeAt??s.anc)+1),
   s=>{const id=RAKE.palace.id,N=NM(s,id);return{k:'event',kl:['宫门内外 · 再次来访','궁문 안팎 · 다시 찾아온 사람'],meet:[id],
    t:['거절 뒤 다시 건네진 향낭','拒绝之后再次递来的香囊'],
    h:['북위 궁중에서 귀족과 궁인의 관계는 신분과 권력의 영향을 크게 받았다. 거절을 번복하라는 압박을 개인의 의무로 받아들일 필요는 없다.','北魏宫廷中，贵族与宫人的关系深受身份与权力影响。拒绝之后，不必把对方要求改变决定视为自己的义务。'],
@@ -716,7 +716,7 @@ const RAKE_HIST_RESPONSE_EV=[
     {t:['향낭은 받지 않되 그의 말을 공개된 자리에서만 듣는다','不收香囊，只在公开场合听他解释'],fx:{wit:1},rel:{[id]:-1},set:['rake_palace_response','rake_palace_watch'],run:x=>{x.rakeResponseAt=x.anc},r:['사람들의 눈이 있는 곳에서 짧게 이야기를 들었다. 사적인 만남으로 이어질 여지는 남기지 않았다.','你只在人多的地方听了几句，没有给私下见面的机会。']},
     {t:['위험을 알면서도 다시 만나기로 한다','明知危险，仍决定再次见面'],rom:1,rel:{[id]:2},set:['rake_palace_response','rake_in'],run:x=>{x.rakeAt=x.anc},r:['향낭을 소매에 넣었다. 한 번 거절했던 문을 다시 열었고, 이번에는 궁 안의 시선까지 함께 감당해야 했다.','你把香囊收入袖中，再次打开了曾经关上的门，也必须面对宫中更多的目光。']}
    ]}}),
- EV('rake_tang_reapproach',730,756,s=>GK(s)==='tang'&&s.f.has('rake_no')&&!s.f.has('rake_tang_response')&&!s.f.has('rake_in')&&s.rel[RAKE.tang.id]&&s.rel[RAKE.tang.id].met&&(s.rakeNoAt==null||s.anc>=s.rakeNoAt+1),
+ EV('rake_tang_reapproach',730,756,s=>GK(s)==='tang'&&s.f.has('rake_no')&&!s.f.has('rake_tang_response')&&!s.f.has('rake_in')&&s.rel[RAKE.tang.id]&&s.rel[RAKE.tang.id].met&&s.anc>=((s.rakeNoAt??s.rakeAt??s.anc)+1),
   s=>{const id=RAKE.tang.id,N=NM(s,id);return{k:'event',kl:['长安风流 · 再寄诗笺','장안의 풍류 · 다시 도착한 시첩'],meet:[id],
    t:['답하지 않은 시에 다시 붙은 글','未回的诗笺又添新句'],
    h:['당나라 장안의 시첩과 서신은 사교 관계를 넓히는 수단이었지만, 공개된 시구와 소문은 당사자의 평판에도 영향을 주었다.','唐代长安的诗笺与书信既是社交媒介，公开传诵的诗句与流言也会影响当事人的声誉。'],
