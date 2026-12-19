@@ -464,7 +464,7 @@ const rakeOn=(s,g)=>GK(s)===g&&(g!=='modern'||rakeSlot(s,'rake_m'));
 const RAKE_MEET=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('meet_'+id,y0,y1,s=>rakeOn(s,g)&&s.rel[id]&&!s.rel[id].met,s=>{const N=NM(s,id),P=curP(s),PN=P?NM(s,P):null;return{k:'event',kl:['风流 · 同类','바람 · 같은 부류'],meet:[id],t:T.t,h:T.h,x:[T.x(N,PN)],c:[
   {t:T.go(N),rom:1,rel:{[id]:2},set:['rake_in'],run:x=>{x.rakeAt=x.anc},r:T.goR(N)},
   {t:T.play(N),rom:1,rel:{[id]:1},run:x=>{x.rakeAt=x.anc},r:T.playR(N)},
-  {t:T.no(N),norom:1,nosus:1,trust:1,rel:{[id]:-2},set:['rake_no'],run:x=>{x.rakeAt=x.anc;if(g==='modern')x.rakeNoAt=x.anc},r:T.noR(N,PN)}]}})};
+  {t:T.no(N),norom:1,nosus:1,trust:1,rel:{[id]:-2},set:['rake_no'],run:x=>{x.rakeAt=x.anc;x.rakeNoAt=x.anc},r:T.noR(N,PN)}]}})};
 /* 2) 큰 화: 바람이 바람을 만나면 */
 const ruin=(s,id,deg)=>{const P=curP(s);if(P){s.exKind=P===id?'theirs':'mine';dropAll(s)}s.cheat=0;s.f.add('cheater');s.f.add('rake_ruin');
   (s.green=s.green||{})[id]=1;if(!isHistG(s))(s.betrayLog=s.betrayLog||[]).push({id,by:'partner'});cands(s).forEach(k=>{if(k!==id&&s.rel[k].v>0)addRelPts(s,k,-6*deg)});addRelPts(s,id,-30)};
@@ -698,6 +698,39 @@ const RAKE_MODERN_RESPONSE_EV=[
 
 ];
 G.modern.inter.push(...RAKE_MODERN_RESPONSE_EV);
+
+
+/* ───────── 시대극: 바람둥이의 거절 이후 재접근 ─────────
+ * 첫 거절 뒤에도 인연이 완전히 사라지지 않도록 북위·당나라별 후속 장면을 제공한다.
+ * 재접근은 한 번만 발생하며, 거절·경계 유지·재수락 중 플레이어가 선택한다.
+ */
+const RAKE_HIST_RESPONSE_EV=[
+ EV('rake_palace_reapproach',441,452,s=>GK(s)==='palace'&&s.f.has('rake_no')&&!s.f.has('rake_palace_response')&&!s.f.has('rake_in')&&s.rel[RAKE.palace.id]&&s.rel[RAKE.palace.id].met&&(s.rakeNoAt==null||s.anc>=s.rakeNoAt+1),
+  s=>{const id=RAKE.palace.id,N=NM(s,id);return{k:'event',kl:['宫门内外 · 再次来访','궁문 안팎 · 다시 찾아온 사람'],meet:[id],
+   t:['거절 뒤 다시 건네진 향낭','拒绝之后再次递来的香囊'],
+   h:['북위 궁중에서 귀족과 궁인의 관계는 신분과 권력의 영향을 크게 받았다. 거절을 번복하라는 압박을 개인의 의무로 받아들일 필요는 없다.','北魏宫廷中，贵族与宫人的关系深受身份与权力影响。拒绝之后，不必把对方要求改变决定视为自己的义务。'],
+   x:[[ `${N[0]}가 다시 향낭을 보내 왔다. 이번에는 내관을 통해 “지난번 일은 잊고 잠시 이야기만 나누자”는 말을 전했다. 향낭을 받았다는 사실만으로도 궁 안에서는 소문이 돌 수 있다. 멀리 회랑 끝에는 당신의 연인이 머무는 처소가 보인다.`,
+      `${N[1]}再次送来香囊，并托内官传话：“忘了上次的事，只谈一会儿。”仅仅收下香囊，就可能在宫中引来流言。回廊尽头，隐约可见恋人居住的宫室。` ]],
+   c:[
+    {t:['거절을 다시 분명히 전하고 내관에게 향낭을 돌려보낸다','再次明确拒绝，并托内官退还香囊'],fx:{life:1,favor:1},trust:1,rel:{[id]:-2},set:['rake_palace_response','rake_palace_cautious'],run:x=>{x.rakeResponseAt=x.anc},r:['향낭은 돌려보냈고, 믿을 만한 상궁에게도 상황을 알렸다. 더는 혼자 감당할 일이 아니었다.','你退回了香囊，也把事情告诉了可信赖的女官。不必再独自应付。']},
+    {t:['향낭은 받지 않되 그의 말을 공개된 자리에서만 듣는다','不收香囊，只在公开场合听他解释'],fx:{wit:1},rel:{[id]:-1},set:['rake_palace_response','rake_palace_watch'],run:x=>{x.rakeResponseAt=x.anc},r:['사람들의 눈이 있는 곳에서 짧게 이야기를 들었다. 사적인 만남으로 이어질 여지는 남기지 않았다.','你只在人多的地方听了几句，没有给私下见面的机会。']},
+    {t:['위험을 알면서도 다시 만나기로 한다','明知危险，仍决定再次见面'],rom:1,rel:{[id]:2},set:['rake_palace_response','rake_in'],run:x=>{x.rakeAt=x.anc},r:['향낭을 소매에 넣었다. 한 번 거절했던 문을 다시 열었고, 이번에는 궁 안의 시선까지 함께 감당해야 했다.','你把香囊收入袖中，再次打开了曾经关上的门，也必须面对宫中更多的目光。']}
+   ]}}),
+ EV('rake_tang_reapproach',730,756,s=>GK(s)==='tang'&&s.f.has('rake_no')&&!s.f.has('rake_tang_response')&&!s.f.has('rake_in')&&s.rel[RAKE.tang.id]&&s.rel[RAKE.tang.id].met&&(s.rakeNoAt==null||s.anc>=s.rakeNoAt+1),
+  s=>{const id=RAKE.tang.id,N=NM(s,id);return{k:'event',kl:['长安风流 · 再寄诗笺','장안의 풍류 · 다시 도착한 시첩'],meet:[id],
+   t:['답하지 않은 시에 다시 붙은 글','답하지 않은 시에 다시 붙은 글'],
+   h:['당나라 장안의 시첩과 서신은 사교 관계를 넓히는 수단이었지만, 공개된 시구와 소문은 당사자의 평판에도 영향을 주었다.','唐代长安的诗笺与书信既是社交媒介，公开传诵的诗句与流言也会影响当事人的声誉。'],
+   x:[[ `${N[0]}가 평강방의 지인을 통해 새 시첩을 보내 왔다. “지난번에는 너무 서둘렀소. 답시 한 줄만 보내 주면 그걸로 충분하오.” 그러나 그 시첩을 누가 보았는지 이미 몇 사람이 묻고 있었다.`,
+      `${N[1]}托平康坊的熟人送来一张新诗笺：“上次是我太急了。只要回我一句诗，便足够。”可已经有几个人打听是谁送来的诗笺。` ]],
+   c:[
+    {t:['답시를 보내지 않고 서첩을 돌려보낸다','不作和诗，将诗笺退回'],fx:{life:1,wit:1},trust:1,rel:{[id]:-2},set:['rake_tang_response','rake_tang_cautious'],run:x=>{x.rakeResponseAt=x.anc},r:['서첩을 돌려보내고 더는 사적인 왕래를 하지 않겠다고 전했다. 장안의 소문보다 자신의 선택이 중요했다.','你退回诗笺，说明不再私下往来。比起长安的流言，自己的选择更重要。']},
+    {t:['공개된 연회 자리에서만 만나 이야기를 듣는다','只在公开宴席上见面，听他解释'],fx:{wit:1},rel:{[id]:-1},set:['rake_tang_response','rake_tang_watch'],run:x=>{x.rakeResponseAt=x.anc},r:['사람들이 지켜보는 연회에서만 말을 나눴다. 시첩은 돌려주었고, 소문이 더 커지는 일도 막았다.','你只在众目睽睽的宴席上交谈，并退回诗笺，避免流言继续扩大。']},
+    {t:['답시를 보내고 다시 사적인 만남을 허락한다','回赠和诗，再次答应私下相见'],rom:1,rel:{[id]:2},set:['rake_tang_response','rake_in'],run:x=>{x.rakeAt=x.anc},r:['답시를 보냈다. 그 시는 다음 날 평강방에서 다시 읊어졌다. 이번에는 당신도 그 소문을 모른 척할 수 없었다.','你回赠了和诗。次日，那首诗又在平康坊传开。这一次，你也无法再假装不知流言。']}
+   ]}}),
+];
+[G.palace,G.hist].forEach(D=>D.inter.push(...RAKE_HIST_RESPONSE_EV.filter(e=>e.id==='rake_palace_reapproach')));
+[G.tang,G.hist].forEach(D=>D.inter.push(...RAKE_HIST_RESPONSE_EV.filter(e=>e.id==='rake_tang_reapproach')));
+
 
 
 
