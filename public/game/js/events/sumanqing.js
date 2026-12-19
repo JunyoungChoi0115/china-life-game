@@ -161,7 +161,9 @@
  }));
  /* 기존 연인에게 외도 사실을 고백: 고백·다자 연애 주장은 큰 싸움 또는 이별 */
  POST.push(EV('CM_rake_affair_confess_to_ex',2018,2024,s=>{
-   if(s.f.has('rake_affair_confessed')||s.f.has('rake_affair_finalized'))return false;
+   if(s.f.has('rake_affair_confessed')||s.f.has('rake_affair_finalized')||s.f.has('rake_affair_hidden'))return false;
+   /* 만남을 시작한 직후가 아니라 관계가 몇 단계 진행된 뒤에 양심의 가책으로 찾아온다 */
+   if(!(s.f.has('sm_2')||s.f.has('rake_linmei_2')))return false;
    const cheating=!!(current(s)&&(s.viaAffair===current(s)||s.rakePriorPartner)&&(exTargets(s).length>0||(s.rakePriorPartner&&s.rel[s.rakePriorPartner]&&!s.rel[s.rakePriorPartner].gone)));
    const activeCheat=!!(curP(s)&&s.cheat>0&&isRake(s.cheatWith));
    return (cheating||(activeCheat&&!isRake(curP(s))))&&(!isRake(curP(s)||'')||exTargets(s).length>0||!!s.rakePriorPartner);
@@ -181,6 +183,7 @@
     {t:[N[0]+'와의 관계를 구체적으로 설명한다','具体说明你和'+N[1]+'的关系'],fx:{money:-2,dream:-2,bond:-4,hp:-2},run:x=>tell(x,false),r:['“그럼 우리 사이에 있었던 약속은 전부 거짓이었네.” 대화는 싸움으로 번졌고, 관계는 끝났다.','“那我们之间的承诺，全都是假的。”谈话变成争吵，关系就此结束。']},
     {t:['쑤만칭과 린메이 두 사람 모두와 관계가 있다고 밝힌다','坦白自己同时与苏曼青和林媚交往'],if:x=>both.length>1,fx:{money:-3,dream:-3,bond:-5,hp:-2},run:x=>tell(x,true),r:['“두 사람이라고? 나를 얼마나 우습게 본 거야?” 더 이상의 대화는 불가능했다. 기존 연인은 당신을 떠났다.','“两个人？你把我当成什么了？”对话再也无法继续。原伴侣离开了你。']},
     {t:['다자 연애를 받아들여 달라고 요구한다','要求对方接受多重恋爱关系'],fx:{money:-2,dream:-2,bond:-5,hp:-2},run:x=>tell(x,false),r:['“내가 동의한 적도 없는데 이제 와서 받아들이라고?” 큰 싸움 끝에 관계는 파국을 맞았다.','“我从来没有同意过，现在却要我接受？”激烈争吵后，关系彻底破裂。']},
+    {t:['아직은 말하지 않고 계속 숨긴다','暂时不说，继续隐瞒'],fx:{hp:-1,bond:-1},sus:1,set:['rake_affair_hidden'],run:x=>{x.susT=Math.max(x.susT||0,4);applyDamage(x)},r:['말하지 못한 사실은 사라지지 않았다. 대신 거짓말을 덮는 비용이 하루씩 쌓였다.','没说出口的事实并不会消失，只是掩盖谎言的代价一天天累积。']},
     {t:['잘못을 인정하고 더는 변명하지 않는다','承认错误，不再辩解'],fx:{money:-1,dream:-2,bond:-4,hp:-1},run:x=>tell(x,false),r:['사과는 받아들여지지 않았다. 기존 연인은 관계를 끝내고 연락을 끊었다.','道歉没有得到原谅。原伴侣结束关系，并切断了联系。']}
    ]};
  }));
@@ -200,22 +203,27 @@
  }));
 
  /* 두 기존 루트를 실제 12단계 구조로 마무리한다. 기존 6단계 쑤만칭/5단계 린메이 뒤에 직업·금전·평판 사건을 이어 붙인다. */
+ /* 바람 상대로 만난 경우: 첫 만남 이후(1단계 이벤트를 겪은 뒤)부터 후속 단계가 시작된다 */
+ const affairStart=(s,who)=>(s.cheatWith===who||(s.affSet||[]).includes(who)||s.viaAffair===who)&&s.f.has(who==='sumanqing'?'sm_2':'rake_linmei_2');
+ const early=(s,who)=>who==='sumanqing'?!(s.f.has('sm_6')||s.f.has('sm_open_final')):!(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'));
  const addConsequenceSteps=(who,first,steps)=>{
    let prior=null;
    steps.forEach(d=>{
      const prev=prior;
      POST.push(EV(d.id,2018,2024,s=>routeActive(s,who)&&
-       (prev?s.f.has(prev):first(s))&&!s.f.has(d.flag)&&!s.f.has('rake_affair_finalized'),
+       (prev?s.f.has(prev):first(s))&&!s.f.has(d.flag)&&!s.f.has('rake_affair_finalized')&&
+       /* 바람으로 시작해 아직 정식 관계 이전이면 장면당 한 건씩 천천히 이어지고, 정식 관계 뒤에는 연달아 진행한다 */
+       (!early(s,who)||s.cmAt==null||s.anc>=s.cmAt+1),
        s=>{
          const N=NM(s,who);
          return {k:'event',kl:d.kl,meet:[who],t:d.t,h:d.h,
            x:[[d.x[0].replace(/\{N\}/g,N[0]),d.x[1].replace(/\{N\}/g,N[1])]],
-           c:d.c.map(o=>({t:o.t,fx:o.fx,rel:{[who]:o.rel??-1},set:[d.flag],run:x=>applyDamage(x,!!o.severe),r:o.r}))};
+           c:d.c.map(o=>({t:o.t,fx:o.fx,rel:{[who]:o.rel??-1},set:[d.flag],run:x=>{x.cmAt=x.anc;applyDamage(x,!!o.severe)},r:o.r}))};
        }));
      prior=d.flag;
    });
  };
- addConsequenceSteps('sumanqing',s=>s.f.has('sm_6')||s.f.has('sm_open_final'),[
+ addConsequenceSteps('sumanqing',s=>s.f.has('sm_6')||s.f.has('sm_open_final')||affairStart(s,'sumanqing'),[
   {id:'CM_rake_sumanqing_7',flag:'cm_sm_7',kl:['高端社交的账单','고급 사교의 청구서'],t:['호텔 VIP 만찬의 대가','VIP晚宴的代价'],h:['호텔 업계의 고급 사교는 초대받는 순간부터 비용이 따른다. 관계를 유지하려고 무리한 소비를 반복하면 생활비와 저축이 먼저 흔들린다.','酒店业的高端社交从收到邀请时就伴随着开销。为了维持关系而持续超额消费，最先受到影响的是生活费与储蓄。'],x:['쑤만칭이 VIP 고객 만찬에 당신을 불렀다. 드레스 코드와 선물, 2차 자리까지 비용이 예상보다 컸다. “이 정도 자리에는 어울리는 태도가 필요해요.”','苏曼青邀请你参加VIP晚宴。着装、礼物和第二场聚会的花费远超预期。她说：“这种场合，总得有相称的表现。”'],c:[
    {t:['비용을 감당하고 계속 그녀의 일정에 맞춘다','承担费用，继续配合她的安排'],fx:{money:-3,dream:-1,hp:-1},severe:true,r:['카드 대금이 쌓였다. 다음 달 저축 계획은 미뤄야 했다.','信用卡账单越积越多。下个月的储蓄计划只好推迟。']},
    {t:['비용을 나누자고 요구한다','要求分摊费用'],fx:{money:-1,bond:-2},r:['그녀는 잠시 웃음을 거뒀다. “당신이 이 자리를 원한 줄 알았어요.”','她收起笑容：“我还以为你也想来这种场合。”']},
@@ -242,11 +250,19 @@
    {t:['쑤만칭과의 관계를 끝내고 일에 집중한다','结束与苏曼青的关系，专注工作'],fx:{money:-2,bond:-2,dream:-1},severe:true,r:['관계는 끝났다. 하지만 놓친晋升窗口和项目席位不会回来。','关系结束了，但错过的晋升窗口和项目席位不会回来。']}
   ]}
  ]);
- addConsequenceSteps('rake_m',s=>s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'),[
+ addConsequenceSteps('rake_m',s=>s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open')||affairStart(s,'rake_m'),[
   {id:'CM_rake_linmei_6',flag:'cm_lm_6',kl:['镜头里的另一位','화면 속 다른 사람'],t:['사진 속의 다른 남자','照片里的另一个男人'],h:['왕훙의 SNS 사진은 개인 생활과 광고 이미지가 뒤섞이는 공간이다. 사진 한 장이 관계를 모두 설명하지는 않지만, 반복되는 친밀한 장면은 플레이어의 기대를 흔든다.','网红的社交照片把私人生活与广告形象混在一起。一张照片不能说明全部关系，但反复出现的亲密画面会动摇玩家的期待。'],x:['린메이가 새 사진을 올렸다. 촬영 파트너와 어깨를 맞댄 채 “오늘도 최고의 조합”이라고 적었다. 당신이 묻자 그녀는 웃었다. “또 질투해?”','林媚上传了新照片。她和拍摄搭档肩并肩，配文“今天也是最佳搭档”。你问起时，她笑着说：“又吃醋啦？”'],c:[
    {t:['사진을 내려 달라고 요구한다','要求她删除照片'],fx:{bond:-2,dream:-1},r:['린메이는 사진을 내리지 않았다. 오히려 당신의 메시지를 캡처해 두었다.','林媚没有删除照片，反而截下了你的消息。']},
    {t:['질투를 드러내고 관계를 확인한다','表达嫉妒，确认关系边界'],fx:{bond:-1,hp:-1},r:['그녀는 “우리가 같은 생각을 하고 있는지 모르겠네”라고 답했다.','她回答：“我不知道我们是不是在想同一件事。”']},
    {t:['아무렇지 않은 척하고 게시물을 넘긴다','装作不在意，划过这条动态'],fx:{hp:-1,bond:-1},r:['다음 사진에는 다른 남자가 등장했다. 당신은 더 이상 묻지 않았다.','下一张照片里又出现了另一个男人。你没有再问。']}
+  ]},
+  {id:'CM_rake_linmei_lux',flag:'cm_lm_lux',kl:['奢侈的账单','사치의 청구서'],t:['린메이의 위시리스트','林媚的心愿清单'],h:['인플루언서의 생활은 협찬과 자비 소비의 경계가 흐릿하다. 상대가 원하는 수준에 맞추려 할수록 선물, 차, 호텔, 주거 비용이 한꺼번에 불어난다.','网红的生活里，赞助和自费消费的界线很模糊。越想迎合对方的标准，礼物、车、酒店和住处的开销就越是一起膨胀。'],x:['{N}가 촬영 시즌을 앞두고 위시리스트를 보여 줬다. 새 시즌 가방, 출퇴근용 차, 이번 주말 묵을 호텔, 그리고 촬영 스튜디오와 가까운 집까지. “이 정도는 해 줄 수 있는 사람이라고 생각했는데.”','{N}在拍摄季前给你看了她的心愿清单：新季手袋、通勤用车、这个周末要住的酒店，还有离拍摄棚近的房子。“我还以为你是能给我这些的人。”'],c:[
+   {t:['샤넬 클래식 플랩 백을 선물한다 (약 4만 위안)','送她一只香奈儿 Classic Flap 手袋（约4万元）'],fx:{cash:-40000,bond:1},severe:true,rel:1,r:['그녀는 가방을 들고 바로 사진을 찍었다. 게시물에는 당신이 아닌 브랜드만 태그되었다.','她拿到包就拍了照。帖子里只@了品牌，没有提到你。']},
+   {t:['고급 SUV를 리스해 준다 (포르쉐 마칸급, 보증금 포함 약 8만 위안)','为她租一辆高端SUV（保时捷Macan级，含押金约8万元）'],fx:{cash:-80000,hp:-1},severe:true,rel:1,r:['월 리스료와 보험료가 매달 빠져나가기 시작했다. 그녀는 “촬영 소품으로도 좋아”라며 웃었다.','每月的租金和保险费开始自动扣款。她笑着说：“还能当拍摄道具。”']},
+   {t:['중형 전기 SUV로 낮춰 리스하자고 제안한다 (보증금 포함 약 3만 위안)','提议换成中型电动SUV租赁（含押金约3万元）'],fx:{cash:-30000},rel:0,r:['“그 차로 협찬 로고가 어울릴까?” 그녀는 입술을 내밀었지만 결국 서명했다.','“那辆车配得上赞助商的标志吗？”她撇了撇嘴，最后还是签了字。']},
+   {t:['5성급 호텔 스위트에서 주말을 보낸다 (1박 6,800위안 × 2박)','在五星级酒店套房度过周末（每晚6800元×2晚）'],fx:{cash:-13600,bond:1},rel:1,r:['룸서비스와 스파 비용까지 붙어 청구서는 예상보다 높았다. 그녀는 수영장 사진만 올렸다.','客房服务和水疗费用叠上去，账单比预想更高。她只发了泳池的照片。']},
+   {t:['촬영 스튜디오 근처 고층 아파트에 함께 산다 (월세 2.8만 위안 절반 · 보증금 3개월분)','一起住进拍摄棚附近的高层公寓（月租2.8万元分摊一半，押三个月）'],fx:{cash:-56000,dream:-1},severe:true,rel:1,r:['보증금과 이사 비용이 한꺼번에 나갔다. 계약서에는 임차인이 린메이 한 사람으로만 적혀 있었다.','押金和搬家费用一次性付出。合同上的承租人只写了林媚一个人。']},
+   {t:['예산 상한을 정하고 호텔은 비즈니스급(1박 800위안)으로 줄이자고 한다','定下预算上限，并把酒店降到商务档（每晚800元）'],fx:{cash:-1600,bond:-1},rel:-1,r:['그녀는 “그럼 사진이 안 예쁘잖아”라고 말했다. 그날 이후 위시리스트는 당신 몫으로만 남았다.','她说：“那拍出来的照片就不好看了。”从那以后，心愿清单只剩你一个人在埋单。']}
   ]},
   {id:'CM_rake_linmei_7',flag:'cm_lm_7',kl:['临时改约','갑자기 바뀐 약속'],t:['촬영이 끝난 뒤의 약속','拍摄结束后的约定'],h:['콘텐츠 촬영과 광고 일정은 예측하기 어렵지만, 사적인 약속을 반복해서 취소하면 관계의 신뢰와 시간 관리가 무너진다.','内容拍摄与广告日程难以预测，但反复取消私人约会会破坏关系信任与时间安排。'],x:['당신과의 약속을 앞두고 린메이는 다른 남자와의 저녁을 선택했다. “오늘은 이쪽이 더 중요해. 다음에 보자.”','在与你约好见面的当天，林媚选择了和另一个男人吃晚饭。“今天这边更重要，下次再见。”'],c:[
    {t:['새로운 약속을 잡기 위해 여행·교통비를 다시 쓴다','为了重新约时间，再次支付旅行与交通费用'],fx:{money:-2,hp:-1},severe:true,r:['취소된 표와 예약금은 돌아오지 않았다.','被取消的车票与订金没有退回来。']},
