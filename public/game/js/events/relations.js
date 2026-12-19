@@ -444,7 +444,22 @@ Object.entries(RAKE).forEach(([g,R])=>{const P={id:R.id,img:R.img||'',n:R.n,g:'o
 /* 바람둥이 만남은 플레이어의 외도 횟수가 아니라 해당 시대의 사회생활 이벤트로 접근 가능해야 한다.
  * 외도 누적치는 만남 자격이 아니라 RAKE_FALL의 파국 강도 조건에서만 사용한다.
  */
-const rakeOn=(s,g)=>GK(s)===g;
+/* 현대극 바람둥이는 주인공 성별마다 두 명이다(남주: 린메이·쑤만칭 / 여주: 루샤오·선하오 루트의 shenhao).
+ * 한 판에는 둘 중 한 명만 무작위로 나오고, 외도·바람이 2회 이상(cheatTot>=2)이면 둘 다 나올 수 있다.
+ * 이미 만난 사람의 후속 이야기는 그대로 이어진다. */
+const RAKE_RIVAL={m:['rake_m','sumanqing'],f:['rake_m','shenhao']};
+window.rakeSlot=(s,id)=>{
+  if(GK(s)!=='modern')return true;
+  const pair=RAKE_RIVAL[s.p&&s.p.g];if(!pair||!pair.includes(id))return true;
+  if((s.cheatTot||0)>=2)return true;
+  if(s.rel&&s.rel[id]&&s.rel[id].met)return true;
+  if(!s.rakePick||!pair.includes(s.rakePick)){
+    const met=pair.find(k=>s.rel&&s.rel[k]&&s.rel[k].met);
+    s.rakePick=met||pair[Math.floor(Math.random()*pair.length)];
+  }
+  return s.rakePick===id;
+};
+const rakeOn=(s,g)=>GK(s)===g&&(g!=='modern'||rakeSlot(s,'rake_m'));
 /* 1) 만남: 같은 부류는 서로를 알아본다 */
 const RAKE_MEET=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('meet_'+id,y0,y1,s=>rakeOn(s,g)&&s.rel[id]&&!s.rel[id].met,s=>{const N=NM(s,id),P=curP(s),PN=P?NM(s,P):null;return{k:'event',kl:['风流 · 同类','바람 · 같은 부류'],meet:[id],t:T.t,h:T.h,x:[T.x(N,PN)],c:[
   {t:T.go(N),rom:1,rel:{[id]:2},set:['rake_in'],run:x=>{x.rakeAt=x.anc},r:T.goR(N)},
