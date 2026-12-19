@@ -287,7 +287,7 @@ function applyPay(s){
   const st=payStage(s),job=l.storyJob;
   if(l.jobStatus==='unemployed'){delete l.payKey;return}
   if(l.jobStatus==='business'){
-    const range=job==='sales'?PAY.sales:BIZ_PAY[s.p.o==='zj'?'zj':BIZ_PAY[job]?job:'trade'];l.bizRange=range[st];return;
+    const range=job==='sales'?PAY.sales:BIZ_PAY[s.p.o==='zj'?'zj':BIZ_PAY[job]?job:'trade'],cut=Math.min(.35,Math.max(0,Number(l.affairSalaryCut)||0));l.bizRange=range[st].map(n=>Math.round(n*(1-cut)));return;
   }
   if(l.jobStatus!=='employed'&&l.jobStatus!=='contract')return;
   const track=TRACK[job]||'office',key=track+'|'+st+'|'+l.jobStatus;
