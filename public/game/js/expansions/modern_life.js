@@ -246,6 +246,9 @@ function modernLifeHTML(){
   return `<div class="lifebox">
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
     ${cell('职业','직업',student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
+    ${(()=>{if(student)return '';const E=S.modernLife.employers||[],pend=S.f.has('zs_iv')&&!S.f.has('hopped')&&!S.f.has('hop_declined');
+      if(E.length>=2){const cur=E[E.length-1],prev=E.slice(0,-1).map(e=>e.label).join('·');return cell('雇主','회사',`${cur.label} (현재) · ${cur.ko} ← ${prev}`)}
+      if(pend)return cell('雇主','회사',`회사 A (현재) · 회사 B 이직 제안 검토 중`);return ''})()}
     ${student?'':cell('所在城市','거주 도시',`${residentCity(S).n[0]} (${residentCity(S).n[1]})`)}
     ${cell('居住','거주',housing)}
     ${cell('流动资金','현금 여력',`${num(liquidBalance)}위안`)}
