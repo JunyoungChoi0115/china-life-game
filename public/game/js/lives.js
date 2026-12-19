@@ -85,7 +85,7 @@ const SPECIAL_REWARDS={
 };
 const achievementUnlocks=()=>read(ACH_UNLOCK_KEY,{achievements:{},rewards:{}});
 /* 업적·분류 아이콘. 그림으로 바꿀 때는 여기만 고친다 */
-const ACHV_ICON={hist_happy:'🌸',hist_wit:'🖌️',hist_changan:'🐫',first_end:'🏮',happy:'🌸',three_kinds:'🎭',ends10:'📚',ends_all:'👑',choices100:'🧭',romance_100:'💞',
+const ACHV_ICON={hist_happy:'🌸',hist_wit:'🖌️',hist_changan:'🐫',first_end:'🏮',happy:'🌸',three_kinds:'🎭',ends10:'📚',ends_all:'👑',choices100:'🧭',romance_100:'💞',rake_both:'🎭',rake_tri:'⚔️',
   life_paths:'🛤️',lives5:'📔',lives10:'🗂️',modern_life:'🏙️',hist_life:'🏯',long_life:'🐢',first_love:'💌',many_partners:'💐',
   social_butterfly:'🦋',close_circle:'🫂',reunion:'🔁',jealousy:'🌶️',first_job:'👔',career_change:'🚪',promotion:'🪜',
   skill_master:'🥋',first_salary:'🧧',first_business:'🏪',home_owner:'🏡',savings_10k:'🐷',savings_100k:'💎',debt_recovery:'🌅',
@@ -114,6 +114,8 @@ const ACHV_CONDITION={
   close_circle:'한 인생에서 관계 수치가 높은 소중한 사람 5명을 만드세요.',
   reunion:'재회 또는 오래된 친구와 다시 만나는 이야기를 경험하세요.',
   jealousy:'질투 관련 이벤트를 3회 경험하세요.',
+  rake_both:'바람둥이로 소문난 두 사람(쑤만칭·린메이)을 동시에 공략하세요. 둘 다 끊지 않은 채 관계가 이어지면 달성됩니다.',
+  rake_tri:'쑤만칭과 린메이가 한자리에서 마주치는 삼자대면 이벤트를 겪어 보세요.',
   first_job:'정규직·계약직으로 일하거나 사업을 운영하세요.',
   career_change:'이직 또는 경력 전환을 경험하세요.',
   promotion:'승진 또는 역할 조정을 경험하세요.',
@@ -186,6 +188,8 @@ function achievements(){
     A('social_butterfly','넓은 인맥',allRelations.size,10,'관계'),
     A('close_circle','소중한 사람들',data.some(d=>relations(d).filter(p=>+p.v>=3).length>=5)?1:0,1,'관계'),
     A('reunion','다시 만난 우리',hasEvent(/재회|다시 만난|오래된 친구|reunion/i)?1:0,1,'관계'),
+    A('rake_both','두 마리 토끼',data.some(d=>flags(d).includes('ach_rake_both'))?1:0,1,'연애'),
+    A('rake_tri','삼자대면: 두 바람둥이의 기싸움',data.some(d=>flags(d).includes('ach_rake_tri'))?1:0,1,'연애'),
     A('jealousy','질투의 소용돌이',countEvents(/jeal|jealous|질투/i),3,'연애'),
     A('first_job','사회 초년생',hasTag(/정규직 재직|계약직 재직|사업 운영/)?1:0,1,'직업'),
     A('career_change','새로운 길',hasNote(/이직|직장을 옮|경력의 방향/)?1:0,1,'직업'),

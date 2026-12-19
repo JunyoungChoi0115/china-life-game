@@ -2013,11 +2013,11 @@ if(sc){
 
 /* ── 연차 평가: 직무 능력 변동 + 이직 제안 후속 + 회사 이력 ── */
 {
-const adJob=s=>s.g==='modern'&&typeof STAGE==='function'&&STAGE(s)==='ad'&&!!s.modernLife?.started&&['employed','contract'].includes(s.modernLife.jobStatus);
+const adJob=s=>{const l=s.modernLife;if(l&&l.salary>200000)l.salary=Math.max(1000,Math.round(l.salary/10000)*100); /* 이전 버전 오류로 100배 부풀려진 월급 복구 */return s.g==='modern'&&typeof STAGE==='function'&&STAGE(s)==='ad'&&!!l?.started&&['employed','contract'].includes(l.jobStatus)};
 const emps=s=>{const l=s.modernLife;if(!l.employers)l.employers=[{label:'회사 A',ko:l.career||'현재 회사'}];return l.employers};
 window.employerList=emps;
 const mk=(txt,fx,run,rk,rz)=>({t:txt,fx,run,r:rk?[rk,rz]:undefined});
-const bump=(s,d,pay)=>{const l=s.modernLife;l.skill=Math.max(0,Math.min(20,(l.skill||0)+d));if(pay&&l.salary)l.salary=Math.max(1000,Math.round(l.salary*pay/100)*100)};
+const bump=(s,d,pay)=>{const l=s.modernLife;l.skill=Math.max(0,Math.min(20,(l.skill||0)+d));if(pay&&l.salary)l.salary=Math.max(1000,Math.round(l.salary*pay/10000)*100)};
 const fmt=n=>Number(n).toLocaleString('ko-KR');
 /* 선택에 따라 결과가 갈리는 확률표: [대폭 상승, 소폭 상승, 유지, 소폭 하락(실수·감봉), 크게 하락] */
 const ROLL=(w)=>{let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 2};
