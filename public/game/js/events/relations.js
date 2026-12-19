@@ -1101,7 +1101,6 @@ RAKE_SUS_PROFILE.rake_p_sumei={...RAKE_SUS_PROFILE.rake_p,label:['苏媚娘 · �
 RAKE_SUS_PROFILE.rake_t_pei={...RAKE_SUS_PROFILE.rake_t,label:['裴少游 · 文名与交游','페이사오유 · 문명과 교유'],thresholds:[3,6,9],susGain:1.05,eventChance:.55,scene:['페이사오유는 시회와 문인 교유에서의 말이 사적인 약속과 다르다고 했다. 당신은 그가 누구에게 어떤 시를 보내는지 신경 쓰이기 시작했다.','裴少游说诗会与文人交游中的言语，不等于私下承诺。你却开始在意他把诗写给了谁。'],ask:['시첩의 의미와 상대에게 한 약속을 묻는다','询问诗笺的含义，以及他对对方作出的承诺'],boundary:['문인 교유는 존중하되 연인 사이의 약속은 지키자고 한다','尊重文人交游，但要求遵守恋人之间的约定'],avoid:['시회에 관한 이야기를 더 묻지 않는다','不再追问诗会中的事']};
 RAKE_SUS_PROFILE.rake_t_liuruyan={...RAKE_SUS_PROFILE.rake_t,label:['柳如烟 · 演出与恩客','류루옌 · 공연과 후원자'],thresholds:[3,6,9],susGain:1.15,eventChance:.62,scene:['류루옌은 공연과 후원 약속을 사적인 감정과 분리하려 했다. 하지만 당신은 그녀가 다른 후원자와 나누는 친밀함을 쉽게 넘기지 못했다.','柳如烟试图把演出、资助与私人感情分开。可你很难不在意她与其他资助者之间的亲近。'],ask:['후원 계약과 사적인 만남을 구분해 설명해 달라고 한다','要求她说明资助契约与私人会面的区别'],boundary:['생계를 존중하되 연인 사이에 숨기는 일은 없게 하자고 한다','尊重她的生计，但要求恋人之间不要隐瞒'],avoid:['공연과 후원 문제에 간섭하지 않기로 한다','决定不再干涉演出与资助事务']};
 const rakeProfile=s=>{const P=curP(s),g=GK(s);if(g==='modern'){if(P==='sumanqing')return RAKE_SUS_PROFILE.sumanqing;if(P==='shenhao')return RAKE_SUS_PROFILE.shenhao;if(P==='rake_m')return s.p&&s.p.g==='f'?RAKE_SUS_PROFILE.luxiao:RAKE_SUS_PROFILE.rake_m;if(P==='luxiao')return RAKE_SUS_PROFILE.luxiao;}if(g==='palace'&&P==='rake_p')return s.p&&s.p.g==='f'?RAKE_SUS_PROFILE.rake_p_heran:RAKE_SUS_PROFILE.rake_p_sumei;if(g==='tang'&&P==='rake_t')return s.p&&s.p.g==='f'?RAKE_SUS_PROFILE.rake_t_pei:RAKE_SUS_PROFILE.rake_t_liuruyan;return null};
-/* 선택지로 호감이 오르는 사람들의 구성: 이성 후보 한 명과 단둘이(alone) / 이성만 여럿인 자리(group){if(P==='sumanqing')return RAKE_SUS_PROFILE.sumanqing;if(P==='shenhao')return RAKE_SUS_PROFILE.shenhao;if(P==='rake_m')return s.p&&s.p.g==='f'?RAKE_SUS_PROFILE.luxiao:RAKE_SUS_PROFILE.rake_m;if(P==='luxiao')return RAKE_SUS_PROFILE.luxiao;}if(g==='palace'&&P==='rake_p')return RAKE_SUS_PROFILE.rake_p;if(g==='tang'&&P==='rake_t')return RAKE_SUS_PROFILE.rake_t;return null};
 /* 선택지로 호감이 오르는 사람들의 구성: 이성 후보 한 명과 단둘이(alone) / 이성만 여럿인 자리(group) */
 /* 회사 안에서 일로 엮인 사람(상사·사수 등)은 사적인 자리가 아니면 연인의 오해 대상에서 뺀다 */
 const COWORK=['boss','mentor','zhao'],PRIV_RE=/식사|밥|술|한잔|저녁|야식|데이트|단둘|둘이서|영화|퇴근길|바래다|선물|연락처|번호|집에|함께 산다|고백|손을 잡/;
@@ -1161,7 +1160,7 @@ const SUSEV=(id,g,y0,y1,d)=>({id,y0,y1,k:'event',g,cond:s=>{const P=curP(s),R=ra
   const extra=[];   /* 미행·탐정 조사는 의심이 커지면 왼쪽 패널(sleuth.js)에서 한다 */
   return{kl:RP?[RP.label[0]+' · 疑心 · '+tier[1],RP.label[1]+' · 의심 · '+tier[0]]:['疑心 · 可疑的迹象 · '+tier[1],'의심 · 수상한 기색 · '+tier[0]],meet:[P],t:d.t,h:d.h,x:[d.x(N)],c:[
    {t:['믿기로 한다','选择相信'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(1));addRelPts(x,P,-4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)+1)}else{x.susM=clampS(x.susM-1);addRelPts(x,P,4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}},r:T(d.fake,d.realLate)},
-   {t:['직접 물어본다','直接问'],nosus:1,trust:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(2));if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}else{x.susM=clampS(x.susM-2);x.susT=clampS(x.susT+1);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-2)}},r:T(d.fakeAsk,d.realAsk)}, 
+   {t:['직접 물어본다','直接问'],nosus:1,...(RP?{trust:1}:{}),run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(2));if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}else{x.susM=clampS(x.susM-2);x.susT=clampS(x.susT+1);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-2)}},r:T(d.fakeAsk,d.realAsk)}, 
    {t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3))}else{x.susM=clampS(x.susM-3)}if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-2);if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4);if(RP)x.rakeMisT=clampS((x.rakeMisT||0)+2)}}, 
     r:x=>{const a=R()?d.realSpy(N):d.fake(N);return x.susCaught?[a[0]+' 그리고 그날 밤, 당신이 뒤져 본 것을 그 사람도 알아챘다.',a[1]+'可那天晚上，对方也发现你偷偷查过了。']:a}},
    ...extra]}}});
@@ -1240,7 +1239,7 @@ SUS_EV.push({id:'sus_m_obsess',y0:2008,y1:2024,k:'event',g:'modern',cond:s=>GK(s
     {t:['휴대폰을 내려놓고 운동과 일에 집중하며 마음을 가라앉힌다','放下手机，用运动和工作让自己冷静'],nosus:1,fx:{hp:1,dream:1},run:x=>{x.susM=clampS(x.susM-2)},r:['땀에 젖은 채 돌아오는 길, 머릿속이 조금 조용해졌다. 답이 나온 것은 아니지만, 적어도 오늘 밤은 잠들 수 있었다.','满身是汗地走回家，脑子里安静了一些。答案没有出现，但至少今晚睡得着了。']}
    ]}}});
 /* 바람둥이 전용 오해 사건: 의심과 별도로, 서로의 행동을 잘못 해석한 정도를 대화로 해소한다. */
-SUS_EV.push({
+const RAKE_MIS_EV={
  id:'rake_misunderstanding',y0:0,y1:9999,k:'event',
  cond:s=>{const P=susSync(s),R=rakeProfile(s);return !!R&&!!P&&s.rel[P]&&s.rel[P].met&&!s.rel[P].gone&&Math.max(s.rakeMisT||0,s.rakeMisM||0)>=3&&(s.rakeMisAt==null||s.anc>=s.rakeMisAt+1)&&Math.random()<.58},
  make:s=>{const P=susSync(s),N=NM(s,P),R=rakeProfile(s),mt=s.rakeMisT||0,mm=s.rakeMisM||0,who=mt>=mm?'partner':'player',high=Math.max(mt,mm)>=6,critical=Math.max(mt,mm)>=9;s.rakeMisAt=s.anc;
@@ -1255,7 +1254,9 @@ SUS_EV.push({
     {t:R.avoid,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)+1);x.rakeMisM=clampS((x.rakeMisM||0)+1);x.susT=clampS((x.susT||0)+1);addRelPts(x,P,-1)},r:['대화는 끝났지만 오해는 남았다. 다음번에는 더 큰 문제로 돌아올 수 있다.','谈话结束了，误会却留了下来。下一次，它可能变成更大的问题。']}
    ]};
  }
-});
+};
+/* 시대별로 따로 등록해야 D.inter 필터(g)에 걸린다. 반복 사건이라 발생 직후 fired에서 뺀다(간격은 rakeMisAt이 관리). */
+['modern','palace','tang'].forEach(g=>{const id='rake_misunderstanding_'+g;SUS_EV.push({...RAKE_MIS_EV,id,g,cond:s=>GK(s)===g&&RAKE_MIS_EV.cond(s),make:s=>{s.fired.delete(id);return RAKE_MIS_EV.make(s)}})});
 /* ③ 의심이 쌓이면 터지는 사건 */
 const SUSTH=(id,g,lvl,who,make)=>({id,y0:0,y1:9999,k:'event',g,cond:s=>{const P=curP(s);if(!P||GK(s)!==g||s.rel[P].gone)return false;susSync(s);if(who==='T'&&lvl>=7&&s.cheat>0&&s.cheatWith)return false;const R=rakeProfile(s),TH=R?R.thresholds:(hsSus(s)?[3,5,10]:[4,7,10]),need=TH[[4,7,10].indexOf(lvl)]||lvl;return (who==='T'?s.susT:s.susM)>=need&&!(s.susDone||{})[id]}, 
  make:s=>{s.fired.delete(id);s.susDone=s.susDone||{};s.susDone[id]=1;const P=curP(s),N=NM(s,P),R=rakeProfile(s),card=make(s,P,N);
