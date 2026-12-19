@@ -1091,7 +1091,7 @@ const susTH=s=>{const R=rakeProfile(s);return R?R.thresholds:(hsSus(s)?[3,5,10]:
 const RAKE_SUS_PROFILE={
  luxiao:{label:['陆骁 · 规则与行程','루샤오 · 약속과 일정'],thresholds:[4,7,10],susGain:.9,eventChance:.42,realBase:.18,misGain:.8,misSensitivity:.8,scene:['일정과 설명이 서로 맞지 않는 일이 반복됐다. 루샤오는 감정적인 추궁 대신 약속한 시간과 실제 행동을 비교하고 있었다.','行程与解释反复对不上。陆骁没有情绪化地追问，而是在比较约定时间与实际行动。'],ask:['일정이 달라진 이유를 구체적으로 묻는다','具体询问行程为何发生变化'],boundary:['앞으로 약속과 변경 사항을 미리 공유하자고 한다','约定今后提前告知行程与变更'],avoid:['대화를 미루고 각자 일정을 유지한다','暂缓沟通，各自照常安排时间']},
  shenhao:{label:['秦昊 · 关注与面子','친하오 · 관심과 체면'],thresholds:[3,6,9],susGain:1.25,eventChance:.62,realBase:.22,misGain:1.2,misSensitivity:1.25,scene:['친하오는 친구들 앞에서 당신이 자신을 무시했다고 받아들였다. 사소한 말 한마디가 자존심 싸움으로 번졌다.','秦昊觉得你在朋友面前不给他面子。一句小小的话也演变成了自尊之争。'],ask:['그 자리에서 무엇이 서운했는지 바로 묻는다','当场问清楚他究竟在意什么'],boundary:['서로의 체면보다 실제 약속을 지키자고 한다','表示比起面子，更重要的是遵守彼此的约定'],avoid:['대수롭지 않게 넘기고 연락을 줄인다','装作不在意，减少联系']},
- rake_m:{label:['风流关系 · 社交与关注','바람둥이 · 사교와 관심'],thresholds:[3,6,9],susGain:1.15,eventChance:.58,realBase:.25,misGain:1.1,misSensitivity:1.15,scene:['상대는 당신이 다른 사람에게 보인 관심을 자신에 대한 무시로 받아들였다. 하지만 정작 자신의 사교 일정은 설명하려 하지 않았다.','对方把你对别人的关注理解成对自己的冷落，却不愿解释自己的社交安排。'],ask:['서로에게 적용할 관계의 기준을 확인한다','确认双方都要遵守的关系规则'],boundary:['서로 같은 자유와 책임을 가져야 한다고 말한다','表示双方应拥有同样的自由与责任'],avoid:['이번에는 그냥 넘어간다','这次先不追究']},
+ rake_m:{label:['林媚 · 社交媒体与关注','린메이 · SNS와 관심'],thresholds:[3,6,9],susGain:1.15,eventChance:.58,realBase:.25,misGain:1.1,misSensitivity:1.15,scene:['상대는 당신이 다른 사람에게 보인 관심을 자신에 대한 무시로 받아들였다. 하지만 정작 자신의 사교 일정은 설명하려 하지 않았다.','对方把你对别人的关注理解成对自己的冷落，却不愿解释自己的社交安排。'],ask:['서로에게 적용할 관계의 기준을 확인한다','确认双方都要遵守的关系规则'],boundary:['서로 같은 자유와 책임을 가져야 한다고 말한다','表示双方应拥有同样的自由与责任'],avoid:['이번에는 그냥 넘어간다','这次先不追究']},
  sumanqing:{label:['苏曼青 · 言行与边界','쑤만칭 · 말과 행동의 경계'],thresholds:[4,7,10],susGain:1.05,eventChance:.46,realBase:.2,misGain:.85,misSensitivity:.9,scene:['쑤만칭은 약속의 내용보다 설명이 앞뒤가 맞는지를 살폈다. 그녀는 당신의 말이 바뀐 부분을 정확히 기억하고 있었다.','苏曼青在意的不是约会本身，而是解释是否前后一致。她清楚记得你说法改变的地方。'],ask:['사실관계를 차분하게 확인한다','冷静地核实事情经过'],boundary:['서로의 사생활을 존중하되 거짓말은 하지 말자고 한다','尊重彼此的私人空间，但不要互相撒谎'],avoid:['더 설명하지 않고 자리를 피한다','不再解释，暂时离开']},
  rake_p:{label:['宫廷风流客 · 名分与耳目','궁중 풍류객 · 명분과 감시'],thresholds:[3,6,9],susGain:1.15,eventChance:.6,realBase:.25,misGain:1.1,misSensitivity:1.1,scene:['궁 안의 시선과 소문 때문에 작은 만남도 다른 뜻으로 해석되기 시작했다.','宫中的目光与流言，让一次普通会面也开始被赋予别的含义。'],ask:['증인과 기록을 두고 사실을 확인한다','在见证人与记录面前核实事实'],boundary:['공개된 자리에서만 만나기로 한다','约定只在公开场合见面'],avoid:['소문이 잦아들 때까지 침묵한다','等流言平息之前保持沉默']},
  rake_t:{label:['长安风流客 · 诗笺与往来','장안 풍류객 · 시첩과 교유'],thresholds:[3,6,9],susGain:1.1,eventChance:.58,realBase:.24,misGain:1.05,misSensitivity:1.05,scene:['평강방의 교유와 시첩이 뒤섞이면서 누가 누구와 가까운지 알기 어려워졌다.','平康坊的交游与诗笺往来混在一起，让人难以分清谁与谁更亲近。'],ask:['시첩과 약속의 의미를 직접 묻는다','直接询问诗笺与约会究竟意味着什么'],boundary:['서로 숨기는 만남을 만들지 말자고 한다','约定不要隐瞒彼此的会面'],avoid:['당분간 평강방 모임에 나가지 않는다','暂时不再参加平康坊的聚会']}
@@ -1258,7 +1258,18 @@ SUS_EV.push({
 });
 /* ③ 의심이 쌓이면 터지는 사건 */
 const SUSTH=(id,g,lvl,who,make)=>({id,y0:0,y1:9999,k:'event',g,cond:s=>{const P=curP(s);if(!P||GK(s)!==g||s.rel[P].gone)return false;susSync(s);if(who==='T'&&lvl>=7&&s.cheat>0&&s.cheatWith)return false;const R=rakeProfile(s),TH=R?R.thresholds:(hsSus(s)?[3,5,10]:[4,7,10]),need=TH[[4,7,10].indexOf(lvl)]||lvl;return (who==='T'?s.susT:s.susM)>=need&&!(s.susDone||{})[id]}, 
- make:s=>{s.fired.delete(id);s.susDone=s.susDone||{};s.susDone[id]=1;const P=curP(s),N=NM(s,P),R=rakeProfile(s);return{kl:[...(R?[R.label[0]+' · ']:[]),'疑心 · 爆发',...(R?[R.label[1]+' · ']:[]),'의심 · 터진 순간'],meet:[P],...make(s,P,N)}}});
+ make:s=>{s.fired.delete(id);s.susDone=s.susDone||{};s.susDone[id]=1;const P=curP(s),N=NM(s,P),R=rakeProfile(s),card=make(s,P,N);
+  if(R&&card.c&&lvl===4)card.c.unshift({t:R.ask,nosus:1,trust:2,rel:{[P]:1},r:['서로의 말을 확인하고 추측을 줄였다. 상대의 사생활을 통제하기보다 약속을 구체적으로 정리했다.','你们核实了彼此的说法，减少了猜测。比起控制对方的私人生活，你们更具体地约定了相处方式。']});
+  if(R&&card.c&&lvl===7)card.c.unshift({t:R.boundary,nosus:1,trust:2,rel:{[P]:1},r:['서로에게 적용할 경계를 정했다. 일방적인 감시나 일방적인 자유가 아니라, 함께 동의한 약속을 기준으로 삼기로 했다.','你们明确了彼此都要遵守的界限。不再接受单方面监视或单方面的自由，而以共同同意的约定为准。']});
+  if(R&&lvl===10&&(P==='sumanqing'||(P==='rake_m'&&s.p&&s.p.g!=='f'))){
+   const finish=x=>{breakUp(x,P);if(x.rel&&x.rel[P])x.rel[P].gone=true;x.cheat=0;x.cheatWith=null;x.f.add(P==='sumanqing'?'sm_closed':'rake_linmei_left');x.f.add(P==='sumanqing'?'sm_ended':'rake_affair_finalized')};
+   card.c=[
+    {t:['서로의 잘못을 인정하고 마지막으로 정리한다','承认彼此的问题，作最后的了结'],nosus:1,run:finish,r:['쑤만칭 또는 린메이는 더는 관계를 이어 갈 수 없다고 말했다. 이번에는 붙잡는 말도, 다음을 기약하는 약속도 없었다.','苏曼青或林媚表示关系无法继续。这一次，没有挽留，也没有关于下次的承诺。']},
+    {t:['더 다투지 않고 조용히 떠난다','不再争吵，安静地离开'],nosus:1,run:finish,r:['문을 닫고 돌아섰다. 관계는 여기서 끝났다.','关上门转身离开。这段关系到此结束。']},
+    {t:['상대에게 책임을 돌리고 연락을 끊는다','把责任推给对方，断绝联系'],nosus:1,run:finish,fx:{bond:-2,dream:-1},r:['마지막 말은 서로에게 상처만 남겼다. 다시 연락할 이유는 없었다.','最后的话只给彼此留下伤害。没有再联系的理由。']}
+   ];
+  }
+  return{kl:[...(R?[R.label[0]+' · ']:[]),'疑心 · 爆发',...(R?[R.label[1]+' · ']:[]),'의심 · 터진 순간'],meet:[P],...card}}});
 const breakUp=(s,P)=>{dropAll(s);s.rel[P].v=Math.min(s.rel[P].v,0);s.rel[P].pt=Math.min(s.rel[P].pt||0,0);s.f.add('sus_break');s.coldWar=false};
 const TH_TXT={
  modern:{check:['"휴대폰 좀 보여 줘"','“手机给我看看”'],checkH:['중국 연애 문화에서 "휴대폰 검사(查手机)"는 신뢰를 확인하는 방법이자, 그 자체로 신뢰가 무너졌다는 신호로 여겨진다.','在中国的恋爱文化里，“查手机”既是确认信任的方式，本身也被看作信任出问题的信号。'],
