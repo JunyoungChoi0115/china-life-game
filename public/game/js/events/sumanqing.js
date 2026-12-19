@@ -173,9 +173,9 @@
    if(s.f.has('rake_affair_confessed')||s.f.has('rake_affair_finalized'))return false;
    const cheating=!!(current(s)&&s.viaAffair===current(s));
    const activeCheat=!!(curP(s)&&s.cheat>0&&isRake(s.cheatWith));
-   return (cheating||activeCheat)&&exTargets(s).length>0;
+   return (cheating||activeCheat)&&(!!curP(s)||exTargets(s).length>0);
  },s=>{
-   const id=current(s)||s.cheatWith,targets=exTargets(s),P=targets[0],N=NM(s,id),PN=NM(s,P);
+   const id=current(s)||s.cheatWith,targets=exTargets(s),P=curP(s)||targets[0],N=NM(s,id),PN=NM(s,P);
    const both=IDS.filter(k=>relReady(s,k));
    const tell=(x,all)=>{
      const ids=all?IDS.filter(k=>relReady(x,k)||x.cheatWith===k):[id];
