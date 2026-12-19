@@ -585,7 +585,7 @@ G.modern.inter.push(...RAKE_STORY_EV.filter(e=>['rake_luxiao_1','rake_luxiao_2',
  * 플레이어의 외도 수치(s.cheatTot)와 NPC의 행동 기록은 별도 플래그로 관리한다.
  */
 const RAKE_MODERN_RESPONSE_EV=[
- EV('rake_modern_reapproach',2010,2019,s=>GK(s)==='modern'&&s.f.has('rake_no')&&!s.f.has('rake_modern_response')&&!s.f.has('rake_in')&&s.rel[RAKE.modern.id]&&s.rel[RAKE.modern.id].met&&(s.rakeNoAt==null||s.anc>=s.rakeNoAt+1),
+ EV('rake_modern_reapproach',2010,2024,s=>GK(s)==='modern'&&s.f.has('rake_no')&&!s.f.has('rake_modern_response')&&!s.f.has('rake_in')&&s.rel[RAKE.modern.id]&&s.rel[RAKE.modern.id].met&&(s.rakeNoAt==null||s.anc>=s.rakeNoAt+1),
   s=>{const id=RAKE.modern.id,N=NM(s,id);return{k:'event',kl:['拒绝之后 · 再次越界','거절 이후 · 다시 선을 넘다'],meet:[id],
    t:['거절을 받아들이지 않는 사람','不肯接受拒绝的人'],
    h:['분명한 거절은 관계를 끝내는 의사 표현이다. 상대가 이를 무시하고 반복해서 연락하거나 지인을 통해 접근한다면, 개인의 호의 문제가 아니라 경계를 침범하는 행동이다.','明确拒绝就是结束关系的表达。若对方无视拒绝，反复联系或通过熟人接近，那就不是好感问题，而是越界行为。'],
@@ -599,7 +599,7 @@ const RAKE_MODERN_RESPONSE_EV=[
      show:s=>s.rel[id]&&s.rel[id].v>=-3},
     {t:['“그때 일은 오해였을지도 모른다”는 말에 끌려 다시 연락을 받는다','被“那次也许真是误会”这句话打动，重新接起了联系'],sus:3,rom:1,rel:{[id]:2},set:['rake_in'],run:x=>{x.rakeAt=x.anc},r:['휴대폰 화면에 다시 뜬 이름을 한참 바라보다가 답장을 눌렀다. 선을 그었던 사람이 다시 선 안으로 들어오는 데는 메시지 한 통이면 충분했다.','你盯着手机上重新跳出来的名字看了很久，还是点了回复。重新划出去的那条线，一条消息就被越过了。']},
    ]}}),
- EV('rake_modern_aftermath',2011,2021,s=>GK(s)==='modern'&&s.f.has('rake_modern_response')&&!s.f.has('rake_modern_aftermath')&&(s.rakeResponseAt==null||s.anc>=s.rakeResponseAt+2),
+ EV('rake_modern_aftermath',2011,2024,s=>GK(s)==='modern'&&s.f.has('rake_modern_response')&&!s.f.has('rake_modern_aftermath')&&(s.rakeResponseAt==null||s.anc>=s.rakeResponseAt+2),
   s=>{const id=RAKE.modern.id,N=NM(s,id),avoided=s.f.has('rake_modern_avoid');return{k:'event',kl:['边界与后果','경계와 그 이후'],meet:[id],
    t:avoided?['피한다고 끝나지 않았던 일','躲开之后，事情仍未结束']:['주변에도 알려진 행동','圈子里逐渐传开的行为'],
    h:['반복적인 접근을 거절한 사람에게 책임을 돌려서는 안 된다. 신뢰할 만한 주변인의 개입과 분명한 기록은 문제를 개인 간 오해로 축소하지 않게 한다.','不应把反复越界的责任推给拒绝的一方。可信赖者的介入与清楚记录，能避免问题被缩小成私人误会。'],
