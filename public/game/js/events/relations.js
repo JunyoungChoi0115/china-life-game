@@ -1159,7 +1159,7 @@ const SUSEV=(id,g,y0,y1,d)=>({id,y0,y1,k:'event',g,cond:s=>{const P=curP(s),R=ra
   const T=(a,b)=>x=>R()?b(N):a(N);
   const M=g==='modern';
   const extra=[];   /* 미행·탐정 조사는 의심이 커지면 왼쪽 패널(sleuth.js)에서 한다 */
-  return{kl:[...(RP?[RP.label[0]+' · ']:[]),'疑心 · 可疑的迹象 · '+tier[1],...(RP?[RP.label[1]+' · ']:[]),'의심 · 수상한 기색 · '+tier[0]],meet:[P],t:d.t,h:d.h,x:[d.x(N)],c:[
+  return{kl:RP?[RP.label[0]+' · 疑心 · '+tier[1],RP.label[1]+' · 의심 · '+tier[0]]:['疑心 · 可疑的迹象 · '+tier[1],'의심 · 수상한 기색 · '+tier[0]],meet:[P],t:d.t,h:d.h,x:[d.x(N)],c:[
    {t:['믿기로 한다','选择相信'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(1));addRelPts(x,P,-4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}else{x.susM=clampS(x.susM-1);addRelPts(x,P,4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)+1)}},r:T(d.fake,d.realLate)},
    {t:['직접 물어본다','直接问'],nosus:1,trust:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(2));if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}else{x.susM=clampS(x.susM-2);x.susT=clampS(x.susT+1);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-2)}},r:T(d.fakeAsk,d.realAsk)}, 
    {t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3));if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}else{x.susM=clampS(x.susM-3);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)+1)}if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4);if(RP)x.rakeMisT=clampS((x.rakeMisT||0)+2)}}, 
@@ -1264,12 +1264,12 @@ const SUSTH=(id,g,lvl,who,make)=>({id,y0:0,y1:9999,k:'event',g,cond:s=>{const P=
   if(R&&lvl===10&&(P==='sumanqing'||(P==='rake_m'&&s.p&&s.p.g!=='f'))){
    const finish=x=>{breakUp(x,P);if(x.rel&&x.rel[P])x.rel[P].gone=true;x.cheat=0;x.cheatWith=null;x.f.add(P==='sumanqing'?'sm_closed':'rake_linmei_left');x.f.add(P==='sumanqing'?'sm_ended':'rake_affair_finalized')};
    card.c=[
-    {t:['서로의 잘못을 인정하고 마지막으로 정리한다','承认彼此的问题，作最后的了结'],nosus:1,run:finish,r:['쑤만칭 또는 린메이는 더는 관계를 이어 갈 수 없다고 말했다. 이번에는 붙잡는 말도, 다음을 기약하는 약속도 없었다.','苏曼青或林媚表示关系无法继续。这一次，没有挽留，也没有关于下次的承诺。']},
+    {t:['서로의 잘못을 인정하고 마지막으로 정리한다','承认彼此的问题，作最后的了结'],nosus:1,run:finish,r:[N[0]+'는 더는 관계를 이어 갈 수 없다고 말했다. 이번에는 붙잡는 말도, 다음을 기약하는 약속도 없었다.',N[1]+'表示关系无法继续。这一次，没有挽留，也没有关于下次的承诺。']},
     {t:['더 다투지 않고 조용히 떠난다','不再争吵，安静地离开'],nosus:1,run:finish,r:['문을 닫고 돌아섰다. 관계는 여기서 끝났다.','关上门转身离开。这段关系到此结束。']},
     {t:['상대에게 책임을 돌리고 연락을 끊는다','把责任推给对方，断绝联系'],nosus:1,run:finish,fx:{bond:-2,dream:-1},r:['마지막 말은 서로에게 상처만 남겼다. 다시 연락할 이유는 없었다.','最后的话只给彼此留下伤害。没有再联系的理由。']}
    ];
   }
-  return{kl:[...(R?[R.label[0]+' · ']:[]),'疑心 · 爆发',...(R?[R.label[1]+' · ']:[]),'의심 · 터진 순간'],meet:[P],...card}}});
+  return{kl:R?[R.label[0]+' · 疑心 · 爆发',R.label[1]+' · 의심 · 터진 순간']:['疑心 · 爆发','의심 · 터진 순간'],meet:[P],...card}}});
 const breakUp=(s,P)=>{dropAll(s);s.rel[P].v=Math.min(s.rel[P].v,0);s.rel[P].pt=Math.min(s.rel[P].pt||0,0);s.f.add('sus_break');s.coldWar=false};
 const TH_TXT={
  modern:{check:['"휴대폰 좀 보여 줘"','“手机给我看看”'],checkH:['중국 연애 문화에서 "휴대폰 검사(查手机)"는 신뢰를 확인하는 방법이자, 그 자체로 신뢰가 무너졌다는 신호로 여겨진다.','在中国的恋爱文化里，“查手机”既是确认信任的方式，本身也被看作信任出问题的信号。'],
