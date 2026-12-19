@@ -157,10 +157,10 @@
  const POST=[];
  /* 다른 인물에게도 연애를 시도하면 현재 바람둥이와 즉시 결별하고 호감도 급락 */
  POST.push(EV('rake_affair_new_romance',2018,2024,s=>{
-   const id=current(s);if(!id||s.f.has('rake_affair_finalized'))return false;
+   const id=current(s)||((s.f.has('sm_open_final')||s.f.has('sm_6'))?'sumanqing':(s.f.has('rake_linmei_open')||s.f.has('rake_linmei_committed'))?'rake_m':null);if(!id||s.f.has('rake_affair_finalized')||s.f.has('rake_affair_new_romance_declined'))return false;
    return (ROM.modern||[]).some(k=>!isRake(k)&&k!==id&&s.rel[k]&&s.rel[k].met&&!s.rel[k].gone&&s.rel[k].v>=2&&!(s.ex&&s.ex[k]));
  },s=>{
-   const id=current(s),N=NM(s,id),targets=(ROM.modern||[]).filter(k=>!isRake(k)&&k!==id&&s.rel[k]&&s.rel[k].met&&!s.rel[k].gone&&s.rel[k].v>=2&&!(s.ex&&s.ex[k])).slice(0,2);
+   const id=current(s)||((s.f.has('sm_open_final')||s.f.has('sm_6'))?'sumanqing':(s.f.has('rake_linmei_open')||s.f.has('rake_linmei_committed'))?'rake_m':null),N=NM(s,id),targets=(ROM.modern||[]).filter(k=>!isRake(k)&&k!==id&&s.rel[k]&&s.rel[k].met&&!s.rel[k].gone&&s.rel[k].v>=2&&!(s.ex&&s.ex[k])).slice(0,2);
    const c=targets.map(k=>{
      const T=NM(s,k);
      return {t:[T[0]+'에게도 연애 감정을 표현한다','也向'+T[1]+'表达恋爱意愿'],fx:{money:-2,dream:-2,bond:-3,hp:-1},rel:{[id]:-3,[k]:-1},set:['rake_affair_new_partner'],run:x=>{applyDamage(x,true);endOne(x,id);choosePartner(k)(x);x.affairRakeSwitched=true},r:[N[0]+'는 메시지를 읽고도 답하지 않았다. 얼마 뒤 짧은 문장만 도착했다. “나를 만나는 동안에도 다른 사람을 찾았네요. 여기까지 해요.”',N[1]+'看过消息后没有回复。过了一会儿，只发来一句：“和我交往时，你还在找别人。到此为止吧。”']};
@@ -182,6 +182,7 @@
      const ids=all?IDS.filter(k=>relReady(x,k)||x.cheatWith===k):[id];
      ids.forEach(k=>{if(x.rel[k]){x.rel[k].v=Math.max(-3,x.rel[k].v-2);x.rel[k].pt=Math.min(x.rel[k].pt??0,-20)}applyDamage(x,true)});
      if(curP(x)&&!isRake(curP(x)))dropAll(x);
+     ids.forEach(k=>endOne(x,k));
      x.susT=10;x.f.add('rake_affair_confessed');x.f.add('rake_affair_confess_breakup');
      x.cheat=0;x.cheatWith=null;
      targets.forEach(k=>{if(x.rel[k]){x.rel[k].v=-3;x.rel[k].pt=-30;x.rel[k].gone=true}});
@@ -196,7 +197,7 @@
  /* 쑤만칭과 린메이 동시 공략: 어느 선택도 관계를 살리지 못한다 */
  POST.push(EV('rake_affair_both_women',2018,2024,s=>{
    if(s.f.has('rake_affair_both_resolved')||s.f.has('rake_affair_finalized'))return false;
-   return IDS.every(k=>relReady(s,k)&&s.rel[k].v>=1)&&(current(s)!==null||(s.cheat>0&&isRake(s.cheatWith)));
+   return IDS.every(k=>relReady(s,k)&&s.rel[k].v>=1)&&((s.f.has('sm_6')||s.f.has('sm_open_final'))&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))||current(s)!==null||(s.cheat>0&&isRake(s.cheatWith)));
  },s=>{
    const A=NM(s,'sumanqing'),B=NM(s,'rake_m');
    const finish=x=>{endAll(x);applyDamage(x,true);applyDamage(x,true);x.f.add('rake_affair_both_resolved')};
@@ -211,11 +212,11 @@
  POST.push(EV('rake_affair_forced_bad_ending',2018,2024,s=>{
    if(s.f.has('rake_affair_finalized'))return false;
    const id=current(s);
-   if(id==='sumanqing')return s.f.has('sm_6')||s.f.has('sm_ended');
-   if(id==='rake_m')return s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open');
+   if(id==='sumanqing'||(!id&&(s.f.has('sm_6')||s.f.has('sm_open_final'))))return (s.f.has('sm_6')||s.f.has('sm_open_final')||s.f.has('sm_ended'))&&after(s,1);
+   if(id==='rake_m'||(!id&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))))return (s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))&&s.anc>=1;
    return false;
  },s=>{
-   const id=current(s),N=NM(s,id),lin=id==='rake_m';
+   const id=current(s)||(s.f.has('sm_open_final')||s.f.has('sm_6')?'sumanqing':'rake_m'),N=NM(s,id),lin=id==='rake_m';
    return {k:'event',kl:['风流债 · 最后的代价','바람의 빚 · 마지막 대가'],meet:[id],t:[lin?'마지막 게시물':'마지막 계약',lin?'最后一条动态':'最后一份合同'],h:['외도로 시작된 관계는 기존의 신뢰와 생활을 이미 흔들었다. 이 관계는 더 이상 회복되거나 재회하는 결말로 이어지지 않는다. 오늘의 선택은 마지막 이별의 방식만 정한다.','从出轨开始的关系已经动摇了原有的信任与生活。这段关系不会再走向修复或复合。今天的选择只能决定最后如何分手。'],x:[[lin?N[0]+'의 SNS에 새로운 남자와 찍은 사진이 올라왔다. 당신이 항의하자 그녀는 휴대전화를 내려놓았다. “네가 내 생활을 통제할 수 있다고 생각했어?”':'호텔 브랜드 행사에서 쑤만칭과 다른 남자가 함께 있는 사진이 업계 단체방에 돌았다. 그녀는 담담하게 말했다. “내가 네 선택에 맞춰 살아야 할 이유는 없어요.”',lin?N[1]+'的社交账号上传了她与新男人的合照。你质问她时，她放下手机：“你真以为自己能控制我的生活？”':'酒店品牌活动上，苏曼青与另一名男子同框的照片在业内群聊里流传。她平静地说：“我没有理由按照你的选择生活。”']],c:[
     {t:['더는 붙잡지 않고 관계를 끝낸다','不再挽留，结束关系'],fx:{money:-2,dream:-2,bond:-3,hp:-2},set:['rake_affair_finalized'],run:x=>{applyDamage(x,true);endAll(x)},r:['그녀는 뒤돌아보지 않았다. 당신에게 남은 것은 끝난 관계와 줄어든 저축, 흔들린 일상이었다.','她没有回头。留给你的只有结束的关系、减少的积蓄和动荡的生活。']},
     {t:['상대의 행동을 공개적으로 폭로하며 맞선다','公开揭露对方的行为并反击'],fx:{money:-4,dream:-3,bond:-4,hp:-3},set:['rake_affair_finalized'],run:x=>{applyDamage(x,true);endAll(x);const l=x.modernLife;if(l){l.jobStatus='unemployed';l.career='퇴사·구직 중';l.reemploy=true;l.salary=0;delete l.payKey}},r:['폭로는 잠깐의 통쾌함만 남겼다. 거래처와 직장에도 이야기가 퍼졌고, 결국 일을 잃었다.','揭露只带来短暂的痛快。事情传到了客户和单位，最终你失去了工作。']},
