@@ -1160,9 +1160,9 @@ const SUSEV=(id,g,y0,y1,d)=>({id,y0,y1,k:'event',g,cond:s=>{const P=curP(s),R=ra
   const M=g==='modern';
   const extra=[];   /* 미행·탐정 조사는 의심이 커지면 왼쪽 패널(sleuth.js)에서 한다 */
   return{kl:RP?[RP.label[0]+' · 疑心 · '+tier[1],RP.label[1]+' · 의심 · '+tier[0]]:['疑心 · 可疑的迹象 · '+tier[1],'의심 · 수상한 기색 · '+tier[0]],meet:[P],t:d.t,h:d.h,x:[d.x(N)],c:[
-   {t:['믿기로 한다','选择相信'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(1));addRelPts(x,P,-4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}else{x.susM=clampS(x.susM-1);addRelPts(x,P,4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)+1)}},r:T(d.fake,d.realLate)},
+   {t:['믿기로 한다','选择相信'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(1));addRelPts(x,P,-4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)+1)}else{x.susM=clampS(x.susM-1);addRelPts(x,P,4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}},r:T(d.fake,d.realLate)},
    {t:['직접 물어본다','直接问'],nosus:1,trust:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(2));if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}else{x.susM=clampS(x.susM-2);x.susT=clampS(x.susT+1);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-2)}},r:T(d.fakeAsk,d.realAsk)}, 
-   {t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3));if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}else{x.susM=clampS(x.susM-3);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)+1)}if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4);if(RP)x.rakeMisT=clampS((x.rakeMisT||0)+2)}}, 
+   {t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3))}else{x.susM=clampS(x.susM-3)}if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-2);if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4);if(RP)x.rakeMisT=clampS((x.rakeMisT||0)+2)}}, 
     r:x=>{const a=R()?d.realSpy(N):d.fake(N);return x.susCaught?[a[0]+' 그리고 그날 밤, 당신이 뒤져 본 것을 그 사람도 알아챘다.',a[1]+'可那天晚上，对方也发现你偷偷查过了。']:a}},
    ...extra]}}});
 const SUS_EV=[
