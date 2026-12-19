@@ -1242,7 +1242,7 @@ SUS_EV.push({id:'sus_m_obsess',y0:2008,y1:2024,k:'event',g:'modern',cond:s=>GK(s
 /* 바람둥이 전용 오해 사건: 의심과 별도로, 서로의 행동을 잘못 해석한 정도를 대화로 해소한다. */
 SUS_EV.push({
  id:'rake_misunderstanding',y0:0,y1:9999,k:'event',
- cond:s=>{const P=curP(s),R=rakeProfile(s);return !!R&&!!P&&s.rel[P]&&s.rel[P].met&&!s.rel[P].gone&&Math.max(s.rakeMisT||0,s.rakeMisM||0)>=3&&(s.rakeMisAt==null||s.anc>=s.rakeMisAt+1)&&Math.random()<.58},
+ cond:s=>{const P=susSync(s),R=rakeProfile(s);return !!R&&!!P&&s.rel[P]&&s.rel[P].met&&!s.rel[P].gone&&Math.max(s.rakeMisT||0,s.rakeMisM||0)>=3&&(s.rakeMisAt==null||s.anc>=s.rakeMisAt+1)&&Math.random()<.58},
  make:s=>{const P=susSync(s),N=NM(s,P),R=rakeProfile(s),mt=s.rakeMisT||0,mm=s.rakeMisM||0,who=mt>=mm?'partner':'player',high=Math.max(mt,mm)>=6,critical=Math.max(mt,mm)>=9;s.rakeMisAt=s.anc;
   const lead=who==='partner'?['상대는 당신의 행동을 자신을 무시하거나 숨기는 신호로 받아들이고 있다.','对方把你的行为理解成轻视自己或有所隐瞒的信号。']:['당신은 상대의 말과 행동에 다른 뜻이 있다고 생각하기 시작했다.','你开始觉得对方的言行另有含义。'];
   return{kl:[R.label[0]+' · 误会累积',R.label[1]+' · 오해가 쌓인 순간'],meet:[P],
@@ -1250,9 +1250,9 @@ SUS_EV.push({
    h:[R.scene[0]+' '+lead[0],R.scene[1]+' '+lead[1]],
    x:[[R.scene[0],R.scene[1]]],
    c:[
-    {t:R.ask,trust:2,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)-3);x.rakeMisM=clampS((x.rakeMisM||0)-3);x.susM=clampS((x.susM||0)-1);x.susT=clampS((x.susT||0)-1)},rel:{[P]:1},r:['서로의 말을 끝까지 들었다. 모든 의심이 사라진 것은 아니지만, 확인하지 않은 추측은 조금씩 줄어들었다.','你们听完了彼此的话。疑心没有全部消失，但未经确认的猜测少了一些。']},
-    {t:R.boundary,trust:1,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)-2);x.rakeMisM=clampS((x.rakeMisM||0)-1);x.susT=clampS((x.susT||0)-1)},r:['서로 지킬 수 있는 선을 정했다. 상대의 생활을 통제하는 대신, 약속을 어겼을 때는 분명히 말하기로 했다.','你们划定了彼此都能遵守的界限。不再试图控制对方的生活，但若违背约定，就必须坦率说明。']},
-    {t:R.avoid,misT:1,misM:1,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)+1);x.rakeMisM=clampS((x.rakeMisM||0)+1);x.susT=clampS((x.susT||0)+1);addRelPts(x,P,-1)},r:['대화는 끝났지만 오해는 남았다. 다음번에는 더 큰 문제로 돌아올 수 있다.','谈话结束了，误会却留了下来。下一次，它可能变成更大的问题。']}
+    {t:R.ask,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)-3);x.rakeMisM=clampS((x.rakeMisM||0)-3);x.susM=clampS((x.susM||0)-1);x.susT=clampS((x.susT||0)-1)},rel:{[P]:1},r:['서로의 말을 끝까지 들었다. 모든 의심이 사라진 것은 아니지만, 확인하지 않은 추측은 조금씩 줄어들었다.','你们听完了彼此的话。疑心没有全部消失，但未经确认的猜测少了一些。']},
+    {t:R.boundary,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)-2);x.rakeMisM=clampS((x.rakeMisM||0)-1);x.susT=clampS((x.susT||0)-1)},r:['서로 지킬 수 있는 선을 정했다. 상대의 생활을 통제하는 대신, 약속을 어겼을 때는 분명히 말하기로 했다.','你们划定了彼此都能遵守的界限。不再试图控制对方的生活，但若违背约定，就必须坦率说明。']},
+    {t:R.avoid,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)+1);x.rakeMisM=clampS((x.rakeMisM||0)+1);x.susT=clampS((x.susT||0)+1);addRelPts(x,P,-1)},r:['대화는 끝났지만 오해는 남았다. 다음번에는 더 큰 문제로 돌아올 수 있다.','谈话结束了，误会却留了下来。下一次，它可能变成更大的问题。']}
    ]};
  }
 });
