@@ -93,10 +93,16 @@
     const jobSet=work?JOBS.work:JOBS[stage],planKey=work?'work':stage;
     const range=work?(s.f.has('trade')?BIZ_PAY.trade[0]:PAY.factory[0]):(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1],share=work||stage==='hs'?1:.7; /* 대학생은 알바를 따로 더한다 */
     let pl=s.pocketPlan;
-    if(!pl||pl.anc!==s.anc||pl.stage!==planKey)pl=s.pocketPlan={anc:s.anc,stage:planKey,allow:ten(econRand(range[0],range[1])*share)};
+    /* 한 해에 본 장면이 5개인 해도, 2개인 해도 1년 용돈은 비슷해야 한다: 한 시기의 길이(=그 해 본 장면 수)에 맞춰 금액을 나눈다 */
+    if(!pl||pl.anc!==s.anc||pl.stage!==planKey){
+      const nx=(s.D.scenes.slice(Math.max(0,s.i+1)).find(c=>!c.k)||s.D.scenes[s.i]||{}),yr=nx.y;
+      const n=s.D.scenes.filter(c=>!c.k&&c.y===yr).length||2.4,w=Math.max(.4,Math.min(1.5,2.4/n));
+      pl=s.pocketPlan={anc:s.anc,stage:planKey,w,allow:ten(econRand(range[0],range[1])*share*w)};
+    }
+    const PW=pl.w||1;
     const pick=s.studentBudget||(s.studentBudget={});
     const jobKey=jobSet[pick.job]?pick.job:'none',job=jobSet[jobKey];
-    const wage=ten(job[0]*(WAGE[s.p.o]||1)),base=(range[0]+range[1])/2*share;
+    const wage=ten(job[0]*(WAGE[s.p.o]||1)*PW),base=(range[0]+range[1])/2*share*PW;
     const rows=Object.entries(SPEND).map(([key,[zh,ko,rate,lv]])=>{
       const level=lv[pick[key]]?pick[key]:'mid';
       const[wzh,wko]=work&&key==='study'?['日用品','생필품·잡비']:[zh,ko];
@@ -104,7 +110,7 @@
     let big=null;
     if(stage==='uni'){
       const bigList=work?WORK_BIG:BIG;
-      const item=bigList[(s.uniBig||0)%bigList.length],[zh,ko,save,full]=item===TUITION&&s.f.has('local')?TUITION_HOME:item,level=pick.big==='save'?'save':'full';
+      const item=bigList[(s.uniBig||0)%bigList.length],[zh,ko,save0,full0]=item===TUITION&&s.f.has('local')?TUITION_HOME:item,sc=a=>[ten(a[0]*PW),...a.slice(1)],save=sc(save0),full=sc(full0),level=pick.big==='save'?'save':'full';
       const c=level==='save'?save:full;big={zh,ko,level,save,full,amount:c[0],eff:c[3]};
     }
     const expense=rows.reduce((a,r)=>a+r.amount,0)+(big?big.amount:0),income=pl.allow+wage;
