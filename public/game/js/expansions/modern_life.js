@@ -248,6 +248,10 @@ function modernLifeHTML(){
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
     ${cell('职业','직업',(student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)+internTag)}
     ${student&&Number(l.experience)>0?cell('经验','실무 경험',num(l.experience)):''}
+    ${(()=>{if(student)return '';const E=S.modernLife.employers||[],pend=S.f.has('zs_iv')&&!S.f.has('hopped')&&!S.f.has('hop_declined');
+      if(E.length>=2){const cur=E[E.length-1],prev=E.slice(0,-1).map(e=>e.label).join('·');return cell('雇主','회사',`${cur.label} (현재) · ${cur.ko} ← ${prev}`)}
+      if(pend)return cell('雇主','회사',`회사 A (현재) · 회사 B 이직 제안 검토 중`);return ''})()}
+    ${student?'':cell('所在城市','거주 도시',`${residentCity(S).n[0]} (${residentCity(S).n[1]})`)}
     ${cell('居住','거주',housing)}
     ${cell('流动资金','현금 여력',`${num(liquidBalance)}위안`)}
     ${cell('净资产','총 순자산',`${num(netWorth)}위안`)}
@@ -378,6 +382,12 @@ function settlePartnerHousehold(s,l,costs){
  return ph;
 }
 
+/* 지금 사는 도시: 도시 이주(미래 이야기) > 취업 선택(상하이·선전) > 기본 베이징 */
+const CITY_NAMES={bj:['베이징','北京'],sh:['상하이','上海'],sz:['선전','深圳'],gz:['광저우','广州'],hz:['항저우','杭州'],cd:['청두','成都']};
+function residentCity(s){const l=(s&&s.modernLife)||{};let id='bj';
+  if(l.moveCityId)id=l.moveCityId;else if(s&&s.f&&s.f.has('shenzhen'))id='sz';else if(s&&s.f&&s.f.has('shanghai'))id='sh';
+  if(id==='home'){const o=((s.D&&s.D.origins)||[]).find(x=>x.id===s.p.o);return{id,n:(o&&o.n)||['고향','老家']}}
+  return{id,n:CITY_NAMES[id]||[l.moveCity||'베이징','北京']}}
 function modernLifePeriodEnd(s,reason,fx){
   if(!s||s.g!=='modern')return;
   if(STAGE(s)!=='ad'){if(typeof pocketSettle==='function')pocketSettle(s,fx);return;}
@@ -782,7 +792,7 @@ function modernLifeCashFloor(s,fx){
  * 첫 신청은 무료. 만료된 뒤 다시 살리려면 수수료를 낸다. 유예 기간(6개월)을 넘기면 처음부터. */
 (()=>{
   const FEE=20,POST=18,ym=s=>s.cal?s.cal.y*12+s.cal.m:0;
-  const city=s=>s.f.has('shenzhen')?'sz':'bj';
+  const city=s=>residentCity(s).id;
   /* 호적지에 사는 사람(베이징 토박이가 베이징에 있는 경우)은 대상이 아니다 */
   const permit=s=>{
     if(s.g!=='modern'||STAGE(s)!=='ad'||(s.p.o==='bj'&&city(s)==='bj'))return null;

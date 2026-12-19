@@ -115,7 +115,7 @@ const pair=(s,m)=>{const c=romCands(s).filter(id=>s.rel[id].v>=m&&!(s.ex&&s.ex[i
   return pick.sort((a,b)=>c.indexOf(a)-c.indexOf(b))};
 const NM=(s,id)=>{const p=s?.D?.people?.find(x=>x.id===id);return p&&p.n?val(p.n,s):['알 수 없는 인물','未知人物']};
 const cheatTarget=(o,s,cw)=>Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(s)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],s)>0);
-const choosePartner=id=>s=>{const old=curP(s);if(!isHistG(s)){if(s._cw&&old===s._cw&&id!==s._cw)return;if(old!==id)s.jeal=0}if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
+const choosePartner=id=>s=>{const old=curP(s);s.viaAffair=(old!==id&&s.cheat>0&&s.cheatWith===id)?id:(old===id?s.viaAffair:null);if(!isHistG(s)){if(s._cw&&old===s._cw&&id!==s._cw)return;if(old!==id)s.jeal=0}if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
 const dropAll=s=>{const P=curP(s);if(s.ldr===P)s.ldr=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
 const tri=(cond,y0,y1,id,build)=>({id,y0,y1,cond:s=>!!cond(s),make:s=>{const[a,b]=cond(s),A=NM(s,a),B=NM(s,b),r=build(a,b,A,B);r.c.forEach(o=>{if(!o.norom)o.rom=1});return r}});
 const EV=(id,y0,y1,cond,make)=>({id,y0,y1,k:'event',cond:s=>!!cond(s),make});
@@ -123,6 +123,7 @@ const topRel=(s,min,ex=[])=>s.D.people.filter(p=>!ex.includes(p.id)&&s.rel[p.id]
 const names=(s,ids,l)=>ids.map(id=>NM(s,id)[l]).join(l?'、':', ');
 const linkEv=(id,a,b,y0,y1,t,txt,res)=>EV(id,y0,y1,s=>s.rel[a]&&s.rel[b]&&s.rel[a].met&&s.rel[b].met&&!s.rel[a].gone&&!s.rel[b].gone&&s.partner!==a&&s.partner!==b&&s.rel[a].v>=1&&s.rel[b].v>=1,s=>{const A=NM(s,a),B=NM(s,b);return{t:['인연을 잇다','牵线'],h:t,x:[txt(A,B)],
  c:[{t:['두 사람을 서로 소개해 준다',`把${A[1]}和${B[1]}介绍给彼此`],nj:1,run:s=>s.links.push([a,b,res]),fx:!s.D.anc?{bond:1}:{power:1},rel:{[a]:1,[b]:1},r:[`두 사람은 금세 말이 통했다. 이제 당신 없이도 서로를 찾는다.`,`两人很快就聊到了一起。如今，没有你他们也会去找彼此。`]},
+    {t:['둘이 연인으로 이어지도록 은근히 자리를 만든다',`悄悄给${A[1]}和${B[1]}制造机会，让两人成为恋人`],if:s=>cands(s).includes(a)&&cands(s).includes(b),nj:1,run:s=>s.links.push([a,b,['연인 사이','恋人'],'love']),rel:{[a]:-1,[b]:-1},r:[`몇 번의 자리 끝에 두 사람은 정말 손을 잡았다. 축하 인사를 건네는 당신의 마음 한구석이 조금 비어 있었다.`,`几次聚会之后，两人真的牵起了手。你笑着道了贺，心里却空了一角。`]},
     {t:['괜히 엮지 않고 지켜본다','不去牵线，静静看着'],r:['각자의 길이 그대로 흘러갔다.','各自的路，照旧向前。']}]}});
 const jealRivals=s=>romCands(s).filter(id=>id!==curP(s)&&!(s.ex&&s.ex[id]));
 const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>!!curP(s)&&s.jeal>=(hsSus(s)?2:3)&&jealRivals(s).length>0,s=>{const a=curP(s),b=jealRivals(s)[0],A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
@@ -1208,16 +1209,17 @@ const exNote=id=>{const k=S.ex&&S.ex[id],g=S.green&&S.green[id],P=curP(S);if(!k&
 const avHTML=(p,size)=>{const im=imgOk(val(p.img,S)),n=val(p.n,S),r=S.rel[p.id],tone=r.v<=-2?'neg2':r.v<0?'neg':r.v>=2?'pos2':r.v>0?'pos':'mid';
   const d=S.lastRel[p.id];
   return `<span class="avw ${tone}${r.gone?' gone':''}" style="--s:${size}px">${im?`<img class="av" src="${IMGDIR}/${im}.jpg" alt="${n[1]}" loading="lazy">`:`<span class="av ph" aria-hidden="true">${n[1].slice(-2,-1)||n[1][0]}</span>`}<span class="lv">${r.v>0?'+':''}${r.v}</span>${d?`<span class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:''}</span>`};
+const loveOf=id=>((S.links||[]).filter(l=>l[3]==='love'&&(l[0]===id||l[1]===id)).map(l=>l[0]===id?l[1]:l[0]));
 function relList(){
   const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
-    return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>
-</span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="tag neg" style="margin-left:4px">外遇<span class="ko i">바람 상대</span></span>':''}</div>
-    <div class="rel-detail">${badges}${susLine(p.id)}${affNote(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
+    return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>${S.ldr===p.id&&curP(S)===p.id?'<span class="ldr-ic" title="장거리 연애 · 長距離戀愛">✈️</span>':''}
+</span><span class="tagcol"><span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="aff-sm">外遇<span class="ko i">바람 상대</span></span>':''}</span></div>
+    <div class="rel-detail">${badges}${loveOf(p.id).map(q=>{const Q=NM(S,q);return `<div class="charm lk-love">💞 ${Q[1]}와(과) 연인 사이<span class="ko i">${Q[0]}와 연인 사이 (내가 이어 준 사람)</span></div>`}).join('')}${susLine(p.id)}${affNote(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
 }
 function linksHTML(){
   if(!S.links.length)return '';
-  return `<div class="links"><b>人物之间<span class="ko i">인물끼리의 관계</span></b>${S.links.map(([a,b,t])=>{const A=NM(S,a),B=NM(S,b);return `<div class="lk">${A[1]} ↔ ${B[1]} · ${t[1]}<span class="ko">${A[0]} ↔ ${B[0]} · ${t[0]}</span></div>`}).join('')}</div>`;
+  return `<div class="links"><b>人物之间<span class="ko i">인물끼리의 관계</span></b>${S.links.map(([a,b,t,kd])=>{const A=NM(S,a),B=NM(S,b);return `<div class="lk">${kd==='love'?'💞 ':''}${A[1]} ↔ ${B[1]} · ${t[1]}<span class="ko">${A[0]} ↔ ${B[0]} · ${t[0]}</span></div>`}).join('')}</div>`;
 }
 const inPalace=()=>GK(S)==='palace'&&S.log.some(l=>l.t&&l.t[0]==='평성궁으로');
 function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
@@ -1306,7 +1308,7 @@ function layout(inner){
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
-  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${typeof debtHTML==='function'?debtHTML():''}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary><div class="rp-body">${relList()}${linksHTML()}</div></details></div>`;
+  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${typeof debtHTML==='function'?debtHTML():''}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary>${window.DEX&&DEX.isAdmin&&DEX.isAdmin()?`<button type="button" class="adm-tg" aria-label="어드민 바 켜기/끄기" title="어드민 바 켜기/끄기">🛠</button>`:''}<span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary><div class="rp-body">${relList()}${linksHTML()}</div></details></div>`;
   if(typeof redMoney==='function')document.body.classList.toggle('in-debt',redMoney(S));
   const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
   app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
@@ -2133,6 +2135,13 @@ function flowchartHTML(endTitle) {
     ending();
   };
   };
+  /* 어드민 바가 화면을 가릴 때 끄고 켠다. 관계표 폰 우측 상단의 🛠 버튼(관리자 계정에만 보임). 선택은 브라우저에 저장된다 */
+  const HK='cnlife_adm_hide';
+  const hidden=()=>{try{return localStorage.getItem(HK)==='1'}catch(e){return false}};
+  const sync=()=>{document.body.classList.toggle('adm-hide',hidden());document.querySelectorAll('.adm-tg').forEach(b=>{b.setAttribute('aria-pressed',hidden()?'false':'true');b.title=hidden()?'어드민 바 켜기':'어드민 바 끄기'})};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.adm-tg');if(!b)return;e.preventDefault();e.stopPropagation();try{localStorage.setItem(HK,hidden()?'0':'1')}catch(er){}sync()},true);
+  if(typeof MutationObserver!=='undefined')new MutationObserver(()=>sync()).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+  sync();
   window.admMount = mount;
   window.admUnmount = () => { const b = document.getElementById('adm-bar'); if (b) b.remove(); const pn = document.getElementById('adm-panel'); if (pn) pn.remove(); };
   if (document.readyState === 'complete') mount(); else window.addEventListener('load', mount);
