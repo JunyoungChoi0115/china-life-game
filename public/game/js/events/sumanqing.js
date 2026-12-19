@@ -126,6 +126,7 @@
  const isRake=id=>IDS.includes(id);
  const current=s=>{const id=curP(s);return isRake(id)?id:null};
  const relReady=(s,id)=>!!(s.rel&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone);
+ const routeActive=(s,id)=>relReady(s,id)&&(curP(s)===id||s.cheatWith===id||(id==='sumanqing'&&(s.f.has('sm_6')||s.f.has('sm_open_final')))||(id==='rake_m'&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))));
  const exTargets=s=>Object.keys(s.ex||{}).filter(id=>!isRake(id)&&s.rel&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone)
    .sort((a,b)=>(s.exAt&&s.exAt[b]||0)-(s.exAt&&s.exAt[a]||0));
  const applyDamage=(s,severe=false)=>{
@@ -176,7 +177,7 @@
    return (cheating||activeCheat)&&(!!curP(s)||exTargets(s).length>0);
  },s=>{
    const id=current(s)||s.cheatWith,targets=exTargets(s),P=curP(s)||targets[0],N=NM(s,id),PN=NM(s,P);
-   const both=IDS.filter(k=>relReady(s,k));
+   const both=IDS.filter(k=>routeActive(s,k));
    const tell=(x,all)=>{
      const ids=all?IDS.filter(k=>relReady(x,k)||x.cheatWith===k):[id];
      ids.forEach(k=>{if(x.rel[k]){x.rel[k].v=Math.max(-3,x.rel[k].v-2);x.rel[k].pt=Math.min(x.rel[k].pt??0,-20)}applyDamage(x,true)});
@@ -196,7 +197,7 @@
  /* 쑤만칭과 린메이 동시 공략: 어느 선택도 관계를 살리지 못한다 */
  POST.push(EV('rake_affair_both_women',2018,2024,s=>{
    if(s.f.has('rake_affair_both_resolved')||s.f.has('rake_affair_finalized'))return false;
-   return IDS.every(k=>relReady(s,k)&&s.rel[k].v>=1)&&((s.f.has('sm_6')||s.f.has('sm_open_final'))&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))||current(s)!==null||(s.cheat>0&&isRake(s.cheatWith)));
+   return IDS.every(k=>routeActive(s,k)&&s.rel[k].v>=1);
  },s=>{
    const A=NM(s,'sumanqing'),B=NM(s,'rake_m');
    const finish=x=>{endAll(x);applyDamage(x,true);applyDamage(x,true);x.f.add('rake_affair_both_resolved')};
@@ -211,8 +212,8 @@
  POST.push(EV('rake_affair_forced_bad_ending',2018,2024,s=>{
    if(s.f.has('rake_affair_finalized')||s.f.has('sm_closed')||s.f.has('rake_linmei_left')||s.f.has('sm_forced_bad_end')||s.f.has('rake_linmei_forced_bad_end'))return false;
    const id=current(s);
-   if(id==='sumanqing'||(!id&&(s.f.has('sm_6')||s.f.has('sm_open_final'))))return (s.f.has('sm_6')||s.f.has('sm_open_final')||s.f.has('sm_ended'))&&s.anc >= (s.smAt||0)+1;
-   if(id==='rake_m'||(!id&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))))return (s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))&&s.anc>=1;
+   if(id==='sumanqing'||(!id&&(s.f.has('sm_6')||s.f.has('sm_open_final'))))return routeActive(s,'sumanqing')&&s.anc >= (s.smAt||0)+1;
+   if(id==='rake_m'||(!id&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))))return routeActive(s,'rake_m')&&s.anc>=1;
    return false;
  },s=>{
    const id=current(s)||(s.f.has('sm_open_final')||s.f.has('sm_6')?'sumanqing':'rake_m'),N=NM(s,id),lin=id==='rake_m';
