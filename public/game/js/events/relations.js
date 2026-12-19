@@ -865,7 +865,10 @@ const clampS=v=>Math.max(0,Math.min(10,v));
 const hsSus=s=>GK(s)==='modern'&&mStage(s)==='hs';
 const susTH=s=>hsSus(s)?[3,5,10]:[4,7,10];
 /* 선택지로 호감이 오르는 사람들의 구성: 이성 후보 한 명과 단둘이(alone) / 이성만 여럿인 자리(group) */
-const skewInfo=(o,s)=>{const P=curP(s);if(!P||!o.rel)return null;const cs=cands(s),up=Object.keys(o.rel).filter(k=>(val(o.rel[k],s)||0)>0);
+/* 회사 안에서 일로 엮인 사람(상사·사수 등)은 사적인 자리가 아니면 연인의 오해 대상에서 뺀다 */
+const COWORK=['boss','mentor','zhao'],PRIV_RE=/식사|밥|술|한잔|저녁|야식|데이트|단둘|둘이서|영화|퇴근길|바래다|선물|연락처|번호|집에|함께 산다|고백|손을 잡/;
+const workOnly=(o,k,s)=>typeof STAGE==='function'&&STAGE(s)==='ad'&&COWORK.includes(k)&&!o.rom&&!o.flirt&&!PRIV_RE.test(Array.isArray(o.t)?String(o.t[0]):'');
+const skewInfo=(o,s)=>{const P=curP(s);if(!P||!o.rel)return null;const cs=cands(s).filter(k=>!workOnly(o,k,s)),up=Object.keys(o.rel).filter(k=>(val(o.rel[k],s)||0)>0);
   const oth=up.filter(k=>k!==P&&cs.includes(k));if(!oth.length)return null;
   const only=up.every(k=>k===P||cs.includes(k)),alone=up.length===1;
   return{n:oth.length,alone,group:oth.length>=2&&only,d:Math.max(...oth.map(k=>val(o.rel[k],s)||0))}};
@@ -873,11 +876,11 @@ const susOf=(o,s)=>{const P=curP(s);if(!P||o.nosus)return 0;
   if(hsSus(s)){
     let n=o.sus!=null?val(o.sus,s)||0:0;if(n<0)return n;if(n>0)n+=1;
     /* 연인이 아닌 이성과 조금만 가까워져도 눈에 띈다 */
-    const cs=cands(s),d=Math.max(0,...Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)).map(k=>val(o.rel[k],s)||0)),sk=skewInfo(o,s);
+    const cs=cands(s).filter(k=>!workOnly(o,k,s)),d=Math.max(0,...Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)).map(k=>val(o.rel[k],s)||0)),sk=skewInfo(o,s);
     return Math.max(n,d>=2?2:d>0?1:0,sk&&sk.group?(sk.n>=3?3:2):0)}
   if(o.sus!=null)return val(o.sus,s)||0;
   {const sk=skewInfo(o,s);if(sk&&!o.rom&&!o.flirt){if(sk.group)return sk.n>=3?2:1;if(sk.alone)return sk.d>=2?2:1}}
-  const cs=cands(s),others=Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)&&val(o.rel[k],s)>=2&&s.rel[k].v>=2);
+  const cs=cands(s).filter(k=>!workOnly(o,k,s)),others=Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)&&val(o.rel[k],s)>=2&&s.rel[k].v>=2);
   return others.length&&!o.rom&&!o.flirt?1:0};
 /* 모든 선택지가 오해 소지면, 선을 긋는 선택지를 하나 더 */
 function susAvoid(list){const P=curP(S);if(!P)return list;const av=list.filter(o=>ok(o,S)&&!reqFail(o));if(!av.length||!av.every(o=>susOf(o,S)>0))return list;
@@ -890,6 +893,8 @@ function susApply(o,c,pre){const P0=S.susP,P=susSync(S);if(!P)return[];const sam
   if(o.susM)dM+=val(o.susM,S);
   S.susT=clampS(S.susT+dT);S.susM=clampS(S.susM+dM);
   if(S.coldWar&&S.susT<=4&&(isHistG(S)||o.trust)){S.coldWar=false;S.coldN=0}
+  /* 다른 이성과 단둘이 있었던 게 드러난 경우 = 바람이 폭로된 것이므로 연인의 호감이 떨어진다. 연인과의 시작 자체가 바람이었다면 변하지 않는다 */
+  {const sk=skewInfo(o,S);if(S.susT>t0&&sk&&sk.alone&&S.viaAffair!==P&&typeof addRelPts==='function'){addRelPts(S,P,-3);out.push(`<div class="rc down"><div><b>${N[1]} 好感 −1<span class="ko i">${N[0]}의 호감도 −1</span></b><div class="chg">${L([`다른 사람과 단둘이 있었다는 사실이 ${N[0]}에게 알려졌다. 마음이 한 걸음 멀어졌다.`,`${N[1]}知道了你和别人单独相处的事，心里又远了一步。`])}</div></div></div>`)}}
   if(S.susT>t0)out.push(`<div class="rc susc"><div><b>🟡 疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:(()=>{const sk=skewInfo(o,S),w=S.p.g==='f';return sk&&sk.group?[`그 자리에 ${w?'남자':'여자'}들만 모여 있었다는 걸 ${N[0]}가 알게 됐다. 마음이 편할 리 없다.`,`${N[1]}知道在场的几乎全是${w?'男生':'女生'}，心里很难踏实。`]:sk&&sk.alone?[`${w?'다른 남자':'다른 여자'}와 단둘이 있었다는 걸 ${N[0]}가 알게 됐다. 수상쩍어하는 눈치다.`,`${N[1]}得知你和${w?'别的男生':'别的女生'}单独待在一起，起了疑心。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`]})())])}</div></div></div>`);
   if(S.susM<m0)out.push(`<div class="rc up"><div><b>我的疑心 −${m0-S.susM}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`${N[0]}에 대한 의심이 풀렸다.`,`你对${N[1]}的疑心解开了。`])}</div></div></div>`);
   if(S.susM>m0)out.push(`<div class="rc susc"><div><b>🟡 我的疑心 +${S.susM-m0}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`나도 ${N[0]}를 온전히 믿지 못하게 되었다. 10이 되면 내가 먼저 끝을 말하게 된다.`,`你也开始没法完全相信${N[1]}了。到了10，就会由你先说出分手。`])}</div></div></div>`);

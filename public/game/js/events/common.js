@@ -84,13 +84,21 @@ const CTXW={
 const CTX_DID={c_umbrella:['선물','礼物'],c_saodi:['설날 아침','大年初一']};
 const COMP_IDS=['xinger','yifu','qinshi','zhengyuan','suqi','anyan','shilang'];
 const WORKCTX=new Set(['m_teatap','c_quanjiu']);
+/* 연인의 기질: cool 쿨하게 넘김 / warm 다정함 / touchy 예민해서 마음에 안 들면 짜증을 냄 (호감이 충분히 높으면 툴툴대는 정도) */
+const PERS={guyan:'cool',boss:'cool',chuhang:'cool',xiabei:'warm',anxi:'warm',zhoumingyuan:'warm',wenyan:'warm',rival:'touchy',xuyan:'touchy',rake_m:'touchy',sumanqing:'touchy',shenhao:'cool'};
+const persOf=id=>PERS[id]||'warm';
 const ctxOpts=(s,t,id)=>{const W=CTXW[id],out=[],P=curP(s),M=s.g==='modern';if(!W)return out;
   const [n0,n1,k0,k1,home]=W,[d0,d1]=CTX_DID[id]||[n0,n1];
   if(P&&s.rel[P]&&!s.rel[P].gone&&M&&s.ldr===P){const N=NM(s,P);out.push({t:[`연인 ${N[0]+josa(N[0],'와')} 영상 통화로 ${k0}`,`和恋人${N[1]}开着视频，${k1}`],nosus:1,fx:{bond:1},rel:{[P]:1},r:[`화면 너머에서 ${N[0]+josa(N[0],'가')} "멀리 있어도 이런 건 같이 해야지"라며 웃었다. 그날의 ${d0} 통화 화면 캡처가 휴대폰 배경 화면이 되었다.`,`屏幕那头，${N[1]}笑着说：“就算隔得远，这种事也得一起。”那天${d1}的视频截图成了手机壁纸。`]})}
   else if(M&&P&&s.rel[P]&&!s.rel[P].gone&&WORKCTX.has(id)){const N=NM(s,P);out.push({t:[`쉬는 시간에 연인 ${N[0]}에게 전화해 방금 있었던 일을 이야기한다`,`休息时给恋人${N[1]}打个电话，聊聊刚才发生的事`],nosus:1,fx:{bond:1},rel:{[P]:1},
     r:[`${N[0]+josa(N[0],'가')} "일하는 중에도 내 생각 했구나"라며 웃었다. 짧은 통화였지만 남은 오후가 한결 가벼워졌다.`,`${N[1]}笑着说：“工作的时候还想着我呀。”电话不长，剩下的下午却轻松了不少。`]})}
-  else if(P&&s.rel[P]&&!s.rel[P].gone){const N=NM(s,P);out.push({t:M?[`연인 ${N[0]+josa(N[0],'와')} 함께 ${k0}`,`和恋人${N[1]}一起${k1}`]:[`${N[0]+josa(N[0],'와')} 함께 ${k0}`,`和${N[1]}一起${k1}`],nosus:1,fx:M?{bond:1}:{favor:1},rel:{[P]:1},
-    r:M?[`${N[0]+josa(N[0],'가')} "이런 건 둘이 해야 제맛이지"라며 웃었다. 그날의 ${d0} 사진이 휴대폰 배경 화면이 되었다.`,`${N[1]}笑着说：“这种事就得两个人一起。”那天的${d1}照片成了手机壁纸。`]
+  else if(P&&s.rel[P]&&!s.rel[P].gone){const N=NM(s,P),pr=M?persOf(P):'warm',close=s.rel[P].v>=6,touchy=pr==='touchy'&&!close,
+    mr=touchy?[`${N[0]+josa(N[0],'는')} "굳이 이런 데까지 나를 끌고 와야 했어?"라며 입을 삐죽였다. 끝까지 곁에 있긴 했지만 ${d0} 내내 휴대폰만 만지작거렸다.`,`${N[1]}撇着嘴说：“非得把我拖到这种地方来吗？”人是一直陪着，可整个${d1}都在低头刷手机。`]
+      :pr==='touchy'?[`${N[0]+josa(N[0],'는')} "…나 이런 거 별로 안 좋아하는데."라고 툴툴거렸다. 그러면서도 당신 손은 놓지 않았다.`,`${N[1]}嘟囔着：“……我其实不太喜欢这种。”嘴上这么说，手却一直没松开。`]
+      :pr==='cool'?[`${N[0]+josa(N[0],'는')} 별말 없이 어깨를 으쓱하더니 "뭐, 가 보자" 하고 먼저 걸었다. 돌아오는 길에는 아무 일 없었다는 듯 웃고 있었다.`,`${N[1]}耸耸肩，只说了句“行啊，走吧”就先迈开了步子。回来的路上，笑得像什么都没发生过。`]
+      :[`${N[0]+josa(N[0],'가')} "이런 건 둘이 해야 제맛이지"라며 웃었다. 그날의 ${d0} 사진이 휴대폰 배경 화면이 되었다.`,`${N[1]}笑着说：“这种事就得两个人一起。”那天的${d1}照片成了手机壁纸。`];
+   out.push({t:M?[`연인 ${N[0]+josa(N[0],'와')} 함께 ${k0}`,`和恋人${N[1]}一起${k1}`]:[`${N[0]+josa(N[0],'와')} 함께 ${k0}`,`和${N[1]}一起${k1}`],nosus:1,fx:M?{bond:touchy?0:1}:{favor:1},rel:{[P]:M?(touchy?-1:1):1},
+    r:M?mr
      :[`${N[0]+josa(N[0],'가')} 조용히 웃었다. "${n0}, 당신과 하니 올해는 다르네요."`,`${N[1]}轻轻笑了：“${n1}，和你一起，今年不一样。”`]})}
   if(M){const st=mStage(s);
    if(st==='hs')out.push({t:[`반 친구들과 ${n0} 이야기로 쉬는 시간을 다 보낸다`,`课间和同学们聊${n1}，聊了一整个课间`],fx:{bond:1,dream:-1},rel:{best:1},r:[`종이 울렸는데도 ${n0} 이야기는 끝나지 않았다. 다음 시간 담임 선생님이 칠판을 두드렸다.`,`上课铃响了，${n1}的话题还没聊完。下节课班主任敲了敲黑板。`]});
