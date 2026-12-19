@@ -1,6 +1,4 @@
-/* 현대극 · 쑤만칭(苏曼青) 전용 루트. 남자 주인공 전용.
- * 전용 초상화가 준비되기 전까지 img를 비워 다른 인물 이미지를 오용하지 않는다.
- */
+/* 현대극 · 쑤만칭(苏曼青) 전용 루트. 남자 주인공 전용. 초상: img/real·img/2d/sumanqing.jpg */
 (()=>{
  const ID='sumanqing', F={contact:'sm_contact',acquaintance:'sm_acquaintance',closed:'sm_closed',ended:'sm_ended',informed:'sm_partner_informed'};
  const ensure=s=>{s.rel=s.rel||{};if(!s.rel[ID])s.rel[ID]={v:0,pt:0,met:false,gone:false};return s.rel[ID]};
@@ -10,7 +8,7 @@
  const eligible=s=>GK(s)==='modern'&&s.p.g==='m';
  const after=(s,n)=>s.smAt==null||s.anc>=s.smAt+n;
  const mark=(s,k)=>{s.f.add(k);s.smAt=s.anc};
- const p={id:ID,img:'',n:['쑤만칭','苏曼青'],g:'f',role:['상하이 고급 호텔 브랜드 마케팅 디렉터','上海高端酒店品牌营销总监']};
+ const p={id:ID,img:'sumanqing',n:['쑤만칭','苏曼青'],g:'f',role:['상하이 고급 호텔 브랜드 마케팅 디렉터','上海高端酒店品牌营销总监']};
  if(!G.modern.people.some(x=>x.id===ID))G.modern.people.push(p);
  if(typeof ROM!=='undefined'&&ROM.modern&&!ROM.modern.includes(ID))ROM.modern.push(ID);
  if(typeof AGEGAP!=='undefined')AGEGAP[ID]=0;
