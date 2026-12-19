@@ -185,7 +185,8 @@
         return btn(`data-item="${n}" data-level="${k}"${dis?' disabled':''}`,levelOf(S,n)===k,zh,ko,car?(noLic?'운전면허가 있어야 살 수 있어요':l.hasCar?'보유 중 · '+eff:`중고차 구입 ${won(CAR_PRICE(S))}위안${dis?' · 현금 부족':''} · ${eff}`):eff)}).join(''):'';
       return`<li><div class="bp-h"><span>${it?it.zh:EXTRA[n]||n}<span class="ko i">${n}</span></span><b>${won(v)}元</b></div>${opts?`<div class="bp-opts">${opts}</div>`:''}</li>`}).join('');
     const sr=l.saveRate===undefined?.1:l.saveRate;
-    const saveRow=`<li><div class="bp-h"><span>自动储蓄<span class="ko i">자동 저축 · 흑자인 달 남는 돈의 일부를 저축 (연 2% 이자)</span></span><b>${won(l.savings||0)}元</b></div><div class="bp-opts">${[0,.1,.2,.3].map(v=>btn(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}<span class="bp-custom">직접 입력 <input type="number" id="bp-save-in" min="0" max="100" step="1" value="${Math.round(sr*100)}" inputmode="numeric"> % ${btn('data-savein="1"',false,'适用','적용','')}</span></div></li>`;
+    const netM=income+rental-total-fee(),put=(!biz&&netM>0&&!(l.debt>0)&&sr>0)?Math.max(0,Math.min(Math.round(netM*sr/10)*10,Math.max(0,cash+0-500))):0;
+    const saveRow=`<li><div class="bp-h"><span>自动储蓄<span class="ko i">자동 저축 · 흑자인 달 남는 돈의 일부를 저축 (연 2% 이자)</span></span><b>${won(l.savings||0)}元${put?` <span class="bp-plus">+${won(put)}</span>`:''}</b></div><div class="bp-opts">${[0,.1,.2,.3].map(v=>btn(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}<span class="bp-custom">직접 입력 <input type="number" id="bp-save-in" min="0" max="100" step="1" value="${Math.round(sr*100)}" inputmode="numeric"> % ${btn('data-savein="1"',false,'适用','적용','')}</span></div></li>`;
     const insOn=l.insured?(l.insureCycle||'month'):'none',insNow=l.insured&&(income>0||biz)?insureDue(l,(l.months||0)+1,biz):0;
     const insRow=(income>0||biz)?`<li><div class="bp-h"><span>保险缴纳<span class="ko i">보험 납부 방식 · 분기납 3%·연납 8% 할인${l.insured?` · 이번 달 납부 ${won(insNow)}위안`:''}</span></span></div><div class="bp-opts">${[['none','不缴','미가입',''],['month','月缴','월납',biz?'400/월':'200/월'],['quarter','季缴','분기납','3% 할인'],['year','年缴','연납','8% 할인']].map(([k,zh,ko,sub])=>btn(`data-ins="${k}"`,insOn===k,zh,ko,sub)).join('')}</div></li>`:'';
     const canMove=!l.homeOwned&&HOUSING[l.housing];
@@ -203,7 +204,7 @@
       ${fee()?`<div class="bp-sum"><span>搬家费<span class="ko i">이사 비용</span></span><b>−${won(fee())}元</b></div>`:''}
       ${biz?`<div class="bp-sum"><span>预计经营结余<span class="ko i">예상 월 순수익 범위 · 매출 + 임대수입 − 전체 지출</span></span><b>${netText}</b></div>
       <div class="bp-sum bp-left${projected.some(v=>v<0)?' neg':''}"><span>结算后现金估算<span class="ko i">정산 후 예상 현금 범위 · 연체 부채 상환 전</span></span><b>${projected.map(won).join(' ~ ')}元</b></div>`:
-      `<div class="bp-sum bp-left${left<0?' neg':''}"><span>结算后余额<span class="ko i">정산 뒤 예상 잔액${left<0?' · 모자란 금액은 빚이 돼요':''}</span></span><b>${won(left)}元</b></div>`}${assetBox(left)}`;
+      `${put?`<div class="bp-sum"><span>自动储蓄<span class="ko i">이번 달 저축 예정 · 비율 ${Math.round(sr*100)}%</span></span><b>−${won(put)}元</b></div>`:''}<div class="bp-sum bp-left${left<0?' neg':''}"><span>结算后余额<span class="ko i">정산 뒤 예상 잔액${put?' · 저축 '+won(put)+'위안 제외':''}${left<0?' · 모자란 금액은 빚이 돼요':''}</span></span><b>${won(left-put)}元</b></div>`}${assetBox(left)}`;
   }
   /* 자금이 모자라거나 돈 수치가 1 이하일 때: 가진 자산을 처분해 메운다 */
   const assetBox=left=>{
@@ -251,7 +252,7 @@
 
   document.head.insertAdjacentHTML('beforeend',`<style>
 .bp{padding:4px 2px}.bp h2{margin:0 0 4px}.bp .ko{display:block;font-weight:400;font-size:12px;opacity:.75}
-.bp-custom{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font-size:13px}.bp-custom input{width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}.bp-list{list-style:none;padding:0;margin:8px 0}.bp-list li{border-top:1px solid var(--line);padding:8px 0}
+.bp-plus{font-size:12px;color:#1f8a5b;font-weight:700}.bp-custom{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font-size:13px}.bp-custom input{width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}.bp-list{list-style:none;padding:0;margin:8px 0}.bp-list li{border-top:1px solid var(--line);padding:8px 0}
 .bp-h,.bp-sum{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bp-sum{padding:6px 0;border-top:1px solid var(--line)}
 .bp-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

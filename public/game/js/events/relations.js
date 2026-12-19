@@ -1125,7 +1125,8 @@ function susApply(o,c,pre){const P0=S.susP,P=susSync(S);if(!P)return[];const sam
     out.push(`<div class="rc susc"><div><b>⤷ 分岔点<span class="ko i">분기점 · 의심 ${lv} 도달</span></b><div class="chg">${L(txt)}</div></div></div>`)}}
   if(S.susT>t0){}else if(S.susT<t0)out.push(`<div class="rc up"><div><b>疑心 −${t0-S.susT}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L(['함께한 시간만큼 믿음이 쌓였다.','一起度过的时间，换来了信任。'])}</div></div></div>`);
   return out}
-const susChip=o=>{const P=curP(S);if(!P||cheatWarn(o,S))return'';const n=susOf(o,S);if(!n)return'';const N=NM(S,P);
+const susChip=o=>{const P=curP(S);if(!P||cheatWarn(o,S))return'';if(o.aff){const N=NM(S,P);return `<span class="chip sus">⚠ 外遇风险<span class="ko i" style="color:inherit">바람이 들통날 위험 · ${N[0]}가 알면 크게 상처받아요</span></span>`}const n=susOf(o,S);if(!n)return'';const N=NM(S,P);
+  {const af=Object.keys(o.rel||{}).find(k=>k!==P&&typeof isAff==='function'&&isAff(k)&&(val(o.rel[k],S)||0)>0);if(af)return `<span class="chip sus">⚠ 外遇风险<span class="ko i" style="color:inherit">바람 상대와의 접촉 · 발각되면 ${N[0]}가 크게 상처받아요</span></span>`}
   return `<span class="chip sus">⚠ 容易误会<span class="ko i" style="color:inherit">오해 소지 · ${N[0]}가 알면 서운해할 수 있어요</span></span>`};
 const susLine=id=>{const P=curP(S);if(!P||id!==P)return'';susSync(S);
   return `<div class="susln"><span>${L(['그 사람의 의심','对方的疑心'])} <b>${S.susT}</b>/10</span><span>${L(['나의 의심','我的疑心'])} <b>${S.susM}</b>/10</span>${S.coldWar?`<span class="cw">冷战中<span class="ko i">냉전 중</span></span>`:''}</div>`};
