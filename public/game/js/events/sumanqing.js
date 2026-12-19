@@ -4,7 +4,10 @@
 (()=>{
  const ID='sumanqing', F={contact:'sm_contact',acquaintance:'sm_acquaintance',closed:'sm_closed',ended:'sm_ended',informed:'sm_partner_informed'};
  const ensure=s=>{s.rel=s.rel||{};if(!s.rel[ID])s.rel[ID]={v:0,pt:0,met:false,gone:false};return s.rel[ID]};
- const eligible=s=>GK(s)==='modern'&&s.p.g==='m'&&(s.cheatTot||0)>=2;
+ /* 쑤만칭은 호텔 브랜드 행사·업계 사교 모임에서 만나는 인물이다.
+  * 플레이어의 과거 외도 횟수를 만남의 입장권으로 사용하지 않는다.
+  */
+ const eligible=s=>GK(s)==='modern'&&s.p.g==='m';
  const after=(s,n)=>s.smAt==null||s.anc>=s.smAt+n;
  const mark=(s,k)=>{s.f.add(k);s.smAt=s.anc};
  const p={id:ID,img:'',n:['쑤만칭','苏曼青'],g:'f',role:['상하이 고급 호텔 브랜드 마케팅 디렉터','上海高端酒店品牌营销总监']};
