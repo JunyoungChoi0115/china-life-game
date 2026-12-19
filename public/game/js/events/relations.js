@@ -1072,7 +1072,7 @@ const CHEAT_RISK_EV=[{
  }
 }];
 [G.modern,G.palace,G.tang,G.hist].forEach(D=>{if(!D)return;D.inter=D.inter||[];const k=D===G.modern?['modern']:D===G.palace?['palace']:D===G.tang?['tang']:['palace','tang'];
- D.inter.unshift(...SUS_TH.filter(e=>k.includes(e.g)),...CHEAT_RISK_EV);D.inter.push(...SUS_EV.filter(e=>k.includes(e.g)))});
+ D.inter.unshift(...SUS_TH.filter(e=>k.includes(e.g)),...CHEAT_RISK_EV.filter(e=>k.includes(e.g)));D.inter.push(...SUS_EV.filter(e=>k.includes(e.g)))});
 /* 장거리(s.ldr) 상대: 휴대폰을 직접 볼 수 없으므로 문장만 바꾼다. 선택지의 수치·효과는 그대로 */
 {const e=SUS_TH.find(e=>e.id==='sus4_modern'),base=e.make;
  e.make=s=>{const c=base(s),P=curP(s);if(s.ldr!==P)return c;
