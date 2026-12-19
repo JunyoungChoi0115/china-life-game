@@ -1082,11 +1082,25 @@ const COMP_EV=[
 [G.tang,G.hist].forEach(D=>D.inter.push(...COMP_EV.filter(e=>!/xinger|yifu|qinshi/.test(e.id))));
 /* ───────── 연인 사이의 의심 ───────── */
 // S.susT: 연인이 나를 의심하는 정도, S.susM: 내가 연인을 의심하는 정도 (0~10)
-const susSync=s=>{const P=curP(s);if(s.susP!==P){s.susP=P;s.susT=0;s.susM=0;s.coldWar=false;s.susDone={}}return P};
+const susSync=s=>{const P=curP(s);if(s.susP!==P){s.susP=P;s.susT=0;s.susM=0;s.rakeMisT=0;s.rakeMisM=0;s.rakeMisAt=null;s.coldWar=false;s.susDone={}}return P};
 const clampS=v=>Math.max(0,Math.min(10,v));
 /* 고교 시절은 좁은 교실이라 소문이 빨리 돈다: 의심이 더 잘 오르고, 따지는 사건·냉전도 더 일찍 온다 */
 const hsSus=s=>GK(s)==='modern'&&mStage(s)==='hs';
-const susTH=s=>hsSus(s)?[3,5,10]:[4,7,10];
+const susTH=s=>{const R=rakeProfile(s);return R?R.thresholds:(hsSus(s)?[3,5,10]:[4,7,10])};
+/* 바람둥이 연인 프로필: 기존 연인 의심 이벤트의 발생 민감도·오해 해소 방식·임계점을 인물별로 조정한다. */
+const RAKE_SUS_PROFILE={
+ luxiao:{label:['陆骁 · 规则与行程','루샤오 · 약속과 일정'],thresholds:[4,7,10],susGain:.9,eventChance:.42,realBase:.18,misGain:.8,misSensitivity:.8,scene:['일정과 설명이 서로 맞지 않는 일이 반복됐다. 루샤오는 감정적인 추궁 대신 약속한 시간과 실제 행동을 비교하고 있었다.','行程与解释反复对不上。陆骁没有情绪化地追问，而是在比较约定时间与实际行动。'],ask:['일정이 달라진 이유를 구체적으로 묻는다','具体询问行程为何发生变化'],boundary:['앞으로 약속과 변경 사항을 미리 공유하자고 한다','约定今后提前告知行程与变更'],avoid:['대화를 미루고 각자 일정을 유지한다','暂缓沟通，各自照常安排时间']},
+ shenhao:{label:['秦昊 · 关注与面子','친하오 · 관심과 체면'],thresholds:[3,6,9],susGain:1.25,eventChance:.62,realBase:.22,misGain:1.2,misSensitivity:1.25,scene:['친하오는 친구들 앞에서 당신이 자신을 무시했다고 받아들였다. 사소한 말 한마디가 자존심 싸움으로 번졌다.','秦昊觉得你在朋友面前不给他面子。一句小小的话也演变成了自尊之争。'],ask:['그 자리에서 무엇이 서운했는지 바로 묻는다','当场问清楚他究竟在意什么'],boundary:['서로의 체면보다 실제 약속을 지키자고 한다','表示比起面子，更重要的是遵守彼此的约定'],avoid:['대수롭지 않게 넘기고 연락을 줄인다','装作不在意，减少联系']},
+ rake_m:{label:['林媚 · 社交媒体与关注','린메이 · SNS와 관심'],thresholds:[3,6,9],susGain:1.15,eventChance:.58,realBase:.25,misGain:1.1,misSensitivity:1.15,scene:['상대는 당신이 다른 사람에게 보인 관심을 자신에 대한 무시로 받아들였다. 하지만 정작 자신의 사교 일정은 설명하려 하지 않았다.','对方把你对别人的关注理解成对自己的冷落，却不愿解释自己的社交安排。'],ask:['서로에게 적용할 관계의 기준을 확인한다','确认双方都要遵守的关系规则'],boundary:['서로 같은 자유와 책임을 가져야 한다고 말한다','表示双方应拥有同样的自由与责任'],avoid:['이번에는 그냥 넘어간다','这次先不追究']},
+ sumanqing:{label:['苏曼青 · 言行与边界','쑤만칭 · 말과 행동의 경계'],thresholds:[4,7,10],susGain:1.05,eventChance:.46,realBase:.2,misGain:.85,misSensitivity:.9,scene:['쑤만칭은 약속의 내용보다 설명이 앞뒤가 맞는지를 살폈다. 그녀는 당신의 말이 바뀐 부분을 정확히 기억하고 있었다.','苏曼青在意的不是约会本身，而是解释是否前后一致。她清楚记得你说法改变的地方。'],ask:['사실관계를 차분하게 확인한다','冷静地核实事情经过'],boundary:['서로의 사생활을 존중하되 거짓말은 하지 말자고 한다','尊重彼此的私人空间，但不要互相撒谎'],avoid:['더 설명하지 않고 자리를 피한다','不再解释，暂时离开']},
+ rake_p:{label:['宫廷风流客 · 名分与耳目','궁중 풍류객 · 명분과 감시'],thresholds:[3,6,9],susGain:1.15,eventChance:.6,realBase:.25,misGain:1.1,misSensitivity:1.1,scene:['궁 안의 시선과 소문 때문에 작은 만남도 다른 뜻으로 해석되기 시작했다.','宫中的目光与流言，让一次普通会面也开始被赋予别的含义。'],ask:['증인과 기록을 두고 사실을 확인한다','在见证人与记录面前核实事实'],boundary:['공개된 자리에서만 만나기로 한다','约定只在公开场合见面'],avoid:['소문이 잦아들 때까지 침묵한다','等流言平息之前保持沉默']},
+ rake_t:{label:['长安风流客 · 诗笺与往来','장안 풍류객 · 시첩과 교유'],thresholds:[3,6,9],susGain:1.1,eventChance:.58,realBase:.24,misGain:1.05,misSensitivity:1.05,scene:['평강방의 교유와 시첩이 뒤섞이면서 누가 누구와 가까운지 알기 어려워졌다.','平康坊的交游与诗笺往来混在一起，让人难以分清谁与谁更亲近。'],ask:['시첩과 약속의 의미를 직접 묻는다','直接询问诗笺与约会究竟意味着什么'],boundary:['서로 숨기는 만남을 만들지 말자고 한다','约定不要隐瞒彼此的会面'],avoid:['당분간 평강방 모임에 나가지 않는다','暂时不再参加平康坊的聚会']}
+};
+RAKE_SUS_PROFILE.rake_p_heran={...RAKE_SUS_PROFILE.rake_p,label:['贺兰朔 · 家族名声','허란숴 · 가문과 체면'],thresholds:[3,6,9],susGain:1.2,eventChance:.62,scene:['허란숴는 당신의 행동이 자신의 가문과 지위를 곤란하게 만들 수 있다고 여겼다. 사적인 감정보다 누가 그 만남을 보았는지를 먼저 확인했다.','贺兰朔认为你的行为可能让家族与身份陷入麻烦。他首先在意的不是私人感情，而是谁看见了那场会面。'],ask:['누가 무엇을 보았는지 함께 확인한다','一起查清是谁看见了什么'],boundary:['가문 사람을 끌어들이지 말고 둘 사이에서 해결하자고 한다','要求不要牵扯家族的人，由两人自己解决'],avoid:['가문에 소문이 번지지 않도록 당분간 물러난다','暂时退开，避免流言传到家族']};
+RAKE_SUS_PROFILE.rake_p_sumei={...RAKE_SUS_PROFILE.rake_p,label:['苏媚娘 · 恩客与名声','쑤메이냥 · 후원과 평판'],thresholds:[3,6,9],susGain:1.1,eventChance:.6,scene:['쑤메이냥은 당신이 자신을 한 사람의 연인으로 대하는지, 후원자처럼 대하는지 알 수 없다고 했다. 다른 손님과의 약속도 쉽게 끊지 않았다.','苏媚娘说不清你把她当作恋人，还是当作需要被供养的人。她也不会轻易断掉与其他客人的往来。'],ask:['후원과 사적인 관계의 경계를 분명히 묻는다','明确询问资助与私人关系的界限'],boundary:['공연과 생계를 통제하지 않겠지만 약속은 숨기지 말자고 한다','不干涉她的演出与生计，但要求不要隐瞒约定'],avoid:['그녀의 다른 약속에 관여하지 않는다','不再过问她与其他人的约定']};
+RAKE_SUS_PROFILE.rake_t_pei={...RAKE_SUS_PROFILE.rake_t,label:['裴少游 · 文名与交游','페이사오유 · 문명과 교유'],thresholds:[3,6,9],susGain:1.05,eventChance:.55,scene:['페이사오유는 시회와 문인 교유에서의 말이 사적인 약속과 다르다고 했다. 당신은 그가 누구에게 어떤 시를 보내는지 신경 쓰이기 시작했다.','裴少游说诗会与文人交游中的言语，不等于私下承诺。你却开始在意他把诗写给了谁。'],ask:['시첩의 의미와 상대에게 한 약속을 묻는다','询问诗笺的含义，以及他对对方作出的承诺'],boundary:['문인 교유는 존중하되 연인 사이의 약속은 지키자고 한다','尊重文人交游，但要求遵守恋人之间的约定'],avoid:['시회에 관한 이야기를 더 묻지 않는다','不再追问诗会中的事']};
+RAKE_SUS_PROFILE.rake_t_liuruyan={...RAKE_SUS_PROFILE.rake_t,label:['柳如烟 · 演出与恩客','류루옌 · 공연과 후원자'],thresholds:[3,6,9],susGain:1.15,eventChance:.62,scene:['류루옌은 공연과 후원 약속을 사적인 감정과 분리하려 했다. 하지만 당신은 그녀가 다른 후원자와 나누는 친밀함을 쉽게 넘기지 못했다.','柳如烟试图把演出、资助与私人感情分开。可你很难不在意她与其他资助者之间的亲近。'],ask:['후원 계약과 사적인 만남을 구분해 설명해 달라고 한다','要求她说明资助契约与私人会面的区别'],boundary:['생계를 존중하되 연인 사이에 숨기는 일은 없게 하자고 한다','尊重她的生计，但要求恋人之间不要隐瞒'],avoid:['공연과 후원 문제에 간섭하지 않기로 한다','决定不再干涉演出与资助事务']};
+const rakeProfile=s=>{const P=curP(s),g=GK(s);if(g==='modern'){if(P==='sumanqing')return RAKE_SUS_PROFILE.sumanqing;if(P==='shenhao')return RAKE_SUS_PROFILE.shenhao;if(P==='rake_m')return s.p&&s.p.g==='f'?RAKE_SUS_PROFILE.luxiao:RAKE_SUS_PROFILE.rake_m;if(P==='luxiao')return RAKE_SUS_PROFILE.luxiao;}if(g==='palace'&&P==='rake_p')return s.p&&s.p.g==='f'?RAKE_SUS_PROFILE.rake_p_heran:RAKE_SUS_PROFILE.rake_p_sumei;if(g==='tang'&&P==='rake_t')return s.p&&s.p.g==='f'?RAKE_SUS_PROFILE.rake_t_pei:RAKE_SUS_PROFILE.rake_t_liuruyan;return null};
 /* 선택지로 호감이 오르는 사람들의 구성: 이성 후보 한 명과 단둘이(alone) / 이성만 여럿인 자리(group) */
 /* 회사 안에서 일로 엮인 사람(상사·사수 등)은 사적인 자리가 아니면 연인의 오해 대상에서 뺀다 */
 const COWORK=['boss','mentor','zhao'],PRIV_RE=/식사|밥|술|한잔|저녁|야식|데이트|단둘|둘이서|영화|퇴근길|바래다|선물|연락처|번호|집에|함께 산다|고백|손을 잡/;
@@ -1095,7 +1109,7 @@ const skewInfo=(o,s)=>{const P=curP(s);if(!P||!o.rel)return null;const cs=cands(
   const oth=up.filter(k=>k!==P&&cs.includes(k));if(!oth.length)return null;
   const only=up.every(k=>k===P||cs.includes(k)),alone=up.length===1;
   return{n:oth.length,alone,group:oth.length>=2&&only,d:Math.max(...oth.map(k=>val(o.rel[k],s)||0))}};
-const susOf=(o,s)=>{const P=curP(s);if(!P||o.nosus)return 0;
+const susOfBase=(o,s)=>{const P=curP(s);if(!P||o.nosus)return 0;
   if(hsSus(s)){
     let n=o.sus!=null?val(o.sus,s)||0:0;if(n<0)return n;if(n>0)n+=1;
     /* 연인이 아닌 이성과 조금만 가까워져도 눈에 띈다 */
@@ -1105,45 +1119,49 @@ const susOf=(o,s)=>{const P=curP(s);if(!P||o.nosus)return 0;
   {const sk=skewInfo(o,s);if(sk&&!o.rom&&!o.flirt){if(sk.group)return sk.n>=3?2:1;if(sk.alone)return sk.d>=2?2:1}}
   const cs=cands(s).filter(k=>!workOnly(o,k,s)),others=Object.keys(o.rel||{}).filter(k=>k!==P&&cs.includes(k)&&val(o.rel[k],s)>=2&&s.rel[k].v>=2);
   return others.length&&!o.rom&&!o.flirt?1:0};
+const susOf=(o,s)=>{const n=susOfBase(o,s),R=rakeProfile(s);return R&&n>0?Math.max(1,Math.round(n*R.susGain)):n};
 /* 모든 선택지가 오해 소지면, 선을 긋는 선택지를 하나 더 */
 function susAvoid(list){const P=curP(S);if(!P)return list;const av=list.filter(o=>ok(o,S)&&!reqFail(o));if(!av.length||!av.every(o=>susOf(o,S)>0))return list;
   const other=Object.keys(av[0].rel||{}).find(k=>k!==P&&val(av[0].rel[k],S)>0),N=NM(S,P);
   return list.concat([{t:['정중히 선을 긋고 거리를 둔다','礼貌地划清界限，保持距离'],nosus:1,trust:1,rel:other?{[other]:-1}:{},r:[`"나 만나는 사람 있어." 짧게 말하고 돌아섰다. 그날 밤 ${N[0]}에게 먼저 ${isHistG(S)?'서신을 보냈다':'연락했다'}.`,isHistG(S)?`“我有对象了。”你简短地说完就转身走了。那天晚上，你先给${N[1]}写了一封信。`:`“我有对象了。”你简短地说完就转身走了。那天晚上，你先给${N[1]}打了电话。`]}])}
-function susApply(o,c,pre){const P0=S.susP,P=susSync(S);if(!P)return[];const same=pre&&P0===P,out=[],N=NM(S,P),t0=same?pre.t:S.susT,m0=same?pre.m:S.susM;
+function susApply(o,c,pre){const P0=S.susP,P=susSync(S);if(!P)return[];const same=pre&&P0===P,out=[],N=NM(S,P),R=rakeProfile(S),t0=same?pre.t:S.susT,m0=same?pre.m:S.susM,misT0=S.rakeMisT||0,misM0=S.rakeMisM||0;
   let dT=susOf(o,S)+(cheatWarn(o,S)?4:0),dM=0;
   {const sk=skewInfo(o,S);if(o.rel&&val(o.rel[P],S)>0&&!(sk&&(sk.group||sk.alone))){dT-=1;dM-=1}}
   if(o.trust){dT-=o.trust;dM-=o.trust}
   if(o.susM)dM+=val(o.susM,S);
   S.susT=clampS(S.susT+dT);S.susM=clampS(S.susM+dM);
+  if(R){let mt=o.misT!=null?val(o.misT,S):Math.max(0,Math.round(susOf(o,S)*R.misGain));let mm=o.misM!=null?val(o.misM,S):0;if(o.susM)mm+=val(o.susM,S);if(o.trust){mt-=o.trust;mm-=o.trust}S.rakeMisT=clampS(misT0+mt);S.rakeMisM=clampS(misM0+mm)}
   if(S.coldWar&&S.susT<=4&&(isHistG(S)||o.trust)){S.coldWar=false;S.coldN=0}
   /* 다른 이성과 단둘이 있었던 게 드러난 경우 = 바람이 폭로된 것이므로 연인의 호감이 떨어진다. 연인과의 시작 자체가 바람이었다면 변하지 않는다 */
   {const sk=skewInfo(o,S);if(S.susT>t0&&sk&&sk.alone&&S.viaAffair!==P&&typeof addRelPts==='function'){addRelPts(S,P,-3);out.push(`<div class="rc down"><div><b>${N[1]} 好感 −1<span class="ko i">${N[0]}의 호감도 −1</span></b><div class="chg">${L([`다른 사람과 단둘이 있었다는 사실이 ${N[0]}에게 알려졌다. 마음이 한 걸음 멀어졌다.`,`${N[1]}知道了你和别人单独相处的事，心里又远了一步。`])}</div></div></div>`)}}
   if(S.susT>t0)out.push(`<div class="rc susc"><div><b>🟡 疑心 +${S.susT-t0}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L([...(cheatWarn(o,S)?[`${N[0]} 몰래 한 일이었다. 의심이 크게 뛰었다. 7이 되면 모든 것이 들통난다.`,`这是瞒着${N[1]}做的事。疑心猛涨，到了7，一切都会败露。`]:(()=>{const sk=skewInfo(o,S),w=S.p.g==='f';return sk&&sk.group?[`그 자리에 ${w?'남자':'여자'}들만 모여 있었다는 걸 ${N[0]}가 알게 됐다. 마음이 편할 리 없다.`,`${N[1]}知道在场的几乎全是${w?'男生':'女生'}，心里很难踏实。`]:sk&&sk.alone?[`${w?'다른 남자':'다른 여자'}와 단둘이 있었다는 걸 ${N[0]}가 알게 됐다. 수상쩍어하는 눈치다.`,`${N[1]}得知你和${w?'别的男生':'别的女生'}单独待在一起，起了疑心。`]:[`${N[0]}가 알면 오해할 만한 일이었다. 의심이 쌓이면 사건이 터진다.`,`这件事要是被${N[1]}知道，难免会误会。疑心攒多了，总会出事。`]})())])}</div></div></div>`);
   if(S.susM<m0)out.push(`<div class="rc up"><div><b>我的疑心 −${m0-S.susM}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`${N[0]}에 대한 의심이 풀렸다.`,`你对${N[1]}的疑心解开了。`])}</div></div></div>`);
   if(S.susM>m0)out.push(`<div class="rc susc"><div><b>🟡 我的疑心 +${S.susM-m0}<span class="ko i">나의 의심 ${S.susM}/10</span></b><div class="chg">${L([`나도 ${N[0]}를 온전히 믿지 못하게 되었다. 10이 되면 내가 먼저 끝을 말하게 된다.`,`你也开始没法完全相信${N[1]}了。到了10，就会由你先说出分手。`])}</div></div></div>`);
+  if(R&&S.rakeMisT!==misT0)out.push(`<div class="rc susc"><div><b>误会 · ${S.rakeMisT}/10<span class="ko i">${N[0]}가 나를 오해하는 정도 ${S.rakeMisT}/10</span></b><div class="chg">${L(['설명하지 않은 행동이 상대의 해석에 맡겨졌다.','没有解释的行为，留给了对方自行理解。'])}</div></div></div>`);
+  if(R&&S.rakeMisM!==misM0)out.push(`<div class="rc susc"><div><b>我的误会 · ${S.rakeMisM}/10<span class="ko i">내가 상대를 오해하는 정도 ${S.rakeMisM}/10</span></b><div class="chg">${L(['상대의 말과 행동을 확인하지 않은 채 의미를 짐작하고 있다.','你还没有核实对方的言行，就已经开始猜测其含义。'])}</div></div></div>`);
   {const TH=susTH(S),lv=TH.find(v=>t0<v&&S.susT>=v);if(lv){const ch=S.cheat>0&&S.cheatWith;const txt=lv===TH[0]?(isHistG(S)?[`${N[0]}가 곧 "서신을 보여 달라"고 할 것이다.`,`${N[1]}很快就会要你“把书信拿出来看看”。`]:[`${N[0]}가 곧 "휴대폰을 보여 달라"고 할 것이다.`,`${N[1]}很快就会要你“把手机拿出来看看”。`]):lv===TH[1]?(ch?[`이제 숨긴 일이 들통나는 건 시간문제다.`,`瞒着的事败露，只是时间问题了。`]:[`${N[0]}와의 냉전이 시작된다. 그동안 정이 조금씩 식는다.`,`你和${N[1]}的冷战要开始了，感情会一点点变冷。`]):[`${N[0]}가 이별을 꺼낼 것이다.`,`${N[1]}要提分手了。`];
     out.push(`<div class="rc susc"><div><b>⤷ 分岔点<span class="ko i">분기점 · 의심 ${lv} 도달</span></b><div class="chg">${L(txt)}</div></div></div>`)}}
   if(S.susT>t0){}else if(S.susT<t0)out.push(`<div class="rc up"><div><b>疑心 −${t0-S.susT}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L(['함께한 시간만큼 믿음이 쌓였다.','一起度过的时间，换来了信任。'])}</div></div></div>`);
   return out}
 const susChip=o=>{const P=curP(S);if(!P||cheatWarn(o,S))return'';const n=susOf(o,S);if(!n)return'';const N=NM(S,P);
   return `<span class="chip sus">⚠ 容易误会<span class="ko i" style="color:inherit">오해 소지 · ${N[0]}가 알면 서운해할 수 있어요</span></span>`};
-const susLine=id=>{const P=curP(S);if(!P||id!==P)return'';susSync(S);
-  return `<div class="susln"><span>${L(['그 사람의 의심','对方的疑心'])} <b>${S.susT}</b>/10</span><span>${L(['나의 의심','我的疑心'])} <b>${S.susM}</b>/10</span>${S.coldWar?`<span class="cw">冷战中<span class="ko i">냉전 중</span></span>`:''}</div>`};
+const susLine=id=>{const P=curP(S);if(!P||id!==P)return'';susSync(S);const R=rakeProfile(S);
+  return `<div class="susln"><span>${L(['그 사람의 의심','对方的疑心'])} <b>${S.susT}</b>/10</span><span>${L(['나의 의심','我的疑心'])} <b>${S.susM}</b>/10</span>${R?`<span>${L(['상대의 오해','对方的误会'])} <b>${S.rakeMisT||0}</b>/10</span><span>${L(['나의 오해','我的误会'])} <b>${S.rakeMisM||0}</b>/10</span>`:''}${S.coldWar?`<span class="cw">冷战中<span class="ko i">냉전 중</span></span>`:''}</div>`};
 /* ② 상대가 수상해 보이는 사건: 진실은 대부분 오해, 호감이 낮을수록 진짜일 확률↑ */
-const realP=s=>{const P=curP(s),v=s.rel[P]?s.rel[P].v:0;return v>=3?.1:v>=2?.25:.45};
+const realP=s=>{const P=curP(s),v=s.rel[P]?s.rel[P].v:0,R=rakeProfile(s),base=v>=3?.1:v>=2?.25:.45;return R?Math.max(.08,Math.min(.72,R.realBase+(base-.25)*R.misSensitivity+(s.rakeMisM||0)*.025)):base};
 /* 의심 정도: 1 가벼운 의혹 · 2 보통 · 3 심각한 정황. 정도가 클수록 내 의심(susM)이 크게 오르고, 가벼우면 덜 오른다 */
 const SUS_DEG={sus_m_phone:1,sus_m_friend:1,sus_m_moments:2,sus_m_wedding:2,sus_p_sachet:2,sus_p_night:3,sus_t_pingkang:3,sus_t_letter:1};
 const SUS_TIER={1:[['가벼운 의혹','轻微疑点']],2:[['보통 수준의 의혹','中等疑点']],3:[['심각한 정황','严重迹象']]};
-const SUSEV=(id,g,y0,y1,d)=>({id,y0,y1,k:'event',g,cond:s=>GK(s)===g&&!!curP(s)&&s.rel[curP(s)].met&&!s.rel[curP(s)].gone&&s.anc>=(s.susLast||0)+2&&Math.random()<.5,
- make:s=>{const P=susSync(s),N=NM(s,P);s.susLast=s.anc;s.susReal=Math.random()<realP(s);s.susCaught=Math.random()<.4;const R=()=>s.susReal;
+const SUSEV=(id,g,y0,y1,d)=>({id,y0,y1,k:'event',g,cond:s=>{const P=curP(s),R=rakeProfile(s);return GK(s)===g&&!!P&&s.rel[P].met&&!s.rel[P].gone&&s.anc>=(s.susLast||0)+2&&Math.random()<(R?R.eventChance:.5)}, 
+ make:s=>{const P=susSync(s),N=NM(s,P),RP=rakeProfile(s);s.susLast=s.anc;s.susReal=Math.random()<realP(s);s.susCaught=Math.random()<.4;const R=()=>s.susReal;
   const dg=d.deg||SUS_DEG[id]||2,sc=b=>Math.max(0,b+dg-2),tier=SUS_TIER[dg][0];
   const T=(a,b)=>x=>R()?b(N):a(N);
   const M=g==='modern';
   const extra=[];   /* 미행·탐정 조사는 의심이 커지면 왼쪽 패널(sleuth.js)에서 한다 */
-  return{kl:['疑心 · 可疑的迹象 · '+tier[1],'의심 · 수상한 기색 · '+tier[0]],meet:[P],t:d.t,h:d.h,x:[d.x(N)],c:[
-   {t:['믿기로 한다','选择相信'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(1));addRelPts(x,P,-4)}else{x.susM=clampS(x.susM-1);addRelPts(x,P,4)}},r:T(d.fake,d.realLate)},
-   {t:['직접 물어본다','直接问'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(2))}else{x.susM=clampS(x.susM-2);x.susT=clampS(x.susT+1)}},r:T(d.fakeAsk,d.realAsk)},
-   {t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3))}else x.susM=clampS(x.susM-3);if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4)}},
+  return{kl:RP?[RP.label[0]+' · 疑心 · '+tier[1],RP.label[1]+' · 의심 · '+tier[0]]:['疑心 · 可疑的迹象 · '+tier[1],'의심 · 수상한 기색 · '+tier[0]],meet:[P],t:d.t,h:d.h,x:[d.x(N)],c:[
+   {t:['믿기로 한다','选择相信'],nosus:1,run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(1));addRelPts(x,P,-4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)+1)}else{x.susM=clampS(x.susM-1);addRelPts(x,P,4);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}},r:T(d.fake,d.realLate)},
+   {t:['직접 물어본다','直接问'],nosus:1,...(RP?{trust:1}:{}),run:x=>{if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(2));if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-1)}else{x.susM=clampS(x.susM-2);x.susT=clampS(x.susT+1);if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-2)}},r:T(d.fakeAsk,d.realAsk)}, 
+   {t:['몰래 확인한다','偷偷查个清楚'],nosus:1,run:x=>{const caught=x.susCaught;if(R()){(x.green=x.green||{})[P]=1;x.susM=clampS(x.susM+sc(3))}else{x.susM=clampS(x.susM-3)}if(RP)x.rakeMisM=clampS((x.rakeMisM||0)-2);if(caught){x.susT=clampS(x.susT+2);addRelPts(x,P,-4);if(RP)x.rakeMisT=clampS((x.rakeMisT||0)+2)}}, 
     r:x=>{const a=R()?d.realSpy(N):d.fake(N);return x.susCaught?[a[0]+' 그리고 그날 밤, 당신이 뒤져 본 것을 그 사람도 알아챘다.',a[1]+'可那天晚上，对方也发现你偷偷查过了。']:a}},
    ...extra]}}});
 const SUS_EV=[
@@ -1220,9 +1238,39 @@ SUS_EV.push({id:'sus_m_obsess',y0:2008,y1:2024,k:'event',g:'modern',cond:s=>GK(s
     {t:['의심을 숨기지 않고 마주 앉아 솔직하게 이야기한다','不再藏着疑心，坐下来坦率谈谈'],nosus:1,trust:1,run:x=>{x.susM=clampS(x.susM-3);x.susT=clampS(x.susT-1)},rel:{[P]:1},r:['"사실 한동안 불안했어." 서툴게 꺼낸 말에 상대는 한참 뒤에 답했다. "말해 줘서 고마워." 모든 의문이 풀린 건 아니었지만, 혼자 끙끙대던 밤은 줄었다.','“其实我这阵子一直不安。”你笨拙地开了口，对方过了很久才回答：“谢谢你告诉我。”疑问没有全部解开，可独自煎熬的夜少了。']},
     {t:['휴대폰을 내려놓고 운동과 일에 집중하며 마음을 가라앉힌다','放下手机，用运动和工作让自己冷静'],nosus:1,fx:{hp:1,dream:1},run:x=>{x.susM=clampS(x.susM-2)},r:['땀에 젖은 채 돌아오는 길, 머릿속이 조금 조용해졌다. 답이 나온 것은 아니지만, 적어도 오늘 밤은 잠들 수 있었다.','满身是汗地走回家，脑子里安静了一些。答案没有出现，但至少今晚睡得着了。']}
    ]}}});
+/* 바람둥이 전용 오해 사건: 의심과 별도로, 서로의 행동을 잘못 해석한 정도를 대화로 해소한다. */
+const RAKE_MIS_EV={
+ id:'rake_misunderstanding',y0:0,y1:9999,k:'event',
+ cond:s=>{const P=susSync(s),R=rakeProfile(s);return !!R&&!!P&&s.rel[P]&&s.rel[P].met&&!s.rel[P].gone&&Math.max(s.rakeMisT||0,s.rakeMisM||0)>=3&&(s.rakeMisAt==null||s.anc>=s.rakeMisAt+1)&&Math.random()<.58},
+ make:s=>{const P=susSync(s),N=NM(s,P),R=rakeProfile(s),mt=s.rakeMisT||0,mm=s.rakeMisM||0,who=mt>=mm?'partner':'player',high=Math.max(mt,mm)>=6,critical=Math.max(mt,mm)>=9;s.rakeMisAt=s.anc;
+  const lead=who==='partner'?['상대는 당신의 행동을 자신을 무시하거나 숨기는 신호로 받아들이고 있다.','对方把你的行为理解成轻视自己或有所隐瞒的信号。']:['당신은 상대의 말과 행동에 다른 뜻이 있다고 생각하기 시작했다.','你开始觉得对方的言行另有含义。'];
+  return{kl:[R.label[0]+' · 误会累积',R.label[1]+' · 오해가 쌓인 순간'],meet:[P],
+   t:[critical?'더는 추측만으로 버틸 수 없다':high?'엇갈린 해석':'말하지 않은 마음',critical?'不能再靠猜测维持下去':high?'彼此错开的理解':'没有说出口的心意'],
+   h:[R.scene[0]+' '+lead[0],R.scene[1]+' '+lead[1]],
+   x:[[R.scene[0],R.scene[1]]],
+   c:[
+    {t:R.ask,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)-3);x.rakeMisM=clampS((x.rakeMisM||0)-3);x.susM=clampS((x.susM||0)-1);x.susT=clampS((x.susT||0)-1)},rel:{[P]:1},r:['서로의 말을 끝까지 들었다. 모든 의심이 사라진 것은 아니지만, 확인하지 않은 추측은 조금씩 줄어들었다.','你们听完了彼此的话。疑心没有全部消失，但未经确认的猜测少了一些。']},
+    {t:R.boundary,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)-2);x.rakeMisM=clampS((x.rakeMisM||0)-1);x.susT=clampS((x.susT||0)-1)},r:['서로 지킬 수 있는 선을 정했다. 상대의 생활을 통제하는 대신, 약속을 어겼을 때는 분명히 말하기로 했다.','你们划定了彼此都能遵守的界限。不再试图控制对方的生活，但若违背约定，就必须坦率说明。']},
+    {t:R.avoid,nosus:1,run:x=>{x.rakeMisT=clampS((x.rakeMisT||0)+1);x.rakeMisM=clampS((x.rakeMisM||0)+1);x.susT=clampS((x.susT||0)+1);addRelPts(x,P,-1)},r:['대화는 끝났지만 오해는 남았다. 다음번에는 더 큰 문제로 돌아올 수 있다.','谈话结束了，误会却留了下来。下一次，它可能变成更大的问题。']}
+   ]};
+ }
+};
+/* 시대별로 따로 등록해야 D.inter 필터(g)에 걸린다. 반복 사건이라 발생 직후 fired에서 뺀다(간격은 rakeMisAt이 관리). */
+['modern','palace','tang'].forEach(g=>{const id='rake_misunderstanding_'+g;SUS_EV.push({...RAKE_MIS_EV,id,g,cond:s=>GK(s)===g&&RAKE_MIS_EV.cond(s),make:s=>{s.fired.delete(id);return RAKE_MIS_EV.make(s)}})});
 /* ③ 의심이 쌓이면 터지는 사건 */
-const SUSTH=(id,g,lvl,who,make)=>({id,y0:0,y1:9999,k:'event',g,cond:s=>{const P=curP(s);if(!P||GK(s)!==g||s.rel[P].gone)return false;susSync(s);if(who==='T'&&lvl>=7&&s.cheat>0&&s.cheatWith)return false;const need=who==='T'&&hsSus(s)?({4:3,7:5}[lvl]||lvl):lvl;return (who==='T'?s.susT:s.susM)>=need&&!(s.susDone||{})[id]},
- make:s=>{s.fired.delete(id);s.susDone=s.susDone||{};s.susDone[id]=1;const P=curP(s),N=NM(s,P);return{kl:['疑心 · 爆发','의심 · 터진 순간'],meet:[P],...make(s,P,N)}}});
+const SUSTH=(id,g,lvl,who,make)=>({id,y0:0,y1:9999,k:'event',g,cond:s=>{const P=curP(s);if(!P||GK(s)!==g||s.rel[P].gone)return false;susSync(s);if(who==='T'&&lvl>=7&&s.cheat>0&&s.cheatWith)return false;const R=rakeProfile(s),TH=R?R.thresholds:(hsSus(s)?[3,5,10]:[4,7,10]),need=TH[[4,7,10].indexOf(lvl)]||lvl;return (who==='T'?s.susT:s.susM)>=need&&!(s.susDone||{})[id]}, 
+ make:s=>{s.fired.delete(id);s.susDone=s.susDone||{};s.susDone[id]=1;const P=curP(s),N=NM(s,P),R=rakeProfile(s),card=make(s,P,N);
+  if(R&&card.c&&lvl===4)card.c.unshift({t:R.ask,nosus:1,trust:2,rel:{[P]:1},r:['서로의 말을 확인하고 추측을 줄였다. 상대의 사생활을 통제하기보다 약속을 구체적으로 정리했다.','你们核实了彼此的说法，减少了猜测。比起控制对方的私人生活，你们更具体地约定了相处方式。']});
+  if(R&&card.c&&lvl===7)card.c.unshift({t:R.boundary,nosus:1,trust:2,rel:{[P]:1},r:['서로에게 적용할 경계를 정했다. 일방적인 감시나 일방적인 자유가 아니라, 함께 동의한 약속을 기준으로 삼기로 했다.','你们明确了彼此都要遵守的界限。不再接受单方面监视或单方面的自由，而以共同同意的约定为准。']});
+  if(R&&lvl===10&&(P==='sumanqing'||(P==='rake_m'&&s.p&&s.p.g!=='f'))){
+   const finish=x=>{breakUp(x,P);if(x.rel&&x.rel[P])x.rel[P].gone=true;x.cheat=0;x.cheatWith=null;x.f.add(P==='sumanqing'?'sm_closed':'rake_linmei_left');x.f.add(P==='sumanqing'?'sm_ended':'rake_affair_finalized')};
+   card.c=[
+    {t:['서로의 잘못을 인정하고 마지막으로 정리한다','承认彼此的问题，作最后的了结'],nosus:1,run:finish,r:[N[0]+'는 더는 관계를 이어 갈 수 없다고 말했다. 이번에는 붙잡는 말도, 다음을 기약하는 약속도 없었다.',N[1]+'表示关系无法继续。这一次，没有挽留，也没有关于下次的承诺。']},
+    {t:['더 다투지 않고 조용히 떠난다','不再争吵，安静地离开'],nosus:1,run:finish,r:['문을 닫고 돌아섰다. 관계는 여기서 끝났다.','关上门转身离开。这段关系到此结束。']},
+    {t:['상대에게 책임을 돌리고 연락을 끊는다','把责任推给对方，断绝联系'],nosus:1,run:finish,fx:{bond:-2,dream:-1},r:['마지막 말은 서로에게 상처만 남겼다. 다시 연락할 이유는 없었다.','最后的话只给彼此留下伤害。没有再联系的理由。']}
+   ];
+  }
+  return{kl:R?[R.label[0]+' · 疑心 · 爆发',R.label[1]+' · 의심 · 터진 순간']:['疑心 · 爆发','의심 · 터진 순간'],meet:[P],...card}}});
 const breakUp=(s,P)=>{dropAll(s);s.rel[P].v=Math.min(s.rel[P].v,0);s.rel[P].pt=Math.min(s.rel[P].pt||0,0);s.f.add('sus_break');s.coldWar=false};
 const TH_TXT={
  modern:{check:['"휴대폰 좀 보여 줘"','“手机给我看看”'],checkH:['중국 연애 문화에서 "휴대폰 검사(查手机)"는 신뢰를 확인하는 방법이자, 그 자체로 신뢰가 무너졌다는 신호로 여겨진다.','在中国的恋爱文化里，“查手机”既是确认信任的方式，本身也被看作信任出问题的信号。'],
