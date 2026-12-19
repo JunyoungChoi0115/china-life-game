@@ -229,6 +229,7 @@ function modernLifeHTML(){
   const worker=student&&S.f.has('nouni');
   const stuCareer=stg==='hs'?'고등학생':worker?(S.f.has('trade')?'장사 수습':'공장 노동자'):'대학생';
   const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
+  const it=S.intern,internTag=it&&it.left>0?` · 인턴 (${it.total-it.left+1}/${it.total}개월차)`:'';
   const cell=(zh,ko,value,cls='')=>`<div class="lb-cell${cls}"><span>${zh}<small>${ko}</small></span><b>${value}</b></div>`;
   const stat=(zh,ko,value,max,dk)=>{const d=dk&&(l.lastDelta||{})[dk];const dl=d?` <em class="dl ${d>0?(dk==='stress'?'dn':'up'):(dk==='stress'?'up':'dn')}">${d>0?'▲':'▼'}${num(Math.abs(d))}</em>`:'';return cell(zh,ko,num(Math.max(0,Math.min(max,value||0)))+dl)};
   const housingNow=student?(stg==='hs'?'가족과 거주':worker?'공장 기숙사 · 일터 인근':S.f.has('local')?'집에서 통학':'대학 기숙사'):null;
@@ -245,7 +246,8 @@ function modernLifeHTML(){
 
   return `<div class="lifebox">
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
-    ${cell('职业','직업',student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)}
+    ${cell('职业','직업',(student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)+internTag)}
+    ${student&&Number(l.experience)>0?cell('经验','실무 경험',num(l.experience)):''}
     ${(()=>{if(student)return '';const E=S.modernLife.employers||[],pend=S.f.has('zs_iv')&&!S.f.has('hopped')&&!S.f.has('hop_declined');
       if(E.length>=2){const cur=E[E.length-1],prev=E.slice(0,-1).map(e=>e.label).join('·');return cell('雇主','회사',`${cur.label} (현재) · ${cur.ko} ← ${prev}`)}
       if(pend)return cell('雇主','회사',`회사 A (현재) · 회사 B 이직 제안 검토 중`);return ''})()}

@@ -13,15 +13,44 @@
   const won=n=>Math.round(n).toLocaleString('ko-KR').replace('-','−');
   const levels=s=>(s.budget||(s.budget={}));
   const CAR_PRICE=s=>s.p.o==='bj'?32000:25000;   // 베이징은 번호판 추첨(摇号) 비용을 반영
-  const carOk=s=>STAGE(s)==='ad'&&s.modernLife?.started&&['employed','contract','business'].includes(s.modernLife.jobStatus)&&+((s.D.scenes[s.i]||{}).y||0)>=2011;
+  const carBase=s=>STAGE(s)==='ad'&&s.modernLife?.started&&['employed','contract','business'].includes(s.modernLife.jobStatus)&&+((s.D.scenes[s.i]||{}).y||0)>=2011;
+  /* 자가용은 운전면허가 있어야 살 수 있다(이미 차를 가진 예전 저장은 그대로 인정) */
+  const hasLic=s=>s.f.has('license')||!!s.modernLife?.hasCar;
+  const carOk=s=>carBase(s)&&hasLic(s);
+  const LIC_FEE=1500;
+  /* 운전면허: 대학생·직장인 예산 화면에 면허를 딸 때까지 매번 나온다. 등록하면 돈을 바로 내고, 이번 시기가 끝날 때 취득한다 */
+  const licRow=()=>{
+    if(S.f.has('license')||!['uni','ad'].includes(STAGE(S)))return '';
+    const pend=S.f.has('license_pending'),cash=Number(S.cash)||0,short=cash<LIC_FEE;
+    const opts=pend?opt('disabled',true,'报名学车','면허 학원 등록 완료','이번 시기가 끝나면 취득')
+      :opt('data-license="no"',true,'这次不考','이번엔 안 따기','다음에 다시 고를 수 있어요')+opt(`data-license="yes"${short?' disabled':''}`,false,'报名学车','면허 학원 등록',`${won(LIC_FEE)}元${short?' · 현금 부족':''}`);
+    return`<li><div class="bp-h"><span>驾照<span class="ko i">운전면허 · 있어야 나중에 자가용을 살 수 있어요</span></span><b>${pend?'−'+won(LIC_FEE)+'元 (납부)':'—'}</b></div><div class="bp-opts">${opts}</div></li>`};
   const levelOf=(s,name)=>ITEMS[name].levels[levels(s)[name]]?levels(s)[name]:'mid';
 
   const baseCosts=modernFixedCosts;
   modernFixedCosts=(l,s)=>baseCosts(l,s).map(([n,v])=>[n,s&&ITEMS[n]?Math.round(v*ITEMS[n].levels[levelOf(s,n)][0]):v]);
 
   /* 고른 수준은 정산할 때 체력·스트레스에 반영한다 */
+  /* 인턴: 시기마다 남은 기간이 줄고, 끝나면 실무 경험(과 6개월 이상이면 직무 능력)이 오른다 */
+  window.startIntern=(s,months,exp)=>{if(s.intern&&s.intern.left>0)return;s.intern={total:months,left:months,exp,lastAnc:-1}};
+  const periodTick=(s,fx)=>{
+    if(!s||s.g!=='modern')return;
+    const note=(c,zh,ko)=>{if(Array.isArray(fx))fx.push(`<span class="${c}">${zh}<span class="ko i">${ko}</span></span>`)};
+    const it=s.intern;
+    if(it&&it.left>0&&it.lastAnc!==s.anc){
+      it.lastAnc=s.anc;it.left--;
+      if(it.left<=0){
+        const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
+        l.experience=(l.experience||0)+it.exp;if(it.total>=6)l.skill=(l.skill||0)+1;
+        s.f.add('intern_done');
+        note('up',`实习结束 · 实务经验 +${it.exp}`,`인턴 종료 · 실무 경험 +${it.exp}${it.total>=6?' · 직무 능력 +1':''}`);
+      }
+    }
+    if(s.f.has('license_pending')){s.f.delete('license_pending');s.f.add('license');note('up','拿到驾照','운전면허 취득')}
+  };
   const baseEnd=modernLifePeriodEnd;
   modernLifePeriodEnd=(s,reason,fx)=>{
+    periodTick(s,fx);
     const before=s?.modernLife?.lastSettledAnc,result=baseEnd(s,reason,fx),l=s?.modernLife;
     if(!l||!l.started||l.lastSettledAnc===before||STAGE(s)!=='ad')return result;
     const lv=n=>levelOf(s,n),dir=n=>lv(n)==='save'?1:(lv(n)==='comfy'||lv(n)==='car')?-1:0;
@@ -68,7 +97,7 @@
     work:{none:[0,'야근 안 하기','不加班',{}],overtime:[800,'야근·잔업','加班加点',{hp:-1}],side:[500,'쉬는 날 부업','休息日做点副业',{hp:-1}]}};
   /* 지출: 지역 평균 용돈에 대한 비율. [중, 한, 비율, 단계별 [배율, 영향]] */
   const SPEND={food:['零食·饭钱','간식·식비',.35,{save:[.6,{hp:-1}],mid:[1,{}],comfy:[1.5,{hp:1}]}],
-    move:['交通·话费','교통·통신',.15,{save:[.6,{}],mid:[1,{}]}],
+    move:['交通·话费','교통·통신',.15,{save:[.6,{bond:-1}],mid:[1,{}],comfy:[1.6,{bond:1}]}],
     fun:['玩乐·人情','친구·취미',.15,{save:[.4,{bond:-1}],mid:[1,{}],comfy:[1.8,{bond:1}]}],
     study:['学习用品','학용품·교재',.1,{save:[.6,{dream:-1}],mid:[1,{}],comfy:[1.6,{dream:1}]}]};
   /* 대학생: 시기마다 큰 지출이 하나씩 온다. [중, 한, 아끼는 쪽[금액,중,한,영향], 제대로[...]] 수치는 초안 */
@@ -87,7 +116,6 @@
     ['春运回家','명절 귀향',[150,'坐硬座回家','딱딱한 좌석 기차',{hp:-1}],[450,'坐卧铺回家','침대칸 기차',{hp:1}]],
     ['考级和培训班','자격증 시험·학원',[100,'自学备考','독학',{}],[700,'报培训班','학원 등록',{dream:1}]],
     TUITION,
-    ['考驾照','운전면허',[0,'这次不考','이번엔 안 따기',{}],[1500,'报名学车','면허 학원 등록',{}]],
     ['毕业旅行','졸업 여행',[0,'不去了','안 가기',{}],[1000,'和同学一起去','친구들과 가기',{bond:1}]]];
   const STATKO={dream:'꿈',mood:'마음',bond:'우정·연애',hp:'체력',score:'성적'};
   const effText=e=>Object.entries(e).filter(([k])=>k in S.v).map(([k,v])=>`${STATKO[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(' · ');
@@ -138,7 +166,7 @@
     const rows=b.rows.map(r=>li(r.zh,r.ko,`${won(r.amount)}元`,Object.entries(r.lv).map(([k,[,eff]])=>opt(`data-spend="${r.key}" data-level="${k}"`,r.level===k,{save:'节省',mid:'普通',comfy:'宽裕'}[k],{save:'아끼기',mid:'보통',comfy:'넉넉히'}[k],effText(eff))).join(''))).join('');
     return`${sum('现金','현재 현금',`${won(cash)}元`)}
       ${b.work?sum('工资','월급 · 일하는 중',`${won(b.allow)}元`):sum('零花钱',`용돈${home?` · 출신 ${home.n[0]} · 집안 보정 ×${FAMJ[S.p.o]||1} · 물가 ×${colOf(S)}`:''}`,`${won(b.allow)}元`)}
-      <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}</ul>
+      <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}${licRow()}</ul>
       ${sum('预计支出','예상 지출 합계',`−${won(b.expense)}元`)}
       ${sum('结算后余额',`정산 뒤 예상 잔액${left<0?' · 모자란 돈은 집에서 보태 줘요':''}`,`${won(Math.max(0,left))}元`,left<0?' bp-left neg':' bp-left')}`;
   }
@@ -152,9 +180,9 @@
     const btn=opt;
     const rows=costs.map(([n,v])=>{
       const it=ITEMS[n];
-      const opts=it?Object.entries(it.levels).filter(([k])=>k!=='car'||carOk(S)).map(([k,[,ko,zh,eff]])=>{
-        const car=k==='car',need=car&&!l.hasCar,dis=need&&cash<CAR_PRICE(S);
-        return btn(`data-item="${n}" data-level="${k}"${dis?' disabled':''}`,levelOf(S,n)===k,zh,ko,car?(l.hasCar?'보유 중 · '+eff:`중고차 구입 ${won(CAR_PRICE(S))}위안${dis?' · 현금 부족':''} · ${eff}`):eff)}).join(''):'';
+      const opts=it?Object.entries(it.levels).filter(([k])=>k!=='car'||carBase(S)).map(([k,[,ko,zh,eff]])=>{
+        const car=k==='car',need=car&&!l.hasCar,noLic=car&&!hasLic(S),dis=noLic||(need&&cash<CAR_PRICE(S));
+        return btn(`data-item="${n}" data-level="${k}"${dis?' disabled':''}`,levelOf(S,n)===k,zh,ko,car?(noLic?'운전면허가 있어야 살 수 있어요':l.hasCar?'보유 중 · '+eff:`중고차 구입 ${won(CAR_PRICE(S))}위안${dis?' · 현금 부족':''} · ${eff}`):eff)}).join(''):'';
       return`<li><div class="bp-h"><span>${it?it.zh:EXTRA[n]||n}<span class="ko i">${n}</span></span><b>${won(v)}元</b></div>${opts?`<div class="bp-opts">${opts}</div>`:''}</li>`}).join('');
     const sr=l.saveRate===undefined?.1:l.saveRate;
     const saveRow=`<li><div class="bp-h"><span>自动储蓄<span class="ko i">자동 저축 · 흑자인 달 남는 돈의 일부를 저축 (연 2% 이자)</span></span><b>${won(l.savings||0)}元</b></div><div class="bp-opts">${[0,.1,.2,.3].map(v=>btn(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}<span class="bp-custom">직접 입력 <input type="number" id="bp-save-in" min="0" max="100" step="1" value="${Math.round(sr*100)}" inputmode="numeric"> % ${btn('data-savein="1"',false,'适用','적용','')}</span></div></li>`;
@@ -170,7 +198,7 @@
     return`<div class="bp-sum"><span>现金<span class="ko i">현재 현금</span></span><b>${won(cash)}元</b></div>
       <div class="bp-sum"><span>预计收入<span class="ko i">예상 수입${biz?' · 매출 추정 범위':l.jobStatus==='unemployed'?' · 구직 중':''}</span></span><b>${inc}</b></div>
       ${biz&&rental?`<div class="bp-sum"><span>租赁收入<span class="ko i">후퉁 임대 예상 수입 · 실제 수입은 변동</span></span><b>+${won(rental)}元</b></div>`:''}
-      <ul class="bp-list">${rows}${insRow}${house}${saveRow}</ul>
+      <ul class="bp-list">${rows}${insRow}${house}${licRow()}${saveRow}</ul>
       <div class="bp-sum"><span>预计支出<span class="ko i">예상 지출 합계 · 사업 운영비 포함</span></span><b>−${won(total)}元</b></div>
       ${fee()?`<div class="bp-sum"><span>搬家费<span class="ko i">이사 비용</span></span><b>−${won(fee())}元</b></div>`:''}
       ${biz?`<div class="bp-sum"><span>预计经营结余<span class="ko i">예상 월 순수익 범위 · 매출 + 임대수입 − 전체 지출</span></span><b>${netText}</b></div>
@@ -197,7 +225,10 @@
       const l=S.modernLife;
       if(b.dataset.job)S.studentBudget.job=b.dataset.job;
       else if(b.dataset.spend)S.studentBudget[b.dataset.spend]=b.dataset.level;
+      else if(b.dataset.license){
+        if(b.dataset.license==='yes'&&!S.f.has('license')&&!S.f.has('license_pending')&&(Number(S.cash)||0)>=LIC_FEE){S.cash-=LIC_FEE;S.f.add('license_pending');if(typeof syncMoney==='function')syncMoney(S)}}
       else if(b.dataset.item){
+        if(b.dataset.item==='교통'&&b.dataset.level==='car'&&!hasLic(S))return;
         if(b.dataset.item==='교통'&&b.dataset.level==='car'&&!l.hasCar){if((Number(S.cash)||0)<CAR_PRICE(S))return;S.cash-=CAR_PRICE(S);l.hasCar=true;if(typeof syncMoney==='function')syncMoney(S)}
         levels(S)[b.dataset.item]=b.dataset.level}
       else if(b.dataset.ins!==undefined){if(b.dataset.ins==='none')l.insured=false;else{l.insured=true;l.insureCycle=b.dataset.ins}}
