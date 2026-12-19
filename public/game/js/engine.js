@@ -1212,7 +1212,7 @@ function relList(){
   const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
     return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>
-</span><span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="tag neg" style="margin-left:4px">外遇<span class="ko i">바람 상대</span></span>':''}</div>
+</span><span class="tagcol"><span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="aff-sm">外遇<span class="ko i">바람 상대</span></span>':''}</span></div>
     <div class="rel-detail">${badges}${susLine(p.id)}${affNote(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
 }
 function linksHTML(){
@@ -1306,7 +1306,7 @@ function layout(inner){
   const sideHTML=isMob
     ? `<details class="side side-fold"><summary><span>${S.nm[1]} · ${S.nm[0]}</span><small>能力与状态 · 능력치 보기 ▾</small></summary><div class="side-body">${sideInner}</div></details>`
     : `<aside class="side">${sideInner}</aside>`;
-  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${typeof debtHTML==='function'?debtHTML():''}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary><span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary><div class="rp-body">${relList()}${linksHTML()}</div></details></div>`;
+  app.innerHTML=`<div class="game${S.relOpen?'':' rel-collapsed'}">${sideHTML}<div class="col">${sideShown?'':econ}${typeof debtHTML==='function'?debtHTML():''}${inner}</div><details class="relbox" id="relbox" ${S.relOpen?'open':''}><summary>${window.DEX&&DEX.isAdmin&&DEX.isAdmin()?`<button type="button" class="adm-tg" aria-label="어드민 바 켜기/끄기" title="어드민 바 켜기/끄기">🛠</button>`:''}<span>${rt[1]} <span class="ko i">${rt[0]}</span> <span style="font-weight:400;font-size:13px;color:var(--mute)">${n}人</span>${S.jeal?` <span class="tag neg">醋意 ${S.jeal}<span class="ko i">질투</span></span>`:''}</span></summary><div class="rp-body">${relList()}${linksHTML()}</div></details></div>`;
   if(typeof redMoney==='function')document.body.classList.toggle('in-debt',redMoney(S));
   const yEl=app.querySelector('.hero .year'),last=S.log[S.log.length-1];
   app.insertAdjacentHTML('afterbegin',progressHTML(yEl?yEl.textContent:last&&last.y));
@@ -2133,6 +2133,13 @@ function flowchartHTML(endTitle) {
     ending();
   };
   };
+  /* 어드민 바가 화면을 가릴 때 끄고 켠다. 관계표 폰 우측 상단의 🛠 버튼(관리자 계정에만 보임). 선택은 브라우저에 저장된다 */
+  const HK='cnlife_adm_hide';
+  const hidden=()=>{try{return localStorage.getItem(HK)==='1'}catch(e){return false}};
+  const sync=()=>{document.body.classList.toggle('adm-hide',hidden());document.querySelectorAll('.adm-tg').forEach(b=>{b.setAttribute('aria-pressed',hidden()?'false':'true');b.title=hidden()?'어드민 바 켜기':'어드민 바 끄기'})};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.adm-tg');if(!b)return;e.preventDefault();e.stopPropagation();try{localStorage.setItem(HK,hidden()?'0':'1')}catch(er){}sync()},true);
+  if(typeof MutationObserver!=='undefined')new MutationObserver(()=>sync()).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+  sync();
   window.admMount = mount;
   window.admUnmount = () => { const b = document.getElementById('adm-bar'); if (b) b.remove(); const pn = document.getElementById('adm-panel'); if (pn) pn.remove(); };
   if (document.readyState === 'complete') mount(); else window.addEventListener('load', mount);

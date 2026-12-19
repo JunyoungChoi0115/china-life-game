@@ -118,7 +118,7 @@
     if(b.big){s.uniBig=(s.uniBig||0)+1;if(s.studentBudget)delete s.studentBudget.big}
     for(const e of [...b.rows.map(r=>r.eff),b.job[3],b.big?b.big.eff:{}])for(const[k,v]of Object.entries(e))if(k in s.v)s.v[k]=Math.max(k==='hp'?1:0,Math.min(10,s.v[k]+v));
     const real=s.cash-before;
-    if(fx&&real)fx.push(`<span class="${real>0?'up':'down'}">零花钱结余 ${real>0?'+':'−'}${won(Math.abs(real))}元<span class="ko i">용돈 남은 돈 ${real>0?'+':'−'}${won(Math.abs(real))}위안</span></span>`);
+    if(fx&&real)fx.push(`<span class="${real>0?'up':'down'}">本期零花钱结算 ${real>0?'+':'−'}${won(Math.abs(real))}元<span class="ko i">이번 기간 용돈 정산(용돈−지출) ${real>0?'+':'−'}${won(Math.abs(real))}위안</span></span>`);
   };
   function studentBody(){
     const b=student(S),cash=Number(S.cash)||0,left=cash+b.net;
