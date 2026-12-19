@@ -441,7 +441,10 @@ const RAKE={
 Object.entries(RAKE).forEach(([g,R])=>{const P={id:R.id,img:R.img||'',n:R.n,g:'opp',role:R.role};
   (g==='modern'?[MODERN.people]:g==='palace'?[PALACE.people,HIST.people]:[TANG.people,HIST.people]).forEach(L=>{if(!L.some(p=>p.id===R.id))L.push(P)});
   ROM[g]=ROM[g]||[];if(!ROM[g].includes(R.id))ROM[g].push(R.id);AGEGAP[R.id]=1;CHARM[R.id]=R.charm});
-const rakeOn=(s,g)=>GK(s)===g&&(g==='modern'||(s.cheatTot||0)>=2);
+/* 바람둥이 만남은 플레이어의 외도 횟수가 아니라 해당 시대의 사회생활 이벤트로 접근 가능해야 한다.
+ * 외도 누적치는 만남 자격이 아니라 RAKE_FALL의 파국 강도 조건에서만 사용한다.
+ */
+const rakeOn=(s,g)=>GK(s)===g;
 /* 1) 만남: 같은 부류는 서로를 알아본다 */
 const RAKE_MEET=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('meet_'+id,y0,y1,s=>rakeOn(s,g)&&s.rel[id]&&!s.rel[id].met,s=>{const N=NM(s,id),P=curP(s),PN=P?NM(s,P):null;return{k:'event',kl:['风流 · 同类','바람 · 같은 부류'],meet:[id],t:T.t,h:T.h,x:[T.x(N,PN)],c:[
   {t:T.go(N),rom:1,rel:{[id]:2},set:['rake_in'],run:x=>{x.rakeAt=x.anc},r:T.goR(N)},
