@@ -138,6 +138,10 @@
     const expense=rows.reduce((a,r)=>a+r.amount,0)+(big?big.amount:0),income=pl.allow+wage;
     return{stage,work,jobSet,allow:pl.allow,jobKey,job,wage,rows,big,income,expense,net:income-expense};
   }
+  /* 학생 자동 저축: 용돈·알바에서 지출을 빼고 남은 돈의 일부를 저축한다(어른 시기와 같은 saveRate·savings를 쓰므로 졸업해도 이어진다) */
+  const newLife=()=>({version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
+  const stuRate=s=>s.modernLife&&s.modernLife.saveRate!==undefined?s.modernLife.saveRate:.1;
+  const stuPut=(s,net,newCash)=>{const r=stuRate(s);return net>0&&r>0?Math.min(Math.round(net*r/10)*10,Math.max(0,newCash)):0};
   pocketSettle=(s,fx)=>{
     if(!s||s.pocket?.anc===s.anc)return;
     const b=student(s),before=Number(s.cash)||0;
@@ -147,16 +151,20 @@
     for(const e of [...b.rows.map(r=>r.eff),b.job[3],b.big?b.big.eff:{}])for(const[k,v]of Object.entries(e))if(k in s.v)s.v[k]=Math.max(k==='hp'?1:0,Math.min(10,s.v[k]+v));
     const real=s.cash-before;
     if(fx&&real)fx.push(`<span class="${real>0?'up':'down'}">零花钱结余 ${real>0?'+':'−'}${won(Math.abs(real))}元<span class="ko i">용돈 남은 돈 ${real>0?'+':'−'}${won(Math.abs(real))}위안</span></span>`);
+    const put=stuPut(s,b.net,s.cash),L=s.modernLife;
+    if(put>0){const LL=L||(s.modernLife=newLife());s.cash-=put;LL.savings=(LL.savings||0)+put;if(fx)fx.push(`<span class="up">自动储蓄 +${won(put)}元<span class="ko i">자동 저축 +${won(put)}위안</span></span>`)}
+    const LS=s.modernLife;
+    if(LS&&(LS.savings||0)>0){const it=Math.round(LS.savings*.02/12);if(it>0)LS.savings+=it}
   };
   function studentBody(){
-    const b=student(S),cash=Number(S.cash)||0,left=cash+b.net;
+    const b=student(S),cash=Number(S.cash)||0,newCash=Math.max(Math.min(cash,0),cash+b.net),put=stuPut(S,b.net,newCash),left=cash+b.net-put,sv=Number(S.modernLife?.savings)||0,sr=stuRate(S);
     const home=(S.D.origins||[]).find(o=>o.id===S.p.o);
     const li=(zh,ko,amount,opts)=>`<li><div class="bp-h"><span>${zh}<span class="ko i">${ko}</span></span><b>${amount}</b></div><div class="bp-opts">${opts}</div></li>`;
     const jobs=Object.entries(b.jobSet).map(([k,[pay,ko,zh,eff]])=>opt(`data-job="${k}"`,b.jobKey===k,zh,ko,[pay?`+${won(ten(pay*(WAGE[S.p.o]||1)))}元`:'',effText(eff)].filter(Boolean).join(' · '))).join('');
     const rows=b.rows.map(r=>li(r.zh,r.ko,`${won(r.amount)}元`,Object.entries(r.lv).map(([k,[,eff]])=>opt(`data-spend="${r.key}" data-level="${k}"`,r.level===k,{save:'节省',mid:'普通',comfy:'宽裕'}[k],{save:'아끼기',mid:'보통',comfy:'넉넉히'}[k],effText(eff))).join(''))).join('');
     return`${sum('现金','현재 현금',`${won(cash)}元`)}
       ${b.work?sum('工资','월급 · 일하는 중',`${won(b.allow)}元`):sum('零花钱',`용돈${home?` · 출신 ${home.n[0]}`:''}`,`${won(b.allow)}元`)}
-      <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}${licRow()}</ul>
+      <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}${licRow()}${li('自动储蓄',`자동 저축 · 남는 돈의 일부를 모아요 (연 2% 이자)${put>0?` · 이번 시기 +${won(put)}위안 예상`:''}`,`${won(sv)}元`,[0,.1,.2,.3].map(v=>opt(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join(''))}</ul>
       ${sum('预计支出','예상 지출 합계',`−${won(b.expense)}元`)}
       ${sum('结算后余额',`정산 뒤 예상 잔액${left<0?' · 모자란 돈은 집에서 보태 줘요':''}`,`${won(Math.max(0,left))}元`,left<0?' bp-left neg':' bp-left')}`;
   }
@@ -222,7 +230,7 @@
         if(b.dataset.item==='교통'&&b.dataset.level==='car'&&!l.hasCar){if((Number(S.cash)||0)<CAR_PRICE(S))return;S.cash-=CAR_PRICE(S);l.hasCar=true;if(typeof syncMoney==='function')syncMoney(S)}
         levels(S)[b.dataset.item]=b.dataset.level}
       else if(b.dataset.ins!==undefined){if(b.dataset.ins==='none')l.insured=false;else{l.insured=true;l.insureCycle=b.dataset.ins}}
-      else if(b.dataset.save!==undefined)l.saveRate=+b.dataset.save;
+      else if(b.dataset.save!==undefined){const L=S.modernLife||(S.modernLife=newLife());L.saveRate=+b.dataset.save}
       else if(b.dataset.asset){ASSET.do(S,b.dataset.asset)}
       else if(b.dataset.house){l.housing=b.dataset.house;l.rent=HOUSING[l.housing][0]}
       box.innerHTML=body();saveGame();
