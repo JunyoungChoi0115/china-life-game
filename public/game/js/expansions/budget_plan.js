@@ -86,6 +86,10 @@
     return{l,biz,income,costs,total,rental,revenueRange,netRange};
   }
   /* ── 고등학생·대학생: 출신 지역별 용돈(POCKET) + 알바 ── */
+  /* 집안 보정(부모님의 직업·소득 안정성)과 학생이 사는 곳의 물가 보정. 수치는 초안 */
+  const FAMJ={zj:1.15,sh:1.15,bj:1.1,sd:1.05,sc:1,gd:1,ne:.85,west:.7};
+  const COL={bj:1.15,sh:1.2,gd:1.1,zj:1,sc:.9,sd:.9,ne:.85,west:.75};
+  const colOf=s=>STAGE(s)==='uni'&&s.f.has('beijing')?1.15:(COL[s.p.o]||1);
   const WAGE={sh:1.3,bj:1.3,gd:1.2,zj:1.1,sd:1,sc:.9,ne:.8,west:.7}; /* 지역별 시급 차이 */
   const JOBS={hs:{none:[0,'알바 안 하기','不打工',{}],holiday:[200,'주말·방학 알바','周末兼职',{score:-1}]},
     uni:{none:[0,'알바 안 하기','不打工',{}],shop:[500,'가게·식당 알바','店里打工',{hp:-1}],tutor:[800,'과외','做家教',{hp:-1,score:-1}]},
@@ -121,18 +125,24 @@
     const jobSet=work?JOBS.work:JOBS[stage],planKey=work?'work':stage;
     const range=work?(s.f.has('trade')?BIZ_PAY.trade[0]:PAY.factory[0]):(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1],share=work||stage==='hs'?1:.7; /* 대학생은 알바를 따로 더한다 */
     let pl=s.pocketPlan;
-    if(!pl||pl.anc!==s.anc||pl.stage!==planKey)pl=s.pocketPlan={anc:s.anc,stage:planKey,allow:ten(econRand(range[0],range[1])*share)};
+    /* 한 해에 본 장면이 5개인 해도, 2개인 해도 1년 용돈은 비슷해야 한다: 한 시기의 길이(=그 해 본 장면 수)에 맞춰 금액을 나눈다 */
+    if(!pl||pl.anc!==s.anc||pl.stage!==planKey){
+      const nx=(s.D.scenes.slice(Math.max(0,s.i+1)).find(c=>!c.k)||s.D.scenes[s.i]||{}),yr=nx.y;
+      const n=s.D.scenes.filter(c=>!c.k&&c.y===yr).length||2.4,w=Math.max(.4,Math.min(1.5,2.4/n));
+      pl=s.pocketPlan={anc:s.anc,stage:planKey,w,allow:ten(econRand(range[0],range[1])*share*w*(work?1:(FAMJ[s.p.o]||1)))};
+    }
+    const PW=pl.w||1;
     const pick=s.studentBudget||(s.studentBudget={});
     const jobKey=jobSet[pick.job]?pick.job:'none',job=jobSet[jobKey];
-    const wage=ten(job[0]*(WAGE[s.p.o]||1)),base=(range[0]+range[1])/2*share;
+    const wage=ten(job[0]*(WAGE[s.p.o]||1)*PW),base=(range[0]+range[1])/2*share*PW*(work?1:(FAMJ[s.p.o]||1));
     const rows=Object.entries(SPEND).map(([key,[zh,ko,rate,lv]])=>{
       const level=lv[pick[key]]?pick[key]:'mid';
       const[wzh,wko]=work&&key==='study'?['日用品','생필품·잡비']:[zh,ko];
-      return{key,zh:wzh,ko:wko,level,lv,amount:ten(base*rate*lv[level][0]),eff:lv[level][1]}});
+      return{key,zh:wzh,ko:wko,level,lv,amount:ten(base*rate*lv[level][0]*colOf(s)),eff:lv[level][1]}});
     let big=null;
     if(stage==='uni'){
       const bigList=work?WORK_BIG:BIG;
-      const item=bigList[(s.uniBig||0)%bigList.length],[zh,ko,save,full]=item===TUITION&&s.f.has('local')?TUITION_HOME:item,level=pick.big==='save'?'save':'full';
+      const item=bigList[(s.uniBig||0)%bigList.length],[zh,ko,save0,full0]=item===TUITION&&s.f.has('local')?TUITION_HOME:item,sc=a=>[ten(a[0]*PW),...a.slice(1)],save=sc(save0),full=sc(full0),level=pick.big==='save'?'save':'full';
       const c=level==='save'?save:full;big={zh,ko,level,save,full,amount:c[0],eff:c[3]};
     }
     const expense=rows.reduce((a,r)=>a+r.amount,0)+(big?big.amount:0),income=pl.allow+wage;
@@ -146,7 +156,7 @@
     if(b.big){s.uniBig=(s.uniBig||0)+1;if(s.studentBudget)delete s.studentBudget.big}
     for(const e of [...b.rows.map(r=>r.eff),b.job[3],b.big?b.big.eff:{}])for(const[k,v]of Object.entries(e))if(k in s.v)s.v[k]=Math.max(k==='hp'?1:0,Math.min(10,s.v[k]+v));
     const real=s.cash-before;
-    if(fx&&real)fx.push(`<span class="${real>0?'up':'down'}">零花钱结余 ${real>0?'+':'−'}${won(Math.abs(real))}元<span class="ko i">용돈 남은 돈 ${real>0?'+':'−'}${won(Math.abs(real))}위안</span></span>`);
+    if(fx&&real)fx.push(`<span class="${real>0?'up':'down'}">本期零花钱结算 ${real>0?'+':'−'}${won(Math.abs(real))}元<span class="ko i">이번 기간 용돈 정산(용돈−지출) ${real>0?'+':'−'}${won(Math.abs(real))}위안</span></span>`);
   };
   function studentBody(){
     const b=student(S),cash=Number(S.cash)||0,left=cash+b.net;
@@ -155,7 +165,7 @@
     const jobs=Object.entries(b.jobSet).map(([k,[pay,ko,zh,eff]])=>opt(`data-job="${k}"`,b.jobKey===k,zh,ko,[pay?`+${won(ten(pay*(WAGE[S.p.o]||1)))}元`:'',effText(eff)].filter(Boolean).join(' · '))).join('');
     const rows=b.rows.map(r=>li(r.zh,r.ko,`${won(r.amount)}元`,Object.entries(r.lv).map(([k,[,eff]])=>opt(`data-spend="${r.key}" data-level="${k}"`,r.level===k,{save:'节省',mid:'普通',comfy:'宽裕'}[k],{save:'아끼기',mid:'보통',comfy:'넉넉히'}[k],effText(eff))).join(''))).join('');
     return`${sum('现金','현재 현금',`${won(cash)}元`)}
-      ${b.work?sum('工资','월급 · 일하는 중',`${won(b.allow)}元`):sum('零花钱',`용돈${home?` · 출신 ${home.n[0]}`:''}`,`${won(b.allow)}元`)}
+      ${b.work?sum('工资','월급 · 일하는 중',`${won(b.allow)}元`):sum('零花钱',`용돈${home?` · 출신 ${home.n[0]} · 집안 보정 ×${FAMJ[S.p.o]||1} · 물가 ×${colOf(S)}`:''}`,`${won(b.allow)}元`)}
       <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}${licRow()}</ul>
       ${sum('预计支出','예상 지출 합계',`−${won(b.expense)}元`)}
       ${sum('结算后余额',`정산 뒤 예상 잔액${left<0?' · 모자란 돈은 집에서 보태 줘요':''}`,`${won(Math.max(0,left))}元`,left<0?' bp-left neg':' bp-left')}`;
@@ -175,7 +185,7 @@
         return btn(`data-item="${n}" data-level="${k}"${dis?' disabled':''}`,levelOf(S,n)===k,zh,ko,car?(noLic?'운전면허가 있어야 살 수 있어요':l.hasCar?'보유 중 · '+eff:`중고차 구입 ${won(CAR_PRICE(S))}위안${dis?' · 현금 부족':''} · ${eff}`):eff)}).join(''):'';
       return`<li><div class="bp-h"><span>${it?it.zh:EXTRA[n]||n}<span class="ko i">${n}</span></span><b>${won(v)}元</b></div>${opts?`<div class="bp-opts">${opts}</div>`:''}</li>`}).join('');
     const sr=l.saveRate===undefined?.1:l.saveRate;
-    const saveRow=`<li><div class="bp-h"><span>自动储蓄<span class="ko i">자동 저축 · 흑자인 달 남는 돈의 일부를 저축 (연 2% 이자)</span></span><b>${won(l.savings||0)}元</b></div><div class="bp-opts">${[0,.1,.2,.3].map(v=>btn(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}</div></li>`;
+    const saveRow=`<li><div class="bp-h"><span>自动储蓄<span class="ko i">자동 저축 · 흑자인 달 남는 돈의 일부를 저축 (연 2% 이자)</span></span><b>${won(l.savings||0)}元</b></div><div class="bp-opts">${[0,.1,.2,.3].map(v=>btn(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}<span class="bp-custom">직접 입력 <input type="number" id="bp-save-in" min="0" max="100" step="1" value="${Math.round(sr*100)}" inputmode="numeric"> % ${btn('data-savein="1"',false,'适用','적용','')}</span></div></li>`;
     const insOn=l.insured?(l.insureCycle||'month'):'none',insNow=l.insured&&(income>0||biz)?insureDue(l,(l.months||0)+1,biz):0;
     const insRow=(income>0||biz)?`<li><div class="bp-h"><span>保险缴纳<span class="ko i">보험 납부 방식 · 분기납 3%·연납 8% 할인${l.insured?` · 이번 달 납부 ${won(insNow)}위안`:''}</span></span></div><div class="bp-opts">${[['none','不缴','미가입',''],['month','月缴','월납',biz?'400/월':'200/월'],['quarter','季缴','분기납','3% 할인'],['year','年缴','연납','8% 할인']].map(([k,zh,ko,sub])=>btn(`data-ins="${k}"`,insOn===k,zh,ko,sub)).join('')}</div></li>`:'';
     const canMove=!l.homeOwned&&HOUSING[l.housing];
@@ -223,6 +233,7 @@
         levels(S)[b.dataset.item]=b.dataset.level}
       else if(b.dataset.ins!==undefined){if(b.dataset.ins==='none')l.insured=false;else{l.insured=true;l.insureCycle=b.dataset.ins}}
       else if(b.dataset.save!==undefined)l.saveRate=+b.dataset.save;
+      else if(b.dataset.savein){const el=document.getElementById('bp-save-in'),v=Math.round(+(el&&el.value)||0);l.saveRate=Math.max(0,Math.min(100,v))/100}
       else if(b.dataset.asset){ASSET.do(S,b.dataset.asset)}
       else if(b.dataset.house){l.housing=b.dataset.house;l.rent=HOUSING[l.housing][0]}
       box.innerHTML=body();saveGame();
@@ -240,7 +251,7 @@
 
   document.head.insertAdjacentHTML('beforeend',`<style>
 .bp{padding:4px 2px}.bp h2{margin:0 0 4px}.bp .ko{display:block;font-weight:400;font-size:12px;opacity:.75}
-.bp-list{list-style:none;padding:0;margin:8px 0}.bp-list li{border-top:1px solid var(--line);padding:8px 0}
+.bp-custom{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font-size:13px}.bp-custom input{width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}.bp-list{list-style:none;padding:0;margin:8px 0}.bp-list li{border-top:1px solid var(--line);padding:8px 0}
 .bp-h,.bp-sum{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bp-sum{padding:6px 0;border-top:1px solid var(--line)}
 .bp-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

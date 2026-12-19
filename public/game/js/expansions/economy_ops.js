@@ -306,7 +306,7 @@ function pocketSettle(s,fx){
   const expense=Math.round(income*(econRand(60,90)/100)/10)*10,net=income-expense;
   s.cash=(Number(s.cash)||0)+net;
   s.pocket={anc:s.anc,stage,income,expense};
-  if(fx&&net)fx.push(`<span class="up">零花钱结余 +${net.toLocaleString('ko-KR')}元<span class="ko i">용돈 남은 돈 +${net.toLocaleString('ko-KR')}위안</span></span>`);
+  if(fx&&net)fx.push(`<span class="up">本期零花钱结算 +${net.toLocaleString('ko-KR')}元<span class="ko i">이번 기간 용돈 정산(용돈−지출) +${net.toLocaleString('ko-KR')}위안</span></span>`);
 }
 
 function syncStoryJob(s){
