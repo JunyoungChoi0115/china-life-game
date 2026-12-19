@@ -171,7 +171,7 @@
  /* 기존 연인에게 외도 사실을 고백: 고백·다자 연애 주장은 큰 싸움 또는 이별 */
  POST.push(EV('rake_affair_confess_to_ex',2018,2024,s=>{
    if(s.f.has('rake_affair_confessed')||s.f.has('rake_affair_finalized'))return false;
-   const cheating=!!(current(s)&&s.viaAffair===current(s));
+   const cheating=!!(current(s)&&(s.viaAffair===current(s)||s.rakePriorPartner||exTargets(s).length>0));
    const activeCheat=!!(curP(s)&&s.cheat>0&&isRake(s.cheatWith));
    return (cheating||activeCheat)&&(!!curP(s)||exTargets(s).length>0);
  },s=>{
