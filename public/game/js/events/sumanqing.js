@@ -138,7 +138,6 @@
      l.affairSalaryCut=Math.min(.35,(Number(l.affairSalaryCut)||0)+(severe?.12:.07));
      if(Number(l.salary)>0)l.salary=Math.round(l.salary*(severe?.88:.93));
      if(Number(l.savings)>0)l.savings=Math.max(0,l.savings-(severe?1200:500));
-     if(l.jobStatus==='business'&&Array.isArray(l.bizRange))l.bizRange=l.bizRange.map(n=>Math.round(n*(severe?.82:.92)));
    }
  };
  const endOne=(s,id)=>{
