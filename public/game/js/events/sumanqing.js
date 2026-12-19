@@ -126,7 +126,7 @@
  const isRake=id=>IDS.includes(id);
  const current=s=>{const id=curP(s);return isRake(id)?id:null};
  const relReady=(s,id)=>!!(s.rel&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone);
- const routeActive=(s,id)=>relReady(s,id)&&!s.f.has('sm_closed')&&!s.f.has('rake_linmei_left')&&(curP(s)===id||s.cheatWith===id||(id==='sumanqing'&&(s.f.has('sm_6')||s.f.has('sm_open_final')))||(id==='rake_m'&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))));
+ const routeActive=(s,id)=>relReady(s,id)&&(id==='sumanqing'?!s.f.has('sm_closed')&&(curP(s)===id||s.cheatWith===id||s.f.has('sm_6')||s.f.has('sm_open_final')):id==='rake_m'?!s.f.has('rake_linmei_left')&&(curP(s)===id||s.cheatWith===id||s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open')):false);
  const exTargets=s=>Object.keys(s.ex||{}).filter(id=>!isRake(id)&&s.rel&&s.rel[id]&&s.rel[id].met&&!s.rel[id].gone)
    .sort((a,b)=>(s.exAt&&s.exAt[b]||0)-(s.exAt&&s.exAt[a]||0));
  const applyDamage=(s,severe=false)=>{
