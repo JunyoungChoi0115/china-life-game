@@ -211,7 +211,7 @@
  POST.push(EV('rake_affair_forced_bad_ending',2018,2024,s=>{
    if(s.f.has('rake_affair_finalized'))return false;
    const id=current(s);
-   if(id==='sumanqing'||(!id&&(s.f.has('sm_6')||s.f.has('sm_open_final'))))return (s.f.has('sm_6')||s.f.has('sm_open_final')||s.f.has('sm_ended'))&&after(s,1);
+   if(id==='sumanqing'||(!id&&(s.f.has('sm_6')||s.f.has('sm_open_final'))))return (s.f.has('sm_6')||s.f.has('sm_open_final')||s.f.has('sm_ended'))&&s.anc >= (s.smAt||0)+1;
    if(id==='rake_m'||(!id&&(s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))))return (s.f.has('rake_linmei_story_done')||s.f.has('rake_linmei_committed')||s.f.has('rake_linmei_open'))&&s.anc>=1;
    return false;
  },s=>{
