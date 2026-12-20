@@ -152,6 +152,8 @@
     if(!s||s.pocket?.anc===s.anc)return;
     const b=student(s),before=Number(s.cash)||0;
     s.cash=Math.max(Math.min(before,0),before+b.net); /* 모자란 만큼은 집에서 보태 준다 */
+    {const L=s.modernLife,rate=L&&L.saveRate>0?L.saveRate:0;
+     if(rate>0&&b.net>0&&s.cash>0){const sv=Math.min(s.cash,ten(b.net*rate));if(sv>0){s.cash-=sv;L.savings=(Number(L.savings)||0)+sv;if(fx)fx.push(`<span class="up">自动储蓄 存入 ${won(sv)}元<span class="ko i">자동 저축 ${won(sv)}위안이 통장에 들어갔어요</span></span>`)}}}
     s.pocket={anc:s.anc,stage:b.stage,income:b.income,expense:b.expense};
     if(b.big){s.uniBig=(s.uniBig||0)+1;if(s.studentBudget)delete s.studentBudget.big}
     for(const e of [...b.rows.map(r=>r.eff),b.job[3],b.big?b.big.eff:{}])for(const[k,v]of Object.entries(e))if(k in s.v)s.v[k]=Math.max(k==='hp'?1:0,Math.min(10,s.v[k]+v));
@@ -159,8 +161,9 @@
     if(fx&&real)fx.push(`<span class="${real>0?'up':'down'}">本期零花钱结算 ${real>0?'+':'−'}${won(Math.abs(real))}元<span class="ko i">이번 기간 용돈 정산(용돈−지출) ${real>0?'+':'−'}${won(Math.abs(real))}위안</span></span>`);
   };
   /* 학생도 저축 통장을 쓴다: 통장 잔액을 보여 주고 500위안씩 넣고 뺀다(잔액은 modernLife.savings 하나로 공용) */
-  const pbRow=cash=>{const sv=Number(S.modernLife&&S.modernLife.savings)||0;
-    return`<li><div class="bp-h"><span>存折<span class="ko i">저축 통장 · 연 2% 이자</span></span><b>${won(sv)}元</b></div><div class="bp-opts">${opt('data-pb="in"',false,'存入500','500위안 넣기',cash<500?'현금 부족':'')}${opt('data-pb="out"',false,'取出500','500위안 빼기',sv<500?'잔액 부족':'')}</div></li>`};
+  const pbRow=cash=>{const L=S.modernLife||{},sv=Number(L.savings)||0,sr=L.saveRate===undefined?0:L.saveRate;
+    return`<li><div class="bp-h"><span>存折<span class="ko i">저축 통장 · 연 2% 이자</span></span><b>${won(sv)}元</b></div><div class="bp-opts">${opt('data-pb="in"',false,'存入500','500위안 넣기',cash<500?'현금 부족':'')}${opt('data-pb="out"',false,'取出500','500위안 빼기',sv<500?'잔액 부족':'')}<span class="bp-custom">직접 입력 <input type="number" id="bp-pb-amt" min="0" step="100" value="" placeholder="금액" inputmode="numeric"> 위안 ${opt('data-pbc="in"',false,'存入','넣기','')}${opt('data-pbc="out"',false,'取出','빼기','')}</span></div>
+      <div class="bp-opts"><span class="ko i" style="padding:.3rem .2rem">자동 저축 · 용돈이 남는 시기마다 남는 돈의 일부를 통장에 넣어요</span>${[0,.1,.2,.3].map(v=>opt(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}</div></li>`};
   function studentBody(){
     const b=student(S),cash=Number(S.cash)||0,left=cash+b.net;
     const home=(S.D.origins||[]).find(o=>o.id===S.p.o);
@@ -189,7 +192,7 @@
         return btn(`data-item="${n}" data-level="${k}"${dis?' disabled':''}`,levelOf(S,n)===k,zh,ko,car?(noLic?'운전면허가 있어야 살 수 있어요':l.hasCar?'보유 중 · '+eff:`중고차 구입 ${won(CAR_PRICE(S))}위안${dis?' · 현금 부족':''} · ${eff}`):eff)}).join(''):'';
       return`<li><div class="bp-h"><span>${it?it.zh:EXTRA[n]||n}<span class="ko i">${n}</span></span><b>${won(v)}元</b></div>${opts?`<div class="bp-opts">${opts}</div>`:''}</li>`}).join('');
     const sr=l.saveRate===undefined?.1:l.saveRate;
-    const saveRow=`<li><div class="bp-h"><span>自动储蓄<span class="ko i">자동 저축 · 흑자인 달 남는 돈의 일부를 저축 (연 2% 이자)</span></span><b>${won(l.savings||0)}元</b></div><div class="bp-opts">${[0,.1,.2,.3].map(v=>btn(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}<span class="bp-custom">직접 입력 <input type="number" id="bp-save-in" min="0" max="100" step="1" value="${Math.round(sr*100)}" inputmode="numeric"> % ${btn('data-savein="1"',false,'适用','적용','')}</span></div></li>`;
+    const saveRow=`<li><div class="bp-h"><span>自动储蓄<span class="ko i">자동 저축 · 흑자인 달 남는 돈의 일부를 저축 (연 2% 이자)</span></span><b>${won(l.savings||0)}元</b></div><div class="bp-opts">${[0,.1,.2,.3].map(v=>btn(`data-save="${v}"`,Math.abs(sr-v)<.001,v?Math.round(v*100)+'%':'不存',v?'남는 돈의 '+Math.round(v*100)+'%':'저축 안 함','')).join('')}<span class="bp-custom">금액 직접 저축 <input type="number" id="bp-pb-amt" min="0" step="100" value="" placeholder="금액" inputmode="numeric"> 위안 ${btn('data-pbc="in"',false,'存入','넣기',(Number(S.cash)||0)<1?'현금 부족':'')}${btn('data-pbc="out"',false,'取出','빼기',(Number(l.savings)||0)<1?'잔액 부족':'')}</span></div></li>`;
     const insOn=l.insured?(l.insureCycle||'month'):'none',insNow=l.insured&&(income>0||biz)?insureDue(l,(l.months||0)+1,biz):0;
     const insRow=(income>0||biz)?`<li><div class="bp-h"><span>保险缴纳<span class="ko i">보험 납부 방식 · 분기납 3%·연납 8% 할인${l.insured?` · 이번 달 납부 ${won(insNow)}위안`:''}</span></span></div><div class="bp-opts">${[['none','不缴','미가입',''],['month','月缴','월납',biz?'400/월':'200/월'],['quarter','季缴','분기납','3% 할인'],['year','年缴','연납','8% 할인']].map(([k,zh,ko,sub])=>btn(`data-ins="${k}"`,insOn===k,zh,ko,sub)).join('')}</div></li>`:'';
     const canMove=!l.homeOwned&&HOUSING[l.housing];
@@ -226,7 +229,7 @@
     const box=document.getElementById('bp-body');
     box.onclick=e=>{
       const b=e.target.closest('.bp-opt');if(!b)return;
-      const l=S.modernLife;
+      const l=S.modernLife||(S.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
       if(b.dataset.job)S.studentBudget.job=b.dataset.job;
       else if(b.dataset.spend)S.studentBudget[b.dataset.spend]=b.dataset.level;
       else if(b.dataset.license){
@@ -239,6 +242,10 @@
       else if(b.dataset.pb){const L=S.modernLife||(S.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'}),c=Number(S.cash)||0;
         if(b.dataset.pb==='in'&&c>=500){S.cash=c-500;L.savings=(Number(L.savings)||0)+500}
         else if(b.dataset.pb==='out'&&(Number(L.savings)||0)>=500){S.cash=c+500;L.savings-=500}
+        if(typeof syncMoney==='function')syncMoney(S)}
+      else if(b.dataset.pbc){const el=document.getElementById('bp-pb-amt'),v=Math.round(+(el&&el.value)||0),c=Number(S.cash)||0;
+        if(v>0&&b.dataset.pbc==='in'&&c>=v){S.cash=c-v;l.savings=(Number(l.savings)||0)+v}
+        else if(v>0&&b.dataset.pbc==='out'&&(Number(l.savings)||0)>=v){S.cash=c+v;l.savings-=v}
         if(typeof syncMoney==='function')syncMoney(S)}
       else if(b.dataset.save!==undefined)l.saveRate=+b.dataset.save;
       else if(b.dataset.savein){const el=document.getElementById('bp-save-in'),v=Math.round(+(el&&el.value)||0);l.saveRate=Math.max(0,Math.min(100,v))/100}

@@ -53,11 +53,15 @@
 
   /* ───── 3) 자가용: 차종 · 월 유지비 ───── */
   const CARS=[
-    {k:'used',ko:'중고 소형차',zh:'二手小型车',price:25000,maint:0,rep:0},
-    {k:'ev',ko:'중형 전기 SUV (니오·테슬라급)',zh:'中型电动SUV（蔚来、特斯拉级）',price:180000,maint:1500,rep:1},
-    {k:'german',ko:'독일 프리미엄 세단 (벤츠·BMW급)',zh:'德系豪华轿车（奔驰、宝马级）',price:420000,maint:4000,rep:2},
-    {k:'super',ko:'스포츠카·슈퍼카 (포르쉐급)',zh:'跑车（保时捷级）',price:1500000,maint:15000,rep:3}
+    {k:'used',ko:'중고 소형차',zh:'二手小型车',price:25000,maint:0,rep:0,y0:2005},
+    {k:'mini_ev',ko:'초소형 전기차 (우링 미니급)',zh:'微型电动车（五菱宏光MINI级）',price:50000,maint:300,rep:0,y0:2020},
+    {k:'compact',ko:'신차 소형 세단 (폭스바겐 폴로·현대 엘란트라급)',zh:'新款小型轿车（大众POLO、现代领动级）',price:90000,maint:800,rep:0,y0:2008},
+    {k:'ev',ko:'중형 전기 SUV (니오·테슬라급)',zh:'中型电动SUV（蔚来、特斯拉级）',price:180000,maint:1500,rep:1,y0:2018},
+    {k:'suv',ko:'중형 SUV (혼다 CR-V·도요타 RAV4급)',zh:'中型SUV（本田CR-V、丰田RAV4级）',price:220000,maint:2200,rep:1,y0:2010},
+    {k:'german',ko:'독일 프리미엄 세단 (벤츠·BMW급)',zh:'德系豪华轿车（奔驰、宝马级）',price:420000,maint:4000,rep:2,y0:2008},
+    {k:'super',ko:'스포츠카·슈퍼카 (포르쉐급)',zh:'跑车（保时捷级）',price:1500000,maint:15000,rep:3,y0:2008}
   ];
+  const yrOf=s=>(s.cal&&Number.isFinite(s.cal.y)&&s.cal.y)||+((s.D&&s.D.scenes&&s.D.scenes[s.i]||{}).y)||2011;
   const carOf=s=>{const l=life(s);if(!l.hasCar)return null;return CARS.find(c=>c.k===(l.carTier||'used'))||CARS[0]};
   const hasLic=s=>s.f.has('license')||!!life(s).hasCar;
   const carCond=s=>adult(s)&&hasLic(s)&&['employed','contract','business'].includes(life(s).jobStatus);
@@ -70,16 +74,17 @@
       x:[['출퇴근길에 지나가는 차들을 보다가 내 차를 어떻게 할지 생각했다. 지금 탈 차와 앞으로 들일 돈이 맞는지 따져 봐야 한다.','通勤路上看着往来的车，你想起了自己那辆车该怎么办。要算一算，现在的车和今后要花的钱匹不匹配。']],
       c:[...CARS.map(c=>({
         t:s=>{const cur=carOf(s),refund=cur?Math.round(cur.price*(cur.k==='used'?.5:.55)):0,net=c.price-(cur&&cur.k!==c.k?refund:0);return cur&&cur.k===c.k?T(`${c.ko} · 이미 보유 중`,`${c.zh} · 已拥有`):T(`${c.ko}${cur?'로 바꾼다':'를 산다'} · 약 ${won(net)}위안${c.maint?` · 월 유지비 ${won(c.maint)}위안`:''}`,`${cur?'换成':'购买'}${c.zh} · 约${won(net)}元${c.maint?` · 每月用车约${won(c.maint)}元`:''}`)},
-        if:s=>{const cur=carOf(s);if(cur&&cur.k===c.k)return false;if(cur&&CARS.indexOf(c)<CARS.indexOf(cur))return false;const refund=cur?Math.round(cur.price*(cur.k==='used'?.5:.55)):0;return cashOf(s)>=(c.price-refund)*1.2},
+        if:s=>{if(yrOf(s)<c.y0)return false;const cur=carOf(s);if(cur&&cur.k===c.k)return false;if(cur&&CARS.indexOf(c)<CARS.indexOf(cur))return false;return true},
+        get cashLock(){const s=typeof S!=='undefined'?S:null;if(!s||!s.f)return null;const cur=carOf(s),refund=cur?Math.round(cur.price*(cur.k==='used'?.5:.55)):0,need=Math.round((c.price-refund)*1.2);return cashOf(s)>=need?null:[`현금이 ${won(need)}위안 이상 필요해요 (지금 ${won(cashOf(s))}위안)`,`需要至少${won(need)}元现金（现有${won(cashOf(s))}元）`]},
         run:s=>{buyCar(s,c);stress(s,c.rep>=2?-1:0)},
         r:[c.rep>=2?'주차장에 들어서자 사람들의 시선이 차에 먼저 닿았다. 편안함과 부담이 한꺼번에 따라왔다.':'새 차의 시동을 걸었다. 출퇴근길이 조금 달라졌다.',c.rep>=2?'你驶入停车场，别人的目光先落在了车上。舒适与压力一起跟了上来。':'你发动了新车，上下班的路变得有些不同。']
       })),
       /* 현금이 모자라도 계약금 30%를 내고 나머지를 36개월 할부(월 대출 상환에 합산)로 살 수 있다 */
-      ...CARS.filter(c=>c.k==='ev'||c.k==='german').map(c=>{
+      ...CARS.filter(c=>['compact','ev','suv','german'].includes(c.k)).map(c=>{
         const netOf=s=>{const cur=carOf(s),refund=cur?Math.round(cur.price*(cur.k==='used'?.5:.55)):0;return c.price-refund};
         return{
           t:s=>{const n=netOf(s),down=Math.round(n*.3),rest=n-down;return T(`${c.ko} · 할부로 산다 (계약금 ${won(down)}위안, 이후 36개월 월 약 ${won(Math.ceil(rest*1.06/36))}위안)`,`${c.zh} · 分期购买（首付${won(down)}元，之后36个月每月约${won(Math.ceil(rest*1.06/36))}元）`)},
-          if:s=>{const cur=carOf(s);if(cur&&CARS.indexOf(c)<=CARS.indexOf(cur))return false;const n=netOf(s);return cashOf(s)>=n*.3*1.1&&cashOf(s)<n*1.2&&!((life(s).loan&&life(s).loan.bal)>0)},
+          if:s=>{if(yrOf(s)<c.y0)return false;const cur=carOf(s);if(cur&&CARS.indexOf(c)<=CARS.indexOf(cur))return false;const n=netOf(s);return cashOf(s)>=n*.3*1.1&&cashOf(s)<n*1.2&&!((life(s).loan&&life(s).loan.bal)>0)},
           run:s=>{const l=life(s),n=netOf(s),down=Math.round(n*.3),rest=Math.round((n-down)*1.06);pay(s,down);l.hasCar=true;l.carTier=c.k;l.loan=l.loan||{bal:0,pay:0};l.loan.bal+=rest;l.loan.pay+=Math.ceil(rest/36);stress(s,1);if(typeof syncMoney==='function')syncMoney(s)},
           r:['계약서에 서명하고 열쇠를 받았다. 차는 생겼지만 매달 빠져나가는 할부금이 새 숫자로 달력에 붙었다.','你签完合同拿到了钥匙。车是有了，但每月扣款的分期金额也成了日历上新的数字。']
         }
