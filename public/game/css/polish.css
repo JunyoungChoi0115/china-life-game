@@ -340,3 +340,7 @@ body.adm-hide #adm-bar,body.adm-hide #adm-panel{display:none!important}
 /* 현금 박스: 좁은 화면·flex 칼럼에서 숫자가 잘리지 않게 높이를 내용에 고정 */
 .cashbar,#app.wide .game .side .cashbar{flex:none!important;height:auto!important;min-height:max-content!important;overflow:visible!important;line-height:1.35}
 .cashbar b{line-height:1.3}
+
+/* 인물 관계표(폰 모양): 맨 아래 인물이 둥근 하단 베젤에 가려 잘리지 않게 끝에 여백을 둔다 */
+#app .game .relbox .rp-body{padding-bottom:84px!important;box-sizing:border-box}
+#app .game .relbox .rp-body>ul:last-of-type{margin-bottom:0}

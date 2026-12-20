@@ -8,7 +8,7 @@
  const eligible=s=>GK(s)==='modern'&&s.p.g==='m'&&rakeSlot(s,ID);
  const after=(s,n)=>s.smAt==null||s.anc>=s.smAt+n;
  const mark=(s,k)=>{s.f.add(k);s.smAt=s.anc};
- const p={id:ID,img:'sumanqing',n:['쑤만칭','苏曼青'],g:'f',role:['상하이 고급 호텔 브랜드 마케팅 디렉터','上海高端酒店品牌营销总监']};
+ const p={id:ID,img:s=>s&&s.f&&s.f.has('sm_3')&&HAS.has('sumanqing_b')?'sumanqing_b':'sumanqing',n:['쑤만칭','苏曼青'],g:'f',role:['상하이 고급 호텔 브랜드 마케팅 디렉터','上海高端酒店品牌营销总监']};
  if(!G.modern.people.some(x=>x.id===ID))G.modern.people.push(p);
  if(typeof ROM!=='undefined'&&ROM.modern&&!ROM.modern.includes(ID))ROM.modern.push(ID);
  if(typeof AGEGAP!=='undefined')AGEGAP[ID]=0;
