@@ -359,7 +359,7 @@ function partnerProfileFor(s,id){
 function sharedPartnerHousehold(s,l){
  const id=s&&(s.spouse||s.fiance||curP(s));if(!id)return false;
  const h=String(l?.housing||'');
- if(l?.coupleHousingStyle==='separate'&&!s.spouse)return false;
+ if(l?.coupleHousingStyle==='separate')return false;
  return h.startsWith('couple')||!!(l?.coupleHousingStyle&&l.coupleHousingStyle!=='separate')||!!s.spouse;
 }
 function settlePartnerHousehold(s,l,costs){
@@ -371,16 +371,20 @@ function settlePartnerHousehold(s,l,costs){
  ph.lastSettledAnc=s.anc;ph.months=(ph.months||0)+1;
  const growth=1+Math.min(.30,Math.max(0,year-2014)*.022),era=year>=2016?1.22:1,vol=profile.variable?.28:.07;
  const income=Math.max(0,Math.round(profile.base*growth*era*(1+(Math.random()*2-1)*vol)/100)*100);
- const spendRate=Math.max(.42,Math.min(.84,profile.spend+(Math.random()-.5)*.08));
+ const spendMultiplier=Math.max(.5,Math.min(1,Number(ph.nextPersonalSpendMultiplier)||1));
+ const spendRate=Math.max(.42,Math.min(.84,(profile.spend+(Math.random()-.5)*.08)*spendMultiplier));
+ ph.nextPersonalSpendMultiplier=1;
  const personalDue=Math.round(income*spendRate/100)*100;
  const eligible=/^(월세|식비|교통|통신|공과금|경조사·잡비)$/;
  const sharedCosts=(costs||[]).filter(([name])=>eligible.test(name));
  const sharedTotal=sharedCosts.reduce((sum,item)=>sum+Math.max(0,Number(item[1])||0),0);
- const due=Math.round(sharedTotal*profile.share/100)*100,available=(Number(ph.wallet)||0)+income;
+ const shareRate=Math.max(20,Math.min(75,Number.isFinite(Number(ph.shareRateOverride))?Number(ph.shareRateOverride):profile.share));
+ const due=Math.round(sharedTotal*shareRate/100)*100,available=(Number(ph.wallet)||0)+income;
  const personalExpense=Math.min(available,personalDue),afterPersonal=available-personalExpense;
  const arrearsBefore=Math.max(0,Number(ph.sharedArrears)||0),totalDue=arrearsBefore+due;
  const contribution=Math.min(afterPersonal,totalDue),currentContribution=Math.max(0,Math.min(due,contribution-arrearsBefore));
  ph.sharedArrears=Math.max(0,totalDue-contribution);ph.wallet=Math.max(0,afterPersonal-contribution);
+ ph.arrearsMonths=ph.sharedArrears>0?(Number(ph.arrearsMonths)||0)+1:0;
  /* 현재 플레이어에게 표시된 비용은 플레이어 몫으로 유지한다.
     연인의 분담금은 연인 장부에서 별도로 차감하며 플레이어 현금과 비용을 변경하지 않는다. */
  Object.assign(ph,{occupation:profile.occupation[0],occupationZh:profile.occupation[1],spendingStyle:profile.style[0],spendingStyleZh:profile.style[1],lastIncome:income,lastPersonalExpense:personalExpense,lastContribution:currentContribution,lastDue:due,lastNet:income-personalExpense-contribution,lastSpendRate:spendRate,shareRate:profile.share});
@@ -1376,6 +1380,66 @@ function modernLifeCashFloor(s,fx){
      {t:['상황이 나아질 때까지 공동생활의 우선순위를 함께 살핀다','在情况好转前，一起梳理共同生活的优先事项'],fx:{bond:1,dream:1},rel:{[p]:1},r:['두 사람은 꼭 필요한 비용과 미뤄도 되는 일을 구분했다. 누구 한 사람에게 책임을 몰아주지 않기로 했다.','你们区分了必要开支和可以暂缓的事项，也决定不把责任全部压在一个人身上。']},
      {t:['일에 대한 부담을 잠시 내려놓고 함께 쉬는 시간을 만든다','暂时放下工作的压力，安排一段共同休息的时间'],fx:{bond:1,hp:1},rel:{[p]:1},r:['짧은 산책을 하며 일 이야기를 잠시 멈췄다. 숨을 돌린 뒤 다시 생각해 보기로 했다.','你们短暂散步，暂时不谈工作。决定先喘口气，再重新考虑接下来的事。']}
     ]};
+  }),
+
+  EV('ml_partner_shared_arrears_talk',2015,2024,s=>{
+   const ph=record(s),unstable=ph&&(ph.lastIncome<3500||ph.events?.incomeInstability||ph.occupation&&/프리랜서|자영업/.test(ph.occupation));
+   return ready(s)&&ph&&(unstable?(ph.arrearsMonths>=2&&ph.sharedArrears>=1200):(ph.arrearsMonths>=3&&ph.sharedArrears>=2000))&&!ph.events?.arrearsTalk;
+  },s=>{
+   const p=partnerNow(s),n=name(s),ph=record(s),l=s.modernLife;ph.events=ph.events||{};ph.events.arrearsTalk=true;
+   const debt=Math.max(0,Number(ph.sharedArrears)||0),share=Math.max(25,Math.min(70,Math.round((Number(ph.lastIncome)||0)/Math.max(1,(Number(ph.lastIncome)||0)+(Number(l.lastIncome)||0))*100)));
+   return{kl:['共同生活 · 费用分担','공동생활 · 생활비 분담'],t:['쌓여 가는 공동생활비','不断累积的共同生活费'],
+    h:['共同生活费由双方共同承担，但收入、个人消费和工作稳定性会影响实际分担能力。比起把欠款简单归咎于某一方，更重要的是确认账目、重新协商比例。','공동생활비는 함께 책임지는 비용이지만 소득과 개인 소비, 직업 안정성에 따라 실제 부담 능력은 달라진다. 미납을 한쪽의 탓으로만 돌리기보다 내역을 확인하고 분담 방식을 다시 합의할 필요가 있다.'],
+    x:[[n[0]+'가 공동생활비 정산 내역을 조심스럽게 꺼냈다. 미납액은 '+debt.toLocaleString('ko-KR')+'위안까지 쌓였다. '+n[0]+'는 일부러 피한 것은 아니라며, 최근 생활비를 어떻게 나눠야 할지 모르겠다고 말했다.',n[1]+'小心翼翼地拿出共同生活费的结算记录。欠款已经累积到'+debt.toLocaleString('zh-CN')+'元。'+n[1]+'说并非故意拖欠，只是不知道最近该怎么分担生活开支。']],
+    c:[
+     {t:['내가 미납액을 대신 내고 이번 달은 정리한다','由我先补上欠款，把这个月的账结清'],if:x=>(Number(x.cash)||0)>=debt,fx:{bond:-1},rel:{[p]:1},run:x=>{const q=record(x);x.cash=Math.max(0,(Number(x.cash)||0)-debt);q.sharedArrears=0;q.arrearsMonths=0;q.playerAdvanceDebt=(Number(q.playerAdvanceDebt)||0)+debt;if(typeof syncMoney==='function')syncMoney(x)},r:['당장의 미납은 사라졌다. '+n[0]+'는 고맙다고 했지만, 당신은 이 돈을 언제 어떻게 돌려받을지 마음 한구석에 남았다.','欠款暂时清零了。'+n[1]+'向你道谢，但你心里仍惦记着这笔钱以后该如何处理。']},
+     {t:['각자의 소득에 맞춰 분담 비율을 다시 정한다','按双方收入重新协商分担比例'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x),ll=x.modernLife;q.shareRateOverride=Math.max(25,Math.min(70,Math.round((Number(q.lastIncome)||0)/Math.max(1,(Number(q.lastIncome)||0)+(Number(ll.lastIncome)||0))*100)));q.neglectMonths=0},r:['두 사람은 월급과 고정 지출을 펼쳐 놓고 분담 비율을 다시 정했다. 한쪽이 무리하지 않는 선에서 미납부터 천천히 줄이기로 했다.','你们摊开工资和固定开支，重新商定了分担比例。先在不让任何一方勉强的范围内，慢慢减少欠款。']},
+     {t:['가계부를 함께 공개하고 한 달 동안 소비를 조정한다','一起公开账目，并在一个月内调整消费'],fx:{bond:1},rel:{[p]:2},run:x=>{const q=record(x);q.nextPersonalSpendMultiplier=.78;q.ledgerAgreementUntil=(Number(x.anc)||0)+1},r:['서로의 지출 내역을 확인하자 오해가 줄었다. 한 달 동안 불필요한 개인 소비를 줄이고 공동생활비를 먼저 채우기로 했다.','看过彼此的支出记录后，误会减少了。你们决定一个月内减少非必要的个人消费，优先补足共同生活费。']},
+     {t:['당분간 따로 살고 생활비 통장을 분리한다','暂时分开居住，分开管理生活费'],fx:{bond:-1},run:x=>{const ll=x.modernLife;ll.coupleHousingStyle='separate';if(String(ll.housing||'').startsWith('couple'))ll.housing='studio';const q=record(x);q.events.separate=true},r:['두 사람은 당분간 각자 생활하기로 했다. 공동생활비 정산은 멈췄지만, 관계를 어떻게 이어 갈지는 다시 이야기해야 한다.','你们决定暂时分开生活。共同生活费结算停止了，但关系要如何继续，还需要重新讨论。']},
+     {t:['지금은 문제를 꺼내지 않고 넘어간다','暂时不提这件事，就这样过去'],fx:{bond:-1},run:x=>{const q=record(x);q.neglectMonths=(Number(q.neglectMonths)||0)+1},r:['대화는 끝났지만 미납은 그대로 남았다. 서로 말하지 않은 불满도 조금씩 쌓이기 시작했다.','谈话结束了，欠款却原封不动。彼此没有说出口的不满，也开始一点点累积。']}
+    ]};
+  }),
+  EV('ml_partner_shared_arrears_crisis',2015,2024,s=>ready(s)&&record(s).arrearsMonths>=6&&record(s).sharedArrears>=2000&&!record(s).events?.arrearsCrisis,s=>{
+   const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.arrearsCrisis=true;
+   return{kl:['共同生活 · 관계의 한계','공동생활 · 관계의 한계'],t:['더는 미룰 수 없는 생활비 문제','再也无法拖延的生活费问题'],
+    h:['장기간 공동생활비 미납이 이어지면 돈의 문제가 신뢰와 책임의 문제로 번질 수 있다. 이 시점에서는 계속 함께 살지, 경제생활을 분리할지, 관계를 끝낼지 현실적으로 결정해야 한다.','长期拖欠共同生活费，金钱问题可能逐渐变成信任与责任问题。到了这一步，需要认真决定是否继续共同生活、分开经济，或结束关系。'],
+    x:[[n[0]+'가 다시 정산 내역을 바라보았다. 미납은 여섯 달 넘게 이어졌고, 더는 다음 달로 미룰 수 없었다. “우리, 이 문제를 정말 해결할 수 있을까?”라는 질문에 쉽게 대답할 수 없었다.',n[1]+'再次看着结算记录。欠款已经持续了六个月以上，不能再拖到下个月了。“我们真的能解决这个问题吗？”面对这个问题，你一时答不上来。']],
+    c:[
+     {t:['마지막으로 분담 계획을 세우고 함께 해결한다','最后一次制定分担计划，一起解决问题'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.shareRateOverride=Math.max(25,Math.min(70,Math.round((Number(q.lastIncome)||0)/Math.max(1,(Number(q.lastIncome)||0)+(Number(x.modernLife.lastIncome)||0))*100)));q.nextPersonalSpendMultiplier=.72;q.neglectMonths=0;q.events.crisisResolved=true},r:['두 사람은 미납을 한 번에 해결할 수 없다는 사실을 인정했다. 대신 매달 갚을 금액과 생활비 우선순위를 정하고, 이번에는 약속을 기록으로 남겼다.','你们承认欠款无法一次解决，于是确定每月补缴金额和生活费优先顺序，并把这次约定认真记录下来。']},
+     {t:['공동생활비를 완전히 분리하고 별거한다','彻底分开共同生活费，开始分居'],fx:{bond:-1},run:x=>{const ll=x.modernLife;ll.coupleHousingStyle='separate';if(String(ll.housing||'').startsWith('couple'))ll.housing='studio';const q=record(x);q.events.separate=true},r:['두 사람暂时分开住下。生活费不再混在一起，关系也进入了需要重新确认的阶段。','你们暂时分开居住。生活费不再混在一起，关系也进入了需要重新确认的阶段。']},
+     {t:['经济问题已经耗尽彼此的耐心，结束这段关系','经济问题耗尽了彼此的耐心，结束这段关系'],fx:{bond:-2},run:x=>{if(typeof dropAll==='function')dropAll(x);const q=x.modernLife?.partnerHousehold;if(q){q.events.breakup=true;q.breakupReason='共同生活费长期拖欠与责任失衡'}},r:['你们没有再争论谁对谁错。共同生活结束了，留下的是一段因长期经济压力而走到尽头的关系。','더는 누가 옳고 그른지 따지지 않았다. 공동생활은 끝났고, 오랜 경제적 압박 끝에 관계도 막을 내렸다.']}
+    ]};
+  }),
+  EV('ml_partner_spending_conflict',2015,2024,s=>{
+   const ph=record(s),l=s?.modernLife;if(!ready(s)||!ph||ph.months<3||ph.events?.spendingConflict)return false;
+   const partnerRate=Number(ph.lastIncome)>0?Number(ph.lastPersonalExpense)/Number(ph.lastIncome):0;
+   const playerRate=Number(l.lastIncome)>0?Number(l.lastExpense)/Number(l.lastIncome):0;
+   return (partnerRate>=.60&&partnerRate>=playerRate)||(playerRate>=.60&&playerRate>partnerRate);
+  },s=>{
+   const p=partnerNow(s),n=name(s),ph=record(s),l=s.modernLife;ph.events=ph.events||{};ph.events.spendingConflict=true;
+   const partnerRate=Number(ph.lastIncome)>0?Number(ph.lastPersonalExpense)/Number(ph.lastIncome):0;
+   const playerRate=Number(l.lastIncome)>0?Number(l.lastExpense)/Number(l.lastIncome):0;
+   const partnerSpends=partnerRate>=playerRate;
+   return{kl:['共同生活 · 消费观','공동생활 · 소비관'],t:['서로 다른 씀씀이','不同的消费习惯'],
+    h:['个人消费达到收入的较高比例时，双方可能对储蓄、享受和共同责任产生不同期待。关键不是谁花得更多，而是消费是否影响了共同生活。','개인 소비가 소득에서 차지하는 비율이 높아지면 저축과 삶의 만족, 공동 책임을 두고 기대가 달라질 수 있다. 중요한 것은 누가 더 많이 썼느냐가 아니라 그 소비가 공동생활에 영향을 주는지 함께 확인하는 일이다.'],
+    x:[[partnerSpends?n[0]+'의 카드 명세서에는 개인 소비가 소득의 약 '+Math.round(partnerRate*100)+'%를 차지하고 있었다. 당신의 지출도 적지 않았지만, 이번 달 공동생활비가 빠듯해진 이유를 함께 살펴볼 필요가 있었다.':'이번 달에는 당신의 개인 지출이 소득의 약 '+Math.round(playerRate*100)+'%까지 올라갔다. '+n[0]+'는 자신도 생활비를 보태고 있는데, 함께 모을 돈이 남지 않는 것 같다고 조심스럽게 말했다.',partnerSpends?'伴侣的账单显示，个人消费约占收入的'+Math.round(partnerRate*100)+'%。你的支出也不少，但你们需要一起看看共同生活费为何变得紧张。':'这个月，你的个人支出约占收入的'+Math.round(playerRate*100)+'%。伴侣委婉地说，自己也在承担生活费，却似乎总是存不下共同的钱。']],
+    c:[
+     {t:['서로의 소비 내역을 공개하고 기준을 함께 정한다','公开彼此的消费记录，一起制定标准'],fx:{bond:1},rel:{[p]:2},run:x=>{const q=record(x);q.nextPersonalSpendMultiplier=.82;q.ledgerAgreementUntil=(Number(x.anc)||0)+1},r:['필요한 지출과 줄일 수 있는 지출을 나누자 대화가 한결 차분해졌다. 한 달 동안 합의한 기준을 지켜 보기로 했다.','区分必要支出和可以减少的支出后，谈话平静了许多。你们决定先试着遵守一个月的共同标准。']},
+     {t:['각자 자유롭게 쓸 개인 예산을 정한다','分别设定各自可以自由支配的个人预算'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.personalBudgetAgreement=true},r:['공동생활비와 개인 용돈을 구분했다. 서로의 취향을 통제하지 않으면서도 책임질 비용은 지킬 수 있게 됐다.','你们把共同生活费和个人零用钱区分开来，既不控制彼此的喜好，也能守住共同责任。']},
+     {t:['지금은 서로의 소비 방식을 존중하고 더 지켜본다','暂时尊重彼此的消费方式，再观察一段时间'],fx:{bond:-1},r:['대화는 일단 멈췄다. 하지만 다음 달에도 같은 문제가 생기면 다시 이야기해야 할 것이다.','谈话暂时停了下来。如果下个月仍出现同样的问题，你们还得重新讨论。']}
+    ]};
+  }),
+  EV('ml_partner_hidden_spending',2016,2024,s=>ready(s)&&record(s).months>=4&&record(s).sharedArrears>=1000&&record(s).lastIncome>0&&record(s).lastPersonalExpense/record(s).lastIncome>=.75&&!record(s).events?.hiddenSpending,s=>{
+   const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.hiddenSpending=true;
+   return{kl:['共同生活 · 숨겨진 지출','공동생활 · 숨겨진 지출'],t:['설명되지 않은 결제 내역','说不清的消费记录'],
+    h:['共同生活费出现欠款时，账单中无法解释的支出容易引发怀疑。但高额消费不一定意味着背叛，也可能与家人支援、债务偿还或个人隐私有关。','공동생활비가 밀린 상황에서 설명되지 않는 지출을 발견하면 의심이 생길 수 있다. 하지만 큰 소비가 반드시 배신을 뜻하는 것은 아니다. 가족 지원이나 빚 상환, 개인적인 사정일 수도 있다.'],
+    x:[[n[0]+'의 지출 내역을 함께 확인하다가 공동생활비와 별도로 빠져나간 결제를 발견했다. 금액은 작지 않았지만, 어디에 쓴 돈인지는 아직 알 수 없었다.',n[1]+'一起查看支出记录时，你发现一笔没有计入共同生活费的付款。金额不小，但还不知道钱花在了哪里。']],
+    c:[
+     {t:['추궁하기 전에 어떤 사정이 있었는지 차분히 묻는다','不急着追问，先平静地询问原因'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.hiddenSpendHandled='talk';q.nextPersonalSpendMultiplier=.9},r:['상대는 가족에게 보낸 돈과 개인적인 사정을 설명했다. 모두를 당장 공개할 수는 없지만, 공동생활비에 영향을 주는 부분은 함께 조정하기로 했다.','对方解释了给家人的汇款和个人情况。虽然无法立刻公开一切，但你们决定共同调整影响生活费的部分。']},
+     {t:['공동생활비에 영향을 주는 지출만 합의 대상으로 삼는다','只把影响共同生活费的支出列入协商范围'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.hiddenSpendHandled='boundary'},r:['서로의 사생활을 모두 들여다보지는 않기로 했다. 대신 함께 책임지는 비용만큼은 숨기지 않기로 약속했다。','你们决定不窥探彼此的全部隐私，但约定不隐瞒共同承担的费用。']},
+     {t:['설명을 피하는 태도까지 포함해 신뢰 문제로 받아들인다','把回避解释的态度也视为信任问题'],fx:{bond:-1},rel:{[p]:-1},r:['돈보다 설명을 피했다는 사실이 더 오래 마음에 남았다. 이후에는 작은 지출에도 서로 예민해질 수 있다.','比起钱本身，对方回避解释的态度更让你介意。此后，你们可能会对小额支出也变得敏感。']}
+    ]};
   })
+
  );
 })();
