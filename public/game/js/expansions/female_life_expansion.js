@@ -98,7 +98,7 @@
       ]
     })),
 
-    event('BJ_female_next_chapter',2024,2024,s=>({
+    EV('BJ_female_next_chapter',2024,2024,s=>s.g==='modern'&&s.p?.g==='f'&&Object.keys(s.femaleLife||{}).length>=4,s=>({
       t:P('선택이 쌓여 만든 다음 장','由一次次选择写成的下一章'),
       h:P('지난 몇 년의 선택은 한 번의 결심보다 일상의 방향을 조금씩 바꿔 놓는다. 직업과 주거, 관계와 돌봄에서 무엇을 우선했는지 돌아보고 다음 계획을 세워 본다.','过去几年的选择，往往不是一次重大决定，而是逐渐改变日常生活的方向。回顾自己在工作、住房、关系与照护上的优先顺序，再为下一阶段制定计划。'),
       x:[P(`지난 선택을 돌아본다. ${(s.femaleLife.credit||s.femaleLife.reskill||s.femaleLife.bridge||s.femaleLife.career_focus)?'일과 배움에서 쌓은 경험이 다음 기회를 만들고 있다.':''} ${(s.femaleLife.independent||s.femaleLife.shared||s.femaleLife.planned)?'주거에 관한 결정도 생활의 기반을 바꾸었다.':''} ${(s.femaleLife.shared_care||s.femaleLife.care_service||s.femaleLife.family_rota||s.femaleLife.work_support)?'가족과 돌봄을 나누는 방식도 조금씩 자리를 잡았다.':''} 이제 앞으로의 삶을 어떻게 이어 갈지 정할 때다.`,
