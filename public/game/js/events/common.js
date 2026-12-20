@@ -206,6 +206,22 @@ const ST_HI_STG={
     {t:['조금만 더 버틴다','再撑一撑'],fx:{hp:-2},r:['결국 교내 병원 신세를 졌다.','最后还是进了校医院。']}]}]}};
 
 /* 현대극: 비대학 취업·자영업 경로(worker) 전용 상태 사건 */
+/* 사회초년 이후 '돈 수치 바닥': 저축·집 같은 실물 자산이 얼마나 있는지에 따라 상황과 선택지를 다르게 */
+ST_LO_STG.adult={money:{t:['바닥난 현금 흐름','见底的现金流'],
+ x:s=>{const l=s.modernLife||{},sv=Math.round(Number(l.savings)||0),hv=l.homeOwned?Number(l.homeValue||l.homePurchasePrice)||0:0,eq=Math.round(hv-(Number(l.mortgageBalance)||0));
+  if(sv>=30000||eq>=300000)return[`이번 달 생활비가 보름 만에 바닥났다. 그런데 저축 통장에는 ${sv.toLocaleString('ko-KR')}위안이${eq>0?`, 집값에서 대출을 뺀 순자산도 ${eq.toLocaleString('ko-KR')}위안이`:''} 있다. 문제는 돈이 없는 게 아니라 당장 쓸 현금의 흐름이다.`,`这个月的生活费半个月就花光了。可储蓄账户里有${sv}元${eq>0?`，房子扣掉贷款后的净值还有${eq}元`:''}。问题不在没钱，而在手头能周转的现金。`];
+  return['월급은 들어오는 즉시 월세와 카드값으로 빠져나간다. 저축 통장은 비어 있고, 보름도 안 돼 잔고가 바닥났다.','工资一到账就被房租和信用卡账单划走。储蓄账户是空的，不到半个月余额就见底了。']},
+ c:s=>{const l=s.modernLife||{},sv=Math.round(Number(l.savings)||0),hv=l.homeOwned?Number(l.homeValue||l.homePurchasePrice)||0:0,eq=hv-(Number(l.mortgageBalance)||0);
+  if(sv>=30000||eq>=300000){const o=[
+   {t:['저축 통장에서 1만 위안을 생활 통장으로 옮긴다','从储蓄账户转一万元到生活账户'],if:()=>sv>=10000,fx:{money:2},run:x=>{const m=x.modernLife;if(!m)return;const n=Math.min(10000,Math.round(m.savings||0));m.savings=(m.savings||0)-n;x.cash=(Number(x.cash)||0)+n;if(typeof syncMoney==='function')syncMoney(x)},r:['이체 완료 알림이 떴다. 저축은 조금 줄었지만, 이번 달은 숨통이 트였다.','转账成功的提示弹了出来。储蓄少了一点，但这个月总算喘过气来。']},
+   {t:['카드 명세서와 구독 서비스를 정리해 새는 돈부터 막는다','整理账单和订阅服务，先堵住漏钱的地方'],fx:{money:2,dream:1},r:['쓰지도 않는 구독이 일곱 개였다. 해지 버튼을 누를 때마다 월 지출이 눈에 띄게 줄었다.','不用的订阅竟有七个。每点一次取消，每月支出就少一截。']},
+   {t:['예금·투자 계좌를 점검해 필요할 때 바로 현금화할 수 있는 자산을 정리한다','检查存款和投资账户，理清随时能变现的资产'],fx:{money:1,dream:1},r:['어디에 얼마가 묶여 있는지 표로 만들어 보니 불안이 절반으로 줄었다.','把钱分别压在哪里列成表格后，不安减了一半。']}];
+   if(eq>0)o.push({t:['집을 담보로 돈을 빌리는 대신, 월 지출 한도부터 정한다','不动房子做抵押，先给每月支出定个上限'],fx:{money:1},r:['집은 그대로 두고 지출 한도를 정했다. 매달 말이 되기 전에 잔고를 한 번 더 확인하게 되었다.','房子不动，先定好支出上限。每到月底前，你会多看一眼余额。']});
+   return o}
+  return[
+   {t:['퇴근 후 단기 부업을 알아본다','下班后找份短期兼职'],fx:{money:2,hp:-1},r:['주말 몇 번 일하니 부족하던 금액이 채워졌다. 대신 쉬는 날이 줄었다.','做了几个周末，缺口补上了，只是休息日少了。']},
+   {t:['식비와 모임을 줄이고 이번 달을 버틴다','压缩伙食和聚会开销，把这个月撑过去'],fx:{money:2,bond:-1},r:['도시락을 싸 다니고 모임을 두 번 빠졌다. 잔고가 조금씩 되돌아왔다.','天天带饭，缺席了两次聚会。余额一点点回来了。']},
+   {t:['가족에게 사정을 솔직히 말하고 조금 빌린다','把情况如实告诉家人，借一点周转'],if:x=>!!(x.rel&&x.rel.family),fx:{money:2,bond:1},rel:{family:1},r:['엄마는 말없이 송금했다. "밥은 먹고 다니냐"는 한마디가 돈보다 오래 남았다.','妈妈二话不说转了账。那句“饭吃了没”，比钱留得更久。']}]}}};
 ST_LO_STG.worker={
  hp:{t:['일터에서 보내는 경고','工作发出的警告'],
   x:['며칠째 퇴근 시간이 늦어지고 있다. 어느 날 퇴근길 계단에서 다리에 힘이 풀렸다.','连续几天很晚才下班。一天回家途中，你在楼梯上突然腿软。'],
@@ -961,7 +977,7 @@ const key=(b,k)=>(b?'B':'S')+k;
 
   let e=null,useBig=!!src;{const k=good?0:1,opts=[[!!src,k],[false,k],[!!src,1-k],[false,1-k]].filter(([b])=>b||PEAK[st]);const f=opts.find(([b,kk])=>!ps.includes(key(b,kk)));if(!f){const run=PEAK_N*t,D0=s.D.death,n0=STL(s,st);return{kl:['巅峰的代价 · '+run+'次','정점의 대가 · '+run+'회 유지'],pool:0,t:['정점의 대가','巅峰的代价'],h:[`${n0[0]} 수치가 ${run}번 연속 최대(10)였다. 이제 무엇을 골라도 그 정점에서 내려오게 된다.`,`${n0[1]}已连续${run}次保持最高值（10）。如今无论怎么选，都要从巅峰走下来了。`],x:[[`너무 오래 꼭대기에 서 있었다. 모두가 당신을 지켜보고, 당신도 지쳐 간다.`,`你在高处站得太久了。所有人都盯着你，你自己也累了。`]],c:peakGenC(s,st,t,D0)}}useBig=f[0];good=f[1]===0;ps.push(key(f[0],f[1]));e=useBig?src[f[1]]:null;if(e&&e.alt&&s.p.g==='m')e=e.alt}
   const n=STL(s,st),run=PEAK_N*t;
-  const adj=c=>t<2?c:c.map(o=>{const f={...(o.fx||{})},cur=val(f[st],s)||0;f[st]=Math.min(cur,0)-(t-1);return{...o,fx:f}});
+  const adj=c=>typeof c==='function'?(s2=>adj(c(s2))):t<2?c:c.map(o=>{const f={...(o.fx||{})},cur=val(f[st],s)||0;f[st]=Math.min(cur,0)-(t-1);return{...o,fx:f}});
   const lead=t<2?[`${n[0]} 수치가 최대(10)로 오래 이어졌다.`,`${n[1]}长时间保持在最高值（10）。`]
    :t<3?[`${n[0]} 수치가 ${run}번 연속 최대(10)였다. 정점에 오래 머물수록 무너질 때의 대가도 커진다.`,`${n[1]}已连续${run}次保持最高值（10）。在巅峰停留越久，跌落的代价越大。`]
    :[`${n[0]} 수치가 ${run}번 연속 최대(10)였다. 이제 무엇을 골라도 그 정점에서 내려오게 된다.`,`${n[1]}已连续${run}次保持最高值（10）。如今无论怎么选，都要从巅峰走下来了。`];

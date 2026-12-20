@@ -9,6 +9,7 @@
     applications:0, career:'미정'
   }));
   const emgAmt=s=>{const inc=Math.max(0,Number(life(s).lastIncome)||0);return Math.min(5000,Math.max(300,Math.round(inc*.1/100)*100))};
+  const mlHiCash=s=>{const l=s.modernLife||{},sal=Number(l.salary)||0;return (Number(s.cash)||0)>=Math.max(15000,sal*1.2)};
   const adult=s=>s.g==='modern'&&STAGE(s)==='ad';
   const covered=s=>s.modernLife.insured&&['employed','contract'].includes(s.modernLife.jobStatus);
   const reopenJobOffer=(s,l)=>{s.fired.delete('BJ_ml_job_reoffer');l.reemploy=true;l.applications=0};
@@ -28,6 +29,7 @@
       ]
     }),
     repeatDE('ml_monthly_budget',2011,2024,s=>adult(s),{
+      pool:4,
       tz:['이번 달 수입과 지출을 어떻게 조정할까?','这个月如何安排收入与支出？'],
       t:['월간 가계 관리','每月家庭预算'],
       h:['월세와 공과금, 교통비, 식비처럼 반복되는 지출을 먼저 계산하고 남은 돈을 저축하거나 가족에게 보낼 수 있다. 소비를 줄이는 일과 삶의 질을 지키는 일 사이에서 균형을 찾아야 한다.','房租、水电、交通和餐饮等固定支出需要优先安排。剩下的钱可以储蓄或寄给家人，也要在节省开支和维持生活质量之间寻找平衡。'],
@@ -35,10 +37,13 @@
       c:[
         {t:s=>{const n=emgAmt(s);return[`이번 달 ${n.toLocaleString('ko-KR')}위안을 비상금으로 따로 둔다`,`这个月先存下${n}元作为应急金`]},if:s=>(Number(s.cash)||0)>=emgAmt(s)*1.5,run:s=>{const l=life(s),n=emgAmt(s);s.cash=(Number(s.cash)||0)-n;l.savings+=n;if(typeof syncMoney==='function')syncMoney(s)},r:['비상금 통장에 돈을 넣었다. 당장 쓸 수 있는 돈은 줄었지만 마음은 조금 편해졌다.','你把钱存进了应急账户。手头能花的钱少了些，心里却踏实了一点。']},
         {t:['고향의 부모님께 생활비를 보낸다','给老家的父母寄生活费'],fx:{bond:1},sendHome:1,r:['송금 화면을 열었다. 이번 달 형편에 맞춰 얼마를 보낼지 정해야 한다.','你打开了转账页面，得按这个月的情况决定寄多少。']},
-        {t:['식단을 계획하고 직접 요리해 식비를 줄인다','规划饮食并自己做饭，减少餐饮开支'],if:s=>!(life(s).costPlans||[]).includes('meal_prep'),run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('meal_prep'))l.costPlans.push('meal_prep')},r:['장을 계획적으로 보고 직접 요리하기 시작했다. 매달 식비가 조금씩 줄어들 것이다.','你开始有计划地采购并自己做饭，每月餐饮支出会逐渐减少。']},
-        {t:['통신 요금제를 저렴한 것으로 바꾼다','更换为更便宜的手机套餐'],if:s=>!(life(s).costPlans||[]).includes('phone_plan'),run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('phone_plan'))l.costPlans.push('phone_plan')},r:['데이터 사용량을 확인하고 요금제를 낮췄다. 통신비를 매달 아낄 수 있게 됐다.','你检查了流量使用情况并降低套餐，每个月都能省下一笔通信费。']},
-        {t:['대중교통 정기권을 이용한다','使用公共交通月票'],if:s=>!(life(s).costPlans||[]).includes('transit_pass'),run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('transit_pass'))l.costPlans.push('transit_pass')},r:['출퇴근 경로에 맞춰 정기권을 끊었다. 매달 교통비를 아낄 수 있게 됐다.','你根据通勤路线购买了月票，每个月都能节省交通费。']},
+        {t:['식단을 계획하고 직접 요리해 식비를 줄인다','规划饮食并自己做饭，减少餐饮开支'],if:s=>!(life(s).costPlans||[]).includes('meal_prep')&&!mlHiCash(s),run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('meal_prep'))l.costPlans.push('meal_prep')},r:['장을 계획적으로 보고 직접 요리하기 시작했다. 매달 식비가 조금씩 줄어들 것이다.','你开始有计划地采购并自己做饭，每月餐饮支出会逐渐减少。']},
+        {t:['통신 요금제를 저렴한 것으로 바꾼다','更换为更便宜的手机套餐'],if:s=>!(life(s).costPlans||[]).includes('phone_plan')&&!mlHiCash(s),run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('phone_plan'))l.costPlans.push('phone_plan')},r:['데이터 사용량을 확인하고 요금제를 낮췄다. 통신비를 매달 아낄 수 있게 됐다.','你检查了流量使用情况并降低套餐，每个月都能省下一笔通信费。']},
+        {t:['대중교통 정기권을 이용한다','使用公共交通月票'],if:s=>!(life(s).costPlans||[]).includes('transit_pass')&&!mlHiCash(s),run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('transit_pass'))l.costPlans.push('transit_pass')},r:['출퇴근 경로에 맞춰 정기권을 끊었다. 매달 교통비를 아낄 수 있게 됐다.','你根据通勤路线购买了月票，每个月都能节省交通费。']},
         {t:s=>{const ph=life(s).partnerHousehold,n=Math.round(ph&&ph.sharedArrears||0);return[`연인이 밀린 공동생활비 ${n.toLocaleString('ko-KR')}위안을 일단 내가 메운다`,`先替恋人垫上拖欠的共同生活费${n}元`]},if:s=>{const ph=life(s).partnerHousehold;return !!(ph&&ph.sharedArrears>0&&(Number(s.cash)||0)>=ph.sharedArrears)},run:s=>{const ph=life(s).partnerHousehold,n=Math.round(ph.sharedArrears);s.cash=(Number(s.cash)||0)-n;ph.sharedArrears=0;if(typeof syncMoney==='function')syncMoney(s)},r:['밀린 돈을 대신 냈다. 당장 장부는 맞았지만, 이 일을 어떻게 말해야 할지 한동안 생각이 많았다.','你先把拖欠的钱垫上了。账面暂时平了，可这件事该怎么开口，你想了很久。']},
+        {t:['좋아하던 옷이나 취미 용품을 큰맘 먹고 산다','咬咬牙买下一直想要的衣服或爱好用品'],if:s=>mlHiCash(s),fx:{cash:-700,hp:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['택배 상자를 뜯는 순간 한 달 치 피로가 조금 풀렸다. 통장에서 나간 돈은 아깝지만 후회는 없었다.','拆开快递盒的那一刻，一个月的疲惫散了一些。钱花出去有点心疼，但并不后悔。']},
+        {t:['주말에 근교로 짧은 여행을 다녀온다','周末去近郊短途旅行'],if:s=>mlHiCash(s),fx:{cash:-1200,hp:1,bond:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-2)},r:['기차 창밖으로 도시가 멀어졌다. 돌아오는 길에는 다음 달도 버틸 수 있겠다는 생각이 들었다.','火车窗外，城市渐渐远去。回程路上，你觉得下个月也撑得住了。']},
+        {t:['자격증 강의나 전문 서적에 돈을 투자한다','把钱投在证书课程或专业书籍上'],if:s=>mlHiCash(s),fx:{cash:-500,dream:1},run:s=>{const l=life(s);l.experience+=1},r:['결제 버튼을 누르는 손이 조금 떨렸지만, 첫 강의를 듣고 나니 쓴 돈이 헛되지 않을 것 같았다.','点下付款按钮时手有点抖，但听完第一节课，你觉得这笔钱不会白花。']},
         {t:['친구들과 외식하며 한 달의 수고를 풀어낸다','和朋友聚餐，犒劳一个月的辛苦'],fx:{cash:-180,hp:1,bond:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['통장 잔액은 줄었지만 오랜만에 친구들과 웃었다.','存款少了一点，但你久违地和朋友们开怀大笑。']}
       ]
     }),
