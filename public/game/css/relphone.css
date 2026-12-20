@@ -22,9 +22,9 @@
 #app .game .relbox .rp-body .rel-item .rb{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm tag" "dt tag";align-items:center;column-gap:10px;row-gap:2px;
   flex:1;width:auto;min-width:0;text-align:left!important}
 #app .game .relbox .rp-body .rel-item .top{display:contents!important}
-#app .game .relbox .rp-body .rel-item .nm{grid-area:nm;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:baseline!important;gap:0 7px!important;width:auto;min-width:0;white-space:nowrap;overflow:hidden}
+#app .game .relbox .rp-body .rel-item .nm{grid-area:nm;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:baseline!important;gap:0 7px!important;width:auto;min-width:0;white-space:normal;overflow:visible}
 #app .game .relbox .rp-body .rel-item .nm .nm-zh{order:-1;flex:none;font-size:16px;font-weight:800;color:var(--ui-ink)}
-#app .game .relbox .rp-body .rel-item .nm .nm-ko{order:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:400;color:var(--ui-mute);line-height:1.35}
+#app .game .relbox .rp-body .rel-item .nm .nm-ko{order:0;flex:0 1 auto;min-width:0;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:12px;font-weight:400;color:var(--ui-mute);line-height:1.35}
 .komode #app .game .relbox .rp-body .rel-item .nm .nm-ko{order:-1;font-size:16px;font-weight:800;color:var(--ui-ink)}
 .komode #app .game .relbox .rp-body .rel-item .nm .nm-zh{order:0;font-size:12px;font-weight:400;color:var(--ui-mute)}
 body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-weight:800;color:var(--ui-ink)}
@@ -35,7 +35,7 @@ body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-w
 #app .game .relbox .rp-body .rel-item .rel-detail{grid-area:dt;display:block!important;margin:0!important;padding:0!important;border:0!important;min-width:0}
 #app .game .relbox .rp-body .rel-item .rel-detail>*{display:none!important}
 #app .game .relbox .rp-body .rel-item .rel-detail>.role,#app .game .relbox .rp-body .rel-item .rel-detail>.meter{display:block!important}
-#app .game .relbox .rp-body .rel-item .rel-detail .role{font-size:11.5px;color:var(--ui-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 2px}
+#app .game .relbox .rp-body .rel-item .rel-detail .role{font-size:11.5px;color:var(--ui-mute);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35;margin:0 0 2px}
 #app .game .relbox .rp-body .rel-item .rel-detail .meter{margin-top:3px}
 
 @media (min-width:681px){
