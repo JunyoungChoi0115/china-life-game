@@ -23,6 +23,20 @@ const PREFIX_EXCEPT = new Set([
   'ml_medical_cost', 'ml_monthly_budget', 'ml_monthly_career', 'ml_monthly_wellbeing', 'ml_overtime',
   'ml_parent_retirement', 'ml_promotion', 'ml_retirement_planning', 'ml_savings', 'ml_skill_training',
   'ml_social_insurance', 'xuyan', 'zhoumingyuan',
+  /* 12월 중순 이후 추가된 ID: 저장 데이터·동적 ID('rake_misunderstanding_'+시대 등) 호환을 위해 이름을 바꾸지 않는다 */
+  'cheat_risk_modern', 'cheat_risk_palace', 'cheat_risk_tang',
+  'i_pub', 'meet_sumanqing', 'ml_car_choice',
+  'ml_hometown_intro', 'ml_housing_upgrade', 'ml_marriage_separation_followup',
+  'ml_monthly_gift', 'ml_monthly_lifestyle', 'ml_partner_hidden_spending',
+  'ml_partner_shared_arrears_crisis', 'ml_partner_shared_arrears_talk', 'ml_partner_spending_conflict',
+  'rake_misunderstanding_modern', 'rake_misunderstanding_palace', 'rake_misunderstanding_tang',
+  'rake_palace_heran_epilogue', 'rake_palace_heran_reject_aftermath', 'rake_palace_reapproach',
+  'rake_palace_sumei_epilogue', 'rake_palace_sumei_reject_aftermath', 'rake_sumanqing_1',
+  'rake_sumanqing_2', 'rake_sumanqing_3', 'rake_sumanqing_4',
+  'rake_sumanqing_5', 'rake_sumanqing_5b', 'rake_sumanqing_6',
+  'rake_sumanqing_love', 'rake_tang_liuruyan_epilogue', 'rake_tang_liuruyan_reject_aftermath',
+  'rake_tang_pei_epilogue', 'rake_tang_pei_reject_aftermath', 'rake_tang_reapproach',
+  'sumanqing',
 ]);
 
 /* ── 1. 파일 순서 ── */
@@ -153,6 +167,7 @@ for (const f of files) {
   for (const m of s.matchAll(/\b(?:rel|rl):\{([^{}]*)\}/g)) for (const k of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g))
     if (!allPeople.has(k[1]) && k[1] !== 'P') E(`[${f}:${lineOf(s, m.index)}] rel 에 없는 인물 ID '${k[1]}'`);
   for (const m of s.matchAll(/\bset:\[([^\]]*)\]/g)) for (const k of m[1].matchAll(/'([^']+)'/g)) setFlags.add(k[1]);
+  for (const m of s.matchAll(/\bflag:'([^']+)'/g)) setFlags.add(m[1]); // 이벤트 정의의 flag: 는 선택 시 set 으로 세워진다
   for (const m of s.matchAll(/\.f\.add\(([^()]*)\)/g)) for (const k of m[1].matchAll(/'([^']+)'/g)) setFlags.add(k[1]);
   for (const m of s.matchAll(/(?:\b[sSx]\.f\.has|(?<![.\w$])has)\('([^']+)'\)/g)) readFlags.push([m[1], f, lineOf(s, m.index)]);
 }
