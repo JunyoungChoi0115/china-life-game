@@ -246,9 +246,9 @@ header button:hover, header a:hover { border-color: var(--ui-primary) !important
 .lifebox { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 9px; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
 .lb-title { font-weight: 800; margin-bottom: 2px; }
 .lb-cell { display: flex; flex: 1 0 auto; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 7px; background: rgba(120,100,70,.08); }
-.lb-cell span { white-space: nowrap; }
+.lb-cell span { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
 .lb-cell small { margin-left: 5px; font-size: 10.5px; color: var(--muted); }
-.lb-cell b { text-align: right; word-break: keep-all; }
+.lb-cell b { flex: 0 1 auto; max-width: 62%; text-align: right; word-break: keep-all; overflow-wrap: anywhere; }
 .lb-cell.neg b { color: #c0392b; }
 .lb-sec { margin-top: 4px; font-size: 11px; font-weight: 800; color: var(--muted); }
 .lb-more summary { cursor: pointer; font-size: 11px; color: var(--muted); }
@@ -916,3 +916,5 @@ body .econbar.ec2 .eb-org .zh { color:rgba(255,255,255,.85) !important; }
 body.noko .econbar.ec2 .ko { display:none !important; }
 body.noko .econbar.ec2 .zh { margin:0; font-size:1em !important; }
 body.komode .econbar.ec2 .zh { display:none !important; }
+/* 생활 진도의 안내 문구는 칸 폭에 갇히지 않고 한 줄 전체를 쓴다 */
+.lifebox .lb-note { grid-column: 1 / -1; }

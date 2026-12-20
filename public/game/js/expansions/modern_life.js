@@ -254,6 +254,7 @@ function modernLifeHTML(){
   const partnerRecord=l.partnerHousehold&&sharedPartnerHousehold(S,l)?l.partnerHousehold:null;
   const partnerPerson=partnerRecord?(S.D.people||[]).find(p=>p.id===partnerRecord.personId):null;
   const partnerName=partnerPerson?val(partnerPerson.n,S)[0]:'연인';
+  const ptl=partnerRecord?partnerTitle(S,partnerRecord.personId):'연인';
 
   return `<div class="lifebox">
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
@@ -271,24 +272,25 @@ function modernLifeHTML(){
     ${student?cell(worker?'月薪':'零花钱',worker?'월급':'용돈',S.pocketPlan&&S.pocketPlan.allow!==undefined?`${num(S.pocketPlan.allow)}위안`:'—'):cell(biz?'营业额':'月薪',biz?'사업 매출':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}
     ${biz&&l.bizTrend?cell('经营状态','사업 상태',({growth:'▲ 성장',steady:'― 보합',decline:'▼ 쇠퇴'})[l.bizTrend]+(l.bizNote?' · '+l.bizNote:'')):''}
     ${student?'':cell('社保','보험',l.insured?'가입 · '+(INSURE[l.insureCycle]||INSURE.month)[3]:'미가입')}
-    ${partnerRecord?`<div class="lb-sec">伴侣收入与消费 · 연인 소득과 소비</div>
-    ${cell('伴侣','함께 사는 연인',partnerName)}
-    ${cell('职业','연인 직업',partnerRecord.occupation||'기타 직업')}
-    ${cell('消费习惯','연인 씀씀이',partnerRecord.spendingStyle||'균형 소비형')}
-    ${cell('月收入','연인 최근 소득',num(partnerRecord.lastIncome)+'위안')}
-    ${cell('个人消费','연인 개인 소비',num(partnerRecord.lastPersonalExpense)+'위안')}
+    ${partnerRecord?`<div class="lb-sec">伴侣收入与消费 · ${ptl}가 나에게 보여 준 경제권</div>
+    ${cell('伴侣','함께 사는 '+ptl,partnerName)}
+    ${cell('职业',ptl+' 직업',partnerRecord.occupation||'기타 직업')}
+    ${cell('消费习惯',ptl+' 씀씀이',partnerRecord.spendingStyle||'균형 소비형')}
+    ${cell('月收入',ptl+' 최근 소득',num(partnerRecord.lastIncome)+'위안')}
+    ${cell('个人消费',ptl+' 개인 소비',num(partnerRecord.lastPersonalExpense)+'위안')}
     ${cell('共同生活费','공동생활비 분담',num(partnerRecord.lastContribution)+'위안')}
-    ${cell('个人余额','연인 보유 잔액',num(partnerRecord.wallet)+'위안')}
-    ${partnerRecord.sharedArrears?cell('欠缴','연인 공동생활비 미납',num(partnerRecord.sharedArrears)+'위안',' neg'):''}
-    <small class="lb-note">연인의 소득과 개인 소비는 직업·성격에 따라 자동 정산되며 플레이어 현금과 합산되지 않습니다. 직접 조정할 수 없습니다.</small>`:''}
-    ${(()=>{if(partnerRecord||!S.fiance||S.spouse)return '';const id=S.fiance,pr=S.D.people.find(p=>p.id===id);if(!pr||!S.rel[id]||S.rel[id].gone)return '';const prof=partnerProfileFor(S,id),yr=+((S.D.scenes[S.i]||{}).y||2024),growth=1+Math.min(.30,Math.max(0,yr-2014)*.022),era=yr>=2016?1.22:1,inc=Math.round(prof.base*growth*era/100)*100,pers=Math.round(inc*prof.spend/100)*100;
-      return `<div class="lb-sec">伴侣收入与消费 · 약혼자 소득과 소비</div>
-    ${cell('伴侣','약혼자',val(pr.n,S)[0])}
-    ${cell('职业','약혼자 직업',prof.occupation[0])}
-    ${cell('消费习惯','약혼자 씀씀이',prof.style[0])}
-    ${cell('月收入','약혼자 월 소득(추정)',num(inc)+'위안')}
-    ${cell('个人消费','약혼자 개인 소비(추정)',num(pers)+'위안')}
-    <small class="lb-note">동거하지 않는 약혼자의 소득과 소비는 직업·성격에 따른 대략의 추정치입니다. 결혼·공동 생활이 시작되면 실제 정산으로 바뀝니다.</small>`})()}
+    ${cell('个人余额',ptl+' 보유 잔액',num(partnerRecord.wallet)+'위안')}
+    ${partnerRecord.sharedArrears?cell('欠缴',ptl+' 공동생활비 미납',num(partnerRecord.sharedArrears)+'위안',' neg'):''}
+    <small class="lb-note">함께 살면서 ${ptl}가 자신의 소득·소비·잔액을 나에게 모두 보여 줍니다. 최근 정산 기준의 실제 수치이며, 플레이어 현금과 합산되지 않고 직접 조정할 수 없습니다.</small>`:''}
+    ${(()=>{if(partnerRecord||!S.fiance||S.spouse)return '';const id=S.fiance,pr=S.D.people.find(p=>p.id===id);if(!pr||!S.rel[id]||S.rel[id].gone)return '';const f=fianceFinanceFor(S,id),fk=fianceTitle(S,id);
+      return `<div class="lb-sec">伴侣收入与消费 · ${fk}의 소득과 소비</div>
+    ${cell('伴侣',fk,val(pr.n,S)[0])}
+    ${cell('职业','직업',f.prof.occupation[0])}
+    ${cell('消费习惯','씀씀이',f.prof.style[0])}
+    ${cell('月收入',f.prof.variable?'월 소득 (월평균)':'월 소득',num(f.inc)+'위안')}
+    ${cell('个人消费','개인 소비',num(f.pers)+'위안')}
+    ${cell('共同生活费','생활비 분담 비율',f.share+'%')}
+    <small class="lb-note">결혼을 준비하며 서로의 소득과 씀씀이를 확인한 실제 수치입니다.${f.prof.variable?' 수입이 들쭉날쭉한 직업이라 월평균으로 적었습니다.':''} 함께 살기 시작하면 이 수치를 바탕으로 매달 정산됩니다.</small>`})()}
     ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
     ${l.homeOwned?(()=>{const v=Number(l.homeValue||l.homePurchasePrice||0),b=Number(l.homePurchasePrice||v),d=v-b,pc=b?Math.round(d/b*1000)/10:0;const tr=d>0?`<em class="hv up">▲ 매입가보다 +${pc}%</em>`:d<0?`<em class="hv dn">▼ 매입가보다 ${pc}%</em>`:`<em class="hv">– 매입가와 같음</em>`;return cell('房产估值','주택 시세',num(v)+'위안'+tr+`<small class="hv-b">매입 ${num(b)}위안</small>`,d<0?' neg':d>0?' pos':'')})():''}
     ${plans?cell('节省','절약 적용',plans):''}
@@ -371,6 +373,15 @@ function partnerProfileFor(s,id){
  if(/개발|工程|IT|程序员/.test(raw))return{occupation:['IT·기술 분야 종사자','IT与技术行业'],base:9000,spend:.63,share:.38,style:['실용·균형형','实用平衡型']};
  return{occupation:['사무·서비스 분야 종사자','办公室与服务行业'],base:6000,spend:.64,share:.35,style:['균형 소비형','平衡消费型']};
 }
+/* 호칭: 배우자 > 결혼을 정한 사이(예비 신부·신랑) > 연인 */
+function fianceTitle(s,id){return isFem(s,id)?'예비 신부':'예비 신랑'}
+function partnerTitle(s,id){return s.spouse===id?(isFem(s,id)?'아내':'남편'):s.fiance===id?fianceTitle(s,id):'연인'}
+/* 동거 전 예비 배우자의 소득·소비: 결혼 준비 중 서로 확인한 실제 수치(정산 장부의 기준값과 같다) */
+function fianceFinanceFor(s,id){
+ const prof=partnerProfileFor(s,id),yr=+((s.D.scenes[s.i]||{}).y||2024),growth=1+Math.min(.30,Math.max(0,yr-2014)*.022),era=yr>=2016?1.22:1;
+ const inc=Math.round(prof.base*growth*era/100)*100,pers=Math.round(inc*prof.spend/100)*100;
+ return{prof,inc,pers,share:Math.round(Math.max(20,Math.min(75,prof.share*100)))};
+}
 function sharedPartnerHousehold(s,l){
  const id=s&&(s.spouse||s.fiance||curP(s));if(!id)return false;
  const h=String(l?.housing||'');
@@ -407,7 +418,7 @@ function settlePartnerHousehold(s,l,costs){
 }
 
 /* 지금 사는 도시: 도시 이주(미래 이야기) > 취업 선택(상하이·선전) > 기본 베이징 */
-const CITY_NAMES={bj:['베이징','北京'],sh:['상하이','上海'],sz:['선전','深圳'],gz:['광저우','广州'],hz:['항저우','杭州'],cd:['청두','成都']};
+const CITY_NAMES={bj:['베이징','北京'],sh:['상하이','上海'],sz:['선전','深圳'],gz:['광저우','广州'],hz:['항저우','杭州'],cd:['청두','成都'],wh:['우한','武汉'],nj:['난징','南京']};
 function residentCity(s){const l=(s&&s.modernLife)||{};let id='bj';
   if(l.moveCityId)id=l.moveCityId;else if(s&&s.f&&s.f.has('shenzhen'))id='sz';else if(s&&s.f&&s.f.has('shanghai'))id='sh';
   if(id==='home'){const o=((s.D&&s.D.origins)||[]).find(x=>x.id===s.p.o);return{id,n:(o&&o.n)||['고향','老家']}}
@@ -576,7 +587,7 @@ function modernLifeSummary(s){
   const homeEquity=homeValue-(l.homeOwned?loan:0);
   const netWorth=(Number(s.cash)||0)+(Number(l.savings)||0)+homeEquity-generalDebt;
   const stability=generalDebt>=5000?'부채 부담이 큰 상태':generalDebt>0?'부채를 상환 중':loan>0?'주택대출을 상환 중':(s.cash||0)>=10000?'비상자금을 확보한 상태':'생활비를 관리하는 상태';
-  const family=s.spouse?(l.marriageSeparated||s.marriageSeparated?'별거 중 · 법적 혼인 유지':'기혼'):s.fiance?(l.weddingDelayed?'약혼 · 결혼 연기':l.weddingBudgetResolved?'결혼 준비를 마친 사이':'약혼'):l.marriageEnded?'이혼 후 독립':curP(s)?'연애 중':'미혼';
+  const family=s.spouse?(l.marriageSeparated||s.marriageSeparated?'별거 중 · 법적 혼인 유지':'기혼'):s.fiance?(l.weddingDelayed?fianceTitle(s,s.fiance)+' · 결혼 연기':l.weddingBudgetResolved?'결혼 준비를 마친 사이':fianceTitle(s,s.fiance)):l.marriageEnded?'이혼 후 독립':curP(s)?'연애 중':'미혼';
   const notes=[];
   if(l.homeOwned)notes.push('주택 마련에 성공했지만 대출 상환을 감당해야 했던 시기가 있었다.');
   else if(l.homeDecision==='later')notes.push('무리한 주택 대출을 피하고 자금 여력을 우선했다.');
@@ -1539,10 +1550,48 @@ function modernLifeCashFloor(s,fx){
     const c=far[Math.floor(Math.random()*far.length)]||LDR_CITIES.find(x=>x.id!==base.id);
     return{id:c.id,n:c.n,for:s.ldr};
   };
+  /* 먼 도시로 이주하면(연인의 도시·결혼 후 도시) 회사와 협의가 필요하다. 가까운 거리(약 400km 이내, 고속철 통근권)는 제외 */
+  const XY={bj:[116.4,39.9],sh:[121.5,31.2],sz:[114.1,22.5],gz:[113.3,23.1],hz:[120.2,30.3],cd:[104.1,30.7],wh:[114.3,30.6],nj:[118.8,32.1]};
+  const kmBetween=(a,b)=>{if(!XY[a]||!XY[b])return 9999;const R=6371,d=Math.PI/180,[x1,y1]=XY[a],[x2,y2]=XY[b],h=Math.sin((y2-y1)*d/2)**2+Math.cos(y1*d)*Math.cos(y2*d)*Math.sin((x2-x1)*d/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+  const RELOC_ID='BJ_reloc_company';
+  window.relocQueue=(s,to)=>{
+    const l=s&&s.modernLife;if(!l||!to||!to.id)return;
+    if(!['employed','contract'].includes(l.jobStatus))return;
+    const from=residentCity(s);if(from.id===to.id||kmBetween(from.id,to.id)<400)return;
+    l.relocPending={from:{id:from.id,n:from.n},to:{id:to.id,n:to.n},yr:yr(s)};
+    if(s.fired)s.fired.delete(RELOC_ID);
+  };
+  const RELOC_EV=()=>EV(RELOC_ID,2010,2024,s=>{const l=s.modernLife;return s.g==='modern'&&!!l&&!!l.relocPending&&['employed','contract'].includes(l.jobStatus)&&yr(s)-l.relocPending.yr<=1},s=>{
+    const l=s.modernLife,rp=l.relocPending,sal=Number(l.salary)||0,rich=(s.cash||0)>=30000,
+      ab=Math.min(.3,(l.skill||0)*.02+(l.experience||0)*.01),
+      off=Math.round(sal/100)*100,
+      fall=x=>{const L=x.modernLife;L.relocPending=null;L.jobStatus='unemployed';L.salary=0;L.career=rp.to.n[0]+' 구직 중';L.stress=Math.min(20,(L.stress||0)+1);x.cash=(x.cash||0)+off};
+    const c=[
+     {t:['재택·원격 근무로 전환하고 꼭 필요할 때만 출장 가는 조건으로 협의한다','申请改为远程办公，只在必要时出差'],fx:{bond:1},
+      run:x=>{x._rr=Math.random()<.40+ab;const L=x.modernLife;if(x._rr){L.relocPending=null;L.salary=Math.round(sal*.92/100)*100;L.stress=Math.min(20,(L.stress||0)+1)}else fall(x)},
+      r:x=>x._rr?[`팀장은 한참 고민하더니 "시범으로 석 달 해 보죠"라고 했다. 재택 조건으로 월급이 8% 조정됐고, ${rp.to.n[0]}에서 화상 회의로 출근하는 생활이 시작됐다.`,`组长考虑了很久，说：“先试三个月吧。”远程办公的条件下月薪调减了8%，你开始在${rp.to.n[1]}用视频会议“上班”。`]
+       :[`"팀 특성상 원격은 어렵습니다." 협의는 받아들여지지 않았다. 퇴직 정산으로 한 달치 월급을 받고 ${rp.to.n[0]}에서 새 일자리를 찾기로 했다.`,`“团队性质不适合远程。”协商没有通过。你领到一个月的离职结算，决定在${rp.to.n[1]}重新找工作。`]},
+     {t:['회사에 현지 지사로의 전근(내부 이동)을 신청한다','向公司申请调往当地分公司（内部调动）'],fx:{money:-1,cash:-2500},
+      run:x=>{x._rr=Math.random()<.50+ab;const L=x.modernLife;if(x._rr){L.relocPending=null;L.career=(L.career||'')+' · '+rp.to.n[0]+' 근무';L.stress=Math.min(20,(L.stress||0)+1)}else fall(x)},
+      r:x=>x._rr?[`인사팀이 ${rp.to.n[0]} 거점 사무소의 빈자리를 알려 줬다. 직급과 월급은 그대로, 이사 비용만 직접 부담하기로 했다.`,`人事告诉你${rp.to.n[1]}办事处正好有空缺。职级和月薪不变，只是搬家费用要自己出。`]
+       :[`"그 도시에는 우리 사무소가 없어서요." 전근은 무산됐다. 퇴직 정산으로 한 달치 월급을 받고 ${rp.to.n[0]}에서 구직을 시작했다.`,`“我们在那座城市没有办事处。”调动落空了。你领到一个月的离职结算，开始在${rp.to.n[1]}找工作。`]},
+     {t:['인수인계를 마치고 퇴사한 뒤 현지에서 새 직장을 구한다','做完交接后离职，到当地重新找工作'],fx:{hp:1},
+      run:x=>{fall(x)},
+      r:[`인수인계에 3주가 걸렸다. 퇴직 정산으로 한 달치 월급을 받았고, ${rp.to.n[0]}에서 구직을 시작했다. 빈 책상을 정리하는 날 마음이 조금 허전했다.`,`交接花了三周。你领到一个月的离职结算，开始在${rp.to.n[1]}求职。收拾空工位那天，心里有点空落落的。`]}
+    ];
+    if(rich)c.push({t:['저축으로 이사·정착 비용과 구직 기간 생활비를 감당하고, 서두르지 않고 맞는 회사를 찾는다 · 6,000위안','用积蓄支付搬家安置和求职期间的生活费，不着急，慢慢找合适的公司 · 6000元'],fx:{dream:1,cash:-6000},
+      run:x=>{fall(x);const L=x.modernLife;L.stress=Math.max(0,(L.stress||0)-2)},
+      r:[`여유 자금이 있어서 급하게 이력서를 뿌리지 않아도 됐다. ${rp.to.n[0]}에서 동네부터 익히며 조건이 맞는 회사를 천천히 찾기로 했다.`,`手头有积蓄，不必慌着海投简历。你打算先在${rp.to.n[1]}熟悉环境，再慢慢挑条件合适的公司。`]});
+    return{k:'event',kl:['职场 · 搬迁协商','직장 · 이주와 회사 협의'],t:['搬家之前，先和公司谈','이사 전에 회사와 먼저 협의한다'],
+      h:['다른 도시로 옮기면 출퇴근이 불가능해지므로 재택 전환, 사내 전근, 퇴사 후 재취업 중 하나를 회사와 협의해야 한다. 협의 결과는 업무 능력과 경력, 팀 사정에 따라 달라진다.','搬到另一座城市后无法通勤，需要和公司协商远程办公、内部调动或离职后重新求职。结果取决于工作能力、资历和团队情况。'],
+      x:[[`${rp.from.n[0]}에서 ${rp.to.n[0]}로 생활 기반을 옮기게 됐다. 가까운 거리가 아니라서 지금 회사를 그대로 다닐 수는 없다. 팀장과 면담 일정을 잡았다.`,`生活要从${rp.from.n[1]}搬到${rp.to.n[1]}了。距离不近，没法再继续在现在的公司通勤。你约了组长面谈。`]],
+      c};
+  });
   window.ldrCityOf=s=>(s&&s.ldr&&s.ldr===curP(s)&&s.ldrCity)?s.ldrCity.n:null;
   window.ldrTick=s=>{
     if(!s||!s.D)return;
     if(s.D.inter&&!s.D.inter.some(e=>e.id==='ml_ldr_term1'))s.D.inter.unshift(...LDR_EV());
+    if(s.D.inter&&!s.D.inter.some(e=>e.id===RELOC_ID))s.D.inter.unshift(RELOC_EV());
     if(!s.ldr){s.ldrY=null;s.ldrP=null;s.ldrExt=0;s.ldrCity=null;return}
     if(s.ldrP!==s.ldr||s.ldrY==null){s.ldrP=s.ldr;s.ldrY=yr(s);s.ldrExt=0;s.fired.delete('ml_ldr_term1');s.fired.delete('ml_ldr_term2');
       if(!(s.ldrCity&&s.ldrCity.for===s.ldr))s.ldrCity=pickLdrCity(s)}
@@ -1556,7 +1605,7 @@ function modernLifeCashFloor(s,fx){
       ?[`${years}년째 장거리 연애. 처음 약속했던 기한을 한 번 미뤘고, 이번에는 더 미룰 수 없다. ${N[0]+josa(N[0],'와')} 마주 앉은 영상 통화 화면에서 누군가 먼저 말을 꺼냈다. "이제는 같은 도시에서 얼굴 보고 살든가, 아니면 솔직하게 정리하든가 하자."`,`异地恋已经第${years}年。当初约定的期限已经延过一次，这回不能再拖了。视频通话的两端，有人先开了口：“该在同一座城市见面生活了，要不就坦白地做个了结。”`]
       :[`${CT[0]}에 있는 ${N[0]+josa(N[0],"와")} 장거리 연애를 시작한 지 ${years}년. 정해 둔 기한이 다가왔다. 매주 주고받던 영상 통화에도 어느새 같은 질문이 끼어든다. "우리, 언제까지 이렇게 지낼까?"`,`和在${CT[1]}的${N[1]}异地恋已经${years}年，约定的期限到了。每周的视频通话里，不知不觉总会冒出同一个问题：“我们，还要这样多久？”`];
     const c=[
-     {t:['내가 직장과 생활 기반을 옮겨 연인의 도시로 간다','我调整工作和生活，搬到恋人所在的城市'],fx:{money:-1,dream:-1,bond:2},rel:{[p]:3},run:x=>{x.ldr=null;x.ldrY=null},r:['이삿짐을 싸는 날, 공항에서 기다리던 사람이 캐리어를 대신 받아 들었다. 처음으로 "다녀왔어"라고 말할 수 있는 집이 생겼다.','搬家那天，机场等你的人接过了你的行李箱。你终于有了一个可以说“我回来了”的家。']},
+     {t:['내가 직장과 생활 기반을 옮겨 연인의 도시로 간다','我调整工作和生活，搬到恋人所在的城市'],fx:{money:-1,dream:-1,bond:2},rel:{[p]:3},run:x=>{const L=x.modernLife||(x.modernLife={}),to=x.ldrCity;if(to&&to.id){if(typeof relocQueue==='function')relocQueue(x,to);L.moveCityId=to.id;L.moveCity=to.n[0]}x.ldr=null;x.ldrY=null;x.ldrCity=null},r:['이삿짐을 싸는 날, 공항에서 기다리던 사람이 캐리어를 대신 받아 들었다. 처음으로 "다녀왔어"라고 말할 수 있는 집이 생겼다.','搬家那天，机场等你的人接过了你的行李箱。你终于有了一个可以说“我回来了”的家。']},
      {t:['연인이 내 도시로 오도록 함께 일자리를 알아본다','一起为恋人找来我所在城市的工作'],fx:{dream:1,bond:1},rel:{[p]:2},run:x=>{x.ldr=null;x.ldrY=null},r:['몇 달 동안 이력서와 면접 일정을 같이 챙겼다. 입사 확정 문자가 온 날, 서로의 화면에서 동시에 환호성이 터졌다.','你们花了好几个月一起改简历、排面试。录用短信来的那天，两边的屏幕里同时爆发出欢呼。']}];
     if(!last)c.push({t:['한 번만 더 기한을 미루고 1년 더 버텨 본다','再延一次期限，再坚持一年'],fx:{hp:-1,bond:1},rel:{[p]:0},run:x=>{x.ldrExt=1},r:['"정말 마지막이야." 두 사람은 달력에 새 날짜를 적었다. 두 번째 연장은 없다는 말도 함께 적었다.','“真的是最后一次了。”你们在日历上写下新的日期，也写下了“不再有第二次延期”。']});
     c.push({t:['이 거리는 더 이어 갈 수 없다고 말하고 관계를 정리한다','说这段距离已经走不下去，结束这段关系'],fx:{dream:1,hp:-1},rel:{[p]:-2},run:x=>{dropAll(x);x.ldrY=null},r:['통화 종료 버튼을 누르고도 한참 화면을 바라보았다. 서로를 미워해서가 아니라 거리가 이긴 것이었다.','挂断后你对着屏幕坐了很久。不是因为恨，而是距离赢了。']});

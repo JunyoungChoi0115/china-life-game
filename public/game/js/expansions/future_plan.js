@@ -71,7 +71,7 @@
     const{P,N,NJ}=pInfo(s),l=life(s),from=s._cityFrom||'talk',together=l.cohabitation==='together';
     const cur=cityList(s)[0];
     const c=cityList(s).map(ct=>({t:[`${ct.n[0]} · ${ct.hint[0]}`,`${ct.n[1]} · ${ct.hint[1]}`],fx:ct.fx,rel:ct.family&&s.rel.family?{family:1}:undefined,
-      run:x=>{const L=life(x);fut(x).city=ct.n[0];L.moveCity=ct.n[0];L.moveCityId=ct.id;x.f.add('fut_city');
+      run:x=>{const L=life(x);if(typeof relocQueue==='function')relocQueue(x,ct);fut(x).city=ct.n[0];L.moveCity=ct.n[0];L.moveCityId=ct.id;x.f.add('fut_city');
         if(L.housing&&L.housing!=='owned'&&L.rent>0)L.rent=Math.max(0,Math.round(L.rent*ct.rent/100)*100);
         if(ct.family&&L.housing!=='owned'){L.housing='family';L.rent=0}
         x._cityFrom=null;x._follow=from==='talk'?futNext(x):null},
