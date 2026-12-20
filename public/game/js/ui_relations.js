@@ -40,9 +40,33 @@ const RELUI = (() => {
     });
   }
 
+  /* 연인·바람 상대와 얼마나 사귀었는지: 달력이 월 단위라 '개월째 / N년 M개월째'로 보여 준다(옛 저장 파일은 처음 열어 본 시점부터 센다) */
+  function nowYM(s) {
+    if (s.cal && Number.isFinite(s.cal.y)) return s.cal.y * 12 + (s.cal.m || 1);
+    const sc = s.D && s.D.scenes && s.D.scenes[s.i], y = +((sc || {}).y || 0);
+    return y ? y * 12 + 6 : 0;
+  }
+  function sinceText(s, key) {
+    const now = nowYM(s);
+    if (!now) return '';
+    s.since = s.since || {};
+    if (s.since[key] == null) s.since[key] = now;
+    const m = Math.max(0, now - s.since[key]), y = Math.floor(m / 12), r = m % 12;
+    if (m < 1) return ['사귄 지 한 달 안 됨', '在一起不到一个月'];
+    if (m < 12) return [`사귄 지 ${m}개월째`, `在一起第${m}个月`];
+    return [`사귄 지 ${y}년${r ? ' ' + r + '개월' : ''}째`, `在一起${y}年${r ? r + '个月' : ''}`];
+  }
+  function sinceBadge(s, key) {
+    const st = sinceText(s, key);
+    return st ? `<span class="rel-bdg">⏳ ${st[1]} · ${st[0]}</span>` : '';
+  }
   function badgesFor(s, p) {
     const out = [];
-    if (s.partner === p.id) { const l = typeof relLabel === 'function' ? relLabel(p, s.rel[p.id]) : null; out.push(`<span class="rel-bdg">♥ ${l && (s.spouse === p.id || s.fiance === p.id) ? l[1] + ' · ' + l[2] : '恋人 · 연인'}</span>`); }
+    s.since = s.since || {};
+    /* 지금 연인이 아니면 그 사람의 기록은 지워서, 다시 사귈 때 처음부터 센다 */
+    Object.keys(s.since).forEach(k => { if (k.startsWith('p:') && k !== 'p:' + s.partner) delete s.since[k]; if (k.startsWith('a:') && !(s.cheat > 0 && s.cheatWith === k.slice(2))) delete s.since[k]; });
+    if (s.partner === p.id) { const l = typeof relLabel === 'function' ? relLabel(p, s.rel[p.id]) : null; out.push(`<span class="rel-bdg">♥ ${l && (s.spouse === p.id || s.fiance === p.id) ? l[1] + ' · ' + l[2] : '恋人 · 연인'}</span>`); out.push(sinceBadge(s, 'p:' + p.id)); }
+    else if (s.cheat > 0 && s.cheatWith === p.id) out.push(sinceBadge(s, 'a:' + p.id).replace('사귄 지', '만난 지').replace('在一起', '暗中来往'));
     if (s.f && s.f.has('top_' + p.id)) out.push('<span class="rel-bdg">🤝 生死之交 · 생사의 벗</span>');
     try {
       const roleStr = JSON.stringify(typeof p.role === 'function' ? '' : p.role);

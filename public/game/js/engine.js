@@ -302,6 +302,7 @@ const tp=(t,l)=>{if(!S)return t;if(l==='ko')t=t.replace(/\{(\w+)\}(이라는|라
 const isKoOnly=()=>document.body.classList.contains('komode');
 const L=(p,i)=>{
   p=val(p,S);
+  if(!Array.isArray(p)||p.length<2){console.warn('[게임 데이터] 한/중 문장 쌍이 아닌 값이 화면에 들어옴:',p,new Error().stack.split('\n').slice(2,4).join(' | '));p=Array.isArray(p)?[p[0]||'',p[0]||'']:['','']}
   const zh=`<span class="zh pr${i?' i':''}" lang="zh">${tp(p[1],'zh')}</span>`;
   const ko=`<span class="ko pr${i?' i':''}" lang="ko">${tp(p[0],'ko')}</span>`;
   return isKoOnly()?ko+zh:zh+ko;
@@ -1457,7 +1458,7 @@ function show(c){
   }
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
-  const chips=o=>{const ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));
+  const chips=o=>{let ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));if(!ps.length&&(c.meet||[]).length){const rk=new Set([...Object.values(typeof RAKE!=='undefined'?RAKE:{}).map(r=>r&&r.id),...(typeof RAKE_RIVAL!=='undefined'?Object.values(RAKE_RIVAL).flat():[])]);ps=c.meet.filter(k=>rk.has(k)).map(k=>S.D.people.find(p=>p.id===k))}ps=ps.filter(Boolean);
     const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`);const tg=cheatTarget(o,S,cw);if(tg){const W=NM(S,tg);a.push(`<span class="chip warn">💔 外遇对象 · ${W[1]}<span class="ko i" style="color:inherit">바람 상대 ${W[0]}</span></span>`)}}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
     if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
     return a.length?`<span class="chips">${a.join('')}</span>`:''};

@@ -8,6 +8,7 @@
     version:1, skill:0, experience:0, savings:0, stress:0, debt:0, months:0,
     applications:0, career:'미정'
   }));
+  const emgAmt=s=>{const inc=Math.max(0,Number(life(s).lastIncome)||0);return Math.min(5000,Math.max(300,Math.round(inc*.1/100)*100))};
   const adult=s=>s.g==='modern'&&STAGE(s)==='ad';
   const covered=s=>s.modernLife.insured&&['employed','contract'].includes(s.modernLife.jobStatus);
   const reopenJobOffer=(s,l)=>{s.fired.delete('BJ_ml_job_reoffer');l.reemploy=true;l.applications=0};
@@ -32,11 +33,12 @@
       h:['월세와 공과금, 교통비, 식비처럼 반복되는 지출을 먼저 계산하고 남은 돈을 저축하거나 가족에게 보낼 수 있다. 소비를 줄이는 일과 삶의 질을 지키는 일 사이에서 균형을 찾아야 한다.','房租、水电、交通和餐饮等固定支出需要优先安排。剩下的钱可以储蓄或寄给家人，也要在节省开支和维持生活质量之间寻找平衡。'],
       x:[['급여일이 다가온다. 자동이체 내역과 카드 명세서를 확인하니 생각보다 작은 지출이 많았다.','发薪日快到了。查看自动扣款和信用卡账单后，你发现零碎开销比想象中多。']],
       c:[
-        {t:['이번 달 300위안을 비상금으로 따로 둔다','这个月先存下300元作为应急金'],fx:{cash:-300},run:s=>{const l=life(s);l.savings+=300},r:['비상금 통장에 돈을 넣었다. 당장 쓸 수 있는 돈은 줄었지만 마음은 조금 편해졌다.','你把钱存进了应急账户。手头能花的钱少了些，心里却踏实了一点。']},
+        {t:s=>{const n=emgAmt(s);return[`이번 달 ${n.toLocaleString('ko-KR')}위안을 비상금으로 따로 둔다`,`这个月先存下${n}元作为应急金`]},if:s=>(Number(s.cash)||0)>=emgAmt(s)*1.5,run:s=>{const l=life(s),n=emgAmt(s);s.cash=(Number(s.cash)||0)-n;l.savings+=n;if(typeof syncMoney==='function')syncMoney(s)},r:['비상금 통장에 돈을 넣었다. 당장 쓸 수 있는 돈은 줄었지만 마음은 조금 편해졌다.','你把钱存进了应急账户。手头能花的钱少了些，心里却踏实了一点。']},
         {t:['고향의 부모님께 생활비를 보낸다','给老家的父母寄生活费'],fx:{bond:1},sendHome:1,r:['송금 화면을 열었다. 이번 달 형편에 맞춰 얼마를 보낼지 정해야 한다.','你打开了转账页面，得按这个月的情况决定寄多少。']},
-        {t:['식단을 계획하고 직접 요리해 식비를 줄인다','规划饮食并自己做饭，减少餐饮开支'],run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('meal_prep'))l.costPlans.push('meal_prep')},r:['장을 계획적으로 보고 직접 요리하기 시작했다. 매달 식비가 조금씩 줄어들 것이다.','你开始有计划地采购并自己做饭，每月餐饮支出会逐渐减少。']},
-        {t:['통신 요금제를 저렴한 것으로 바꾼다','更换为更便宜的手机套餐'],run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('phone_plan'))l.costPlans.push('phone_plan')},r:['데이터 사용량을 확인하고 요금제를 낮췄다. 통신비를 매달 아낄 수 있게 됐다.','你检查了流量使用情况并降低套餐，每个月都能省下一笔通信费。']},
-        {t:['대중교통 정기권을 이용한다','使用公共交通月票'],run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('transit_pass'))l.costPlans.push('transit_pass')},r:['출퇴근 경로에 맞춰 정기권을 끊었다. 매달 교통비를 아낄 수 있게 됐다.','你根据通勤路线购买了月票，每个月都能节省交通费。']},
+        {t:['식단을 계획하고 직접 요리해 식비를 줄인다','规划饮食并自己做饭，减少餐饮开支'],if:s=>!(life(s).costPlans||[]).includes('meal_prep'),run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('meal_prep'))l.costPlans.push('meal_prep')},r:['장을 계획적으로 보고 직접 요리하기 시작했다. 매달 식비가 조금씩 줄어들 것이다.','你开始有计划地采购并自己做饭，每月餐饮支出会逐渐减少。']},
+        {t:['통신 요금제를 저렴한 것으로 바꾼다','更换为更便宜的手机套餐'],if:s=>!(life(s).costPlans||[]).includes('phone_plan'),run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('phone_plan'))l.costPlans.push('phone_plan')},r:['데이터 사용량을 확인하고 요금제를 낮췄다. 통신비를 매달 아낄 수 있게 됐다.','你检查了流量使用情况并降低套餐，每个月都能省下一笔通信费。']},
+        {t:['대중교통 정기권을 이용한다','使用公共交通月票'],if:s=>!(life(s).costPlans||[]).includes('transit_pass'),run:s=>{const l=life(s);l.costPlans=l.costPlans||[];if(!l.costPlans.includes('transit_pass'))l.costPlans.push('transit_pass')},r:['출퇴근 경로에 맞춰 정기권을 끊었다. 매달 교통비를 아낄 수 있게 됐다.','你根据通勤路线购买了月票，每个月都能节省交通费。']},
+        {t:s=>{const ph=life(s).partnerHousehold,n=Math.round(ph&&ph.sharedArrears||0);return[`연인이 밀린 공동생활비 ${n.toLocaleString('ko-KR')}위안을 일단 내가 메운다`,`先替恋人垫上拖欠的共同生活费${n}元`]},if:s=>{const ph=life(s).partnerHousehold;return !!(ph&&ph.sharedArrears>0&&(Number(s.cash)||0)>=ph.sharedArrears)},run:s=>{const ph=life(s).partnerHousehold,n=Math.round(ph.sharedArrears);s.cash=(Number(s.cash)||0)-n;ph.sharedArrears=0;if(typeof syncMoney==='function')syncMoney(s)},r:['밀린 돈을 대신 냈다. 당장 장부는 맞았지만, 이 일을 어떻게 말해야 할지 한동안 생각이 많았다.','你先把拖欠的钱垫上了。账面暂时平了，可这件事该怎么开口，你想了很久。']},
         {t:['친구들과 외식하며 한 달의 수고를 풀어낸다','和朋友聚餐，犒劳一个月的辛苦'],fx:{cash:-180,hp:1,bond:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['통장 잔액은 줄었지만 오랜만에 친구들과 웃었다.','存款少了一点，但你久违地和朋友们开怀大笑。']}
       ]
     }),
@@ -1396,7 +1398,7 @@ function modernLifeCashFloor(s,fx){
      {t:['각자의 소득에 맞춰 분담 비율을 다시 정한다','按双方收入重新协商分担比例'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x),ll=x.modernLife;q.shareRateOverride=Math.max(25,Math.min(70,Math.round((Number(q.lastIncome)||0)/Math.max(1,(Number(q.lastIncome)||0)+(Number(ll.lastIncome)||0))*100)));q.neglectMonths=0},r:['두 사람은 월급과 고정 지출을 펼쳐 놓고 분담 비율을 다시 정했다. 한쪽이 무리하지 않는 선에서 미납부터 천천히 줄이기로 했다.','你们摊开工资和固定开支，重新商定了分担比例。先在不让任何一方勉强的范围内，慢慢减少欠款。']},
      {t:['가계부를 함께 공개하고 한 달 동안 소비를 조정한다','一起公开账目，并在一个月内调整消费'],fx:{bond:1},rel:{[p]:2},run:x=>{const q=record(x);q.nextPersonalSpendMultiplier=.78;q.ledgerAgreementUntil=(Number(x.anc)||0)+1},r:['서로의 지출 내역을 확인하자 오해가 줄었다. 한 달 동안 불필요한 개인 소비를 줄이고 공동생활비를 먼저 채우기로 했다.','看过彼此的支出记录后，误会减少了。你们决定一个月内减少非必要的个人消费，优先补足共同生活费。']},
      {t:['당분간 따로 살고 생활비 통장을 분리한다','暂时分开居住，分开管理生活费'],fx:{bond:-1},run:x=>{const ll=x.modernLife;ll.coupleHousingStyle='separate';if(String(ll.housing||'').startsWith('couple'))ll.housing='studio';const q=record(x);q.events.separate=true},r:['두 사람은 당분간 각자 생활하기로 했다. 공동생활비 정산은 멈췄지만, 관계를 어떻게 이어 갈지는 다시 이야기해야 한다.','你们决定暂时分开生活。共同生活费结算停止了，但关系要如何继续，还需要重新讨论。']},
-     {t:['지금은 문제를 꺼내지 않고 넘어간다','暂时不提这件事，就这样过去'],fx:{bond:-1},run:x=>{const q=record(x);q.neglectMonths=(Number(q.neglectMonths)||0)+1},r:['대화는 끝났지만 미납은 그대로 남았다. 서로 말하지 않은 불满도 조금씩 쌓이기 시작했다.','谈话结束了，欠款却原封不动。彼此没有说出口的不满，也开始一点点累积。']}
+     {t:['지금은 문제를 꺼내지 않고 넘어간다','暂时不提这件事，就这样过去'],fx:{bond:-1},run:x=>{const q=record(x);q.neglectMonths=(Number(q.neglectMonths)||0)+1},r:['대화는 끝났지만 미납은 그대로 남았다. 서로 말하지 않은 불만도 조금씩 쌓이기 시작했다.','谈话结束了，欠款却原封不动。彼此没有说出口的不满，也开始一点点累积。']}
     ]};
   }),
   EV('ml_partner_shared_arrears_crisis',2015,2024,s=>ready(s)&&record(s).arrearsMonths>=6&&record(s).sharedArrears>=2000&&!record(s).events?.arrearsCrisis,s=>{
@@ -1407,7 +1409,7 @@ function modernLifeCashFloor(s,fx){
     c:[
      {t:['마지막으로 분담 계획을 세우고 함께 해결한다','最后一次制定分担计划，一起解决问题'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.shareRateOverride=Math.max(25,Math.min(70,Math.round((Number(q.lastIncome)||0)/Math.max(1,(Number(q.lastIncome)||0)+(Number(x.modernLife.lastIncome)||0))*100)));q.nextPersonalSpendMultiplier=.72;q.neglectMonths=0;q.events.crisisResolved=true},r:['두 사람은 미납을 한 번에 해결할 수 없다는 사실을 인정했다. 대신 매달 갚을 금액과 생활비 우선순위를 정하고, 이번에는 약속을 기록으로 남겼다.','你们承认欠款无法一次解决，于是确定每月补缴金额和生活费优先顺序，并把这次约定认真记录下来。']},
      {t:['공동생활비를 완전히 분리하고 별거한다','彻底分开共同生活费，开始分居'],fx:{bond:-1},run:x=>{const ll=x.modernLife;ll.coupleHousingStyle='separate';if(String(ll.housing||'').startsWith('couple'))ll.housing='studio';const q=record(x);q.events.separate=true},r:['두 사람은 잠시 따로 살기로 했다. 생활비는 더 이상 섞이지 않으며, 관계도 다시 확인해야 하는 단계에 들어섰다.','你们暂时分开居住。生活费不再混在一起，关系也进入了需要重新确认的阶段。']},
-     {t:['经济问题已经耗尽彼此的耐心，结束这段关系','经济问题耗尽了彼此的耐心，结束这段关系'],fx:{bond:-2},run:x=>{if(typeof dropAll==='function')dropAll(x);const q=x.modernLife?.partnerHousehold;if(q){q.events.breakup=true;q.breakupReason='共同生活费长期拖欠与责任失衡'}},r:['你们没有再争论谁对谁错。共同生活结束了，留下的是一段因长期经济压力而走到尽头的关系。','더는 누가 옳고 그른지 따지지 않았다. 공동생활은 끝났고, 오랜 경제적 압박 끝에 관계도 막을 내렸다.']}
+     {t:['경제 문제가 서로의 인내를 바닥냈다, 이 관계를 끝낸다','经济问题已经耗尽彼此的耐心，结束这段关系'],fx:{bond:-2},run:x=>{if(typeof dropAll==='function')dropAll(x);const q=x.modernLife?.partnerHousehold;if(q){q.events.breakup=true;q.breakupReason='共同生活费长期拖欠与责任失衡'}},r:['더는 누가 옳고 그른지 따지지 않았다. 공동생활은 끝났고, 오랜 경제적 압박 끝에 관계도 막을 내렸다.','你们没有再争论谁对谁错。共同生活结束了，留下的是一段因长期经济压力而走到尽头的关系。']}
     ]};
   }),
   EV('ml_partner_spending_conflict',2015,2024,s=>{

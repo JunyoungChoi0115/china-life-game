@@ -74,6 +74,16 @@
         run:s=>{buyCar(s,c);stress(s,c.rep>=2?-1:0)},
         r:[c.rep>=2?'주차장에 들어서자 사람들의 시선이 차에 먼저 닿았다. 편안함과 부담이 한꺼번에 따라왔다.':'새 차의 시동을 걸었다. 출퇴근길이 조금 달라졌다.',c.rep>=2?'你驶入停车场，别人的目光先落在了车上。舒适与压力一起跟了上来。':'你发动了新车，上下班的路变得有些不同。']
       })),
+      /* 현금이 모자라도 계약금 30%를 내고 나머지를 36개월 할부(월 대출 상환에 합산)로 살 수 있다 */
+      ...CARS.filter(c=>c.k==='ev'||c.k==='german').map(c=>{
+        const netOf=s=>{const cur=carOf(s),refund=cur?Math.round(cur.price*(cur.k==='used'?.5:.55)):0;return c.price-refund};
+        return{
+          t:s=>{const n=netOf(s),down=Math.round(n*.3),rest=n-down;return T(`${c.ko} · 할부로 산다 (계약금 ${won(down)}위안, 이후 36개월 월 약 ${won(Math.ceil(rest*1.06/36))}위안)`,`${c.zh} · 分期购买（首付${won(down)}元，之后36个月每月约${won(Math.ceil(rest*1.06/36))}元）`)},
+          if:s=>{const cur=carOf(s);if(cur&&CARS.indexOf(c)<=CARS.indexOf(cur))return false;const n=netOf(s);return cashOf(s)>=n*.3*1.1&&cashOf(s)<n*1.2&&!((life(s).loan&&life(s).loan.bal)>0)},
+          run:s=>{const l=life(s),n=netOf(s),down=Math.round(n*.3),rest=Math.round((n-down)*1.06);pay(s,down);l.hasCar=true;l.carTier=c.k;l.loan=l.loan||{bal:0,pay:0};l.loan.bal+=rest;l.loan.pay+=Math.ceil(rest/36);stress(s,1);if(typeof syncMoney==='function')syncMoney(s)},
+          r:['계약서에 서명하고 열쇠를 받았다. 차는 생겼지만 매달 빠져나가는 할부금이 새 숫자로 달력에 붙었다.','你签完合同拿到了钥匙。车是有了，但每月扣款的分期金额也成了日历上新的数字。']
+        }
+      }),
       {t:s=>{const cur=carOf(s);return cur?T(`보유한 ${cur.ko}를 처분하고 대중교통으로 돌아간다`,`卖掉现有的${cur.zh}，改乘公共交通`):T('이번 달은 차를 사지 않는다','这个月不买车')},run:s=>{const l=life(s),cur=carOf(s);if(cur){const refund=Math.round(cur.price*(cur.k==='used'?.5:.55));pay(s,-refund);l.hasCar=false;l.carTier=null}},r:['차를 정리하고 나니 매달 나가던 비용이 눈에 띄게 줄었다. 대신 약속 장소는 지하철 노선이 정해 줬다.','处理掉车之后，每月的开销明显减少。不过约会地点就由地铁线路来定了。']}]
     })
   );
