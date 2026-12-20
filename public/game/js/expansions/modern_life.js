@@ -281,6 +281,14 @@ function modernLifeHTML(){
     ${cell('个人余额','연인 보유 잔액',num(partnerRecord.wallet)+'위안')}
     ${partnerRecord.sharedArrears?cell('欠缴','연인 공동생활비 미납',num(partnerRecord.sharedArrears)+'위안',' neg'):''}
     <small class="lb-note">연인의 소득과 개인 소비는 직업·성격에 따라 자동 정산되며 플레이어 현금과 합산되지 않습니다. 직접 조정할 수 없습니다.</small>`:''}
+    ${(()=>{if(partnerRecord||!S.fiance||S.spouse)return '';const id=S.fiance,pr=S.D.people.find(p=>p.id===id);if(!pr||!S.rel[id]||S.rel[id].gone)return '';const prof=partnerProfileFor(S,id),yr=+((S.D.scenes[S.i]||{}).y||2024),growth=1+Math.min(.30,Math.max(0,yr-2014)*.022),era=yr>=2016?1.22:1,inc=Math.round(prof.base*growth*era/100)*100,pers=Math.round(inc*prof.spend/100)*100;
+      return `<div class="lb-sec">伴侣收入与消费 · 약혼자 소득과 소비</div>
+    ${cell('伴侣','약혼자',val(pr.n,S)[0])}
+    ${cell('职业','약혼자 직업',prof.occupation[0])}
+    ${cell('消费习惯','약혼자 씀씀이',prof.style[0])}
+    ${cell('月收入','약혼자 월 소득(추정)',num(inc)+'위안')}
+    ${cell('个人消费','약혼자 개인 소비(추정)',num(pers)+'위안')}
+    <small class="lb-note">동거하지 않는 약혼자의 소득과 소비는 직업·성격에 따른 대략의 추정치입니다. 결혼·공동 생활이 시작되면 실제 정산으로 바뀝니다.</small>`})()}
     ${l.mortgage?cell('房贷','주택대출',`월 ${num(l.mortgage)}위안 · 잔액 ${num(l.mortgageBalance||0)}위안`):''}
     ${l.homeOwned?(()=>{const v=Number(l.homeValue||l.homePurchasePrice||0),b=Number(l.homePurchasePrice||v),d=v-b,pc=b?Math.round(d/b*1000)/10:0;const tr=d>0?`<em class="hv up">▲ 매입가보다 +${pc}%</em>`:d<0?`<em class="hv dn">▼ 매입가보다 ${pc}%</em>`:`<em class="hv">– 매입가와 같음</em>`;return cell('房产估值','주택 시세',num(v)+'위안'+tr+`<small class="hv-b">매입 ${num(b)}위안</small>`,d<0?' neg':d>0?' pos':'')})():''}
     ${plans?cell('节省','절약 적용',plans):''}
