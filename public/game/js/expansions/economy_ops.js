@@ -276,6 +276,8 @@ const shopCosts=(l,s)=>{const type=SHOP_COST[l.businessType]?l.businessType:l.st
   return SHOP_COST[type].map(([n,v])=>[n,Math.round(v*(s&&payStage(s)?1.6:1))])};
 const HUTONG_RENT=[1500,4500];  /* 베이징 토박이의 후퉁 임대 수입 (2016~) */
 const LOCAL_HOME=['sh','bj','gd']; /* 부모 집이 있어 월세가 없는 출신 */
+/* 부모 집에서 다니는 중인가: 부모 집이 있는 출신이 '공동 거주(shared)'를 골랐고 룸메이트 계약을 하지 않은 경우, 또는 가족과 거주 */
+const livesWithParents=s=>{const l=s&&s.modernLife;return !!l&&!l.homeOwned&&(l.housing==='family'||(l.housing==='shared'&&!l.roommate&&LOCAL_HOME.includes(s.p.o)))};
 const RENT_RATE={shared:.4,solo:.5,outer:.3}; /* 급여 대비 월세 */
 
 const payStage=s=>+((s.D.scenes[s.i]||{}).y||0)>=2016?1:0;
@@ -323,12 +325,12 @@ function syncStoryJob(s){
 
 /* 고정 지출 [이름, 금액]. 2016년부터 생활비는 두 배. 월세는 급여에 비례 */
 function modernFixedCosts(l,s){
-  const family=l.housing==='family',couple=String(l.housing||'').startsWith('couple'),k=s&&payStage(s)?2:1;
+  const family=l.housing==='family'||(!!s&&livesWithParents(s)),couple=String(l.housing||'').startsWith('couple'),k=s&&payStage(s)?2:1;
   const list=[['식비',family?400:couple?1000:700],['교통',family?150:couple?260:200],['통신',100],['공과금',family?50:couple?350:200],['경조사·잡비',family?100:couple?300:200]].map(([n,v])=>[n,v*k]);
   let rent=l.rent||0;
   if(l.housingFixedRent!==undefined&&!l.homeOwned){rent=Math.round(l.housingFixedRent*k)}
   else if(s&&!l.homeOwned&&RENT_RATE[l.housing]){
-    if(LOCAL_HOME.includes(s.p.o)&&l.housing==='shared')rent=0; /* 부모 집에서 다님 */
+    if(livesWithParents(s))rent=0; /* 부모 집에서 다님 */
     else if(['employed','contract'].includes(l.jobStatus))rent=round100((l.salary||0)*RENT_RATE[l.housing]);
     else rent*=k;
   }

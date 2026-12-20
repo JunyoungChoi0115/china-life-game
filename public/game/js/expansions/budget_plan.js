@@ -158,6 +158,9 @@
     const real=s.cash-before;
     if(fx&&real)fx.push(`<span class="${real>0?'up':'down'}">本期零花钱结算 ${real>0?'+':'−'}${won(Math.abs(real))}元<span class="ko i">이번 기간 용돈 정산(용돈−지출) ${real>0?'+':'−'}${won(Math.abs(real))}위안</span></span>`);
   };
+  /* 학생도 저축 통장을 쓴다: 통장 잔액을 보여 주고 500위안씩 넣고 뺀다(잔액은 modernLife.savings 하나로 공용) */
+  const pbRow=cash=>{const sv=Number(S.modernLife&&S.modernLife.savings)||0;
+    return`<li><div class="bp-h"><span>存折<span class="ko i">저축 통장 · 연 2% 이자</span></span><b>${won(sv)}元</b></div><div class="bp-opts">${opt('data-pb="in"',false,'存入500','500위안 넣기',cash<500?'현금 부족':'')}${opt('data-pb="out"',false,'取出500','500위안 빼기',sv<500?'잔액 부족':'')}</div></li>`};
   function studentBody(){
     const b=student(S),cash=Number(S.cash)||0,left=cash+b.net;
     const home=(S.D.origins||[]).find(o=>o.id===S.p.o);
@@ -167,6 +170,7 @@
     return`${sum('现金','현재 현금',`${won(cash)}元`)}
       ${b.work?sum('工资','월급 · 일하는 중',`${won(b.allow)}元`):sum('零花钱',`용돈${home?` · 출신 ${home.n[0]} · 집안 보정 ×${FAMJ[S.p.o]||1} · 물가 ×${colOf(S)}`:''}`,`${won(b.allow)}元`)}
       <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}${licRow()}</ul>
+      ${pbRow(cash)}
       ${sum('预计支出','예상 지출 합계',`−${won(b.expense)}元`)}
       ${sum('结算后余额',`정산 뒤 예상 잔액${left<0?' · 모자란 돈은 집에서 보태 줘요':''}`,`${won(Math.max(0,left))}元`,left<0?' bp-left neg':' bp-left')}`;
   }
@@ -191,7 +195,7 @@
     const canMove=!l.homeOwned&&HOUSING[l.housing];
     const local=typeof LOCAL_HOME!=='undefined'&&LOCAL_HOME.includes(S.p.o);
     const house=canMove?`<li><div class="bp-h"><span>住房<span class="ko i">주거 형태 · 바꾸면 이사 비용이 들어요</span></span></div><div class="bp-opts">${Object.entries(HOUSING).map(([k,[,ko,zh,st]])=>k==='shared'&&local
-        ?btn(`data-house="${k}"`,l.housing===k,'住父母家','부모님 집에서 다니기','월세 없음'):btn(`data-house="${k}"`,l.housing===k,zh,ko,st?`스트레스 ${st>0?'+':'−'}1`:'')).join('')}</div></li>`:'';
+        ?btn(`data-house="${k}"`,l.housing===k&&!l.roommate,'住父母家','부모님 집에서 다니기','월세 없음'):btn(`data-house="${k}"`,l.housing===k,zh,ko,st?`스트레스 ${st>0?'+':'−'}1`:'')).join('')}</div></li>`:'';
     const inc=biz?`${revenueRange.map(won).join(' ~ ')}元`:`${won(income)}元`;
     const netText=biz?`${netRange.map(won).join(' ~ ')}元`:`${won(left)}元`;
     const projected=biz?netRange.map(v=>cash+v-fee()):[left];
@@ -232,10 +236,14 @@
         if(b.dataset.item==='교통'&&b.dataset.level==='car'&&!l.hasCar){if((Number(S.cash)||0)<CAR_PRICE(S))return;S.cash-=CAR_PRICE(S);l.hasCar=true;if(typeof syncMoney==='function')syncMoney(S)}
         levels(S)[b.dataset.item]=b.dataset.level}
       else if(b.dataset.ins!==undefined){if(b.dataset.ins==='none')l.insured=false;else{l.insured=true;l.insureCycle=b.dataset.ins}}
+      else if(b.dataset.pb){const L=S.modernLife||(S.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'}),c=Number(S.cash)||0;
+        if(b.dataset.pb==='in'&&c>=500){S.cash=c-500;L.savings=(Number(L.savings)||0)+500}
+        else if(b.dataset.pb==='out'&&(Number(L.savings)||0)>=500){S.cash=c+500;L.savings-=500}
+        if(typeof syncMoney==='function')syncMoney(S)}
       else if(b.dataset.save!==undefined)l.saveRate=+b.dataset.save;
       else if(b.dataset.savein){const el=document.getElementById('bp-save-in'),v=Math.round(+(el&&el.value)||0);l.saveRate=Math.max(0,Math.min(100,v))/100}
       else if(b.dataset.asset){ASSET.do(S,b.dataset.asset)}
-      else if(b.dataset.house){l.housing=b.dataset.house;l.rent=HOUSING[l.housing][0]}
+      else if(b.dataset.house){l.housing=b.dataset.house;l.roommate=false;l.rent=HOUSING[l.housing][0]}
       box.innerHTML=body();saveGame();
     };
     document.getElementById('bp-go').onclick=()=>{

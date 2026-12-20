@@ -67,15 +67,22 @@
     return HIDE[lvl](N);
   }
 
+  /* 연인이 이미 다른 사람을 통해 들었는지(숨은 판정): 의심이 높을수록, 좁은 교실일수록 소문이 먼저 닿는다.
+   * 들었는데 내가 말하면 정직함으로 의심이 내려가고, 들었는데 말하지 않으면 '숨겼다'로 의심이 크게 오른다. */
+  const heardOdds=before=>Math.min(.75,(hsSus(S)?.3:.18)+before*.06);
+  const HEARD_TELL=N=>[`${NJ(N)} 고개를 끄덕였다. "응, 다른 사람한테 먼저 들었어. 그래도 네가 직접 말해 줘서 다행이야."`,`${N[1]}点点头：“嗯，我已经听别人说过了。不过你自己肯说，我就放心多了。”`];
+  const HEARD_HIDE=N=>[`${NJ(N)} 낮게 말했다. "다른 사람한테 이미 들었어. 네가 먼저 말해 주길 기다렸는데."`,`${N[1]}低声说：“别人早就告诉我了。我一直在等你自己开口。”`];
   function answer(kind,P){
     const odds=(hsSus(S)?HS_ODDS:TELL_ODDS)[kind],N=NM(S,P),before=S.susT||0;
+    const heard=Math.random()<heardOdds(before);
     let delta=0;
-    if(Math.random()<rand(...odds.p))delta=randInt(...odds.up);
+    if(heard)delta=kind==='tell'?(Math.random()<.8?-1:0):randInt(2,3);
+    else if(Math.random()<rand(...odds.p))delta=randInt(...odds.up);
     else if(kind==='tell'&&Math.random()<.5)delta=-1;
     S.susT=Math.max(0,Math.min(10,before+delta));
     delta=S.susT-before;
     const told=kind==='tell';
-    const text=reaction(kind,S.susT,delta,N);
+    const text=heard?(told?HEARD_TELL(N):HEARD_HIDE(N)):reaction(kind,S.susT,delta,N);
     const head=delta?`疑心 ${delta>0?'+':'−'}${Math.abs(delta)}`:'疑心不变';
     return `<div class="rc ${delta>0?'susc':'up'}"><div><b>${head}<span class="ko i">${N[0]}의 의심 ${S.susT}/10</span></b><div class="chg">${L(text)}</div></div></div>`;
   }
