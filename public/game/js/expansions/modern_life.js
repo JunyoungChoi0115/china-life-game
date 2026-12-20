@@ -1400,18 +1400,37 @@ function modernLifeCashFloor(s,fx){
 /* 장거리 연애 기한: 처음 1년, 연장은 한 번뿐이라 최대 2년까지 */
 (()=>{
   const yr=s=>+((s.D.scenes[s.i]||{}).y||0);
+  /* 연인이 가는 도시: 8개 도시 중, 주인공의 현재 거주지에서 먼 곳(가장 먼 3곳 중 하나) */
+  const LDR_CITIES=[
+    {id:'bj',n:['베이징','北京'],x:116.4,y:39.9},{id:'sh',n:['상하이','上海'],x:121.5,y:31.2},
+    {id:'sz',n:['선전','深圳'],x:114.1,y:22.5},{id:'gz',n:['광저우','广州'],x:113.3,y:23.1},
+    {id:'hz',n:['항저우','杭州'],x:120.2,y:30.3},{id:'cd',n:['청두','成都'],x:104.1,y:30.7},
+    {id:'wh',n:['우한','武汉'],x:114.3,y:30.6},{id:'nj',n:['난징','南京'],x:118.8,y:32.1}];
+  const pickLdrCity=s=>{
+    const cur=(typeof residentCity==='function'?residentCity(s).id:'bj');
+    let base=LDR_CITIES.find(c=>c.id===cur);
+    if(!base){const o=s.p&&s.p.o;base=LDR_CITIES.find(c=>c.id==={sh:'sh',bj:'bj',gd:'gz',zj:'hz',sc:'cd',ne:'bj',sd:'nj',west:'cd'}[o])||LDR_CITIES[0]}
+    const far=LDR_CITIES.filter(c=>c.id!==base.id&&Math.hypot((c.x-base.x)*Math.cos(base.y*Math.PI/180),c.y-base.y)>=1.5)
+      .sort((a,b)=>Math.hypot((b.x-base.x)*.85,b.y-base.y)-Math.hypot((a.x-base.x)*.85,a.y-base.y)).slice(0,3);
+    const c=far[Math.floor(Math.random()*far.length)]||LDR_CITIES.find(x=>x.id!==base.id);
+    return{id:c.id,n:c.n,for:s.ldr};
+  };
+  window.ldrCityOf=s=>(s&&s.ldr&&s.ldr===curP(s)&&s.ldrCity)?s.ldrCity.n:null;
   window.ldrTick=s=>{
     if(!s||!s.D)return;
     if(s.D.inter&&!s.D.inter.some(e=>e.id==='ml_ldr_term1'))s.D.inter.unshift(...LDR_EV());
-    if(!s.ldr){s.ldrY=null;s.ldrP=null;s.ldrExt=0;return}
-    if(s.ldrP!==s.ldr||s.ldrY==null){s.ldrP=s.ldr;s.ldrY=yr(s);s.ldrExt=0;s.fired.delete('ml_ldr_term1');s.fired.delete('ml_ldr_term2')}
+    if(!s.ldr){s.ldrY=null;s.ldrP=null;s.ldrExt=0;s.ldrCity=null;return}
+    if(s.ldrP!==s.ldr||s.ldrY==null){s.ldrP=s.ldr;s.ldrY=yr(s);s.ldrExt=0;s.fired.delete('ml_ldr_term1');s.fired.delete('ml_ldr_term2');
+      if(!(s.ldrCity&&s.ldrCity.for===s.ldr))s.ldrCity=pickLdrCity(s)}
+    else if(!s.ldrCity)s.ldrCity=pickLdrCity(s);
   };
   const live=s=>!!s.ldr&&s.ldr===curP(s)&&isM(s,s.ldr)&&s.ldrY!=null;
   const mk=last=>s=>{
     const p=s.ldr,N=NM(s,p),years=yr(s)-s.ldrY;
+    const CT=(s.ldrCity&&s.ldrCity.n)||['연인의 도시','恋人的城市'];
     const intro=last
       ?[`${years}년째 장거리 연애. 처음 약속했던 기한을 한 번 미뤘고, 이번에는 더 미룰 수 없다. ${N[0]+josa(N[0],'와')} 마주 앉은 영상 통화 화면에서 누군가 먼저 말을 꺼냈다. "이제는 같은 도시에서 얼굴 보고 살든가, 아니면 솔직하게 정리하든가 하자."`,`异地恋已经第${years}年。当初约定的期限已经延过一次，这回不能再拖了。视频通话的两端，有人先开了口：“该在同一座城市见面生活了，要不就坦白地做个了结。”`]
-      :[`장거리 연애를 시작한 지 ${years}년. 정해 둔 기한이 다가왔다. 매주 주고받던 영상 통화에도 어느새 같은 질문이 끼어든다. "우리, 언제까지 이렇게 지낼까?"`,`异地恋已经${years}年，约定的期限到了。每周的视频通话里，不知不觉总会冒出同一个问题：“我们，还要这样多久？”`];
+      :[`${CT[0]}에 있는 ${N[0]+josa(N[0],"와")} 장거리 연애를 시작한 지 ${years}년. 정해 둔 기한이 다가왔다. 매주 주고받던 영상 통화에도 어느새 같은 질문이 끼어든다. "우리, 언제까지 이렇게 지낼까?"`,`和在${CT[1]}的${N[1]}异地恋已经${years}年，约定的期限到了。每周的视频通话里，不知不觉总会冒出同一个问题：“我们，还要这样多久？”`];
     const c=[
      {t:['내가 직장과 생활 기반을 옮겨 연인의 도시로 간다','我调整工作和生活，搬到恋人所在的城市'],fx:{money:-1,dream:-1,bond:2},rel:{[p]:3},run:x=>{x.ldr=null;x.ldrY=null},r:['이삿짐을 싸는 날, 공항에서 기다리던 사람이 캐리어를 대신 받아 들었다. 처음으로 "다녀왔어"라고 말할 수 있는 집이 생겼다.','搬家那天，机场等你的人接过了你的行李箱。你终于有了一个可以说“我回来了”的家。']},
      {t:['연인이 내 도시로 오도록 함께 일자리를 알아본다','一起为恋人找来我所在城市的工作'],fx:{dream:1,bond:1},rel:{[p]:2},run:x=>{x.ldr=null;x.ldrY=null},r:['몇 달 동안 이력서와 면접 일정을 같이 챙겼다. 입사 확정 문자가 온 날, 서로의 화면에서 동시에 환호성이 터졌다.','你们花了好几个月一起改简历、排面试。录用短信来的那天，两边的屏幕里同时爆发出欢呼。']}];
