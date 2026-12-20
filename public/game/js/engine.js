@@ -115,8 +115,9 @@ const pair=(s,m)=>{const c=romCands(s).filter(id=>s.rel[id].v>=m&&!(s.ex&&s.ex[i
   return pick.sort((a,b)=>c.indexOf(a)-c.indexOf(b))};
 const NM=(s,id)=>{const p=s?.D?.people?.find(x=>x.id===id);return p&&p.n?val(p.n,s):['알 수 없는 인물','未知人物']};
 const cheatTarget=(o,s,cw)=>Object.keys(o.rel||{}).find(k=>k!==cw&&(ROM[GK(s)]||[]).includes(k)&&ageOK(k)&&val(o.rel[k],s)>0);
-const choosePartner=id=>s=>{const old=curP(s);s.viaAffair=(old!==id&&s.cheat>0&&s.cheatWith===id)?id:(old===id?s.viaAffair:null);if(!isHistG(s)){if(s._cw&&old===s._cw&&id!==s._cw)return;if(old!==id)s.jeal=0}if(old&&old!==id)markEx(s,old);if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
-const dropAll=s=>{const P=curP(s);if(s.ldr===P)s.ldr=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P)markEx(s,P);s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
+const recordRelationshipExit=(s,id)=>{if(!id)return;const y=+((s.D.scenes[s.i]||{}).y||2024);if(s.fiance===id){s.fiance=null;s.engagementEnded=true;if(s.modernLife){s.modernLife.engagementEnded=true;s.modernLife.engagementEndYear=y;s.modernLife.weddingBudgetResolved=false}}if(s.spouse===id){s.marriageSeparated=true;const l=s.modernLife||(s.modernLife={});l.marriageSeparated=true;l.marriageSeparationYear=y;l.marriageSeparationResolved=false}};
+const choosePartner=id=>s=>{const old=curP(s);s.viaAffair=(old!==id&&s.cheat>0&&s.cheatWith===id)?id:(old===id?s.viaAffair:null);if(!isHistG(s)){if(s._cw&&old===s._cw&&id!==s._cw)return;if(old!==id)s.jeal=0}if(old&&old!==id){recordRelationshipExit(s,old);markEx(s,old)}if(s.ex)delete s.ex[id];s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});const p=s.D.people.find(x=>x.id===id);if(p.love)s.f.add(p.love);s.partner=id;s.f.delete('limbo')};
+const dropAll=s=>{const P=curP(s);if(s.ldr===P)s.ldr=null;s.D.people.forEach(p=>{if(p.love)s.f.delete(p.love)});s.partner=null;if(P){recordRelationshipExit(s,P);markEx(s,P)}s.exKind=null;s.cheat=0;s.betrayed=null;s.cheatWith=null};
 const tri=(cond,y0,y1,id,build)=>({id,y0,y1,cond:s=>{const r=cond(s);if(!r)return false;if(['i_three','zq'].includes(id)&&s.ldr&&s.ldr===curP(s)&&Array.isArray(r)&&r.includes(s.ldr))return false;return true},make:s=>{const[a,b]=cond(s),A=NM(s,a),B=NM(s,b),r=build(a,b,A,B);r.c.forEach(o=>{if(!o.norom)o.rom=1});return r}});
 const EV=(id,y0,y1,cond,make)=>({id,y0,y1,k:'event',cond:s=>!!cond(s),make});
 const topRel=(s,min,ex=[])=>s.D.people.filter(p=>!ex.includes(p.id)&&s.rel[p.id].met&&!s.rel[p.id].gone&&s.rel[p.id].v>=min).sort((a,b)=>s.rel[b.id].v-s.rel[a.id].v).map(p=>p.id);
@@ -301,6 +302,7 @@ const tp=(t,l)=>{if(!S)return t;if(l==='ko')t=t.replace(/\{(\w+)\}(이라는|라
 const isKoOnly=()=>document.body.classList.contains('komode');
 const L=(p,i)=>{
   p=val(p,S);
+  if(!Array.isArray(p)||p.length<2){console.warn('[게임 데이터] 한/중 문장 쌍이 아닌 값이 화면에 들어옴:',p,new Error().stack.split('\n').slice(2,4).join(' | '));p=Array.isArray(p)?[p[0]||'',p[0]||'']:['','']}
   const zh=`<span class="zh pr${i?' i':''}" lang="zh">${tp(p[1],'zh')}</span>`;
   const ko=`<span class="ko pr${i?' i':''}" lang="ko">${tp(p[0],'ko')}</span>`;
   return isKoOnly()?ko+zh:zh+ko;
@@ -982,7 +984,7 @@ function cashHTML() {
   const amount=Math.floor(Number(S.cash)||0);
   const yuan=['modern','campus'].includes(S.g)&&['위안','元'].includes(S.cashUnit||'위안');
   const krw=yuan?Math.round(amount*201.2):null;
-  return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-sizing:border-box;max-width:100%">
+  return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;overflow:visible;flex:none;height:auto;min-height:max-content;box-sizing:border-box;max-width:100%">
     <span style="white-space:nowrap;flex:none">现金 <span class="ko i">현금</span></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;max-width:100%;text-align:right">
       <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${amount.toLocaleString('ko-KR').replace('-','−')} ${S.cashUnit || ''}</b>
@@ -1388,97 +1390,54 @@ function introPop(c){
  * 원래 선택지의 조건·효과는 보존하고, 고정 선택 사건은 제외한다. */
 function ensureThreeEventChoices(c){
   if(!c||c.fixedChoices||!Array.isArray(c.c))return c;
+  const available=c.c.filter(o=>ok(o,S)).length;
+  if(available>=3)return c;
   const title=Array.isArray(c.t)?c.t.join(' '):String(c.t||'');
-  const text=c.c.map(o=>[...(Array.isArray(o.t)?o.t:[]),...(Array.isArray(o.r)?o.r:[])].join(' ')).join(' ');
-  const context=title+' '+text;
   const hist=S.g==='hist'||['palace','tang'].includes(S.D&&S.D.key);
-  const romance=/(연인|연애|사랑|고백|결혼|이별|데이트|질투|메시지|재회|약속|마음|편지|동거|婚|恋|爱|约会|嫉妒|重逢|告白|感情|心意)/i.test(context);
-  const economy=/(돈|현금|집|주거|사업|투자|급여|저축|대출|계약|彩礼|房|钱|投资|创业|借款|存款)/i.test(context);
-  const health=/(병원|응급|아프|건강|휴식|피로|부상|질병|药|病|健康|休息|受伤)/i.test(context);
-  const work=/(직장|회사|상사|동료|취업|퇴사|승진|업무|创业|工作|同事|老板|职场)/i.test(context);
-  const study=/(학교|대학|시험|수업|공부|진학|교수|학생|学校|大学|考试|学习|老师)/i.test(context);
-  const candidates=[];
-  if(romance){
-    candidates.push({
-      t:['상대의 이야기를 먼저 듣고 서로 부담 없는 방법을 찾는다','先听对方把话说完，再一起找个彼此都能接受的办法'],
-      r:['서로의 사정을 차분히 나누자 감정이 누그러졌다. 서두르지 않고 다음 걸음을 정하기로 했다.','两人平静地说出各自的难处，情绪渐渐缓和。你们决定不急着下结论，再商量下一步。'],
-      fx:hist?{favor:1}:{bond:1}
-    },{
-      t:['내 마음과 지켜야 할 경계를 솔직하게 전한다','坦诚表达自己的心意，也说明希望守住的界限'],
-      r:['솔직한 대화 끝에 서로 받아들일 수 있는 선을 확인했다. 당장 답을 내리지는 않았지만 오해는 줄었다.','坦诚交谈后，你们确认了彼此能够接受的界限。虽然没有立刻得出结论，误会却少了许多。'],
-      fx:hist?{wit:1}:{bond:1,hp:1}
-    });
-  }else if(economy){
-    candidates.push({
-      t:['당장 결정하지 않고 비용과 위험을 다시 따져 본다','不急着决定，重新核算成本与风险'],
-      r:['계산을 다시 해 보니 놓친 조건이 보였다. 무리하지 않는 선에서 결정을 미뤘다.','重新核算后，你发现了先前忽略的条件，决定暂缓行动，不让自己承担过大的风险。'],
-      fx:hist?{wit:1}:{dream:1}
-    },{
-      t:['믿을 만한 사람에게 조건을 확인하고 작은 규모로 시작한다','向可靠的人确认条件，先从小规模尝试'],
-      r:['주변의 조언을 듣고 위험을 줄일 방법을 찾았다. 큰 성과는 아니어도 경험과 선택지가 남았다.','听取身边人的建议后，你找到了降低风险的办法。虽然成果不大，却积累了经验，也保留了后路。'],
-      fx:hist?{favor:1}:{dream:1,bond:1}
-    });
-  }else if(health){
-    candidates.push({
-      t:['무리하지 않는 선에서 도움을 구하고 회복을 우선한다','量力而行，寻求帮助，把恢复状态放在首位'],
-      r:['주변의 도움을 받아 한숨 돌렸다. 당장의 성과보다 몸을 지키는 일이 먼저라는 걸 배웠다.','在身边人的帮助下，你终于缓了口气，也明白比起眼前的成绩，照顾好自己更重要。'],
-      fx:hist?{life:1}:{hp:1}
-    },{
-      t:['상태를 기록하고 필요한 진료나 상담을 예약한다','记录身体状况，预约必要的诊疗或咨询'],
-      r:['상태를 구체적으로 확인하자 막연한 불안이 줄었다. 앞으로의 일정도 몸 상태에 맞춰 조정했다.','具体了解情况后，原本的不安减轻了。你也根据身体状况调整了接下来的安排。'],
-      fx:hist?{wit:1}:{hp:1,dream:1}
-    });
-  }else if(work){
-    candidates.push({
-      t:['동료들과 역할을 나누고 현실적인 일정을 다시 잡는다','和同事重新分工，制定切实可行的时间表'],
-      r:['혼자 떠안던 일을 나누자 실수가 줄고 협업도 나아졌다.','把独自承担的工作分出去后，失误减少了，合作也顺畅起来。'],
-      fx:hist?{favor:1}:{bond:1,hp:1}
-    },{
-      t:['당장의 평가보다 장기적으로 배울 수 있는 일을 택한다','比起眼前的评价，选择更有长期学习价值的工作'],
-      r:['눈앞의 성과는 조금 늦어졌지만 새로운 경험과 다음 기회를 얻었다.','眼前的成果来得稍晚，但你获得了新的经验和下一次机会。'],
-      fx:hist?{wit:1}:{dream:1}
-    });
-  }else if(study){
-    candidates.push({
-      t:['친구나 선생님에게 모르는 부분을 물어 함께 해결한다','向同学或老师请教不懂的地方，一起解决问题'],
-      r:['혼자 끙끙대던 문제가 풀리기 시작했다. 도움을 주고받을 관계도 생겼다.','独自苦恼的问题终于有了头绪，你也建立起了互相帮助的关系。'],
-      fx:hist?{wit:1}:{dream:1,bond:1}
-    },{
-      t:['우선순위를 정해 한 가지 목표부터 차근차근 준비한다','先排定优先顺序，从一个目标开始逐步准备'],
-      r:['모든 것을 한꺼번에 해결하려 하지 않자 부담이 줄었다. 작은 진전이 다음 자신감으로 이어졌다.','不再试图一次解决所有问题后，压力减轻了。小小的进步也带来了新的信心。'],
-      fx:hist?{wit:1}:{dream:1,hp:1}
-    });
-  }else{
-    candidates.push({
-      t:['주변의 상황을 더 살핀 뒤 신중하게 결정한다','再观察一下周围情况，谨慎作出决定'],
-      r:['서두르지 않고 한 번 더 살핀 덕분에 놓칠 뻔한 사정을 알게 되었다.','没有急着决定，多确认了一遍，你发现了先前忽略的细节。'],
-      fx:hist?{wit:1}:{dream:1}
-    },{
-      t:['주변 사람들과 의견을 나누고 함께할 방법을 찾는다','和身边的人交换意见，寻找可以一起行动的办法'],
-      r:['서로 다른 생각을 듣고 나니 혼자서는 보이지 않던 방법이 떠올랐다.','听取不同的想法后，你想到了独自一人时没有发现的办法。'],
-      fx:hist?{favor:1}:{bond:1}
-    });
-  }
-  // 모드별 능력치 목록에 없는 효과 키는 제거하고, 효과가 비면 유효한 능력치로 대체한다.
+  const third={
+    '경시대회 추천':{t:['관심 있는 친구와 준비 계획을 세워 예선부터 함께 도전한다','和感兴趣的同学制定准备计划，从预赛开始一起挑战'],r:['혼자 결과를 감당하기보다 서로 약점을 나누며 준비했다. 결과와 관계없이 배운 것이 남았다.','你们不再独自承担压力，而是互相弥补弱项。无论结果如何，都有所收获。'],fx:{dream:1,bond:1}},
+    '밤샘의 대가':{t:['밀린 일을 나누고 이번 주 목표를 현실적으로 줄인다','分担积压的任务，把本周目标调整得更实际'],r:['해야 할 일을 다시 나누자 밤을 새우지 않고도 중요한 과제를 끝낼 수 있었다.','重新分配任务后，你们不必熬夜也完成了重要事项。'],fx:{hp:1,dream:1}},
+    '반의 중심':{t:['친구들과 역할을 나눠 모두가 참여할 수 있게 한다','和同学分工，让每个人都能参与'],r:['한 사람이 무대를 이끄는 대신 반 전체가 함께 준비했다.','不再由一个人承担舞台，而是全班一起准备。'],fx:{bond:1,dream:1}},
+    '체육 특기 제안':{t:['일정 기간 훈련을 체험한 뒤 진학 계획과 함께 결정한다','先体验一段时间训练，再结合升学计划作决定'],r:['직접 경험해 보니 운동의 가능성과 공부에 필요한 시간이 모두 보였다.','亲自体验后，你看清了体育发展的可能，也看清了学习所需的时间。'],fx:{hp:1,dream:1}},
+    '무리한 운동':{t:['코치에게 통증을 알리고 훈련 강도를 조정한다','把疼痛情况告诉教练，调整训练强度'],r:['무리한 훈련을 멈추고 회복 계획을 세웠다. 잠시 뒤처져도 오래 운동하려면 필요한 선택이었다.','你停止了过量训练并制定恢复计划。即使暂时落后，这也是为了走得更远。'],fx:{hp:1}},
+    '캠퍼스 대출의 유혹':{t:['학교 상담 창구에 계약 조건을 보여 주고 피해 사례를 확인한다','把合同拿给学校咨询窗口，核实风险与受害案例'],r:['이자와 연체 조건을 확인한 뒤 서명하지 않았다. 급한 돈보다 더 큰 빚을 피했다.','核实利息和逾期条款后，你没有签字，避免了比眼前缺钱更大的债务。'],fx:{dream:1,bond:1}},
+    '학회 발표 기회':{t:['지도교수에게 초안을 검토받고 발표 범위를 분명히 한다','请导师审阅初稿，并明确自己的报告范围'],r:['발표의 초점이 또렷해졌다. 공동 발표자와도 기여한 부분을 미리 합의했다.','报告重点变得清晰，你也提前和合作者确认了各自的贡献。'],fx:{dream:1,bond:1}},
+    '동아리와 학점 사이':{t:['회장직은 유지하되 실무를 나누고 시험 기간에는 활동을 줄인다','保留社长职务，但分担事务并在考试周减少活动'],r:['모든 일을 직접 맡지 않기로 했다. 동아리도 학업도 지속할 수 있는 선을 찾았다.','你不再事事亲力亲为，找到了兼顾社团与学业的可持续方式。'],fx:{bond:1,hp:1}},
+    '기숙사 축제의 주인공':{t:['무대 진행과 기록을 친구들과 나눠 맡는다','和室友分担舞台执行与活动记录'],r:['각자 잘하는 일을 맡으니 축제 준비가 한결 수월해졌다.','每个人负责擅长的部分，节庆筹备顺利了许多。'],fx:{bond:1,dream:1}},
+    '너무 많은 약속':{t:['중요한 약속 하나를 지키고 나머지는 솔직히 일정을 다시 잡는다','先兑现一项重要约定，其余的坦诚改期'],r:['모두에게 맞추려다 지치는 대신, 가능한 시간을 분명히 전했다.','你没有为了满足所有人而耗尽自己，而是明确说明了能安排的时间。'],fx:{hp:1,bond:1}},
+    '교내 체육대회':{t:['경기 운영과 응원을 함께 맡아 팀 전체를 돕는다','协助赛事组织与助威，支持整个队伍'],r:['직접 뛰지 않아도 팀에 기여할 방법은 있었다. 친구들은 네가 맡은 역할을 기억했다.','即使不上场，也有支持团队的方式。朋友们记住了你的付出。'],fx:{bond:1}},
+    '무리한 다이어트·운동':{t:['보건 교사나 의료진에게 상담하고 건강한 목표를 다시 세운다','向校医或专业人员咨询，重新制定健康目标'],r:['체중보다 몸 상태를 먼저 살피기로 했다. 식사와 운동을 무리하지 않는 방식으로 바꿨다.','你决定先关注身体状态，而不是体重，并调整饮食与运动方式。'],fx:{hp:2}},
+    '건강한 생활 리듬':{t:['주중 하루는 함께 움직이고 나머지 시간은 각자 회복에 쓴다','每周选一天一起活动，其余时间各自休息恢复'],r:['함께하는 시간과 혼자 쉬는 시간이 모두 필요하다는 데 뜻을 모았다.','你们达成共识：共同活动和独处休息都不可缺少。'],fx:{hp:1,bond:1}},
+    '무리해도 괜찮다는 착각':{t:['상사에게 우선순위를 확인하고 기한을 재협상한다','向上司确认优先级，重新协商截止时间'],r:['모든 일을 동시에 끝내려 하지 않자 실수가 줄었다. 업무 범위도 현실적으로 정리됐다.','不再试图同时完成所有任务后，失误减少，工作范围也更合理。'],fx:{hp:1,dream:1}},
+    '첫 목돈을 모으다':{t:['일부를 자기 교육이나 자격 취득에 투자한다','拿出一部分用于自己的学习或资格培训'],r:['당장의 소비는 줄었지만 다음 선택지를 넓힐 기술을 얻었다.','虽然减少了眼前消费，却获得了拓宽未来选择的技能。'],fx:{dream:2,money:-1}},
+    '돈이 생기자 늘어나는 부탁':{t:['필요한 사정을 함께 확인하고 감당 가능한 범위만 돕는다','先了解对方的实际困难，只在自己承受得起的范围内帮忙'],r:['무조건 거절하거나 무리하게 내어 주는 대신, 가능한 도움의 범위를 분명히 했다.','你没有一味拒绝，也没有勉强自己，而是明确了能够提供的帮助。'],fx:{bond:1,money:-1}},
+    '새로운 기회를 잡다':{t:['작은 과제를 먼저 맡아 적성과 조직의 지원을 확인한다','先接手一个小项目，确认是否适合自己以及团队支持是否到位'],r:['작게 시작하니 위험을 줄이면서 새 업무의 가능성을 확인할 수 있었다.','从小处着手，既降低了风险，也验证了新工作的可能性。'],fx:{dream:1,hp:1}},
+    '안정에 안주하고 싶은 마음':{t:['현재 생활을 지키면서 부담 없는 도전을 하나 병행한다','在维持现有生活的同时，尝试一项负担不大的新挑战'],r:['안정을 버리지 않고도 조금씩 앞으로 나아갈 수 있다는 걸 알았다.','你发现，不必放弃稳定，也能一点点向前走。'],fx:{dream:1,hp:1}},
+    '함께 버틴 동료들':{t:['힘들었던 시기를 돌아보고 서로에게 필요한 도움을 묻는다','回顾一起熬过的日子，询问彼此现在需要什么帮助'],r:['추억만 나누던 모임이 서로의 현재를 돌보는 관계로 이어졌다.','聚会不再只是回忆过去，也让你们开始关心彼此的近况。'],fx:{bond:2}},
+    '관계가 넓어지며 생긴 피로':{t:['연락 빈도를 조정하되 중요한 관계에는 먼저 마음을 전한다','调整联系频率，但主动向重要的人表达心意'],r:['모든 연락에 즉시 답하지 않아도 관계가 끝나는 것은 아니었다. 소중한 사람과는 오히려 대화가 깊어졌다.','你发现不必立刻回复每条消息，关系也不会因此结束；重要的人反而聊得更深了。'],fx:{hp:1,bond:1}},
+    '무대가 열리다':{t:['작은 역할부터 맡아 무대 경험을 쌓는다','先从小角色做起，积累舞台经验'],r:['주인공은 아니었지만 준비 과정에서 자신에게 맞는 역할을 발견했다.','你虽不是主角，却在准备过程中找到了适合自己的位置。'],fx:{dream:1,bond:1}},
+    '모두가 모인 밤':{t:['서로의 관심사를 모아 다음에 함께할 작은 모임을 기획한다','整理大家的兴趣，策划下一次小型聚会'],r:['당장 큰일을 벌이기보다 정기적으로 만날 이유가 생겼다.','你们没有急着做大事，而是有了定期相聚的理由。'],fx:{bond:2}},
+    '베이징 마라톤':{t:['급수와 응원 지점을 맡아 참가자들의 완주를 돕는다','负责补给和沿途助威，帮助参赛者完成比赛'],r:['결승선을 통과한 친구들은 네가 건넨 물과 응원을 오래 기억했다.','冲过终点的朋友们，久久记得你递来的水和鼓励。'],fx:{bond:1,hp:1}},
+    '과신의 대가':{t:['의료진의 지시에 따라 회복하고 업무 복귀 시점을 조정한다','遵从医嘱恢复，并调整复工时间'],r:['회복을 서두르지 않기로 했다. 몸이 나아진 뒤에도 무리하지 않을 기준을 세웠다.','你不再急于恢复工作，并为康复后避免过劳设定了标准。'],fx:{hp:2,dream:-1}},
+    '전교 1등':{t:['서로 모르는 과목을 가르쳐 주며 함께 공부한다','互相讲解不擅长的科目，一起学习'],r:['경쟁하던 사이에 협력이 생겼다. 성적뿐 아니라 서로를 이해하는 폭도 넓어졌다.','竞争关系变成了合作。你们不仅提升了成绩，也更理解彼此。'],fx:{dream:1,bond:1}},
+    '1등의 무게':{t:['믿을 만한 친구나 선생님에게 부담을 털어놓는다','向信任的朋友或老师倾诉压力'],r:['혼자 버티던 부담을 나누자 숨 돌릴 틈이 생겼다.','把独自承受的压力说出来后，你终于有了喘息的空间。'],fx:{hp:1,bond:1}},
+    '작은 무대':{t:['함께 준비한 친구들의 공을 먼저 소개한다','先介绍并感谢一起准备的同学'],r:['당신의 소감은 짧았지만, 무대를 함께 만든 사람들의 이름이 오래 남았다.','你的发言很简短，却让共同完成舞台的人们被记住了。'],fx:{bond:2}},
+    '꿈과 현실':{t:['정해진 기간만큼 꿈을 시험해 보고 결과에 따라 다시 판단한다','给梦想设定一段试行期限，再根据结果重新判断'],r:['꿈을 포기하지도 무기한 미루지도 않았다. 확인할 기준과 다시 결정할 날짜가 생겼다.','你既没有放弃梦想，也没有无限期拖延，而是设定了检验标准和重新决定的日期。'],fx:{dream:1,hp:1}},
+    '모두의 생일 파티':{t:['준비가 서툰 친구를 도와 파티를 함께 마무리한다','帮助不擅长筹备的朋友，一起完成派对'],r:['사진 한 장보다 준비 과정에서 서로 도운 일이 더 오래 기억에 남았다.','比起一张合照，筹备时互相帮助的经历更令人难忘。'],fx:{bond:1}},
+    '모두의 해결사':{t:['도울 일을 정해 맡고 나머지는 당사자가 직접 해결하도록 한다','明确自己能帮的部分，其余让当事人自己处理'],r:['도움을 끊지는 않되 모든 책임을 떠안지도 않았다. 주변 사람들도 각자의 몫을 맡기 시작했다.','你没有停止帮助，却也不再承担所有责任。身边的人开始各自负责。'],fx:{bond:1,hp:1}},
+    '봄날의 오후':{t:['먼저 말을 걸고 함께 쉬거나 산책할지 상대의 뜻을 묻는다','主动搭话，询问对方想一起休息还是散步'],r:['상대의 기분을 확인한 뒤 잠깐 함께 시간을 보냈다. 부담 없는 대화가 이어졌다.','确认对方的心情后，你们一起待了一会儿，聊得轻松自然。'],fx:{bond:1,hp:1}},
+    '들뜬 마음':{t:['장난이 지나쳤던 이유를 설명하고 다음부터 지킬 선을 약속한다','解释玩笑为何过了火，并约定以后注意分寸'],r:['사과에 설명과 약속이 더해지자 오해가 풀렸다. 관계도 한결 편안해졌다.','道歉之外，你也解释了原因并作出承诺，误会逐渐解开，关系轻松了许多。'],fx:{bond:1,dream:1}},
+    '응급실에서의 재회':{t:['진료가 끝난 뒤 서로 괜찮을 때 따로 이야기하자고 제안한다','提议等诊疗结束、双方都方便时再单独谈谈'],r:['진료 중에는 환자와 의료진의 거리를 지켰다. 다만 끝난 뒤 대화를 나눌 약속은 남았다.','诊疗期间，你们保持了病人与医护人员的界限，但约好了之后再谈。'],fx:{hp:1,bond:1}},
+    '10년 전 타임캡슐':{t:['오늘의 짧은 편지를 새로 넣고 다음 약속을 남긴다','放入一封写给今天的短笺，并留下下次开启的约定'],r:['과거의 자신에게 답하는 대신 지금의 마음을 기록했다. 다음에 열 때는 또 다른 이야기가 쌓여 있을 것이다.','你没有只回答过去的自己，而是记录了此刻的心情。下次打开时，又会多一段新的故事。'],fx:{dream:1,bond:1}}
+  };
+  const key=Object.keys(third).find(k=>title.includes(k));
+  if(!key)return c;
+  const option={...third[key],fx:{...(third[key].fx||{})}};
   const validStats=new Set((S.D.stats||[]).map(x=>x[0]));
-  for(const option of candidates){
-    if(option.fx){
-      for(const key of Object.keys(option.fx))if(!validStats.has(key))delete option.fx[key];
-      if(!Object.keys(option.fx).length){
-        const fallback=hist?'wit':validStats.has('dream')?'dream':validStats.has('mood')?'mood':validStats.has('score')?'score':(S.D.stats||[])[0]?.[0];
-        if(fallback)option.fx[fallback]=1;
-      }
-    }
-  }
-  let available=c.c.filter(o=>ok(o,S)).length;
-  for(const option of candidates){
-    if(available>=3)break;
-    option._autoBalance=true;
-    c.c.push(option);
-    if(ok(option,S))available++;
-  }
-  // 선택지 풀을 의도적으로 제한한 사건도 최소 3개까지는 실제 화면에 노출한다.
-  if(c.pool&&available>=3)c.pool=Math.max(3,Math.min(4,Number(c.pool)||3));
+  for(const stat of Object.keys(option.fx||{}))if(!validStats.has(stat))delete option.fx[stat];
+  if(!Object.keys(option.fx||{}).length){const fallback=hist?'wit':validStats.has('dream')?'dream':(S.D.stats||[])[0]?.[0];if(fallback)option.fx={[fallback]:1}}
+  c.c.push({...option});
+  if(c.pool)c.pool=Math.max(3,Math.min(4,Number(c.pool)||3));
   return c;
 }
 function show(c){
@@ -1499,7 +1458,7 @@ function show(c){
   }
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
-  const chips=o=>{const ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));
+  const chips=o=>{let ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));if(!ps.length&&(c.meet||[]).length){const rk=new Set([...Object.values(typeof RAKE!=='undefined'?RAKE:{}).map(r=>r&&r.id),...(typeof RAKE_RIVAL!=='undefined'?Object.values(RAKE_RIVAL).flat():[])]);ps=c.meet.filter(k=>rk.has(k)).map(k=>S.D.people.find(p=>p.id===k))}ps=ps.filter(Boolean);
     const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`);const tg=cheatTarget(o,S,cw);if(tg){const W=NM(S,tg);a.push(`<span class="chip warn">💔 外遇对象 · ${W[1]}<span class="ko i" style="color:inherit">바람 상대 ${W[0]}</span></span>`)}}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
     if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
     return a.length?`<span class="chips">${a.join('')}</span>`:''};
