@@ -230,6 +230,9 @@ function modernLifeHTML(){
   const stuCareer=stg==='hs'?'고등학생':worker?(S.f.has('trade')?'장사 수습':'공장 노동자'):'대학생';
   const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
   const it=S.intern,internTag=it&&it.left>0?` · 인턴 (${it.total-it.left+1}/${it.total}개월차)`:'';
+  /* 대학 시기에는 '직업' 대신 소속(학생회 등)·알바를 보여 준다. 소속 플래그는 S.f 에 둔다(예: student_council). */
+  const AFFIL=[['student_council','学生会','학생회']],PT={shop:'가게·식당 알바',tutor:'과외'};
+  const affil=stg==='uni'&&!worker?(()=>{const tags=AFFIL.filter(a=>S.f.has(a[0])).map(a=>`<span class="lb-badge">${a[1]} ${a[2]}</span>`),pj=PT[(S.studentBudget||{}).job];return (tags.length?tags.join(' '):'소속 없음')+' · '+(pj||'알바 안 함')})():'';
   const cell=(zh,ko,value,cls='')=>`<div class="lb-cell${cls}"><span>${zh}<small>${ko}</small></span><b>${value}</b></div>`;
   const stat=(zh,ko,value,max,dk)=>{const d=dk&&(l.lastDelta||{})[dk];const dl=d?` <em class="dl ${d>0?(dk==='stress'?'dn':'up'):(dk==='stress'?'up':'dn')}">${d>0?'▲':'▼'}${num(Math.abs(d))}</em>`:'';return cell(zh,ko,num(Math.max(0,Math.min(max,value||0)))+dl)};
   const housingNow=student?(stg==='hs'?'가족과 거주':worker?'공장 기숙사 · 일터 인근':S.f.has('local')?'집에서 통학':'대학 기숙사'):null;
@@ -246,7 +249,7 @@ function modernLifeHTML(){
 
   return `<div class="lifebox">
     <div class="lb-title">生活进度 <span class="ko i">생활·경력 기록</span></div>
-    ${cell('职业','직업',(student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)+internTag)}
+    ${affil?cell('所属·兼职','소속 · 알바',affil):cell('职业','직업',(student?stuCareer:`${l.career||'진로 미정'}${status?` · ${status}`:''}`)+internTag)}
     ${student&&Number(l.experience)>0?cell('经验','실무 경험',num(l.experience)):''}
     ${(()=>{if(student)return '';const E=S.modernLife.employers||[],pend=S.f.has('zs_iv')&&!S.f.has('hopped')&&!S.f.has('hop_declined');
       if(E.length>=2){const cur=E[E.length-1],prev=E.slice(0,-1).map(e=>e.label).join('·');return cell('雇主','회사',`${cur.label} (현재) · ${cur.ko} ← ${prev}`)}
