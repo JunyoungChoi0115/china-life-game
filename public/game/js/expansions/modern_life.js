@@ -583,6 +583,29 @@ function modernLifeSummary(s){
   if(l.parentCareResolved)notes.push(l.parentCarePlan==='benefits'?'부모님의 연금·의료 보장과 지역 복지 제도를 확인해 노후 부담을 나눴다.':l.parentCarePlan==='limited'?'부모님과 가능한 지원 범위를 솔직하게 논의했다.':'부모님의 노후 생활비를 살피고 감당할 수 있는 범위에서 지원했다.');
   if(l.retirementPlan)notes.push(l.retirementPlan==='steady'?'사회보험 납부 내역을 확인하고 장기 저축으로 노후를 준비했다.':l.retirementPlan==='family'?'가족과 노후 주거 및 돌봄 계획을 미리 논의했다.':'현재 형편을 고려해 노후 준비 계획을 점검했다.');
   if((l.stress||0)>=8)notes.push('일과 생활의 균형이 흔들려 휴식과 건강 관리가 중요한 과제로 남았다.');
+  /* 여성 주인공 전용 생애 선택을 엔딩·인생 기록에 빠짐없이 반영한다. */
+  const fp=s.p?.g==='f'?(s.femaleLife||{}):{};
+  const chose=(...keys)=>keys.some(k=>(fp[k]||0)>0);
+  if(chose('boundaries','network','assertive'))
+    notes.push('직장 회식과 관계 형성 과정에서 자신의 경계를 지키고 동료와 연결되는 방식을 선택했다.');
+  if(chose('credit','collaborate','document','contract_clarity','contract_search','contract_change','lead_negotiate','lead_trial','lead_specialist','reskill','bridge','recovery','career_focus','next_career'))
+    notes.push('직장 계약과 성과 인정, 승진·재교육에서 자신의 기준을 세우며 경력의 방향을 직접 선택했다.');
+  if(chose('independent','shared','planned','cohabit','separate_home','cohabit_later'))
+    notes.push('독립 주거와 동거 여부를 생활비·안전·개인 공간까지 고려해 스스로 결정했다.');
+  if(chose('own_timing','relationship','practical'))
+    notes.push('결혼과 관계에 대한 주변의 기대를 살피면서도 자신의 속도와 현실적인 생활 조건을 기준으로 삼았다.');
+  if(chose('shared_care','care_service','career_pause','family_rota','work_support','professional_care'))
+    notes.push('가족 돌봄을 혼자 떠안지 않고 가족 구성원, 직장 제도 또는 전문 서비스와 나누는 방법을 찾았다.');
+  if(chose('childfree'))
+    notes.push('자녀 없이 살아가는 선택을 존중하며 두 사람의 관계와 생활을 꾸렸다.');
+  if(chose('shared_parenthood'))
+    notes.push('출산을 선택하며 돌봄과 경력 책임을 함께 나누는 계획을 세웠다.');
+  if(chose('parenthood_later'))
+    notes.push('가족 계획을 서두르지 않고 다시 논의할 시점을 함께 정했다.');
+  if(chose('single_network','single_security','single_open'))
+    notes.push('연애나 혼인 여부에 기대지 않고 우정·이웃·생활 안전망을 바탕으로 독립적인 삶을 설계했다.');
+  if(chose('community','stability','next_balance','next_open'))
+    notes.push('일과 관계, 건강과 공동체 사이에서 지속 가능한 생활의 균형을 스스로 조정했다.');
   if(!notes.length)notes.push('큰 전환보다 일상의 선택을 쌓으며 자신만의 생활 기반을 만들어 갔다.');
   const rows=[['현재 현금',money(s.cash)],['누적 저축',money(l.savings)],['일반 부채',money(generalDebt)],['총 순자산',Math.round(netWorth).toLocaleString('ko-KR')+'위안'],[l.jobStatus==='business'?'최근 사업 손익':'월급',l.jobStatus==='business'&&l.salary<0?'−'+money(-l.salary):money(l.salary)],
     ['직무 능력',String(l.skill||0)],['실무 경험',String(l.experience||0)],['가족 지원 누계',money(l.familySupport)],['생활 경과',(l.months||0)+'개월']];
