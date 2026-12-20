@@ -1279,9 +1279,9 @@ const SCENE_COUPLE={newyear:'guyan',whose:'xiabei',yearend:'boss',festival:'chuh
 /* 한쪽 성별 그림만 있는 장면 */
 const SCENE_ONLY={festival:'f',tassel:'m',danggui:'m',willow:'f',glass:'f',xiliang:'m',archery:'m',wosuo:'f'};
 /* 문화 이벤트 공통 배경은 주인공 성별 접미사를 붙이지 않는다 */
-const SCENE_SHARED=['culture_delivery','culture_996','culture_solo_er','culture_huxuan','culture_fanzhen','hidden_changan_west_market','hidden_tang_qujiang','hidden_shanghai_alley','hidden_wei_palace_garden','place_hospital','place_rooftop','place_rain_street','place_restaurant','place_riverside','place_cafe','place_livingroom','place_classroom','place_art_studio','place_livehouse','place_meeting','place_station','place_photo_studio'];
+const SCENE_SHARED=['culture_delivery','culture_996','culture_solo_er','culture_huxuan','culture_fanzhen','hidden_changan_west_market','hidden_tang_qujiang','hidden_shanghai_alley','hidden_wei_palace_garden','place_hospital','place_rooftop','place_rain_street','place_restaurant','place_riverside','place_cafe','place_livingroom','place_classroom','place_art_studio','place_publisher','place_livehouse','place_meeting','place_station','place_photo_studio'];
 /* 시대극에 같은 제목이 있어 현대극에서만 쓰는 그림 */
-const SCENE_MODERN=['ldr_check','tri_bar','caught','breakup','cooling','phonecheck','suspicion_follow','place_hospital','place_rooftop','place_rain_street','place_restaurant','place_riverside','place_cafe','place_livingroom','place_classroom','place_art_studio','place_livehouse','place_meeting','place_station','place_photo_studio'];
+const SCENE_MODERN=['ldr_check','tri_bar','caught','breakup','cooling','phonecheck','suspicion_follow','place_hospital','place_rooftop','place_rain_street','place_restaurant','place_riverside','place_cafe','place_livingroom','place_classroom','place_art_studio','place_publisher','place_livehouse','place_meeting','place_station','place_photo_studio'];
 /* 2D 그림이 준비된 배경. 2D판에서 여기 없는 장면은 실사 배경을 그대로 쓴다 */
 const SCENE_2D=['ldr_check_f','ldr_check_m','caught_m','caught_f','tri_bar_m','tri_bar_f','archery_m','baqiao_f','baqiao_m','breakup_f','breakup_m','cooling_f','cooling_m','culture_996','culture_delivery','culture_fanzhen'];
 const SCENE_NOBG=new Set(['上元灯火']);  // 같은 한국어 제목을 쓰는 연인 일상 이벤트(tp_lantern)는 배경 제외
