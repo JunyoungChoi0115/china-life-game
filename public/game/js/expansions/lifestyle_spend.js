@@ -70,7 +70,8 @@
       x:[['출퇴근길에 지나가는 차들을 보다가 내 차를 어떻게 할지 생각했다. 지금 탈 차와 앞으로 들일 돈이 맞는지 따져 봐야 한다.','通勤路上看着往来的车，你想起了自己那辆车该怎么办。要算一算，现在的车和今后要花的钱匹不匹配。']],
       c:[...CARS.map(c=>({
         t:s=>{const cur=carOf(s),refund=cur?Math.round(cur.price*(cur.k==='used'?.5:.55)):0,net=c.price-(cur&&cur.k!==c.k?refund:0);return cur&&cur.k===c.k?T(`${c.ko} · 이미 보유 중`,`${c.zh} · 已拥有`):T(`${c.ko}${cur?'로 바꾼다':'를 산다'} · 약 ${won(net)}위안${c.maint?` · 월 유지비 ${won(c.maint)}위안`:''}`,`${cur?'换成':'购买'}${c.zh} · 约${won(net)}元${c.maint?` · 每月用车约${won(c.maint)}元`:''}`)},
-        if:s=>{const cur=carOf(s);if(cur&&cur.k===c.k)return false;if(cur&&CARS.indexOf(c)<CARS.indexOf(cur))return false;const refund=cur?Math.round(cur.price*(cur.k==='used'?.5:.55)):0;return cashOf(s)>=(c.price-refund)*1.2},
+        if:s=>{const cur=carOf(s);if(cur&&cur.k===c.k)return false;if(cur&&CARS.indexOf(c)<CARS.indexOf(cur))return false;return true},
+        get cashLock(){const s=typeof S!=='undefined'?S:null;if(!s||!s.f)return null;const cur=carOf(s),refund=cur?Math.round(cur.price*(cur.k==='used'?.5:.55)):0,need=Math.round((c.price-refund)*1.2);return cashOf(s)>=need?null:[`현금이 ${won(need)}위안 이상 필요해요 (지금 ${won(cashOf(s))}위안)`,`需要至少${won(need)}元现金（现有${won(cashOf(s))}元）`]},
         run:s=>{buyCar(s,c);stress(s,c.rep>=2?-1:0)},
         r:[c.rep>=2?'주차장에 들어서자 사람들의 시선이 차에 먼저 닿았다. 편안함과 부담이 한꺼번에 따라왔다.':'새 차의 시동을 걸었다. 출퇴근길이 조금 달라졌다.',c.rep>=2?'你驶入停车场，别人的目光先落在了车上。舒适与压力一起跟了上来。':'你发动了新车，上下班的路变得有些不同。']
       })),
