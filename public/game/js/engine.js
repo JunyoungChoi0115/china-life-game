@@ -1183,7 +1183,7 @@ const relLabel=(p,r)=>{
   if(r.gone)return['gone','已故','세상을 떠남'];
   if((p.love&&S.f.has(p.love))||S.partner===p.id){
     if(S.spouse===p.id)return isFem(S,p.id)?['love','妻子','아내']:['love','丈夫','남편'];
-    if(S.fiance===p.id)return isFem(S,p.id)?['love fiance','💍 未婚妻','약혼자']:['love fiance','💍 未婚夫','약혼자'];
+    if(S.fiance===p.id)return isFem(S,p.id)?['love fiance','💍 未婚妻','예비 신부']:['love fiance','💍 未婚夫','예비 신랑'];
     return['love','恋人','연인']}
   if(S.ex&&S.ex[p.id]){
     if(S.exSp&&S.exSp[p.id])return isFem(S,p.id)?['ex','前妻','전처']:['ex','前夫','전남편'];
