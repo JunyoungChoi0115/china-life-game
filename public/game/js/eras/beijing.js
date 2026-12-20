@@ -2028,7 +2028,7 @@ MODERN.inter.unshift(
      W(['한 사람이 지출을 관리하되 상대에게 내역을 모두 공유한다','由一人管理支出，但向对方公开所有账目'],{fx:{hp:-1,bond:1},rel:{[curP(s)]:1},set:['BJ_couple_household_budget_seen','BJ_budget_managed']},'당장은 편리했지만 관리하는 사람에게 일이 몰리지 않도록 매달 역할을 다시 확인하기로 했다.','这样做暂时比较方便，但你们约定每月重新确认分工，避免所有事务都压在一个人身上。')
     ]
    })),
-   EV('BJ_child_plan',2022,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!s.f.has('BJ_child_plan_seen'),s=>({
+   EV('BJ_child_plan',2022,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!!s.spouse&&!!(s.modernLife&&s.modernLife.weddingCeremonyDone&&s.modernLife.marriageRegistered)&&!(s.modernLife&&s.modernLife.childDecision)&&!s.f.has('BJ_child_plan_seen'),s=>({
     k:'event',t:['아이를 맞이할 시간','要不要迎接一个孩子'],meet:[curP(s)],
     x:[['친구들의 출산 소식이 이어지고 양가 부모님도 손주 이야기를 꺼낸다. 하지만 두 사람의 일은 한창 바쁘고, 집과 저축도 아직 안정적이지 않다. 아이를 원하는 마음과 현실적인 준비를 함께 이야기해야 한다.','朋友们陆续传来生育的消息，双方父母也开始谈起孙辈。但你们的工作正忙，住房和储蓄也还不稳定。你们需要认真讨论自己的愿望与现实准备。']],
     c:[
@@ -2037,7 +2037,7 @@ MODERN.inter.unshift(
      W(['아이를 갖지 않는 삶도 존중하며 두 사람의 미래를 설계한다','尊重不生育的生活选择，一起规划两人的未来'],{fx:{dream:2,bond:1},rel:{[curP(s)]:2},set:['BJ_child_plan_seen','BJ_child_plan_none']},'부모 세대의 기대와 별개로 두 사람의 생각을 확인했다. 아이가 있든 없든 함께 살아갈 미래를 구체적으로 그려 보기로 했다.','你们没有把父母一辈的期待当成必须完成的任务，而是确认了彼此的想法，并开始规划无论是否有孩子都能共同生活的未来。')
     ]
    })),
-   EV('BJ_childcare_work_return',2023,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&s.f.has('BJ_child_plan_ready')&&!s.f.has('BJ_childcare_work_return_seen'),s=>({
+   EV('BJ_childcare_work_return',2023,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&s.f.has('BJ_child_plan_ready')&&s.f.has('BJ_birth_completed')&&!s.f.has('BJ_childcare_work_return_seen'),s=>({
     k:'event',t:['다시 출근하는 날','重新上班的那一天'],meet:[curP(s),'family'],
     x:[['아이를 맞이한 뒤 육아휴직이 끝나 간다. 회사에서는 복귀 일정을 확인하고, 집에서는 어린이집 적응과 돌봄 시간을 정해야 한다. 한 사람의 희생만으로는 오래 버티기 어렵다.','迎来孩子后，育儿假即将结束。公司在确认返岗日期，家里则要安排托育适应和照护时间。长期依靠一个人牺牲，很难维持下去。']],
     c:[
