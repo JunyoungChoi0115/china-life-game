@@ -763,13 +763,13 @@ const PEAK_N=3; /* 최대(10)인 상태로 지나간 '시기' 수 기준 */
 /* 정점의 대가 > '미래 이야기를 진지하게 꺼낸다' 뒤에 이어지는, 연인과의 구체적인 미래 대화 */
 window.FOLLOW=window.FOLLOW||{};
 /* 생일 파티 '세 명 모으기': 부를 친구를 직접 고른다 */
-const gatherCands=s=>['best','wang','rm','gao2','zheng','tang','zhao','xuyan','chuhang','shen','lu','liu','jiang'].filter((i,k,a)=>a.indexOf(i)===k&&s.rel&&s.rel[i]&&s.rel[i].met&&!s.rel[i].gone&&i!==(typeof curP==='function'?curP(s):null)&&(s.D.people||[]).some(p=>p.id===i&&!p.rom));
+const gatherCands=s=>['best','wang','rm','wenyan','zhou','mentor','chen','xuan','gul','gao2','zheng','tang','zhao','xuyan','chuhang','shen','lu','liu','jiang'].filter((i,k,a)=>a.indexOf(i)===k&&s.rel&&s.rel[i]&&s.rel[i].met&&!s.rel[i].gone&&!(s.ex&&s.ex[i])&&s.rel[i].v>=0&&i!==(typeof curP==='function'?curP(s):null)&&(s.D.people||[]).some(p=>p.id===i&&!p.rom));
 window.FOLLOW=window.FOLLOW||{};
 window.FOLLOW.gather_pick=s=>{
   const g=s._gather||{picked:[],cands:[]},left=g.cands.filter(i=>!g.picked.includes(i));
   if(!left.length)return null;
   const n=g.picked.length+1;
-  return{id:'gather_pick',k:'event',kl:['人缘 · 派对','인연 · 생일 파티'],t:['谁来参加？','누구를 부를까'],
+  return{id:'gather_pick',k:'event',kl:['人缘 · 派对','인연 · 생일 파티'],t:['누구를 부를까','谁来参加？'],
     h:['중국어로 사람들을 한자리에 부르는 것을 \'攒局(짠쥐)\'라고 한다. \'攒\'은 모은다는 뜻이고, 단체방에서 \'谁来？\'라고 물으면 참석 여부를 묻는 말이다.','在中文里，把人凑到一起吃饭玩乐叫“攒局”。群里问一句“谁来？”，就是在确认谁会参加。'],
     x:[[`생일 파티에 부를 친구를 고른다. (${g.picked.length}/3명 선택됨 · 이번이 ${n}번째)`,`挑出生日局要请的朋友。（已选${g.picked.length}/3人，这是第${n}位）`]],
     fixedChoices:true, /* 남은 후보가 적을 때 일반 보충 선택지가 붙지 않도록, 이 사건이 직접 선택지를 구성한다 */
