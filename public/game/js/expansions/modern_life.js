@@ -687,7 +687,7 @@ function modernLifeEndingHTML(s){
     ]
   });
 
-  add('ml_child_planning',2016,2024,s=>married(s)&&s.modernLife.weddingCeremonyDone&&s.modernLife.marriageRegistered&&!s.modernLife.childDecision,{
+  add('ml_child_planning',2016,2024,s=>married(s)&&s.modernLife.weddingCeremonyDone&&s.modernLife.marriageRegistered&&!s.modernLife.childDecision&&!s.f.has('BJ_child_plan_seen'),{
     tz:['아이를 맞이할지, 두 사람의 생활을 더 이어갈지 이야기한다','你们开始讨论是否要孩子，还是继续享受两个人的生活'],
     t:['출산과 가족 계획','生育与家庭计划'],
     h:['출산과 양육은 개인과 부부의 선택이다. 중국에서는 주거 여건, 직장 복귀, 돌봄을 맡을 가족의 거리, 보육 비용 등을 함께 고려하는 가정이 많다. 아이를 갖지 않거나 결정을 미루는 선택도 존중받아야 한다.','生育和养育是个人与伴侣共同面对的选择。住房、工作安排、家人能否帮忙照护以及托育费用，都是需要考虑的现实因素。不生育或暂缓决定同样是可以尊重的选择。'],
@@ -699,7 +699,7 @@ function modernLifeEndingHTML(s){
     ]
   });
 
-  add('ml_pregnancy_confirmation',2016,2024,s=>married(s)&&s.modernLife.childDecision==='yes'&&s.modernLife.pregnancyPlanned&&!s.modernLife.pregnancyConfirmed,{
+  add('ml_pregnancy_confirmation',2016,2024,s=>married(s)&&((s.modernLife.childDecision==='yes'&&s.modernLife.pregnancyPlanned)||s.f.has('BJ_child_plan_ready'))&&!s.modernLife.pregnancyConfirmed,{
     tz:['임신 준비를 시작한 뒤, 병원에서 확인을 받아 본다','开始备孕后，去医院确认身体状况'],
     t:['임신 확인과 초기 검진','确认怀孕与初期检查'],
     h:['임신을 준비하거나 임신 가능성을 확인할 때는 의료기관의 상담과 검진이 중요하다. 임신·출산 관련 의료 서비스와 비용, 직장 제도는 지역과 개인 상황에 따라 차이가 있다.','备孕或确认是否怀孕时，向医疗机构咨询并接受检查很重要。孕产医疗服务、费用和职场制度会因地区与个人情况而异。'],
