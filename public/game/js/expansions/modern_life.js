@@ -552,7 +552,7 @@ function modernLifeSummary(s){
   const homeEquity=homeValue-(l.homeOwned?loan:0);
   const netWorth=(Number(s.cash)||0)+(Number(l.savings)||0)+homeEquity-generalDebt;
   const stability=generalDebt>=5000?'부채 부담이 큰 상태':generalDebt>0?'부채를 상환 중':loan>0?'주택대출을 상환 중':(s.cash||0)>=10000?'비상자금을 확보한 상태':'생활비를 관리하는 상태';
-  const family=s.spouse?'기혼':s.fiance?(l.weddingDelayed?'약혼 · 결혼 연기':l.weddingBudgetResolved?'결혼 준비를 마친 사이':'약혼'):curP(s)?'연애 중':'미혼';
+  const family=s.spouse?(l.marriageSeparated||s.marriageSeparated?'별거 중 · 법적 혼인 유지':'기혼'):s.fiance?(l.weddingDelayed?'약혼 · 결혼 연기':l.weddingBudgetResolved?'결혼 준비를 마친 사이':'약혼'):l.marriageEnded?'이혼 후 독립':curP(s)?'연애 중':'미혼';
   const notes=[];
   if(l.homeOwned)notes.push('주택 마련에 성공했지만 대출 상환을 감당해야 했던 시기가 있었다.');
   else if(l.homeDecision==='later')notes.push('무리한 주택 대출을 피하고 자금 여력을 우선했다.');
@@ -561,7 +561,10 @@ function modernLifeSummary(s){
   if(l.layoffResolved)notes.push('고용 불안을 겪었고, 재취업 또는 생활 재정비를 경험했다.');
   if((l.familySupport||0)>0)notes.push('가족에게 생활비를 보내거나 어려운 시기에 도움을 주었다.');
   if(l.weddingBudgetResolved)notes.push(l.weddingDelayed?'결혼 비용 문제를 두고 충분히 논의하기 위해 결혼을 미뤘다.':'가족과 상의해 결혼 비용과 예식 규모를 결정했다.');
-  if(l.marriageRegistered)notes.push((l.marriageYear||'')+'년에 혼인 등록을 마치고 배우자와 공동의 생활을 시작했다.');
+  if(l.marriageRegistered&&!l.marriageSeparated)notes.push((l.marriageYear||'')+'년에 혼인 등록을 마치고 배우자와 공동의 생활을 시작했다.');
+  if(l.marriageSeparated||s.marriageSeparated)notes.push('법적 혼인 관계는 유지한 채 별거하며 재산·주거·자녀 돌봄 문제를 정리하기로 했다.');
+  if(l.marriageEnded)notes.push((l.divorceYear||'')+'년에 이혼 절차를 마치고 각자의 생활을 다시 꾸리기로 했다.');
+  if(l.engagementEnded)notes.push((l.engagementEndYear||'')+'년에 약혼을 끝내고 결혼 준비를 중단했다.');
   if(l.midlifeMarriageChoice==='independent')notes.push('30대 중반 이후 결혼 여부와 관계없이 친구·취미·공동체를 중심으로 독립적인 삶을 꾸리기로 했다.');
   if(l.midlifeMarriageChoice==='career')notes.push('30대 중반 이후 경제적 안정과 개인의 목표를 우선하면서 결혼 여부는 열어 두기로 했다.');
   if(l.coupleBudgetResolved)notes.push(l.coupleFinance==='shared'?'배우자와 공동 가계를 운영하며 큰 지출과 저축 계획을 함께 결정했다.':l.coupleFinance==='separate'?'서로의 경제적 자율성을 존중하며 공동 지출을 분담했다.':'한 사람의 소득을 중심으로 생활하며 가계 부담을 조정했다.');
@@ -599,7 +602,7 @@ function modernLifeEndingHTML(s){
 
 /* ───────── 가족 형성·중년기 생활 확장 ───────── */
 (()=>{
-  const married=s=>!!(s.spouse||(s.fiance&&!s.modernLife?.weddingDelayed));
+  const married=s=>!!(s.spouse&&!s.modernLife?.marriageSeparated||(s.fiance&&!s.modernLife?.weddingDelayed));
   const family=s=>s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
   const add=(id,y0,y1,cond,o)=>MODERN.daily.push(DE(id,y0,y1,s=>s.g==='modern'&&STAGE(s)==='ad'&&!!s.modernLife&&cond(s),o));
 
@@ -880,7 +883,7 @@ function modernLifeCashFloor(s,fx){
         {t:['둘 다 정리하고 당분간 혼자 산다','两边都了断，暂时一个人住'],rel:{[p]:-2,[o]:-2},fx:{mood:-1,dream:1},run:x=>{x.modernLife.cohabWhoDone=true;x.modernLife.coupleHousingResolved=true;x.exKind='mine';dropAll(x)},r:['두 사람 모두에게 따로 이야기했다. 한동안 연락이 끊겼고, 집은 혼자 쓰기로 했다.','你分别找两个人谈了。联系断了一阵，你决定先一个人住。']}]}});
   MODERN.daily.push(cohabWho);
   const cohabit=DE('ml_couple_housing',2014,2024,
-    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&(!!curP(s)||!!s.spouse||!!s.fiance)&&!s.modernLife.coupleHousingResolved&&(!affairNow(s)||!!s.modernLife.cohabWhoDone)&&!(s.ldr&&s.ldr===curP(s)),
+    s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&(!!curP(s)||!!s.spouse||!!s.fiance)&&!s.modernLife.coupleHousingResolved&&(!s.modernLife.partnerHomeResolved||s.modernLife.cohabitation==='together')&&(!affairNow(s)||!!s.modernLife.cohabWhoDone)&&!(s.ldr&&s.ldr===curP(s)),
     {
       tz:['연인과 함께 살 집을 알아보기 시작했다','开始寻找和伴侣一起居住的房子'],
       t:['同居 · 함께 살 집 정하기','同居 · 选择共同住所'],
@@ -890,7 +893,7 @@ function modernLifeCashFloor(s,fx){
         {t:['교외의 아담한 투룸에서 시작한다 · 월 2,800위안','从郊区舒适的两居室开始 · 月租2,800元'],if:s=>(Number(s.cash)||0)>=5600,run:s=>{const l=life(s);s.cash-=5600;l.housing='couple';l.rent=2800;l.rentDeposit=5600;l.coupleHousingStyle='compact';l.coupleHousingResolved=true;if(typeof syncMoney==='function')syncMoney(s)},r:['보증금과 첫 주거비를 마련해 함께 살 집을 구했다. 넓지는 않지만 둘만의 생활을 시작하기에 충분했다.','你们准备好押金和首期住房费用，租下了共同住所。虽然不算宽敞，但足以开始两个人的生活。']},
         {t:['교통이 편리한 도심 아파트를 구한다 · 월 4,500위안','租住交通便利的市区公寓 · 月租4,500元'],if:s=>(Number(s.cash)||0)>=9000,run:s=>{const l=life(s);s.cash-=9000;l.housing='couple_city';l.rent=4500;l.rentDeposit=9000;l.coupleHousingStyle='city';l.coupleHousingResolved=true;if(typeof syncMoney==='function')syncMoney(s)},r:['통근 시간이 줄고 생활 편의도 좋아졌다. 다만 매달 주거비를 우선적으로 마련해야 한다.','通勤时间缩短，生活也更便利。不过每个月都要优先准备住房开支。']},
         {t:['넓고 시설이 좋은 고급 아파트를 구한다 · 월 6,800위안','租住宽敞、配套完善的高档公寓 · 月租6,800元'],if:s=>(Number(s.cash)||0)>=13600,run:s=>{const l=life(s);s.cash-=13600;l.housing='couple_premium';l.rent=6800;l.rentDeposit=13600;l.coupleHousingStyle='premium';l.coupleHousingResolved=true;if(typeof syncMoney==='function')syncMoney(s)},r:['원하던 공간을 얻었지만 주거비 부담이 커졌다. 다른 소비와 저축 계획도 함께 조정해야 한다.','你们住进了理想的空间，但住房负担也变重了，需要同时调整其他消费和储蓄计划。']},
-        {t:['아직은 각자 살며 공동생활을 더 논의한다','暂时各自居住，继续讨论共同生活'],run:s=>{life(s).coupleHousingResolved=true;life(s).coupleHousingStyle='separate'},r:['서두르지 않고 생활 방식과 비용 분담을 더 이야기하기로 했다.','你们决定不急于搬到一起，先进一步讨论生活方式和费用分担。']}
+        {t:['아직은 각자 살며 공동생활을 더 논의한다','暂时各自居住，继续讨论共同生活'],if:s=>!(s.modernLife?.partnerHomeResolved&&s.modernLife?.cohabitation==='together'),run:s=>{life(s).coupleHousingResolved=true;life(s).coupleHousingStyle='separate'},r:['서두르지 않고 생활 방식과 비용 분담을 더 이야기하기로 했다.','你们决定不急于搬到一起，先进一步讨论生活方式和费用分担。']}
       ]
     });
   MODERN.daily.push(cohabit);
@@ -1072,6 +1075,20 @@ function modernLifeCashFloor(s,fx){
    {t:['예식은 치렀지만 법적 혼인 등록은 당분간 하지 않는다','虽然举办了婚礼，但暂时不办理法律上的结婚登记'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='ceremony_only';s.fired.delete('ml_marriage_registration')},r:['가족 행사는 마쳤지만 법적 등록은 보류했다. 이후의 생활과 선택을 계속 논의하기로 했다.','家庭仪式已经完成，但法律登记暂缓。你们决定继续讨论今后的生活与选择。']}
   ]});
  add(registration);
+
+ const separation=DE('ml_marriage_separation_followup',2014,2024,
+  s=>s.g==='modern'&&STAGE(s)==='ad'&&!!s.spouse&&!!s.modernLife?.marriageSeparated&&!s.modernLife.marriageSeparationResolved,{
+   tz:['별거 중인 배우자와 앞으로의 법적·생활상 관계를 정한다','与分居中的配偶商量今后的法律与生活安排'],
+   t:['별거 이후, 혼인 관계를 어떻게 할까?','分居之后，婚姻关系该如何处理？'],
+   h:['별거와 법적 이혼은 같은 일이 아니다. 감정적인 결별 뒤에도 주거, 재산, 자녀 돌봄, 법적 절차를 차분히 정리해야 한다. 관계를 회복할지, 이혼할지, 별거를 이어 갈지는 당사자의 의사와 안전을 우선해 결정한다.','分居并不等于法律上的离婚。感情破裂后，仍需处理住房、财产、子女照护和法律手续。是否修复关系、办理离婚或继续分居，应优先考虑当事人的意愿与安全。'],
+   x:s=>{const n=NM(s,s.spouse);return [[n[0]+'와 떨어져 지낸 시간이 이어지고 있다. 법적으로는 아직 부부지만, 앞으로의 생활을 더 미룰 수는 없다.','你和'+n[1]+'已经分居一段时间。法律上仍是夫妻，但不能再无限期拖延今后的安排。']]},
+   c:s=>{const id=s.spouse;return [
+    {t:['서로 다시 대화하고 관계 회복을 시도한다','重新沟通，尝试修复关系'],rel:{[id]:2},fx:{bond:2},run:x=>{choosePartner(id)(x);x.marriageSeparated=false;const l=life(x);l.marriageSeparated=false;l.marriageSeparationResolved=true;l.marriageReconciledYear=year(x)},r:['두 사람은 다시 함께 살기로 서두르지 않고, 신뢰와 생활 규칙부터 천천히 회복하기로 했다.','你们没有急着恢复共同生活，而是决定先慢慢重建信任与日常规则。']},
+    {t:['법적 이혼 절차를 진행하고 재산·양육 문제를 정리한다','办理法律离婚手续，并处理财产与子女抚养问题'],fx:{hp:1},run:x=>{const l=life(x);x.spouse=null;x.marriageSeparated=false;l.marriageRegistered=false;l.marriageSeparated=false;l.marriageEnded=true;l.divorceYear=year(x);l.marriageSeparationResolved=true;x.f.add('marriage_divorced')},r:['두 사람은 필요한 절차와 생활 정리를 마치고 각자의 삶을 다시 꾸리기로 했다.','你们完成了必要手续与生活安排，决定重新建立各自的生活。']},
+    {t:['별거를 유지하며 주거·재산·자녀 돌봄부터 정리한다','继续分居，先处理住房、财产与子女照护'],fx:{dream:1},run:x=>{const l=life(x);x.marriageSeparated=true;l.marriageSeparated=true;l.marriageSeparationResolved=true;l.marriageDecision='separated'},r:['당장 이혼하거나 재결합하지는 않았다. 법적 혼인 관계는 유지한 채 현실 문제부터 정리하기로 했다.','你们没有立即离婚或复合，而是在维持法律婚姻关系的同时先处理现实问题。']}
+   ]}
+  });
+ add(separation);
 
  const midlife=DE('ml_midlife_single_choice',2021,2024,
   s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.spouse&&!s.fiance&&age(s)>=33&&!s.modernLife.midlifeMarriageChoice,{
