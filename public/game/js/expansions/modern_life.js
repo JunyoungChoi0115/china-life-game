@@ -257,6 +257,7 @@ function modernLifeHTML(){
       if(pend)return cell('雇主','회사',`회사 A (현재) · 회사 B 이직 제안 검토 중`);return ''})()}
     ${student?'':cell('所在城市','거주 도시',`${residentCity(S).n[0]} (${residentCity(S).n[1]})`)}
     ${cell('居住','거주',housing)}
+    ${student&&(Number(l.savings)||0)>0?cell('存折','저축 통장',`${num(l.savings)}위안 · 연 2% 이자`):''}
     ${cell('流动资金','현금 여력',`${num(liquidBalance)}위안`)}
     ${cell('净资产','총 순자산',`${num(netWorth)}위안`)}
     ${l.homeOwned?cell('房产净值','주택 순자산',`${num(homeEquity)}위안`):''}
