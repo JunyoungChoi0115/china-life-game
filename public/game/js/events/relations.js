@@ -454,8 +454,8 @@ const RAKE={
 Object.entries(RAKE).forEach(([g,R])=>{const P={id:R.id,img:R.img||'',n:R.n,g:'opp',role:R.role};
   (g==='modern'?[MODERN.people]:g==='palace'?[PALACE.people,HIST.people]:[TANG.people,HIST.people]).forEach(L=>{if(!L.some(p=>p.id===R.id))L.push(P)});
   ROM[g]=ROM[g]||[];if(!ROM[g].includes(R.id))ROM[g].push(R.id);AGEGAP[R.id]=1;CHARM[R.id]=R.charm});
-/* 바람둥이 만남은 플레이어의 외도 횟수가 아니라 해당 시대의 사회생활 이벤트로 접근 가능해야 한다.
- * 외도 누적치는 만남 자격이 아니라 RAKE_FALL의 파국 강도 조건에서만 사용한다.
+/* 현대극 바람둥이 루트는 플레이어가 먼저 외도를 저지른 뒤 열린다.
+ * 첫 외도 뒤에는 성별별 후보 한 명, 두 번째 외도부터는 두 후보가 모두 등장할 수 있다.
  */
 /* 현대극 바람둥이는 주인공 성별마다 두 명이다(남주: 린메이·쑤만칭 / 여주: 루샤오·선하오 루트의 shenhao).
  * 한 판에는 둘 중 한 명만 무작위로 나오고, 외도·바람이 2회 이상(cheatTot>=2)이면 둘 다 나올 수 있다.
@@ -464,6 +464,7 @@ const RAKE_RIVAL={m:['rake_m','sumanqing'],f:['rake_m','shenhao']};
 window.rakeSlot=(s,id)=>{
   if(GK(s)!=='modern')return true;
   const pair=RAKE_RIVAL[s.p&&s.p.g];if(!pair||!pair.includes(id))return true;
+  if((s.cheatTot||0)<1)return false;
   if((s.cheatTot||0)>=2)return true;
   if(s.rel&&s.rel[id]&&s.rel[id].met)return true;
   if(!s.rakePick||!pair.includes(s.rakePick)){
