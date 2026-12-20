@@ -1387,7 +1387,9 @@ function introPop(c){
 /* 실제 화면에 표시될 수 있는 선택지가 3개 미만이면 문맥에 맞는 대안을 보충한다.
  * 원래 선택지의 조건·효과는 보존하고, 고정 선택 사건은 제외한다. */
 function ensureThreeEventChoices(c){
-  if(!c||c.fixedChoices||!Array.isArray(c.c)||c.c.length>=3)return c;
+  if(!c||c.fixedChoices||!Array.isArray(c.c))return c;
+  const available=c.c.filter(o=>ok(o,S)).length;
+  if(available>=3)return c;
   const title=Array.isArray(c.t)?c.t.join(' '):String(c.t||'');
   const hist=S.g==='hist'||['palace','tang'].includes(S.D&&S.D.key);
   const third={
@@ -1435,6 +1437,7 @@ function ensureThreeEventChoices(c){
   for(const stat of Object.keys(option.fx||{}))if(!validStats.has(stat))delete option.fx[stat];
   if(!Object.keys(option.fx||{}).length){const fallback=hist?'wit':validStats.has('dream')?'dream':(S.D.stats||[])[0]?.[0];if(fallback)option.fx={[fallback]:1}}
   c.c.push({...option});
+  if(c.pool)c.pool=Math.max(3,Math.min(4,Number(c.pool)||3));
   return c;
 }
 function show(c){
