@@ -1990,6 +1990,7 @@ MODERN.inter.unshift(
 /* 직장·연애·가족의 균형: 성인기 관계 상태에 따라 한 번씩 발생 */
 {
  const W=(t,k,rk,rz)=>({t,r:[rk,rz],...k});
+ const BJY=s=>+((s.D.scenes[s.i]||{}).y||2024);
  const hasCareer=s=>['adco','shanghai','tech','soe','teacher','kaogong','startup','media','bank','beipiao'].some(k=>s.f.has(k));
  MODERN.inter.unshift(
   EV('BJ_work_love_overtime',2020,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!s.f.has('BJ_work_love_overtime_seen'),s=>({
@@ -2028,16 +2029,43 @@ MODERN.inter.unshift(
      W(['한 사람이 지출을 관리하되 상대에게 내역을 모두 공유한다','由一人管理支出，但向对方公开所有账目'],{fx:{hp:-1,bond:1},rel:{[curP(s)]:1},set:['BJ_couple_household_budget_seen','BJ_budget_managed']},'당장은 편리했지만 관리하는 사람에게 일이 몰리지 않도록 매달 역할을 다시 확인하기로 했다.','这样做暂时比较方便，但你们约定每月重新确认分工，避免所有事务都压在一个人身上。')
     ]
    })),
-   EV('BJ_child_plan',2022,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!s.f.has('BJ_child_plan_seen'),s=>({
+   EV('BJ_child_plan',2022,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!s.f.has('BJ_child_plan_seen')&&!(s.modernLife&&s.modernLife.childDecision)&&!!(s.spouse||(s.fiance&&s.modernLife&&s.modernLife.weddingHeld&&!s.modernLife.weddingDelayed)),s=>({
     k:'event',t:['아이를 맞이할 시간','要不要迎接一个孩子'],meet:[curP(s)],
     x:[['친구들의 출산 소식이 이어지고 양가 부모님도 손주 이야기를 꺼낸다. 하지만 두 사람의 일은 한창 바쁘고, 집과 저축도 아직 안정적이지 않다. 아이를 원하는 마음과 현실적인 준비를 함께 이야기해야 한다.','朋友们陆续传来生育的消息，双方父母也开始谈起孙辈。但你们的工作正忙，住房和储蓄也还不稳定。你们需要认真讨论自己的愿望与现实准备。']],
     c:[
-     W(['돌봄과 비용을 먼저 계산하고 함께 준비를 시작한다','先核算照护与费用，开始共同准备'],{fx:{money:-1,bond:2,dream:1},rel:{[curP(s)]:2},set:['BJ_child_plan_seen','BJ_child_plan_ready']},'출산·육아 비용과 휴직 제도, 돌봄 지원을 함께 조사했다. 막연한 기대 대신 현실적인 준비 목록이 생겼다.','你们一起了解生育与育儿成本、休假制度和照护支持。比起空泛的期待，你们有了一份现实的准备清单。'),
-     W(['당분간 경력과 주거를 안정시킨 뒤 다시 논의한다','先稳定职业与住房，之后再讨论'],{fx:{money:1,dream:1},rel:{[curP(s)]:1},set:['BJ_child_plan_seen','BJ_child_plan_delay']},'두 사람은 다시 이야기할 시점을 정했다. 미루는 것이 거절이나 회피가 되지 않도록 계획을 공유했다.','你们约好了再次讨论的时间，也分享了各自的计划，避免把暂缓变成拒绝或逃避。'),
-     W(['아이를 갖지 않는 삶도 존중하며 두 사람의 미래를 설계한다','尊重不生育的生活选择，一起规划两人的未来'],{fx:{dream:2,bond:1},rel:{[curP(s)]:2},set:['BJ_child_plan_seen','BJ_child_plan_none']},'부모 세대의 기대와 별개로 두 사람의 생각을 확인했다. 아이가 있든 없든 함께 살아갈 미래를 구체적으로 그려 보기로 했다.','你们没有把父母一辈的期待当成必须完成的任务，而是确认了彼此的想法，并开始规划无论是否有孩子都能共同生活的未来。')
+     W(['돌봄과 비용을 먼저 계산하고 함께 준비를 시작한다','先核算照护与费用，开始共同准备'],{fx:{money:-1,bond:2,dream:1},rel:{[curP(s)]:2},set:['BJ_child_plan_seen','BJ_child_plan_ready'],run:x=>{const L=x.modernLife||(x.modernLife={});L.childDecision='yes';L.children=1;L.childDecisionYear=BJY(x)}},'출산·육아 비용과 휴직 제도, 돌봄 지원을 함께 조사했다. 막연한 기대 대신 현실적인 준비 목록이 생겼다.','你们一起了解生育与育儿成本、休假制度和照护支持。比起空泛的期待，你们有了一份现实的准备清单。'),
+     W(['당분간 경력과 주거를 안정시킨 뒤 다시 논의한다','先稳定职业与住房，之后再讨论'],{fx:{money:1,dream:1},rel:{[curP(s)]:1},set:['BJ_child_plan_seen','BJ_child_plan_delay'],run:x=>{const L=x.modernLife||(x.modernLife={});L.childDecision='later';L.childDecisionYear=BJY(x)}},'두 사람은 다시 이야기할 시점을 정했다. 미루는 것이 거절이나 회피가 되지 않도록 계획을 공유했다.','你们约好了再次讨论的时间，也分享了各自的计划，避免把暂缓变成拒绝或逃避。'),
+     W(['아이를 갖지 않는 삶도 존중하며 두 사람의 미래를 설계한다','尊重不生育的生活选择，一起规划两人的未来'],{fx:{dream:2,bond:1},rel:{[curP(s)]:2},set:['BJ_child_plan_seen','BJ_child_plan_none'],run:x=>{const L=x.modernLife||(x.modernLife={});L.childDecision='no';L.children=0;L.childDecisionYear=BJY(x)}},'부모 세대의 기대와 별개로 두 사람의 생각을 확인했다. 아이가 있든 없든 함께 살아갈 미래를 구체적으로 그려 보기로 했다.','你们没有把父母一辈的期待当成必须完成的任务，而是确认了彼此的想法，并开始规划无论是否有孩子都能共同生活的未来。')
     ]
    })),
-   EV('BJ_childcare_work_return',2023,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&s.f.has('BJ_child_plan_ready')&&!s.f.has('BJ_childcare_work_return_seen'),s=>({
+   EV('BJ_wedding_ceremony',2014,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&!!s.fiance&&s.fiance===curP(s)&&!s.spouse&&!!l.weddingBudgetResolved&&!l.weddingDelayed&&!l.weddingHeld&&!l.marriageRegistered},s=>{
+    const l=s.modernLife,P=curP(s),N=NM(s,P),big=(l.weddingCost||0)>=6000,gift=big?4000:1200,
+      done=x=>{const L=x.modernLife;L.weddingHeld=true;L.weddingYear=BJY(x)};
+    return{k:'event',t:['결혼식 날','婚礼当天'],meet:[P,'family'],
+     h:['중국의 결혼식에서는 신랑신부가 양가 부모님께 차를 올리는 경차(敬茶)와, 하객이 건네는 축의금 훙바오(红包·份子钱)가 대표적인 절차다. 규모와 순서는 지역과 집안마다 다르다.','中国婚礼上，新人向双方父母敬茶、宾客随礼（红包·份子钱）是常见环节。规模和流程因地区和家庭而异。'],
+     x:[[big?`호텔 연회장에 친척과 직장 동료, 오랜 친구까지 이백여 명이 모였다. 사회자의 안내에 따라 입장을 기다리며 ${N[0]+josa(N[0],'와')} 마지막으로 순서를 확인했다. 양가 부모님은 일찌감치 앞줄에 앉아 계신다.`:`식당 별실에 양가 가족과 가까운 친구 서른 명 남짓이 모였다. 상차림은 소박하지만 꽃과 현수막은 두 사람이 직접 골랐다. 식이 시작되기 전 ${N[0]+josa(N[0],'와')} 마지막으로 순서를 확인했다.`,
+       big?`酒店宴会厅里聚集了两百来位亲戚、同事和多年的朋友。你和${N[1]}在入场前最后确认了一遍流程，双方父母早早坐在了前排。`:`餐厅包间里坐着双方家人和三十来位亲近的朋友。菜色朴素，花和横幅却是你们亲手挑的。开席前，你和${N[1]}最后核对了一遍流程。`]],
+     c:[
+      W(['양가 부모님께 차를 올리고 전통 순서에 따라 인사를 드린다','按传统流程向双方父母敬茶、行礼'],{fx:{bond:2,cash:gift},rel:{[P]:2,family:2},set:['BJ_wedding_held'],run:done},`찻잔을 받은 부모님들의 손이 조금 떨렸다. 하객들이 건넨 홍바오 봉투가 쌓였고, 그날 밤 두 사람은 봉투를 열어 보며 오래 웃었다. 축의금 ${gift.toLocaleString('ko-KR')}위안을 받았다.`,`接过茶杯时，父母们的手都有些发抖。宾客递来的红包越堆越高，当晚你们一边拆一边笑了很久。收到礼金${gift}元。`),
+      W(['친구들이 준비한 영상과 축사 중심으로 가볍게 진행한다','以朋友准备的视频和致辞为主，轻松地办完仪式'],{fx:{bond:2,dream:1,cash:Math.round(gift*.6/100)*100},rel:{[P]:2,family:1},set:['BJ_wedding_held'],run:done},`친구들이 몰래 만든 영상이 나오자 연회장이 웃음바다가 됐다. 부모님 세대에게는 낯선 순서였지만, 마지막에는 다 같이 박수를 쳤다. 축의금 ${(Math.round(gift*.6/100)*100).toLocaleString('ko-KR')}위안을 받았다.`,`朋友们偷偷做的视频一放，全场笑成一片。这样的流程对父母辈有些陌生，但最后大家一起鼓了掌。收到礼金${Math.round(gift*.6/100)*100}元。`),
+      W(['식은 짧게 마치고 가까운 사람들과 오래 이야기하는 시간을 갖는다','仪式从简，多留些时间和亲近的人聊天'],{fx:{bond:1,hp:1},rel:{[P]:3,family:1},set:['BJ_wedding_held'],run:done},'순서는 줄이고 테이블마다 돌며 한 사람씩 인사를 나눴다. 사진은 몇 장 안 남았지만, 오고 간 이야기는 오래 기억에 남았다.','流程压缩了，你们一桌一桌地过去和每个人聊几句。留下的照片不多，说过的话却记了很久。')
+     ]}}),
+   EV('BJ_child_birth',2016,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.childBorn&&BJY(s)>(l.childDecisionYear||0)&&!!(s.spouse||(s.fiance&&l.weddingHeld))},s=>{
+    const l=s.modernLife,P=curP(s),N=NM(s,P),pf=isFem(s,P),mf=s.p.g==='f',who=(mf&&!pf)?0:(!mf&&pf)?1:2,
+      done=x=>{const L=x.modernLife;L.childBorn=true;L.childBirthYear=BJY(x);L.children=1;L.stress=Math.min(20,(L.stress||0)+1)};
+    const intro=[
+      [`임신 사실을 확인한 뒤 열 달이 흘렀다. 병원 가방은 현관에 싸 두었고, 출산 예정일이 코앞이다. 출산 뒤 몸을 회복하고 아이와 보낼 첫 한 달을 어떻게 지낼지 ${N[0]+josa(N[0],'와')} 정해야 한다.`,`确认怀孕后已过了十个月。待产包放在门口，预产期就在眼前。你要和${N[1]}商量，产后怎么恢复身体、怎样度过和孩子在一起的第一个月。`],
+      [`${N[0]}의 임신 사실을 확인한 뒤 열 달이 흘렀다. 병원 가방은 현관에 싸 두었고, 출산 예정일이 코앞이다. 출산 뒤 ${N[0]}의 몸을 회복하고 아이와 보낼 첫 한 달을 어떻게 지낼지 정해야 한다.`,`确认${N[1]}怀孕后已过了十个月。待产包放在门口，预产期就在眼前。你们要商量产后${N[1]}怎么恢复身体、怎样度过和孩子在一起的第一个月。`],
+      [`아이를 맞이할 날이 가까워졌다. 병원 가방은 현관에 싸 두었다. 두 사람이 아이와 보낼 첫 한 달을 어떻게 지낼지 ${N[0]+josa(N[0],'와')} 정해야 한다.`,`迎接孩子的日子近了。待产包放在门口。你要和${N[1]}商量怎样度过和孩子在一起的第一个月。`]][who];
+    const c=[];
+    if((s.cash||0)>=5000)c.push(W(['산후조리원(月子中心)을 예약하고 두 사람이 함께 휴가를 낸다 · 2,000위안','预订月子中心，两人一起请假陪护 · 2000元'],{fx:{cash:-2000,hp:1,bond:1},rel:{[P]:2},set:['BJ_child_born'],run:done},'조리원 직원들이 신생아 돌봄을 알려 주었다. 두 사람은 처음 한 달을 잠을 나눠 자며 버텼고, 퇴소하는 날에는 서로 한결 단단해져 있었다.','月子中心的护士教你们怎么照顾新生儿。第一个月你们轮流补觉，出院那天，彼此都比以前更踏实了。'));
+    else c.push(W(['월사(月嫂·산후 도우미)를 구해 첫 한 달을 맡긴다 · 1,200위안','请月嫂照顾第一个月 · 1200元'],{fx:{cash:-1200,hp:1},rel:{[P]:1},set:['BJ_child_born'],run:done},'월사 아주머니가 밤중 수유와 목욕을 도와주었다. 비용은 들었지만 두 사람이 무너지지 않고 첫 한 달을 넘길 수 있었다.','月嫂阿姨帮忙处理夜间喂奶和洗澡。虽然花了钱，但你们没有被第一个月压垮。'));
+    c.push(W(['양가 어른들이 번갈아 와서 산후 돌봄을 도와주신다','双方长辈轮流来帮忙照看'],{fx:{bond:1,money:1},rel:{family:2,[P]:1},set:['BJ_child_born'],run:done},'어른들이 번갈아 집에 머무르며 미역국과 빨래를 맡아 주셨다. 육아 방식을 두고 작은 말다툼도 있었지만, 아이를 안은 얼굴들은 다 환했다.','长辈们轮流住进家里，包办了汤水和洗衣。在育儿方式上也有些小争执，不过抱着孩子时，每个人脸上都亮亮的。'));
+    c.push(W(['두 사람이 육아 휴가를 나눠 쓰며 직접 돌본다','两人分开休育儿假，亲自照顾孩子'],{fx:{dream:-1,bond:2},rel:{[P]:2},set:['BJ_child_born'],run:x=>{done(x);x.modernLife.stress=Math.min(20,(x.modernLife.stress||0)+1)}},'밤중 수유 시간표를 냉장고에 붙여 놓고 교대로 일어났다. 눈 밑은 까맣게 변했지만 아이의 첫 웃음은 둘 다 놓치지 않았다.','夜间喂奶的轮班表贴在了冰箱上，你们轮流起床。黑眼圈越来越重，孩子的第一次笑却谁都没有错过。'));
+    return{k:'event',t:['아이가 태어나는 날','孩子出生的那一天'],meet:[P,'family'],
+     h:['중국에서는 출산 뒤 한 달 동안 몸을 조리하는 쭤위에쯔(坐月子) 풍습이 널리 이어진다. 월사(月嫂)나 산후조리원(月子中心)을 쓰거나, 양가 어른이 돕는 경우가 많다.','在中国，产后一个月调养身体的“坐月子”习俗仍很普遍。许多家庭会请月嫂、住月子中心，或由双方长辈帮忙。'],
+     x:[intro],c}}),
+   EV('BJ_childcare_work_return',2017,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!!(s.modernLife&&s.modernLife.childBorn&&BJY(s)>(s.modernLife.childBirthYear||0))&&!s.f.has('BJ_childcare_work_return_seen'),s=>({
     k:'event',t:['다시 출근하는 날','重新上班的那一天'],meet:[curP(s),'family'],
     x:[['아이를 맞이한 뒤 육아휴직이 끝나 간다. 회사에서는 복귀 일정을 확인하고, 집에서는 어린이집 적응과 돌봄 시간을 정해야 한다. 한 사람의 희생만으로는 오래 버티기 어렵다.','迎来孩子后，育儿假即将结束。公司在确认返岗日期，家里则要安排托育适应和照护时间。长期依靠一个人牺牲，很难维持下去。']],
     c:[
