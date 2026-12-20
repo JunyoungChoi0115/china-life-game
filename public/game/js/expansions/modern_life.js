@@ -154,6 +154,28 @@
         {t:['비용과 彩礼 문제를 다시 논의하고 날짜를 미룬다','重新讨论费用和彩礼问题，推迟婚期'],fx:{dream:-1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;s.fired.delete('ml_family_wedding')},r:['서로 서운한 마음은 남았지만, 감당하기 어려운 부담을 억지로 떠안지는 않기로 했다.','虽然彼此仍有些失落，但你们决定不勉强承担无法承受的负担。']}
       ]
     }),
+    DE('BJ_wedding_day',2014,2024,s=>adult(s)&&s.modernLife&&s.fiance&&s.modernLife.weddingBudgetResolved&&!s.modernLife.weddingCeremonyDone,{
+      tz:['오늘, 두 가족이 기다려 온 결혼식이 열린다','今天，两家人期待已久的婚礼终于举行'],
+      t:['결혼식 당일 · 婚礼当天','婚礼当天'],
+      h:['중국의 결혼식은 지역과 가정에 따라 진행 방식이 다르다. 호텔 연회장에서 친척과 직장 동료를 초대하는 방식도 있고, 고향에서 전통 의례와 연회를 치르기도 한다. 법적 혼인 등록과 결혼식은 별개의 절차이므로, 오늘의 행사는 가족과 지인 앞에서 치르는 축하의 자리다.','中国婚礼因地区和家庭而异。有人在酒店宴会厅邀请亲友和同事，也有人回老家举行传统仪式与宴席。婚礼仪式与法律上的结婚登记是不同程序，今天是亲友见证的庆祝时刻。'],
+      x:[['예식장 입구에는 红包를 든 친척들이 모이고, 사회자는 양가 부모님을 소개한다. 사진 촬영과 축배, 연회 순서를 앞두고 두 사람은 어떤 분위기로 오늘을 기억할지 의논한다.','宴会厅门口，亲友拿着红包陆续到来，主持人介绍双方父母。合影、敬酒和宴席即将开始，你们商量着希望今天留下怎样的回忆。']],
+      c:[
+        {t:['양가 어른과 친척을 중심으로 전통 예식과 연회를 진행한다','以双方长辈和亲友为主，举行较传统的仪式与宴席'],fx:{cash:-300,bond:2},run:s=>{const l=life(s);l.weddingCeremonyDone=true;l.weddingStyle='traditional'},r:['어른들의 축복 속에서 예식이 차분히 진행됐다. 친척들과 인사를 나누느라 바빴지만 가족이 된다는 실감이 났다.','在长辈们的祝福中，仪式顺利进行。虽然忙着招呼亲友，但你真切感受到两个家庭即将连结。']},
+        {t:['친구와 동료도 초대해 현대적인 호텔 연회를 연다','邀请朋友和同事，举办现代风格的酒店婚宴'],fx:{cash:-900,bond:1},run:s=>{const l=life(s);l.weddingCeremonyDone=true;l.weddingStyle='hotel';l.stress+=1},r:['회사 동료와 오랜 친구들이 함께 축하했다. 비용은 더 들었지만 두 사람의 새로운 출발을 널리 알릴 수 있었다.','同事和老朋友一起来道贺。花费虽然更高，但你们得以与更多人分享人生的新起点。']},
+        {t:['규모를 줄이고 가까운 사람들과 작은 식사를 한다','缩小规模，只与亲近的人举办小型聚餐'],fx:{cash:-150,bond:2},run:s=>{const l=life(s);l.weddingCeremonyDone=true;l.weddingStyle='small'},r:['초대객은 많지 않았지만 서로에게 집중할 수 있었다. 형식보다 두 사람이 원하는 방식이 중요하다는 걸 확인했다.','宾客不多，却能把注意力放在彼此身上。你们确认，比起排场，按照自己的心意庆祝更重要。']}
+      ]
+    }),
+    DE('BJ_marriage_registration',2014,2024,s=>adult(s)&&s.modernLife&&s.fiance&&s.modernLife.weddingCeremonyDone&&!s.modernLife.marriageRegistered,{
+      tz:['결혼식 다음 단계, 혼인 등록을 하러 간다','婚礼之后，去办理结婚登记'],
+      t:['혼인 등록과 结婚证','结婚登记与结婚证'],
+      h:['중국에서는 혼인 등록을 마치고 结婚证(혼인증)를 발급받아야 법적으로 부부가 된다. 결혼식이나 연회만으로 법적 혼인 관계가 성립하는 것은 아니다. 실제 등록 절차와 필요 서류는 시기와 정책에 따라 달라질 수 있다.','在中国，完成结婚登记并领取结婚证后，双方才建立法律上的婚姻关系。仅举行婚礼或宴席并不等于完成法律登记。具体手续和材料会随时期与政策变化。'],
+      x:[['두 사람은 신분증과 필요한 서류를 챙겨 혼인登记处를 찾았다. 결혼식은 끝났지만, 이제 법적으로도 부부가 되는 절차를 밟아야 한다.','你们带好身份证件和所需材料来到婚姻登记处。婚礼已经结束，现在还要完成法律上的结婚登记。']],
+      c:[
+        {t:['서류를 확인하고 함께 혼인 등록을 마친다','核对材料，一起完成结婚登记'],fx:{bond:2},run:s=>{const l=life(s);l.marriageRegistered=true;s.spouse=s.fiance;s.fiance=null;s.marriageSeparated=false},r:['두 사람은 结婚证를 받아 들었다. 결혼식과는 또 다른 무게로, 법적인 부부가 되었다는 사실이 실감 났다.','你们领到了结婚证。与婚礼当天不同，此刻才真正感受到自己在法律上成为了夫妻。']},
+        {t:['등록 서류의 문제를 해결한 뒤 다시 방문한다','先解决登记材料的问题，之后再来办理'],fx:{dream:-1},run:s=>{const l=life(s);l.registrationDelayed=true},r:['서류 하나가 부족해 등록을 마치지 못했다. 결혼식은 했지만 법적 절차가 끝날 때까지 일정을 다시 맞춰야 한다.','因为缺少一份材料，登记没能完成。虽然已经办了婚礼，但你们还得重新安排时间完成法律手续。']},
+        {t:['가족과 상의해 등록 날짜를 다시 정한다','与家人商量后重新确定登记日期'],fx:{bond:1},run:s=>{const l=life(s);l.registrationDelayed=true;l.registrationDiscussed=true},r:['서두르기보다 필요한 절차를 정확히 확인하기로 했다. 결혼식과 법적 등록을 구분해 생각하게 됐다。','你们决定先确认清楚所需手续，而不是仓促办理，也更加理解婚礼与法律登记的区别。']}
+      ]
+    }),
     DE('ml_social_insurance',2011,2024,s=>adult(s)&&s.modernLife&&['employed','contract'].includes(s.modernLife.jobStatus)&&!s.modernLife.insuranceReviewed,{
       tz:['첫 직장 계약서, 사회보험(社保) 항목을 확인한다','检查第一份工作合同中的社保条款'],
       t:['사회보험과 복지','社会保险与福利'],
@@ -649,7 +671,7 @@ function modernLifeEndingHTML(s){
 
 /* ───────── 가족 형성·중년기 생활 확장 ───────── */
 (()=>{
-  const married=s=>!!(s.spouse&&!s.modernLife?.marriageSeparated||(s.fiance&&!s.modernLife?.weddingDelayed));
+  const married=s=>!!(s.spouse&&!s.modernLife?.marriageSeparated);
   const family=s=>s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
   const add=(id,y0,y1,cond,o)=>MODERN.daily.push(DE(id,y0,y1,s=>s.g==='modern'&&STAGE(s)==='ad'&&!!s.modernLife&&cond(s),o));
 
@@ -665,19 +687,43 @@ function modernLifeEndingHTML(s){
     ]
   });
 
-  add('ml_child_planning',2016,2024,s=>married(s)&&s.modernLife.weddingBudgetResolved&&!s.modernLife.childDecision,{
+  add('ml_child_planning',2016,2024,s=>married(s)&&s.modernLife.weddingCeremonyDone&&s.modernLife.marriageRegistered&&!s.modernLife.childDecision,{
     tz:['아이를 맞이할지, 두 사람의 생활을 더 이어갈지 이야기한다','你们开始讨论是否要孩子，还是继续享受两个人的生活'],
     t:['출산과 가족 계획','生育与家庭计划'],
     h:['출산과 양육은 개인과 부부의 선택이다. 중국에서는 주거 여건, 직장 복귀, 돌봄을 맡을 가족의 거리, 보육 비용 등을 함께 고려하는 가정이 많다. 아이를 갖지 않거나 결정을 미루는 선택도 존중받아야 한다.','生育和养育是个人与伴侣共同面对的选择。住房、工作安排、家人能否帮忙照护以及托育费用，都是需要考虑的现实因素。不生育或暂缓决定同样是可以尊重的选择。'],
     x:[['친구들의 육아 이야기가 늘었다. 두 사람은 아이를 원하는지, 지금의 형편으로 돌볼 수 있을지 차분히 대화를 시작했다.','身边朋友越来越常谈起育儿。你们开始认真讨论是否想要孩子，以及目前是否有能力承担照护。']],
     c:[
-      {t:['아이를 갖기로 하고 출산·양육 계획을 세운다','决定要孩子，开始规划生育与养育'],fx:{cash:-500,bond:2},run:s=>{const l=family(s);l.childDecision='yes';l.children=1;l.childcare='family';l.stress+=1},r:['두 사람은 가족의 도움과 직장 일정을 확인하며 준비를 시작했다. 기쁨과 걱정이 함께 찾아왔다.','你们开始确认家人能提供的帮助和工作安排。期待与担忧同时涌上心头。']},
+      {t:['아이를 갖기로 하고 출산·양육 계획을 세운다','决定要孩子，开始规划生育与养育'],fx:{cash:-500,bond:2},run:s=>{const l=family(s);l.childDecision='yes';l.pregnancyPlanned=true;l.children=0;l.childcare='unassigned';l.stress+=1},r:['두 사람은 가족의 도움과 직장 일정을 확인하며 준비를 시작했다. 기쁨과 걱정이 함께 찾아왔다.','你们开始确认家人能提供的帮助和工作安排。期待与担忧同时涌上心头。']},
       {t:['당장은 출산을 미루고 주거와 경제 기반을 다진다','暂缓生育，先稳定住房和经济基础'],fx:{dream:1},run:s=>{const l=family(s);l.childDecision='later'},r:['지금은 서두르지 않기로 했다. 형편과 마음이 준비되면 다시 이야기하기로 했다.','你们决定不急于做出决定，等经济条件和心态更成熟时再讨论。']},
       {t:['아이 없이 두 사람의 삶과 관계에 집중한다','选择不生育，把精力放在两个人的生活与关系上'],fx:{bond:2,hp:1},run:s=>{const l=family(s);l.childDecision='no';l.children=0},r:['두 사람은 서로의 뜻을 확인했다. 가족의 형태는 남들과 같을 필요가 없었다.','你们确认了彼此的想法，也明白家庭不必只有一种形式。']}
     ]
   });
 
-  add('ml_childcare_monthly',2017,2024,s=>s.modernLife.childDecision==='yes'&&(s.modernLife.children||0)>0,{
+  add('ml_pregnancy_confirmation',2016,2024,s=>married(s)&&s.modernLife.childDecision==='yes'&&s.modernLife.pregnancyPlanned&&!s.modernLife.pregnancyConfirmed,{
+    tz:['임신 준비를 시작한 뒤, 병원에서 확인을 받아 본다','开始备孕后，去医院确认身体状况'],
+    t:['임신 확인과 초기 검진','确认怀孕与初期检查'],
+    h:['임신을 준비하거나 임신 가능성을 확인할 때는 의료기관의 상담과 검진이 중요하다. 임신·출산 관련 의료 서비스와 비용, 직장 제도는 지역과 개인 상황에 따라 차이가 있다.','备孕或确认是否怀孕时，向医疗机构咨询并接受检查很重要。孕产医疗服务、费用和职场制度会因地区与个人情况而异。'],
+    x:[['생리가 늦어져 검사를 받았다. 결과를 기다리는 동안 두 사람은 기대와 걱정이 뒤섞인 마음으로 앞으로의 생활을 이야기한다.','月经推迟后，你去做了检查。等待结果时，你们带着期待与担忧，讨论着接下来的生活。']],
+    c:[
+      {t:['검사 결과를 확인하고 산부인과에서 정기 진료를 시작한다','确认检查结果，并开始在妇产科定期产检'],fx:{cash:-350,bond:2},run:s=>{const l=family(s);l.pregnancyConfirmed=true;l.pregnancyCare='regular';l.pregnancyYear=s.anc},r:['임신 사실을 확인한 뒤 필요한 검진 일정을 잡았다. 기쁜 마음과 함께 건강과 생활을 챙겨야 한다는 책임감도 생겼다.','确认怀孕后，你们安排了必要的检查。喜悦之外，也感到照顾健康与生活的责任。']},
+      {t:['검진과 함께 직장 휴가·보험 적용 범위를 먼저 확인한다','检查身体的同时，先了解职场休假与保险保障'],fx:{cash:-120,dream:1},run:s=>{const l=family(s);l.pregnancyConfirmed=true;l.pregnancyCare='work_plan';l.insuranceCheckedForBirth=true},r:['두 사람은 회사 인사팀과 보험 적용 범위를 확인했다. 제도를 미리 알아 두니 막연한 불안이 조금 줄었다.','你们向公司人事部门确认了休假和保险范围。提前了解制度后，心里的不安减轻了一些。']},
+      {t:['양가 가족에게 알리고 산전 검진을 함께 준비한다','告诉双方家人，一起安排产前检查'],fx:{bond:2,cash:-250},run:s=>{const l=family(s);l.pregnancyConfirmed=true;l.pregnancyCare='family_support'},r:['가족들은 각자 다른 방식으로 기뻐했다. 도움을 받되 부부의 결정과 생활 리듬도 존중해 달라고 부탁했다.','家人各自表达了喜悦。你们接受关心，也说明希望大家尊重夫妻自己的决定与生活节奏。']}
+    ]
+  });
+
+  add('ml_birth_day',2016,2024,s=>married(s)&&s.modernLife.pregnancyConfirmed&&!s.modernLife.birthCompleted,{
+    tz:['출산을 앞두고 병원과 가족의 도움을 조율한다','临近分娩，协调医院安排与家人帮助'],
+    t:['출산과 새 가족의 탄생','分娩与新家庭成员的到来'],
+    h:['출산 장소와 비용, 산후 회복, 보호자 역할은 의료진과 상의해 결정해야 한다. 중국에서는 병원 출산과 산후조리 방식, 가족의 지원 범위가 지역과 가정 형편에 따라 다르다.','分娩地点、费用、产后恢复和陪护安排应与医护人员商量决定。在中国，医院分娩、产后照护方式以及家人能提供的帮助，会因地区和家庭条件而异。'],
+    x:[['출산 예정일이 다가왔다. 병원 가방을 챙기고, 누가 병원에 동행할지와 집에 돌아온 뒤 며칠간의 돌봄을 정리한다.','预产期临近。你们整理好待产包，并安排谁陪同去医院，以及回家后的照护。']],
+    c:[
+      {t:['병원과 의료진의 안내에 따라 안전하게 출산한다','按照医院和医护人员的安排，优先保障分娩安全'],fx:{cash:-900,bond:2,hp:-1},run:s=>{const l=family(s);l.birthCompleted=true;l.children=Math.max(1,Number(l.children)||0);l.childcare='newborn';l.birthYear=s.anc;s.f&&s.f.add('BJ_birth_completed')},r:['아이가 태어났다. 두 사람은 안도와 기쁨 속에서 신생아 돌봄과 산모의 회복을 준비하기 시작했다.','孩子出生了。你们在安心与喜悦中，开始准备新生儿照护和产妇恢复。']},
+      {t:['산후조리와 신생아 돌봄을 병원과 함께 계획한다','与医院一起安排产后恢复和新生儿照护'],fx:{cash:-1200,bond:1,hp:-1},run:s=>{const l=family(s);l.birthCompleted=true;l.children=Math.max(1,Number(l.children)||0);l.childcare='newborn';l.birthYear=s.anc;l.postpartumPlan='professional';s.f&&s.f.add('BJ_birth_completed')},r:['의료진에게 산모 회복과 신생아 돌봄을 자세히 물었다. 가족에게 모든 일을 맡기지 않고 필요한 도움을 계획했다.','你向医护人员详细咨询产妇恢复和新生儿照护，没有把所有事情都交给家人，而是安排了必要的帮助。']},
+      {t:['가까운 가족과 역할을 나누고 산후조리를 준비한다','与亲近的家人分工，安排产后照护'],fx:{cash:-500,bond:2},run:s=>{const l=family(s);l.birthCompleted=true;l.children=Math.max(1,Number(l.children)||0);l.childcare='newborn';l.birthYear=s.anc;l.postpartumPlan='family';s.f&&s.f.add('BJ_birth_completed')},r:['가족이 도울 수 있는 날짜와 역할을 나눴다. 산모가 쉴 시간과 부부의 사생활도 함께 지키기로 했다.','你们安排了家人能够帮忙的日期与分工，也约定保障产妇休息和夫妻的私人空间。']}
+    ]
+  });
+
+  add('ml_childcare_monthly',2017,2024,s=>s.modernLife.birthCompleted===true&&(s.modernLife.children||0)>0,{
     tz:['이번 시기 아이 돌봄과 교육비를 어떻게 나눌까?','这段时间，如何分担孩子的照护和教育开支？'],
     t:['양육과 돌봄 분담','育儿与照护分工'],
     h:['영유아 돌봄은 보육시설, 조부모의 도움, 부모의 근무 조정 등 여러 방식으로 이뤄진다. 어느 한쪽에게 돌봄이 집중되면 경력과 건강에 부담이 될 수 있다. 비용은 게임용 단순화 수치다.','婴幼儿照护可以依靠托育机构、祖辈帮助或父母调整工作安排。如果照护长期集中在一方身上，也可能影响其职业发展和健康。费用为游戏简化数值。'],
