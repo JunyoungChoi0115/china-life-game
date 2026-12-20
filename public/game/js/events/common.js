@@ -784,6 +784,20 @@ window.FOLLOW.gather_pick=s=>{
        r:['이름을 하나하나 부르는 대신 단체방에 한 줄만 올렸다. 예상보다 많은 얼굴이 문 앞에 나타났고, 간식이 모자라 치킨을 두 번 더 시켰다.','你没有一个个点名，只在群里发了一行字。来的人比想象中多，零食不够，又加订了两次炸鸡。']}
     ]};
 };
+window.FOLLOW.future_talk=s=>{
+  const id=typeof curP==='function'?curP(s):null;
+  if(!id||!s.rel||!s.rel[id]||s.rel[id].gone)return null;
+  const n=NM(s,id);
+  return{id:'future_talk',k:'event',kl:['未来对话 · 共同生活','미래 대화 · 함께할 생활'],
+    t:['我们以后怎么生活？','우리 앞으로 어떻게 살까?'],
+    h:['谈论未来不等于立刻决定结婚。住房、工作地点、家庭责任和各自想要的生活，都需要两个人把期待说清楚。','미래를 이야기한다고 당장 결혼을 결정해야 하는 것은 아니다. 주거, 직장 위치, 가족에 대한 책임, 각자가 원하는 삶을 함께 이야기하며 기대를 구체화할 수 있다.'],
+    x:[[n[1]+'把话题重新拉回到结婚、住房和家乡：“我不想只说以后再看。我们至少可以先说清楚，彼此最在意的是什么。”',n[0]+'가 결혼과 집, 고향 이야기를 다시 꺼냈다. “언젠가 보자는 말만 반복하고 싶지는 않아. 서로 무엇을 가장 중요하게 생각하는지부터 이야기하자.”']],
+    c:[
+      {t:['함께 살 지역과 예산을 정하고 주거 계획부터 세운다','先确定共同生活的城市与预算，制定住房计划'],fx:{bond:1,dream:1},rel:{[id]:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.futureTalkResolved=true;l.futurePlan='shared_home';x.f.add('fut_done')},r:['두 사람은 집값과 출퇴근 거리, 각자의 저축 여력을 적어 보았다. 막연했던 미래가 처음으로 실행 가능한 계획이 되었다.','你们列出了房价、通勤距离和各自的储蓄能力。原本模糊的未来，第一次变成了可以执行的计划。']},
+      {t:['결혼은 서두르지 않고 1년 뒤 다시 이야기하기로 한다','不急于结婚，约定一年后再认真讨论'],fx:{bond:1,hp:1},rel:{[id]:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.futureTalkResolved=true;l.futurePlan='revisit';l.marriageTalk='later';l.futureTalkAt=x.anc;x.f.add('fut_done')},r:['당장 답을 내리지는 않았다. 대신 다시 이야기할 시점을 정해 두어, 약속이 막연한 미룸으로 남지 않게 했다.','你们没有立刻作出决定，而是约好了重新讨论的时间，不让承诺变成无限期的拖延。']},
+      {t:['각자의 직업과 고향을 존중하며 만남과 연락 방식을 정한다','尊重彼此的工作与家乡，商定见面和联系的方式'],fx:{dream:1,bond:1},rel:{[id]:1},run:x=>{const l=x.modernLife||(x.modernLife={});l.futureTalkResolved=true;l.futurePlan='career_and_home';l.futureContactPlan='scheduled';x.f.add('fut_done')},r:['두 사람은 각자의 진로를 포기하지 않기로 했다. 대신 만날 날짜와 연락 방식을 미리 정해 서로의 삶을 존중하기로 했다.','你们决定不放弃各自的事业方向，同时提前安排见面日期与联系方法，尊重彼此的生活。']}
+    ]};
+};
 const PEAK={
  money:[{t:['넘치는 통장','满溢的存折'],x:['몇 년째 통장 잔고가 줄지 않는다. 은행 지점장이 직접 전화해 VIP 상담실로 모시겠다고 한다.','好几年存款只增不减。银行行长亲自打来电话，请你去VIP室坐坐。'],c:[
    {t:['고향 학교에 장학금을 만든다','在老家学校设一笔奖学金'],fx:{money:-3,bond:2,dream:1},r:['장학금 증서에 당신 이름이 적혔다. 엄마가 그 사진을 액자에 넣었다.','奖学金证书上写着你的名字。妈妈把照片装进了相框。']},
