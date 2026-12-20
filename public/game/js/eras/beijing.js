@@ -2050,7 +2050,7 @@ MODERN.inter.unshift(
       W(['친구들이 준비한 영상과 축사 중심으로 가볍게 진행한다','以朋友准备的视频和致辞为主，轻松地办完仪式'],{fx:{bond:2,dream:1,cash:Math.round(gift*.6/100)*100},rel:{[P]:2,family:1},set:['BJ_wedding_held'],run:done},`친구들이 몰래 만든 영상이 나오자 연회장이 웃음바다가 됐다. 부모님 세대에게는 낯선 순서였지만, 마지막에는 다 같이 박수를 쳤다. 축의금 ${(Math.round(gift*.6/100)*100).toLocaleString('ko-KR')}위안을 받았다.`,`朋友们偷偷做的视频一放，全场笑成一片。这样的流程对父母辈有些陌生，但最后大家一起鼓了掌。收到礼金${Math.round(gift*.6/100)*100}元。`),
       W(['식은 짧게 마치고 가까운 사람들과 오래 이야기하는 시간을 갖는다','仪式从简，多留些时间和亲近的人聊天'],{fx:{bond:1,hp:1},rel:{[P]:3,family:1},set:['BJ_wedding_held'],run:done},'순서는 줄이고 테이블마다 돌며 한 사람씩 인사를 나눴다. 사진은 몇 장 안 남았지만, 오고 간 이야기는 오래 기억에 남았다.','流程压缩了，你们一桌一桌地过去和每个人聊几句。留下的照片不多，说过的话却记了很久。')
      ]}}),
-   EV('BJ_child_birth',2016,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.childBorn&&BJY(s)>(l.childDecisionYear||0)&&!!(s.spouse||(s.fiance&&l.weddingHeld))},s=>{
+   EV('BJ_child_birth',2016,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.childBorn&&!!l.pregnancyConfirmed&&BJY(s)>(l.pregnancyYear||0)&&!!(s.spouse||(s.fiance&&l.weddingHeld))},s=>{
     const l=s.modernLife,P=curP(s),N=NM(s,P),pf=isFem(s,P),mf=s.p.g==='f',who=(mf&&!pf)?0:(!mf&&pf)?1:2,
       done=x=>{const L=x.modernLife;L.childBorn=true;L.childBirthYear=BJY(x);L.children=1;L.stress=Math.min(20,(L.stress||0)+1)};
     const intro=[
