@@ -231,7 +231,8 @@ function modernLifeHTML(){
   const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
   const it=S.intern,internTag=it&&it.left>0?` · 인턴 (${it.total-it.left+1}/${it.total}개월차)`:'';
   /* 대학 시기에는 '직업' 대신 소속(학생회 등)·알바를 보여 준다. 소속 플래그는 S.f 에 둔다(예: student_council). */
-  const AFFIL=[['student_council','学生会','학생회']],PT={shop:'가게·식당 알바',tutor:'과외'};
+  const councilRank=S.f.has('sc_president')?['学生会会长','학생회장']:S.f.has('sc_deputy')?['学生会副主席','학생회 부회장']:S.f.has('sc_officer')?['学生会干部','학생회 간부']:['学生会','학생회'];
+  const AFFIL=S.f.has('student_council')?[['student_council',...councilRank]]:[],PT={shop:'가게·식당 알바',tutor:'과외'};
   const affil=stg==='uni'&&!worker?(()=>{const tags=AFFIL.filter(a=>S.f.has(a[0])).map(a=>`<span class="lb-badge">${a[1]} ${a[2]}</span>`),pj=PT[(S.studentBudget||{}).job];return (tags.length?tags.join(' '):'소속 없음')+' · '+(pj||'알바 안 함')})():'';
   const cell=(zh,ko,value,cls='')=>`<div class="lb-cell${cls}"><span>${zh}<small>${ko}</small></span><b>${value}</b></div>`;
   const stat=(zh,ko,value,max,dk)=>{const d=dk&&(l.lastDelta||{})[dk];const dl=d?` <em class="dl ${d>0?(dk==='stress'?'dn':'up'):(dk==='stress'?'up':'dn')}">${d>0?'▲':'▼'}${num(Math.abs(d))}</em>`:'';return cell(zh,ko,num(Math.max(0,Math.min(max,value||0)))+dl)};
