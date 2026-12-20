@@ -886,7 +886,7 @@ DE('m_duanwu',2009,2012,s=>true,{who:['rm'],q:1,tz:['단오, 쫑즈는 단맛일
     {t:['알림을 끄고 잠을 더 잔다','关掉提醒，接着睡'],fx:{hp:1},r:['일어나니 쫑즈는 하나도 남아 있지 않았다.','醒来时，粽子一个都没剩。']}]}),
 
 /* ── 구간 4 · 2011–2012 ── */
-DE('m_rent',2011,2012,s=>(s.f.has('beipiao')||s.f.has('adco'))&&!!s.modernLife?.started&&!s.modernLife.homeOwned&&['shared','solo','outer'].includes(s.modernLife.housing),{who:['sui'],meet:['sui'],tz:['월세 재계약 날, 집주인의 열쇠 꾸러미','续租那天，房东的一大串钥匙'],
+DE('m_rent',2011,2012,s=>(s.f.has('beipiao')||s.f.has('adco'))&&!!s.modernLife?.started&&!s.modernLife.homeOwned&&['shared','solo','outer'].includes(s.modernLife.housing)&&!(typeof livesWithParents==='function'&&livesWithParents(s)),{who:['sui'],meet:['sui'],tz:['월세 재계약 날, 집주인의 열쇠 꾸러미','续租那天，房东的一大串钥匙'],
  t:['셋방 재계약','续租合同'],h:['2010년대 초 베이징 셋방은 계약 기간이 끝날 때마다 월세가 오르는 일이 흔했다. 집주인은 보통 석 달치 방세와 한 달치 보증금(押一付三)을 먼저 받았다.','2010年代初的北京，租约一到期房租就涨是常事。房东一般要“押一付三”。'],
  x:[['집주인 수이추 아주머니가 열쇠 꾸러미를 짤랑였다. "계약 끝나 가지? 이번에 월세 좀 올려야겠어. 압일부삼은 그대로고, 깎아 주는 건 없어."','房东隋秋阿姨晃着一大串钥匙：“合同快到期了吧？这回房租得涨一点。押一付三照旧，一分不让。”']],
  c:[{slot:'f',t:['올려 준 월세로 그대로 재계약한다','按涨后的房租续租'],fx:{cash:-300},rel:{sui:1},r:['아주머니가 영수증을 한 번 더 쓰다듬고 건넸다. 이사 걱정은 한동안 접어 두기로 했다.','阿姨把收据抚平了递过来。搬家的事，暂时不用愁了。']},

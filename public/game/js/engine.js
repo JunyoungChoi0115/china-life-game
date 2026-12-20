@@ -983,7 +983,7 @@ function cashHTML() {
   const amount=Math.floor(Number(S.cash)||0);
   const yuan=['modern','campus'].includes(S.g)&&['위안','元'].includes(S.cashUnit||'위안');
   const krw=yuan?Math.round(amount*201.2):null;
-  return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-sizing:border-box;max-width:100%">
+  return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;overflow:visible;flex:none;height:auto;min-height:max-content;box-sizing:border-box;max-width:100%">
     <span style="white-space:nowrap;flex:none">现金 <span class="ko i">현금</span></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;max-width:100%;text-align:right">
       <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${amount.toLocaleString('ko-KR').replace('-','−')} ${S.cashUnit || ''}</b>

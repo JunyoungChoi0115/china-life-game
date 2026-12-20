@@ -195,7 +195,7 @@
     const canMove=!l.homeOwned&&HOUSING[l.housing];
     const local=typeof LOCAL_HOME!=='undefined'&&LOCAL_HOME.includes(S.p.o);
     const house=canMove?`<li><div class="bp-h"><span>住房<span class="ko i">주거 형태 · 바꾸면 이사 비용이 들어요</span></span></div><div class="bp-opts">${Object.entries(HOUSING).map(([k,[,ko,zh,st]])=>k==='shared'&&local
-        ?btn(`data-house="${k}"`,l.housing===k,'住父母家','부모님 집에서 다니기','월세 없음'):btn(`data-house="${k}"`,l.housing===k,zh,ko,st?`스트레스 ${st>0?'+':'−'}1`:'')).join('')}</div></li>`:'';
+        ?btn(`data-house="${k}"`,l.housing===k&&!l.roommate,'住父母家','부모님 집에서 다니기','월세 없음'):btn(`data-house="${k}"`,l.housing===k,zh,ko,st?`스트레스 ${st>0?'+':'−'}1`:'')).join('')}</div></li>`:'';
     const inc=biz?`${revenueRange.map(won).join(' ~ ')}元`:`${won(income)}元`;
     const netText=biz?`${netRange.map(won).join(' ~ ')}元`:`${won(left)}元`;
     const projected=biz?netRange.map(v=>cash+v-fee()):[left];
@@ -243,7 +243,7 @@
       else if(b.dataset.save!==undefined)l.saveRate=+b.dataset.save;
       else if(b.dataset.savein){const el=document.getElementById('bp-save-in'),v=Math.round(+(el&&el.value)||0);l.saveRate=Math.max(0,Math.min(100,v))/100}
       else if(b.dataset.asset){ASSET.do(S,b.dataset.asset)}
-      else if(b.dataset.house){l.housing=b.dataset.house;l.rent=HOUSING[l.housing][0]}
+      else if(b.dataset.house){l.housing=b.dataset.house;l.roommate=false;l.rent=HOUSING[l.housing][0]}
       box.innerHTML=body();saveGame();
     };
     document.getElementById('bp-go').onclick=()=>{
