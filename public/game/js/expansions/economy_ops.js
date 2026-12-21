@@ -269,7 +269,7 @@ const PAY={tech:[[6500,11000],[14000,26000]],finance:[[7000,12000],[13000,23000]
 const BIZ_PAY={startup:[[-5000,12000],[-8000,28000]],homeshop:[[-1500,6000],[-2500,10000]],trade:[[1000,7000],[-3000,15000]],zj:[[-4000,12000],[-10000,30000]]};
 const TRACK={bigtech:'tech',shenzhen:'tech',beipiao:'tech',big4:'finance',adco:'finance',bank:'public',soe:'public',civil:'public',teacher:'public',
   media:'media',factory:'factory',home:'home',sales:'sales',postgrad:'postgrad'};
-/* 가게·사업 운영비 (월, 2016년부터 1.6배). 수치는 초안 */
+/* 가게·사업 운영비: 2015년 기준액, 연도 CPI와 거주 지역 비용으로 환산 */
 const SHOP_COST={food:[['점포 임대료',1200],['재료비',800],['인건비',600]],retail:[['점포 임대료',800],['상품 사입비',900],['배송·포장비',200]],
   it:[['서버·장비비',500],['외주 인건비',1000]],service:[['사무실 임대료',500],['영업비',300]]};
 const shopCosts=(l,s)=>{const type=SHOP_COST[l.businessType]?l.businessType:l.storyJob==='startup'?'it':'retail';
@@ -292,7 +292,7 @@ function applyPay(s){
     const range=job==='sales'?PAY.sales:BIZ_PAY[s.p.o==='zj'?'zj':BIZ_PAY[job]?job:'trade'],cut=Math.min(.35,Math.max(0,Number(l.affairSalaryCut)||0));l.bizRange=range[st].map(n=>Math.round(n*(1-cut)));return;
   }
   if(l.jobStatus!=='employed'&&l.jobStatus!=='contract')return;
-  const track=TRACK[job]||'office',key=track+'|'+st+'|'+l.jobStatus;
+  const track=TRACK[job]||'office',region=typeof modernRegionKey==='function'?modernRegionKey(s):s.p.o,key=track+'|'+st+'|'+l.jobStatus+'|'+region;
   if(l.payKey===key)return;
   if(l.payPos===undefined)l.payPos=Math.random();
   const [lo,hi]=PAY[track][st],base=round100((lo+(hi-lo)*l.payPos)*(l.jobStatus==='contract'?.8:1)*modernWageFactor(s));
