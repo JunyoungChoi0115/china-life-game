@@ -2,8 +2,8 @@
 (()=>{
  const ID='sumanqing', F={contact:'sm_contact',acquaintance:'sm_acquaintance',closed:'sm_closed',ended:'sm_ended',informed:'sm_partner_informed'};
  const ensure=s=>{s.rel=s.rel||{};if(!s.rel[ID])s.rel[ID]={v:0,pt:0,met:false,gone:false};return s.rel[ID]};
- /* 쑤만칭은 호텔 브랜드 행사·업계 사교 모임에서 만나는 인물이다.
-  * 플레이어의 과거 외도 횟수를 만남의 입장권으로 사용하지 않는다.
+ /* 쑤만칭은 남성 주인공의 현대극에서 호텔 브랜드 행사·업계 사교 모임으로 만나는 인물이다.
+  * 만남 자격은 공통 rakeSlot()이 판정한다: 과거 외도 1회 이상, 1회면 후보 1명, 2회 이상이면 두 후보.
   */
  const eligible=s=>GK(s)==='modern'&&s.p.g==='m'&&rakeSlot(s,ID);
  const after=(s,n)=>s.smAt==null||s.anc>=s.smAt+n;
