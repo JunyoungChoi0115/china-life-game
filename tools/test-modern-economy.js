@@ -101,6 +101,18 @@ for(const region of regions)for(const year of years)for(const gender of genders)
   if(job==='business')assert.equal(l.lastIncome,9000,'사업 매출이 수입으로 반영되어야 함');
   scenarios++;
 }
+/* 연도 CPI와 거주 지역 비용 계수가 실제 가격에 반영되고, 지원 범위 밖 연도는 경계값으로 제한된다. */
+{
+  const bj04=state({year:2004,region:regions[0],gender:'m',age:20,job:'employed',household:'solo'});
+  const bj24=state({year:2024,region:regions[0],gender:'m',age:35,job:'employed',household:'solo'});
+  const west24=state({year:2024,region:regions[3],gender:'m',age:35,job:'employed',household:'solo'});
+  assert.notEqual(context.modernPrice(bj04,-700,'food'),context.modernPrice(bj24,-700,'food'));
+  assert.notEqual(context.modernPrice(bj24,-700,'food'),context.modernPrice(west24,-700,'food'));
+  const before=state({year:2000,region:regions[0],gender:'m',age:20,job:'employed',household:'solo'});
+  const after=state({year:2030,region:regions[0],gender:'m',age:35,job:'employed',household:'solo'});
+  assert.equal(context.modernPrice(before,-700),context.modernPrice(bj04,-700));
+  assert.equal(context.modernPrice(after,-700),context.modernPrice(bj24,-700));
+}
 /* 지역 임금 계수가 실제 성인 급여에 반영되고, 거주 도시 변경 시 급여 기준이 갱신된다. */
 {
   const pay=regions.map(region=>{
