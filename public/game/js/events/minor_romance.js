@@ -334,7 +334,7 @@ function registerMinorExpansion(events){events.forEach(e=>{
  const key='BJ_mr6_'+e.id+'_'+e.no;
  MODERN.inter.push(Object.assign(EV(key,e.y,e.y,s=>{
   const r=s.rel[e.id];
-  return !!r&&knows(s,e.id)&&!r.gone&&!curP(s)&&opposite(s,e.id)&&ageOK(e.id)
+  return !!r&&knows(s,e.id)&&!r.gone&&!(s.ex&&s.ex[e.id])&&!curP(s)&&opposite(s,e.id)&&ageOK(e.id)
    &&!(s.friendOnly||[]).includes(e.id)&&focusAllows(s,e.id,key);
  },s=>{
   const history=e.no==='06'?(MINOR_HISTORY[e.id]||[]).filter(h=>s.f.has(h[0])):[];
