@@ -126,4 +126,6 @@
 - 추가 시나리오: 동일 도시·연도의 가격이 성별/나이와 무관한지, 거주 지역 변경 시 성인 급여 키와 금액이 갱신되는지, 실업급여 6개월 상한, 실업급여의 당월 정산 반영, 저축 인출, 2개월 연속 월세 미납에 따른 주거 위험 발생.
 - `package.json`의 `npm run test:economy`를 추가하고 `npm run check`가 기존 `tools/check-game.js` 다음 경제 회귀 테스트까지 실행하도록 연결했다.
 - `.github/workflows/modern-economy-regression.yml`을 추가해 대상 브랜치 push 및 main 대상 PR에서 Node 20으로 `npm run check`를 실행하도록 했다.
-- **검증 결과를 아직 PASS로 표기하지 않는다.** 연결된 GitHub 환경에서 새 workflow 실행 기록이 반환되지 않았고, Vercel 상태도 확인 시점에 pending이었다. 따라서 테스트 코드와 자동 실행 경로를 추가한 상태이며, 실제 실행 로그 확인이 남아 있다.
+- GitHub Actions run #23 (commit `a95db4a`)에서 `npm run check` PASS: `tools/check-game.js`는 파일 43개·시대 5개·인물 87명·이벤트/일상 ID 871개를 검사해 오류 0건·경고 0건을 보고했고, 경제 회귀 테스트는 432개 조합과 가격 독립성·실업급여·저축 인출·주거 연체 시나리오 PASS를 출력했다.
+- 동일 커밋의 Vercel 상태도 success로 확인했다.
+- 실제 브라우저에서 남녀 플레이를 진행하는 수동 회귀 테스트는 아직 남아 있다.
