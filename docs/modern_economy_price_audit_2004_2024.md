@@ -115,3 +115,14 @@
 - 변경된 문자열 치환 대상과 호출 순서는 코드 원문에서 확인했다.
 - 정산 흐름을 기준으로 실업급여가 월세/생활비 지출 계산 전에 포함되고, 지급 개월 수만 증가하며 현금에 재차 더해지지 않도록 구성했다.
 - 자동 회귀 테스트, `tools/check-game.js`, 실제 브라우저 플레이는 아직 실행되지 않았다. GitHub Actions push workflow 실행 기록도 확인되지 않았으며 Vercel 배포 상태는 별도 확인이 필요하다.
+
+
+## 5차 보완: 경제 회귀 테스트 추가 (2026-12)
+
+- `tools/test-modern-economy.js`를 추가했다. 실제 `modern_prices.js`를 로드하고, `economy_ops.js`의 `applyPay`·`modernFixedCosts`, `modern_life.js`의 `modernLifePeriodEnd`를 추출해 결정적인 난수/외부 의존성 스텁과 함께 검증한다.
+- 기본 조합 테스트는 남녀 주인공 × 20/35세 × 베이징/상하이/우한/시안(서부) × 2004/2015/2024 × 정규직/실직/사업자 × 독립/커플/자녀 가구로 총 432개 조합이다.
+- 각 조합에서 현금·저축·부채·월세/주택대출 연체액·월수입·월지출의 유한성 및 음수 잔액 방지, 직업별 수입 반영, 월 정산 중복 방지를 검사한다.
+- 추가 시나리오: 동일 도시·연도의 가격이 성별/나이와 무관한지, 거주 지역 변경 시 성인 급여 키와 금액이 갱신되는지, 실업급여 6개월 상한, 실업급여의 당월 정산 반영, 저축 인출, 2개월 연속 월세 미납에 따른 주거 위험 발생.
+- `package.json`의 `npm run test:economy`를 추가하고 `npm run check`가 기존 `tools/check-game.js` 다음 경제 회귀 테스트까지 실행하도록 연결했다.
+- `.github/workflows/modern-economy-regression.yml`을 추가해 대상 브랜치 push 및 main 대상 PR에서 Node 20으로 `npm run check`를 실행하도록 했다.
+- **검증 결과를 아직 PASS로 표기하지 않는다.** 연결된 GitHub 환경에서 새 workflow 실행 기록이 반환되지 않았고, Vercel 상태도 확인 시점에 pending이었다. 따라서 테스트 코드와 자동 실행 경로를 추가한 상태이며, 실제 실행 로그 확인이 남아 있다.
