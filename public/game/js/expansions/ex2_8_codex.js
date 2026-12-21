@@ -5,9 +5,9 @@
 일반 플레이어는 버튼·패널·list/get/filter/open 모두 동작 안 함.
    조회:  DEX.list() · DEX.get(id) · DEX.filter({era, q, tag}) */
 (()=>{
-const ERAS={modern:['북표','北漂'],palace:['평성궁','平城宫'],tang:['장안','长安'],campus:['교정','校园']};
+const ERAS={modern:['북표','北漂'],palace:['평성궁','平城宫'],tang:['장안','长安']};
 /* 대분류 → 소분류(시대 키). 고르는 값은 대분류 키 또는 시대 키 */
-const GROUPS={g_modern:{t:['현대','现代'],eras:['modern','campus']},g_hist:{t:['시대극','时代剧'],eras:['palace','tang']}};
+const GROUPS={g_modern:{t:['현대','现代'],eras:['modern']},g_hist:{t:['시대극','时代剧'],eras:['palace','tang']}};
 const custom=[],dups=[];
 const isPair=v=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string');
 const demo=(g='f')=>({p:{g},f:new Set(),v:{},rel:{},log:[],i:-1,D:{scenes:[]}}); /* 도감은 이름·역할·그림을 같은 가상 상태(여성 주인공)로 계산해 서로 어긋나지 않게 한다 */
@@ -20,7 +20,7 @@ const add=o=>{
  return true};
 const imgOf=(v,g)=>{try{const r=typeof v==='function'?v(demo(g)):v;return typeof r==='string'?r:''}catch(e){return''}};
 const derived=()=>{const out=[];
- ['modern','campus','palace','tang'].forEach(k=>{const D=G[k];if(!D)return;const seen=new Set(custom.filter(x=>x.era===k).map(x=>x.id));D.people.forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);
+ ['modern','palace','tang'].forEach(k=>{const D=G[k];if(!D)return;const seen=new Set(custom.filter(x=>x.era===k).map(x=>x.id));D.people.forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);
   const f=nameOf(p.n,p.id,'f');
   out.push({id:p.id,n:f,era:k,role:nameOf(p.role,''),from:null,tags:[],img:imgOf(p.img),derived:true});
   /* 주인공 성별에 따라 이름이 바뀌는 인물(예: 청처↔바이루)은 남성 주인공 쪽 인물도 따로 올린다 */
