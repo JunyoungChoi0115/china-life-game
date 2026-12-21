@@ -269,11 +269,11 @@ const PAY={tech:[[6500,11000],[14000,26000]],finance:[[7000,12000],[13000,23000]
 const BIZ_PAY={startup:[[-5000,12000],[-8000,28000]],homeshop:[[-1500,6000],[-2500,10000]],trade:[[1000,7000],[-3000,15000]],zj:[[-4000,12000],[-10000,30000]]};
 const TRACK={bigtech:'tech',shenzhen:'tech',beipiao:'tech',big4:'finance',adco:'finance',bank:'public',soe:'public',civil:'public',teacher:'public',
   media:'media',factory:'factory',home:'home',sales:'sales',postgrad:'postgrad'};
-/* 가게·사업 운영비 (월, 2016년부터 1.6배). 수치는 초안 */
+/* 가게·사업 운영비: 2015년 기준액, 연도 CPI와 거주 지역 비용으로 환산 */
 const SHOP_COST={food:[['점포 임대료',1200],['재료비',800],['인건비',600]],retail:[['점포 임대료',800],['상품 사입비',900],['배송·포장비',200]],
   it:[['서버·장비비',500],['외주 인건비',1000]],service:[['사무실 임대료',500],['영업비',300]]};
 const shopCosts=(l,s)=>{const type=SHOP_COST[l.businessType]?l.businessType:l.storyJob==='startup'?'it':'retail';
-  return SHOP_COST[type].map(([n,v])=>[n,Math.round(v*(s&&payStage(s)?1.6:1))])};
+  return SHOP_COST[type].map(([n,v])=>[n,modernPrice(s,v,'business')])};
 const HUTONG_RENT=[1500,4500];  /* 베이징 토박이의 후퉁 임대 수입 (2016~) */
 const LOCAL_HOME=['sh','bj','gd']; /* 부모 집이 있어 월세가 없는 출신 */
 /* 부모 집에서 다니는 중인가: 부모 집이 있는 출신이 '공동 거주(shared)'를 골랐고 룸메이트 계약을 하지 않은 경우, 또는 가족과 거주 */
@@ -292,10 +292,10 @@ function applyPay(s){
     const range=job==='sales'?PAY.sales:BIZ_PAY[s.p.o==='zj'?'zj':BIZ_PAY[job]?job:'trade'],cut=Math.min(.35,Math.max(0,Number(l.affairSalaryCut)||0));l.bizRange=range[st].map(n=>Math.round(n*(1-cut)));return;
   }
   if(l.jobStatus!=='employed'&&l.jobStatus!=='contract')return;
-  const track=TRACK[job]||'office',key=track+'|'+st+'|'+l.jobStatus;
+  const track=TRACK[job]||'office',region=typeof modernRegionKey==='function'?modernRegionKey(s):s.p.o,key=track+'|'+st+'|'+l.jobStatus+'|'+region;
   if(l.payKey===key)return;
   if(l.payPos===undefined)l.payPos=Math.random();
-  const [lo,hi]=PAY[track][st],base=round100((lo+(hi-lo)*l.payPos)*(l.jobStatus==='contract'?.8:1));
+  const [lo,hi]=PAY[track][st],base=round100((lo+(hi-lo)*l.payPos)*(l.jobStatus==='contract'?.8:1)*modernWageFactor(s));
   const raised=l.payKey?Math.max(0,(l.salary||0)-l.payBase):0;
   l.payKey=key;l.payBase=base;l.salary=Math.round((base+raised)*(1-Math.min(.35,Math.max(0,Number(l.affairSalaryCut)||0))));
 }
@@ -323,16 +323,18 @@ function syncStoryJob(s){
   delete l.payKey;delete l.payPos;applyPay(s);
 }
 
-/* 고정 지출 [이름, 금액]. 2016년부터 생활비는 두 배. 월세는 급여에 비례 */
+/* 고정 지출: 2015년 기준액에 연도 CPI와 거주 지역 비용 계수를 공통 적용.
+ * 급여 비례 월세와 실제 대출 원리금은 이미 명목 소득/계약 금액이므로 다시 물가 보정하지 않는다. */
 function modernFixedCosts(l,s){
-  const family=l.housing==='family'||(!!s&&livesWithParents(s)),couple=String(l.housing||'').startsWith('couple'),k=s&&payStage(s)?2:1;
-  const list=[['식비',family?400:couple?1000:700],['교통',family?150:couple?260:200],['통신',100],['공과금',family?50:couple?350:200],['경조사·잡비',family?100:couple?300:200]].map(([n,v])=>[n,v*k]);
+  const family=l.housing==='family'||(!!s&&livesWithParents(s)),couple=String(l.housing||'').startsWith('couple');
+  const list=[['식비',family?400:couple?1000:700,'food'],['교통',family?150:couple?260:200,'transport'],['통신',100,'telecom'],['공과금',family?50:couple?350:200,'housing'],['경조사·잡비',family?100:couple?300:200,'services']].map(([n,v,c])=>[n,modernPrice(s,v,c)]);
   let rent=l.rent||0;
-  if(l.housingFixedRent!==undefined&&!l.homeOwned){rent=Math.round(l.housingFixedRent*k)}
+  if(l.housingFixedRent!==undefined&&!l.homeOwned){rent=modernPrice(s,l.housingFixedRent,'housing')}
+  else if(rent&&!l.homeOwned){rent=modernPrice(s,rent,'housing')}
   else if(s&&!l.homeOwned&&RENT_RATE[l.housing]){
     if(livesWithParents(s))rent=0; /* 부모 집에서 다님 */
     else if(['employed','contract'].includes(l.jobStatus))rent=round100((l.salary||0)*RENT_RATE[l.housing]);
-    else rent*=k;
+    else rent=modernPrice(s,({shared:900,solo:1400,outer:600}[l.housing]||0),'housing');
   }
   const plans=new Set(l.costPlans||[]);
   if(plans.has('meal_prep'))list[0][1]=Math.round(list[0][1]*.8);
@@ -343,9 +345,9 @@ function modernFixedCosts(l,s){
   /* 과거 미납금은 당월 주거비를 낸 뒤 소액 분할 상환한다. */
   if(l.rentArrears>0)list.push(['월세 연체 상환',Math.min(l.rentArrears,Math.max(100,Math.round((rent||400)*.25)))]);
   if(l.mortgageArrears>0)list.push(['주택대출 연체 상환',Math.min(l.mortgageArrears,Math.max(100,Math.round((l.mortgage||400)*.25)))]);
-  if(l.children)list.push(['자녀 양육',1200*l.children]);
-  if(l.childcare==='daycare')list.push(['보육비',450]);
-  if(l.parentSupport)list.push(['부모 생활비',300]);
+  if(l.children)list.push(['자녀 양육',modernPrice(s,1200*l.children,'education')]);
+  if(l.childcare==='daycare')list.push(['보육비',modernPrice(s,450,'education')]);
+  if(l.parentSupport)list.push(['부모 생활비',modernPrice(s,300,'health')]);
   if(l.jobStatus==='business')list.push(...shopCosts(l,s));
   return list;
 }
