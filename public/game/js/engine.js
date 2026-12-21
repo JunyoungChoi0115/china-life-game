@@ -367,7 +367,7 @@ function heroMapSVG(){
 }
 
 function pick(){
-  app.classList.remove('wide','mid');app.classList.add('home-launcher');S=null;document.body.classList.remove('modern','palace','tang','campus');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
+  app.classList.remove('wide','mid');app.classList.add('home-launcher');S=null;document.body.classList.remove('modern','palace','tang');setTitle(STYLE==='real'?['중국 인생 게임 · 실사판','中国人生游戏 · 实拍版']:['중국 인생 게임 · 2D판','中国人生游戏 · 2D版']);home.hidden=true;
   const NUM=heroNums();
   const TS=TASTE[Math.floor(Math.random()*TASTE.length)],ENDS=endsSeen();
 
@@ -515,7 +515,7 @@ function originImg(g,o,gd){
   img.onload=()=>pic.replaceChildren(img);img.onerror=next;next();
 }
 function setup(g){
-  app.classList.remove('wide','home-launcher');app.classList.add('mid');S=null;const D=G[g],ol=D.key==='palace'?['가문','家世']:['고향','家乡'],isHist=g==='hist';document.body.classList.remove('modern');document.body.classList.toggle('palace',isHist);document.body.classList.remove('tang','campus');setTitle(D.title);home.hidden=false;
+  app.classList.remove('wide','home-launcher');app.classList.add('mid');S=null;const D=G[g],ol=D.key==='palace'?['가문','家世']:['고향','家乡'],isHist=g==='hist';document.body.classList.remove('modern');document.body.classList.toggle('palace',isHist);document.body.classList.remove('tang');setTitle(D.title);home.hidden=false;
   app.innerHTML=`<h2>${L(['인물 설정','人物设定'],1)}</h2><form class="setupf setup-2col">
   <div class="setup-left">
     <fieldset><legend>${L(['이름','姓名'],1)}</legend><div class="namerow"><input id="nm" maxlength="10" required><button class="dice" type="button" id="dice" title="다른 이름">🎲</button></div><p class="hint" id="nmhint"></p><p class="hint">${L(['중국어와 한국어 설명에 같은 이름이 쓰입니다. 한자로 적으면 가장 자연스러워요.','中韩文里都会用这个名字，建议填写汉字。'])}</p></fieldset>
@@ -933,7 +933,7 @@ function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
   INTRO_SEEN.clear(); // 새 인생에서는 장면 소개 팝업을 다시 보여 준다
   /* 시대별 색 테마(ui-redesign.css)는 body 클래스로 고른다. 새 게임·다시 하기에도 이어하기와 같게 붙인다 */
-  document.body.classList.remove('modern','palace','tang','campus');document.body.classList.add(D.theme||(g==='hist'?'palace':'modern'));
+  document.body.classList.remove('modern','palace','tang');document.body.classList.add(D.theme||(g==='hist'?'palace':'modern'));
   S={g,D:g==='modern'?{...D,scenes:D.scenes.map(sc=>({...sc,c:Array.isArray(sc.c)?[...sc.c]:sc.c}))}:D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
   const pn=typed&&poolName(g,typed);const nm=pn?[pn[0],pn[1]]:typed?[esc(typed),esc(typed)]:D.defName[gd];S.nm=nm;
   D.stats.forEach(([k,,,n])=>S.v[k]=n);
@@ -1863,7 +1863,7 @@ if (S.g === 'hist') {
   // 기존 저장 데이터도 불러오는 즉시 현금 잔액 기준으로 경제력 등급을 보정한다.
   syncMoney(S);
   ['f','fired','focus'].forEach(k=>{if(!(S[k] instanceof Set))S[k]=new Set(S[k]||[])});S.D.people.forEach(p=>{if(!S.rel[p.id])S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});S.lastRel={};S.focus=new Set();RELUI.ensure(S);
-  document.body.classList.remove('modern','palace','tang','campus');document.body.classList.add(S.part2?'tang':(D.theme||(S.g==='palace'?'palace':'modern')));
+  document.body.classList.remove('modern','palace','tang');document.body.classList.add(S.part2?'tang':(D.theme||(S.g==='palace'?'palace':'modern')));
   setTitle(S.part2&&D.title2?D.title2:D.title);home.hidden=false;
   if(S.i<0&&!S.log.length)return showIntro();
   next();
