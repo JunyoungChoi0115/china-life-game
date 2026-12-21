@@ -43,6 +43,7 @@ const context={
 vm.createContext(context);
 vm.runInContext(priceSrc,context,{filename:'modern_prices.js'});
 vm.runInContext(topLevelConst(economySrc,'livesWithParents'),context,{filename:'economy_ops.js:livesWithParents'});
+vm.runInContext(topLevelConst(economySrc,'SHOP_COST'),context,{filename:'economy_ops.js:SHOP_COST'});
 vm.runInContext(topLevelConst(economySrc,'shopCosts'),context,{filename:'economy_ops.js:shopCosts'});
 vm.runInContext(topLevelFunction(economySrc,'modernFixedCosts'),context,{filename:'economy_ops.js:modernFixedCosts'});
 vm.runInContext(topLevelFunction(lifeSrc,'modernLifePeriodEnd'),context,{filename:'modern_life.js:modernLifePeriodEnd'});
