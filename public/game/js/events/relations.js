@@ -638,7 +638,7 @@ const RAKE_HIST_PERSONAL_EPILOGUE=[
    c:[
     {t:['서로의 작품을 익명으로 내고 문장만으로 평을 받는다','双方匿名投稿，只凭文章接受评议'],fx:{wit:2,dream:1},trust:1,set:['rake_tang_pei_epilogue','rake_tang_pei_anonymous'],r:['심사자들은 두 사람의 이름을 모른 채 작품을 논했다. 당신은 관계와 무관하게 자신의 문장이 설 수 있음을 확인했다.','评议者不知道作者身份，只讨论作品本身。你确认自己的文章无需依附这段关系也能立足。']},
     {t:['각자의 문인 모임을 유지하고 교유망을 서로에게 강요하지 않는다','保留各自的文人圈，不把彼此的人脉强加给对方'],fx:{bond:1,favor:1},set:['rake_tang_pei_epilogue','rake_tang_pei_separate'],r:['페이사오유는 당신의 모임에 간섭하지 않기로 했다. 함께하는 자리와 각자의 자리를 구분하자 관계도 한결 편안해졌다.','裴少游答应不干涉你的交游圈。区分共同场合与各自的空间后，相处反而轻松了许多。']},
-    {t:['시회에서 관계를 공개하되 작품 평가와 추천은 별도로 해 달라고 밝힌다','在诗会上公开关系，同时声明作品评议与举荐应当独立'],fx:{favor:1,bond:1},set:['rake_tang_pei_epilogue','rake_tang_pei_open'],r:['두 사람은 관계를 숨기지 않았지만, 추천과 평议에는 사적인 정을 섞지 않기로 했다.','你们不再隐瞒关系，同时约定举荐与评议不掺杂私人情分。']}
+    {t:['시회에서 관계를 공개하되 작품 평가와 추천은 별도로 해 달라고 밝힌다','在诗会上公开关系，同时声明作品评议与举荐应当独立'],fx:{favor:1,bond:1},set:['rake_tang_pei_epilogue','rake_tang_pei_open'],r:['두 사람은 관계를 숨기지 않았지만, 추천과 평의에는 사적인 정을 섞지 않기로 했다.','你们不再隐瞒关系，同时约定举荐与评议不掺杂私人情分。']}
    ]}}),
  EV('rake_tang_liuruyan_epilogue',730,756,s=>GK(s)==='tang'&&s.p.g==='m'&&s.f.has('rake_in')&&s.f.has('rake_tang_done')&&!s.f.has('rake_tang_liuruyan_epilogue'),
   s=>{const N=NM(s,RAKE.tang.id);return{k:'event',kl:['艺业与生计','艺业与生计'],meet:[RAKE.tang.id],t:['노래값과 마음값','歌价与心意'],
