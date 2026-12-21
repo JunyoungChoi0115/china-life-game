@@ -458,15 +458,17 @@ Object.entries(RAKE).forEach(([g,R])=>{const P={id:R.id,img:R.img||'',n:R.n,g:'o
 /* 현대극 바람둥이 루트는 플레이어가 먼저 외도를 저지른 뒤 열린다.
  * 첫 외도 뒤에는 성별별 후보 한 명, 두 번째 외도부터는 두 후보가 모두 등장할 수 있다.
  */
-/* 현대극 바람둥이는 주인공 성별마다 두 명이다(남주: 린메이·쑤만칭 / 여주: 루샤오·선하오 루트의 shenhao).
- * 한 판에는 둘 중 한 명만 무작위로 나오고, 외도·바람이 2회 이상(cheatTot>=2)이면 둘 다 나올 수 있다.
- * 이미 만난 사람의 후속 이야기는 그대로 이어진다. */
+/* 현대극 바람둥이는 주인공 성별마다 두 명이다(남주: 린메이·쑤만칭 / 여주: 루샤오·친하오 루트의 shenhao).
+ * 과거 외도 누적이 1회 이상이어야 인물 만남이 열린다.
+ * 1회면 성별별 후보 중 한 명을 무작위로 배정하고, 2회 이상이면 두 후보 모두 만날 수 있다.
+ * 한 번 만난 인물의 후속 루트는 기존 선택을 유지한다. */
 const RAKE_RIVAL={m:['rake_m','sumanqing'],f:['rake_m','shenhao']};
 window.rakeSlot=(s,id)=>{
   if(GK(s)!=='modern')return true;
   const pair=RAKE_RIVAL[s.p&&s.p.g];if(!pair||!pair.includes(id))return true;
-  if((s.cheatTot||0)<1)return false;
-  if((s.cheatTot||0)>=2)return true;
+  const priorInfidelity=Math.max(0,Number(s.cheatTot)||0);
+  if(priorInfidelity<1)return false;
+  if(priorInfidelity>=2)return true;
   if(s.rel&&s.rel[id]&&s.rel[id].met)return true;
   if(!s.rakePick||!pair.includes(s.rakePick)){
     const met=pair.find(k=>s.rel&&s.rel[k]&&s.rel[k].met);
