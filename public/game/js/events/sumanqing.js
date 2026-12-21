@@ -335,7 +335,7 @@
    ];
    stages.forEach((d,index)=>{
      const flag='cm_'+prefix+'_exposure_'+d.key,prev=index?('cm_'+prefix+'_exposure_'+stages[index-1].key):null;
-     POST.push(EV('CM_rake_'+prefix+'_exposure_'+d.key,2018,2024,s=>{
+     const exposureEvent=EV('CM_rake_'+prefix+'_exposure_'+d.key,2018,2024,s=>{
        const p=exposurePrior(s);
        return routeActive(s,who)&&affairStart(s,who)&&p&&exposureLinked(s,who,p)&&
          !s.f.has(flag)&&(!prev||s.f.has(prev))&&!s.f.has('rake_affair_finalized')&&
@@ -351,7 +351,10 @@
            const eff=exposureChoice(who,p,flag,o.kind,o.cash,index>=2);
            return {t:o.t,fx:{...(eff.fx||{}),...(o.fx||{})},run:eff.run,r:o.r};
          })};
-     }));
+     });
+     /* 이 단계가 조건을 만족하면 현대극 일정 선택지에 반드시 한 번 노출한다. */
+     exposureEvent.force=exposureEvent.cond;
+     POST.push(exposureEvent);
    });
  };
  addExposureChain('sumanqing');
