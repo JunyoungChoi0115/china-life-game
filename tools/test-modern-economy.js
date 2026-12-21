@@ -40,6 +40,7 @@ const context={
 };
 vm.createContext(context);
 vm.runInContext(priceSrc,context,{filename:'modern_prices.js'});
+const price=vm.runInContext('modernPrice',context);
 vm.runInContext(topLevelConst(economySrc,'PAY'),context,{filename:'economy_ops.js:PAY'});
 vm.runInContext(topLevelConst(economySrc,'BIZ_PAY'),context,{filename:'economy_ops.js:BIZ_PAY'});
 vm.runInContext(topLevelConst(economySrc,'TRACK'),context,{filename:'economy_ops.js:TRACK'});
@@ -106,12 +107,12 @@ for(const region of regions)for(const year of years)for(const gender of genders)
   const bj04=state({year:2004,region:regions[0],gender:'m',age:20,job:'employed',household:'solo'});
   const bj24=state({year:2024,region:regions[0],gender:'m',age:35,job:'employed',household:'solo'});
   const west24=state({year:2024,region:regions[3],gender:'m',age:35,job:'employed',household:'solo'});
-  assert.notEqual(context.modernPrice(bj04,-700,'food'),context.modernPrice(bj24,-700,'food'));
-  assert.notEqual(context.modernPrice(bj24,-700,'food'),context.modernPrice(west24,-700,'food'));
+  assert.notEqual(price(bj04,-700,'food'),price(bj24,-700,'food'));
+  assert.notEqual(price(bj24,-700,'food'),price(west24,-700,'food'));
   const before=state({year:2000,region:regions[0],gender:'m',age:20,job:'employed',household:'solo'});
   const after=state({year:2030,region:regions[0],gender:'m',age:35,job:'employed',household:'solo'});
-  assert.equal(context.modernPrice(before,-700),context.modernPrice(bj04,-700));
-  assert.equal(context.modernPrice(after,-700),context.modernPrice(bj24,-700));
+  assert.equal(price(before,-700),price(bj04,-700));
+  assert.equal(price(after,-700),price(bj24,-700));
 }
 /* 지역 임금 계수가 실제 성인 급여에 반영되고, 거주 도시 변경 시 급여 기준이 갱신된다. */
 {
@@ -131,7 +132,7 @@ for(const region of regions)for(const year of years)for(const gender of genders)
 for(const region of regions)for(const year of years){
   const a=state({year,region,gender:'m',age:20,job:'employed',household:'solo'});
   const b=state({year,region,gender:'f',age:35,job:'employed',household:'solo'});
-  assert.equal(context.modernPrice(a,-700,'food'),context.modernPrice(b,-700,'food'));
+  assert.equal(price(a,-700,'food'),price(b,-700,'food'));
   assert.equal(context.modernFixedCosts(a.modernLife,a).reduce((n,x)=>n+x[1],0),
                context.modernFixedCosts(b.modernLife,b).reduce((n,x)=>n+x[1],0));
 }
