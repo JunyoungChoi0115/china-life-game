@@ -69,9 +69,10 @@
   };
   function preview(){
     const l=S.modernLife,biz=l.jobStatus==='business'&&l.bizRange;
-    let income=biz?0:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?(l.salary||0):0;
+    const joblessBenefit=l.jobStatus==='unemployed'&&(l.benefitMonths||0)<6&&(l.lastWage||0)>0?Math.round(l.lastWage*.3/10)*10:0;
+    let income=biz?0:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?(l.salary||0):joblessBenefit;
     const year=+((S.D.scenes[S.i]||{}).y||0);
-    const cut=!biz&&['tech','finance'].includes(TRACK[l.storyJob])&&year>=2022;
+    const cut=!biz&&['employed','contract'].includes(l.jobStatus)&&['tech','finance'].includes(TRACK[l.storyJob])&&year>=2022;
     if(cut)income=round100(income*.85); /* 실제 정산과 같은 2022년 이후 감액 */
     const costs=modernFixedCosts(l,S).slice();
     const businessCost=biz?Math.round(Number(l.businessCost)||0):0;
@@ -88,8 +89,7 @@
   /* ── 고등학생·대학생: 출신 지역별 용돈(POCKET) + 알바 ── */
   /* 집안 보정(부모님의 직업·소득 안정성)과 학생이 사는 곳의 물가 보정. 수치는 초안 */
   const FAMJ={zj:1.15,sh:1.15,bj:1.1,sd:1.05,sc:1,gd:1,ne:.85,west:.7};
-  const COL={bj:1.15,sh:1.2,gd:1.1,zj:1,sc:.9,sd:.9,ne:.85,west:.75};
-  const colOf=s=>STAGE(s)==='uni'&&s.f.has('beijing')?1.15:(COL[s.p.o]||1);
+  const colOf=s=>modernRegionFactor(s);
   const WAGE={sh:1.3,bj:1.3,gd:1.2,zj:1.1,sd:1,sc:.9,ne:.8,west:.7}; /* 지역별 시급 차이 */
   const JOBS={hs:{none:[0,'알바 안 하기','不打工',{}],holiday:[200,'주말·방학 알바','周末兼职',{score:-1}]},
     uni:{none:[0,'알바 안 하기','不打工',{}],shop:[500,'가게·식당 알바','店里打工',{hp:-1}],tutor:[800,'과외','做家教',{hp:-1,score:-1}]},
@@ -124,17 +124,18 @@
     const stage=STAGE(s),work=stage==='uni'&&s.f.has('nouni'); /* 진학하지 않고 일하는 중 */
     const jobSet=work?JOBS.work:JOBS[stage],planKey=work?'work':stage;
     const range=work?(s.f.has('trade')?BIZ_PAY.trade[0]:(s.f.has('factory_shut')&&!s.f.has('factory_rehired')?[0,300]:PAY.factory[0])):(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1],share=work||stage==='hs'?1:.7; /* 대학생은 알바를 따로 더한다 */
+    const priceFactor=modernPriceFactor(s); /* 현금흐름도 이벤트 지출과 같은 연도별 물가 기준 */
     let pl=s.pocketPlan;
     /* 한 해에 본 장면이 5개인 해도, 2개인 해도 1년 용돈은 비슷해야 한다: 한 시기의 길이(=그 해 본 장면 수)에 맞춰 금액을 나눈다 */
-    if(!pl||pl.anc!==s.anc||pl.stage!==planKey){
+    if(!pl||pl.anc!==s.anc||pl.stage!==planKey||pl.year!==modernPriceYear(s)){
       const nx=(s.D.scenes.slice(Math.max(0,s.i+1)).find(c=>!c.k)||s.D.scenes[s.i]||{}),yr=nx.y;
       const n=s.D.scenes.filter(c=>!c.k&&c.y===yr).length||2.4,w=Math.max(.4,Math.min(1.5,2.4/n));
-      pl=s.pocketPlan={anc:s.anc,stage:planKey,w,allow:ten(econRand(range[0],range[1])*share*w*(work?1:(FAMJ[s.p.o]||1)))};
+      pl=s.pocketPlan={anc:s.anc,stage:planKey,year:modernPriceYear(s),w,allow:ten(econRand(range[0],range[1])*share*w*(work?1:(FAMJ[s.p.o]||1))*priceFactor)};
     }
     const PW=pl.w||1;
     const pick=s.studentBudget||(s.studentBudget={});
     const jobKey=jobSet[pick.job]?pick.job:'none',job=jobSet[jobKey];
-    const wage=ten(job[0]*(WAGE[s.p.o]||1)*PW),base=(range[0]+range[1])/2*share*PW*(work?1:(FAMJ[s.p.o]||1));
+    const wage=ten(job[0]*(WAGE[s.p.o]||1)*PW*priceFactor),base=(range[0]+range[1])/2*share*PW*(work?1:(FAMJ[s.p.o]||1))*priceFactor;
     const rows=Object.entries(SPEND).map(([key,[zh,ko,rate,lv]])=>{
       const level=lv[pick[key]]?pick[key]:'mid';
       const[wzh,wko]=work&&key==='study'?['日用品','생필품·잡비']:[zh,ko];
@@ -143,7 +144,7 @@
     if(stage==='uni'){
       const bigList=work?WORK_BIG:BIG;
       const item=bigList[(s.uniBig||0)%bigList.length],[zh,ko,save0,full0]=item===TUITION&&s.f.has('local')?TUITION_HOME:item,sc=a=>[ten(a[0]*PW),...a.slice(1)],save=sc(save0),full=sc(full0),level=pick.big==='save'?'save':'full';
-      const c=level==='save'?save:full;big={zh,ko,level,save,full,amount:c[0],eff:c[3]};
+      const c=level==='save'?save:full,scaled=a=>[ten(a[0]*priceFactor),...a.slice(1)],saveYear=scaled(save),fullYear=scaled(full),chosen=level==='save'?saveYear:fullYear;big={zh,ko,level,save:saveYear,full:fullYear,amount:chosen[0],eff:c[3]};
     }
     const expense=rows.reduce((a,r)=>a+r.amount,0)+(big?big.amount:0),income=pl.allow+wage;
     return{stage,work,jobSet,allow:pl.allow,jobKey,job,wage,rows,big,income,expense,net:income-expense};
@@ -168,10 +169,10 @@
     const b=student(S),cash=Number(S.cash)||0,left=cash+b.net;
     const home=(S.D.origins||[]).find(o=>o.id===S.p.o);
     const li=(zh,ko,amount,opts)=>`<li><div class="bp-h"><span>${zh}<span class="ko i">${ko}</span></span><b>${amount}</b></div><div class="bp-opts">${opts}</div></li>`;
-    const jobs=Object.entries(b.jobSet).map(([k,[pay,ko,zh,eff]])=>opt(`data-job="${k}"`,b.jobKey===k,zh,ko,[pay?`+${won(ten(pay*(WAGE[S.p.o]||1)))}元`:'',effText(eff)].filter(Boolean).join(' · '))).join('');
+    const jobs=Object.entries(b.jobSet).map(([k,[pay,ko,zh,eff]])=>opt(`data-job="${k}"`,b.jobKey===k,zh,ko,[pay?`+${won(ten(pay*(WAGE[S.p.o]||1)*modernPriceFactor(S)))}元`:'',effText(eff)].filter(Boolean).join(' · '))).join('');
     const rows=b.rows.map(r=>li(r.zh,r.ko,`${won(r.amount)}元`,Object.entries(r.lv).map(([k,[,eff]])=>opt(`data-spend="${r.key}" data-level="${k}"`,r.level===k,{save:'节省',mid:'普通',comfy:'宽裕'}[k],{save:'아끼기',mid:'보통',comfy:'넉넉히'}[k],effText(eff))).join(''))).join('');
     return`${sum('现金','현재 현금',`${won(cash)}元`)}
-      ${b.work?sum('工资','월급 · 일하는 중',`${won(b.allow)}元`):sum('零花钱',`용돈${home?` · 출신 ${home.n[0]} · 집안 보정 ×${FAMJ[S.p.o]||1} · 물가 ×${colOf(S)}`:''}`,`${won(b.allow)}元`)}
+      ${b.work?sum('工资','월급 · 일하는 중',`${won(b.allow)}元`):sum('零花钱',`용돈${home?` · 출신 ${home.n[0]} · 집안 보정 ×${FAMJ[S.p.o]||1} · 거주 지역 물가 ×${colOf(S)}`:''}`,`${won(b.allow)}元`)}
       <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}${licRow()}</ul>
       ${pbRow(cash)}
       ${sum('预计支出','예상 지출 합계',`−${won(b.expense)}元`)}

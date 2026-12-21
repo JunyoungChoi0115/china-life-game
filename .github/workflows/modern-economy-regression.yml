@@ -1,0 +1,20 @@
+name: Modern economy regression
+
+on:
+  push:
+    branches:
+      - feature/modern-economy-pricing-2004-2024
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  economy-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate game data and economy scenarios
+        run: npm run check
