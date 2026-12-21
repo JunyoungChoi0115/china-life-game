@@ -2,8 +2,8 @@
  * G(시대 목록), 다각 관계·인연 사슬·상태 위기/행운·연애 취향·정점 사건. 시대 파일 뒤, hist.js 앞에 읽힌다. */
 /* ───────── 多角关系插曲（中国文化） ───────── */
 const GK=s=>s.g==='hist'?(s.part2?'tang':'palace'):s.g;
-const ROM={modern:['rival','chuhang','anxi','blind','guyan','xiabei','boss','mentor','zhao','fang','lu','chen','gul','zhou','xuan','han','zheng','shen','tang'],palace:['gao','juqu','suyue','yuan','mrj','luli','kang','dugu','xianyu']};
-const AGEGAP={rival:0,chuhang:1,anxi:1,blind:1,guyan:0,xiabei:1,boss:5,mentor:8,zhao:2,fang:8,lu:2,chen:1,gul:3,zhou:-2,xuan:0,han:4,zheng:0,shen:5,tang:1,gao:5,juqu:5,suyue:2,yuan:3,mrj:5,luli:6,kang:7,dugu:8,xianyu:4};
+const ROM={modern:['rival','chuhang','anxi','wenyan','liang','BJ_debate_sujin','blind','guyan','xiabei','boss','mentor','zhao','fang','lu','chen','gul','zhou','xuan','han','zheng','shen','tang'],palace:['gao','juqu','suyue','yuan','mrj','luli','kang','dugu','xianyu']};
+const AGEGAP={rival:0,chuhang:1,anxi:1,wenyan:2,liang:2,BJ_debate_sujin:3,blind:1,guyan:0,xiabei:1,boss:5,mentor:8,zhao:2,fang:8,lu:2,chen:1,gul:3,zhou:-2,xuan:0,han:4,zheng:0,shen:5,tang:1,gao:5,juqu:5,suyue:2,yuan:3,mrj:5,luli:6,kang:7,dugu:8,xianyu:4};
 const ageOK=id=>Math.abs(AGEGAP[id]??0)<=8;
 const isGuP=s=>(typeof curP==='function'&&curP(s)==='guyan')||s.f.has('tog_gu');
 const markEx=(s,P,kind)=>{if(!P||s.exSkip)return;if(s.fiance===P)s.fiance=null;if(s.spouse===P){(s.exSp=s.exSp||{})[P]=1;s.spouse=null}s.ex=s.ex||{};if(s.cal)(s.exAt=s.exAt||{})[P]=s.cal.y*12+s.cal.m;(s.exHist=s.exHist||[]).push(P);s.ex[P]=kind||s.exKind||((s.green||{})[P]?'theirs':'ex')};
@@ -465,7 +465,7 @@ Object.assign(AGEGAP,{tcui:1,tli:4,manto:2,kzhe:3,niannu:-2,guoying:2,shangguan:
 Object.assign(CHARM,{tcui:{f:['곧은 붓의 소꿉친구','笔直如松的竹马'],m:['서책을 품은 단아한 소꿉친구','怀抱书卷的青梅']},tli:{f:['비밀을 감춘 금오위','藏着秘密的金吾卫'],m:['종실의 피를 숨긴 의녀','隐藏宗室血脉的医女']},
  manto:['바람 같은 호선무 무희','如风的胡旋舞姬'],kzhe:['능청스러운 이국 상인','油嘴滑舌的胡商'],niannu:['도도한 무대의 여왕','高傲的舞台女王'],guoying:['직진하는 변방 병사','直来直去的边塞兵'],shangguan:['차가운 듯 다정한 스승','冷面热心的教习'],
  desk:{f:['무뚝뚝한 츤데레 짝꿍','话少的傲娇同桌'],m:['해맑은 수다쟁이 짝꿍','元气话痨同桌']},rival:{f:['자존심 센 수재','骄傲的学霸'],m:['도도한 모범생','清高的优等生']},
- wenyan:['목소리가 예쁜 선배','声音好听的学姐'],chuhang:['햇살 같은 운동부 선배','阳光运动系学长'],anxi:['비밀을 가진 전학생','有秘密的转学生'],liang:['자유로운 밴드맨','自由的乐队主唱'],sujin:['말 잘하는 엘리트','能言善辩的精英']});
+ wenyan:['목소리가 예쁜 선배','声音好听的学姐'],chuhang:['햇살 같은 운동부 선배','阳光运动系学长'],anxi:['비밀을 가진 전학생','有秘密的转학생'],liang:['자유로운 밴드맨','自由的乐队主唱'],sujin:['말 잘하는 엘리트','能言善辩的精英'],BJ_debate_sujin:['말 잘하는 엘리트','能言善辩的精英']});
 /* ───────── 메인 연인 이벤트（네 버전 공통） ───────── */
 const hasP=s=>{const P=romTarget(s);return !!(P&&s.rel[P]&&s.rel[P].met&&!s.rel[P].gone&&s.rel[P].v>=(P==='gao'&&GK(s)==='palace'?0:1))};
 const PN=s=>{const P=romTarget(s);return[P,NM(s,P)]};
