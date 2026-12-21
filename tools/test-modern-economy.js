@@ -27,14 +27,12 @@ function topLevelConst(src,name){
 const context={
   console,Math,JSON,Date,Set,Map,Object,Array,String,Number,RegExp,Promise,Error,
   STAGE:()=> 'ad',
-  applyPay:()=>{},
   econRand:a=>a,
   bizRevenueRange:()=>[9000,9000],
   bizEra:()=>({note:'',total:1}),
   settlePartnerHousehold:()=>null,
   payStage:()=>false,
   round100:n=>Math.round(n/100)*100,
-  TRACK:{},
   debtWatch:()=>{},
   LOCAL_HOME:['bj','sh','gd'],
   RENT_RATE:{shared:.4,solo:.5,outer:.3},
@@ -42,6 +40,10 @@ const context={
 };
 vm.createContext(context);
 vm.runInContext(priceSrc,context,{filename:'modern_prices.js'});
+vm.runInContext(topLevelConst(economySrc,'PAY'),context,{filename:'economy_ops.js:PAY'});
+vm.runInContext(topLevelConst(economySrc,'BIZ_PAY'),context,{filename:'economy_ops.js:BIZ_PAY'});
+vm.runInContext(topLevelConst(economySrc,'TRACK'),context,{filename:'economy_ops.js:TRACK'});
+vm.runInContext(topLevelFunction(economySrc,'applyPay'),context,{filename:'economy_ops.js:applyPay'});
 vm.runInContext(topLevelConst(economySrc,'livesWithParents'),context,{filename:'economy_ops.js:livesWithParents'});
 vm.runInContext(topLevelConst(economySrc,'SHOP_COST'),context,{filename:'economy_ops.js:SHOP_COST'});
 vm.runInContext(topLevelConst(economySrc,'shopCosts'),context,{filename:'economy_ops.js:shopCosts'});
@@ -60,7 +62,7 @@ const jobs=['employed','unemployed','business'];
 const households=['solo','couple','child'];
 function state({year,region,gender,age,job,household,cash=1500,savings=500,benefitMonths=0}){
   const l={
-    version:1,started:true,jobStatus:job,storyJob:'office',salary:job==='employed'?6500:0,
+    version:1,started:true,jobStatus:job,storyJob:'bank',salary:job==='employed'?6500:0,payPos:.5,
     lastWage:job==='unemployed'?7000:0,benefitMonths,months:0,savings,stress:0,debt:0,
     housing:household==='couple'?'couple':'solo',rent:household==='couple'?1900:1500,
     children:household==='child'?1:0,childcare:household==='child'?'daycare':null,
@@ -90,9 +92,23 @@ for(const region of regions)for(const year of years)for(const gender of genders)
   assert.ok((l.rentArrears||0)>=0&& (l.mortgageArrears||0)>=0,'연체액 음수 방지');
   assert.equal(l.months,1,'정산은 한 번만 실행');
   if(job==='unemployed')assert.equal(l.lastIncome,2100,'실업급여가 당월 수입에 포함되어야 함');
-  if(job==='employed')assert.equal(l.lastIncome,6500,'재직자 급여가 수입으로 반영되어야 함');
+  if(job==='employed')assert.equal(l.lastIncome,l.salary,'지역별 급여 계산 결과가 당월 수입에 반영되어야 함');
   if(job==='business')assert.equal(l.lastIncome,9000,'사업 매출이 수입으로 반영되어야 함');
   scenarios++;
+}
+/* 지역 임금 계수가 실제 성인 급여에 반영되고, 거주 도시 변경 시 급여 기준이 갱신된다. */
+{
+  const pay=regions.map(region=>{
+    const s=state({year:2024,region,gender:'m',age:35,job:'employed',household:'solo'});
+    context.applyPay(s);
+    return {region,salary:s.modernLife.salary,payKey:s.modernLife.payKey};
+  });
+  assert.ok(pay[0].salary>pay[2].salary&&pay[2].salary>pay[3].salary,'베이징·우한·서부 임금 계수 순서');
+  const moved=state({year:2024,region:regions[0],gender:'m',age:35,job:'employed',household:'solo'});
+  context.applyPay(moved);const oldKey=moved.modernLife.payKey,oldSalary=moved.modernLife.salary;
+  moved.loc=['거주','武汉'];moved.p.o='sd';context.applyPay(moved);
+  assert.notEqual(moved.modernLife.payKey,oldKey,'거주 지역 변경 시 급여 키 갱신');
+  assert.ok(moved.modernLife.salary<oldSalary,'거주 지역 변경 시 급여 재산정');
 }
 /* 같은 도시·연도의 시장 가격은 성별·나이와 무관해야 한다. */
 for(const region of regions)for(const year of years){
