@@ -276,7 +276,17 @@
        addRelPts(x,who,-1);
        applyDamage(x,severe);
      }else if(kind==='truth'){
-       if(p){addRelPts(x,p,-3);closePrior(x,p)}
+       if(p){
+         addRelPts(x,p,-3);
+         /* 현재 연인이 발각된 외도 상대라면, 기존 연인과 결별하면서 그 상대를 현재 연인으로 전환한다.
+          * choosePartner()가 cheat/cheatWith를 초기화하므로 전환 뒤 viaAffair 연결을 복원해
+          * 외도 루트의 후속 이벤트가 고립되지 않도록 한다. */
+         if(curP(x)===p&&(x.cheatWith===who||x.viaAffair===who||(x.affSet||[]).includes(who))){
+           choosePartner(who)(x);
+           x.viaAffair=who;
+         }
+         closePrior(x,p);
+       }
        addRelPts(x,who,-1);
        applyDamage(x,true);
      }else if(kind==='face'){
