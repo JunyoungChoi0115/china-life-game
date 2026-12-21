@@ -1172,7 +1172,7 @@ const sexOf=p=>{const g=p.g==='opp'?(S.p.g==='f'?'m':'f'):p.g==='same'?S.p.g:p.g
 const SOME_V=3;
 const isSome=(s,id)=>!curP(s)&&!(s.friendOnly||[]).includes(id)&&!!s.rel[id]&&s.rel[id].v>=SOME_V&&cands(s).includes(id);
 const relLabel=(p,r)=>{
-  if(r.gone)return['gone','已故','세상을 떠남'];
+  if(r.gone)return S.g==='modern'?['gone','断了联系','연락이 끊김']:['gone','已故','세상을 떠남'];
   if((p.love&&S.f.has(p.love))||S.partner===p.id){
     if(S.spouse===p.id)return isFem(S,p.id)?['love','妻子','아내']:['love','丈夫','남편'];
     if(S.fiance===p.id)return isFem(S,p.id)?['love fiance','💍 未婚妻','예비 신부']:['love fiance','💍 未婚夫','예비 신랑'];
@@ -1442,6 +1442,11 @@ function ensureThreeEventChoices(c){
   return c;
 }
 function show(c){
+  if(c&&c.x!==undefined&&!Array.isArray(c.x)){ /* 본문이 배열이 아닌 장면도 멈추지 않게 맞추고, 어느 장면인지 오류 목록에 남긴다 */
+    const bad=c.x;let fixed=[];
+    try{const v=typeof bad==='function'?bad(S):bad;fixed=Array.isArray(v)?v:v==null?[]:[typeof v==='string'?[v,v]:v]}catch(e){fixed=[]}
+    if(typeof bad!=='function')console.error('[장면 본문 형식 오류] id='+(c.id||'?')+' · x='+typeof bad);c={...c,x:fixed};
+  }
   if(typeof c.c==='function')c={...c,c:c.c(S)}; /* 선택지가 함수인 장면(연인 이름 등을 넣는 경우)은 여기서 풀어 둔다 */
   if(curP(S)&&c.k!=='fall'){const cc=susAvoid(c.c);if(cc!==c.c)c={...c,c:cc}}
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
