@@ -15,7 +15,8 @@ const modernPriceYear = s => {
   const y=Number(scene&&scene.y)||Number(s&&s.log&&s.log.length&&s.log[s.log.length-1].y)||2015;
   return Math.max(2004,Math.min(2024,y));
 };
-const modernLifeAge = s => modernPriceYear(s) - (Number(BORN&&BORN.modern)||1989);
+const modernPriceFactor = s => (MODERN_CPI_2015[modernPriceYear(s)]||100)/100;
+const modernLifeAge = s => modernPriceYear(s) - 1989;
 const modernPrice = (s, amount, category='services') => {
   const n=Number(amount)||0, year=modernPriceYear(s);
   const index=MODERN_CPI_2015[year]||100;
