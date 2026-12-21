@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+/* 현대극 경제 회귀 테스트: 연도·지역·성별·나이·직업·가구 구성 조합 */
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+const priceSrc=fs.readFileSync(path.join(root,'public/game/js/expansions/modern_prices.js'),'utf8');
+const economySrc=fs.readFileSync(path.join(root,'public/game/js/expansions/economy_ops.js'),'utf8');
+const lifeSrc=fs.readFileSync(path.join(root,'public/game/js/expansions/modern_life.js'),'utf8');
+function topLevelFunction(src,name){
+  const start=src.indexOf('function '+name+'(');
+  if(start<0)throw new Error('함수를 찾을 수 없습니다: '+name);
+  const end=src.indexOf('\n}\n',start);
+  if(end<0)throw new Error('함수 끝을 찾을 수 없습니다: '+name);
+  return src.slice(start,end+2);
+}
+function topLevelConst(src,name){
+  const line=src.split('\n').find(x=>x.startsWith('const '+name+'='));
+  if(!line)throw new Error('상수를 찾을 수 없습니다: '+name);
+  return line;
+}
+const context={
+  console,Math,JSON,Date,Set,Map,Object,Array,String,Number,RegExp,Promise,Error,
+  STAGE:()=> 'ad',
+  applyPay:()=>{},
+  econRand:a=>a,
+  bizRevenueRange:()=>[9000,9000],
+  bizEra:()=>({note:'',total:1}),
+  settlePartnerHousehold:()=>null,
+  payStage:()=>false,
+  round100:n=>Math.round(n/100)*100,
+  TRACK:{},
+  debtWatch:()=>{},
+  LOCAL_HOME:['bj','sh','gd'],
+  RENT_RATE:{shared:.4,solo:.5,outer:.3},
+  HUTONG_RENT:[1500,4500]
+};
+vm.createContext(context);
+vm.runInContext(priceSrc,context,{filename:'modern_prices.js'});
+vm.runInContext(topLevelConst(economySrc,'livesWithParents'),context,{filename:'economy_ops.js:livesWithParents'});
+vm.runInContext(topLevelConst(economySrc,'shopCosts'),context,{filename:'economy_ops.js:shopCosts'});
+vm.runInContext(topLevelFunction(economySrc,'modernFixedCosts'),context,{filename:'economy_ops.js:modernFixedCosts'});
+vm.runInContext(topLevelFunction(lifeSrc,'modernLifePeriodEnd'),context,{filename:'modern_life.js:modernLifePeriodEnd'});
+const regions=[
+  {key:'bj',city:'北京',origin:'bj'},
+  {key:'sh',city:'上海',origin:'sh'},
+  {key:'sd',city:'武汉',origin:'sd'},
+  {key:'west',city:'西安',origin:'west'}
+];
+const years=[2004,2015,2024];
+const genders=['m','f'];
+const ages=[20,35];
+const jobs=['employed','unemployed','business'];
+const households=['solo','couple','child'];
+function state({year,region,gender,age,job,household,cash=1500,savings=500,benefitMonths=0}){
+  const l={
+    version:1,started:true,jobStatus:job,storyJob:'office',salary:job==='employed'?6500:0,
+    lastWage:job==='unemployed'?7000:0,benefitMonths,months:0,savings,stress:0,debt:0,
+    housing:household==='couple'?'couple':'solo',rent:household==='couple'?1900:1500,
+    children:household==='child'?1:0,childcare:household==='child'?'daycare':null,
+    parentSupport:household==='child',costPlans:[]
+  };
+  if(job==='business'){l.bizRange=[9000,9000];l.businessType='service';l.businessCost=0;}
+  return {
+    g:'modern',i:0,anc:1,cash,modernLife:l,
+    p:{o:region.origin,gender,age},
+    loc:['거주',region.city],
+    D:{scenes:[{y:year}],origins:[]},
+    f:new Set(),fired:new Set(),v:{hp:7},log:[]
+  };
+}
+let scenarios=0;
+for(const region of regions)for(const year of years)for(const gender of genders)for(const age of ages)for(const job of jobs)for(const household of households){
+  const s=state({year,region,gender,age,job,household});
+  context.modernLifePeriodEnd(s,'regression',[]);
+  const l=s.modernLife;
+  for(const [name,value] of Object.entries({
+    cash:s.cash,savings:l.savings,debt:l.debt,rentArrears:l.rentArrears||0,
+    mortgageArrears:l.mortgageArrears||0,lastIncome:l.lastIncome,lastExpense:l.lastExpense
+  }))assert.ok(Number.isFinite(Number(value)),name+'가 유한한 숫자여야 함: '+JSON.stringify({region,year,gender,age,job,household,value}));
+  assert.ok(s.cash>=0,'현금 음수 방지');
+  assert.ok(l.savings>=0,'저축 음수 방지');
+  assert.ok(l.debt>=0,'부채 음수 방지');
+  assert.ok((l.rentArrears||0)>=0&& (l.mortgageArrears||0)>=0,'연체액 음수 방지');
+  assert.equal(l.months,1,'정산은 한 번만 실행');
+  if(job==='unemployed')assert.equal(l.lastIncome,2100,'실업급여가 당월 수입에 포함되어야 함');
+  if(job==='employed')assert.equal(l.lastIncome,6500,'재직자 급여가 수입으로 반영되어야 함');
+  if(job==='business')assert.equal(l.lastIncome,9000,'사업 매출이 수입으로 반영되어야 함');
+  scenarios++;
+}
+/* 같은 도시·연도의 시장 가격은 성별·나이와 무관해야 한다. */
+for(const region of regions)for(const year of years){
+  const a=state({year,region,gender:'m',age:20,job:'employed',household:'solo'});
+  const b=state({year,region,gender:'f',age:35,job:'employed',household:'solo'});
+  assert.equal(context.modernPrice(a,-700,'food'),context.modernPrice(b,-700,'food'));
+  assert.equal(context.modernFixedCosts(a.modernLife,a).reduce((n,x)=>n+x[1],0),
+               context.modernFixedCosts(b.modernLife,b).reduce((n,x)=>n+x[1],0));
+}
+/* 실업급여는 최대 6개월까지만 당월 소득으로 들어간다. */
+{
+  const s=state({year:2024,region:regions[0],gender:'f',age:35,job:'unemployed',household:'solo',cash:10000,savings:0,benefitMonths:6});
+  context.modernLifePeriodEnd(s,'benefit-cap',[]);
+  assert.equal(s.modernLife.lastIncome,0);
+  assert.equal(s.modernLife.lastBenefit,0);
+}
+/* 현금·저축이 모두 부족하면 월세 연체가 누적되고 두 달째 주거 위험이 켜진다. */
+{
+  const s=state({year:2024,region:regions[3],gender:'m',age:35,job:'unemployed',household:'child',cash:0,savings:0,benefitMonths:6});
+  s.modernLife.lastWage=0;
+  context.modernLifePeriodEnd(s,'arrears-1',[]);
+  assert.ok(s.modernLife.rentArrears>0);
+  assert.equal(s.modernLife.housingRisk,undefined);
+  s.anc=2;s.i=1;s.D.scenes.push({y:2024});
+  context.modernLifePeriodEnd(s,'arrears-2',[]);
+  assert.ok(s.modernLife.rentArrears>0);
+  assert.equal(s.modernLife.housingRisk,true);
+  assert.ok(s.modernLife.debt>0);
+}
+/* 저축은 부족한 달에 먼저 인출되고 잔액이 0 아래로 내려가지 않는다. */
+{
+  const s=state({year:2024,region:regions[3],gender:'f',age:35,job:'unemployed',household:'child',cash:0,savings:1000,benefitMonths:6});
+  s.modernLife.lastWage=0;
+  context.modernLifePeriodEnd(s,'savings-draw',[]);
+  assert.equal(s.modernLife.lastDraw,1000);
+  assert.equal(s.modernLife.savings,0);
+}
+/* 실업급여 지급 달에는 급여액이 정산 수입으로 한 번만 반영된다. */
+{
+  const s=state({year:2024,region:regions[0],gender:'f',age:35,job:'unemployed',household:'solo',cash:0,savings:0});
+  s.modernLife.housing='family';s.modernLife.rent=0;s.modernLife.lastWage=7000;
+  context.modernLifePeriodEnd(s,'benefit-payment',[]);
+  assert.equal(s.modernLife.lastIncome,2100);
+  assert.equal(s.modernLife.lastBenefit,2100);
+  assert.equal(s.modernLife.benefitMonths,1);
+}
+console.log('현대극 경제 회귀 테스트 PASS: '+scenarios+'개 조합 + 가격 독립성·실업급여·저축 인출·주거 연체 시나리오');
