@@ -918,3 +918,7 @@ body.noko .econbar.ec2 .zh { margin:0; font-size:1em !important; }
 body.komode .econbar.ec2 .zh { display:none !important; }
 /* 생활 진도의 안내 문구는 칸 폭에 갇히지 않고 한 줄 전체를 쓴다 */
 .lifebox .lb-note { grid-column: 1 / -1; }
+
+/* 선택지가 하나뿐인 사건: 피할 수 없음을 알린다 */
+.unavoid { margin: 10px 0 6px; padding: 8px 12px; border-left: 4px solid #b45309; background: #fef3c7; color: #78350f; font-size: 13px; font-weight: 700; border-radius: 6px; }
+.unavoid .ko { display: block; font-weight: 400; margin-top: 2px; color: inherit; }
