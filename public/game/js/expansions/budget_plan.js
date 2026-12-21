@@ -88,7 +88,6 @@
   /* ── 고등학생·대학생: 출신 지역별 용돈(POCKET) + 알바 ── */
   /* 집안 보정(부모님의 직업·소득 안정성)과 학생이 사는 곳의 물가 보정. 수치는 초안 */
   const FAMJ={zj:1.15,sh:1.15,bj:1.1,sd:1.05,sc:1,gd:1,ne:.85,west:.7};
-  const COL={bj:1.15,sh:1.2,gd:1.1,zj:1,sc:.9,sd:.9,ne:.85,west:.75};
   const colOf=s=>modernRegionFactor(s);
   const WAGE={sh:1.3,bj:1.3,gd:1.2,zj:1.1,sd:1,sc:.9,ne:.8,west:.7}; /* 지역별 시급 차이 */
   const JOBS={hs:{none:[0,'알바 안 하기','不打工',{}],holiday:[200,'주말·방학 알바','周末兼职',{score:-1}]},
