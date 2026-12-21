@@ -71,7 +71,7 @@ function state({year,region,gender,age,job,household,cash=1500,savings=500,benef
   if(job==='business'){l.bizRange=[9000,9000];l.businessType='service';l.businessCost=0;}
   return {
     g:'modern',i:0,anc:1,cash,modernLife:l,
-    p:{o:region.origin,gender,age},
+    p:{o:region.origin,g:gender,age},
     loc:['거주',region.city],
     D:{scenes:[{y:year}],origins:[]},
     f:new Set(),fired:new Set(),v:{hp:7},log:[]
