@@ -246,6 +246,115 @@
    ]};
  }));
 
+
+ /* 기존 연인과의 발각 갈등을 쑤만칭·린메이 각자의 사건 체인에 직접 연결한다.
+  * 공통 cheat_risk_modern의 무작위 위기와 별개로, 두 인물과의 관계가 실제 진행된 경우
+  * 전화 → 사진 전달 → 같은 장소에서의 조우 → 기존 연인의 설명 요구가 순서대로 발생한다.
+  */
+ const exposurePrior=s=>{
+   const p=curP(s);
+   if(p&&!isRake(p)&&s.rel&&s.rel[p]&&!s.rel[p].gone)return p;
+   if(s.rakePriorPartner&&s.rel&&s.rel[s.rakePriorPartner]&&!s.rel[s.rakePriorPartner].gone)return s.rakePriorPartner;
+   return exTargets(s)[0]||null;
+ };
+ const exposureLinked=(s,id,p)=>s.cheatWith===id||s.viaAffair===id||(s.affSet||[]).includes(id)||
+   (current(s)===id&&(s.rakePriorPartner===p||exTargets(s).includes(p)));
+ const closePrior=(x,p)=>{
+   if(!p||!x.rel||!x.rel[p])return;
+   if(curP(x)===p){x.exKind='mine';dropAll(x)}
+   const r=x.rel[p];r.gone=true;r.met=true;r.v=-3;r.pt=-30;
+   if(x.ex)delete x.ex[p];
+   if(x.rakePriorPartner===p)x.rakePriorPartner=null;
+ };
+ const exposureChoice=(who,partner,flag,kind,cash,severe=false)=>{
+   const run=x=>{
+     const p=exposurePrior(x)||partner;
+     if(kind==='lie'){
+       x.susT=clampS((x.susT||0)+2);
+       if(p)addRelPts(x,p,-2);
+       addRelPts(x,who,-1);
+       applyDamage(x,severe);
+     }else if(kind==='truth'){
+       if(p){addRelPts(x,p,-3);closePrior(x,p)}
+       addRelPts(x,who,-1);
+       applyDamage(x,true);
+     }else if(kind==='face'){
+       x.susT=clampS((x.susT||0)+1);
+       if(p)addRelPts(x,p,-2);
+       addRelPts(x,who,-2);
+       applyDamage(x,severe);
+     }else if(kind==='end'){
+       if(p)closePrior(x,p);
+       applyDamage(x,true);
+       endOne(x,who);
+     }
+     x.rakeExposureAt=x.anc;
+     x.f.add(flag);
+   };
+   return {run,fx:cash?{cash:-cash,bond:kind==='truth'?-2:0,dream:severe?-1:0}:undefined};
+ };
+ const addExposureChain=(who)=>{
+   const sm=who==='sumanqing',prefix=sm?'sm':'lm',N=sm?'쑤만칭':'린메이';
+   const stages=[
+    {key:'call',title:'데이트 도중 걸려 온 전화',zh:'约会中的来电',
+     x:(P,R)=>sm
+       ?[R[0]+'와 호텔 라운지에서 늦은 저녁을 보내던 중, 기존 연인 '+P[0]+'에게서 전화가 왔다. 쑤만칭은 잔을 내려놓고 낮게 말했다. “받을 거예요? 지금 목소리만 들어도 어디 있는지 알 것 같은데.”', '你和'+R[1]+'在酒店休息室共进晚餐时，原伴侣'+P[1]+'打来了电话。苏曼卿放下酒杯，低声说：“你要接吗？光听声音，对方可能就知道你在哪儿。”']
+       :[R[0]+'와 촬영 뒤 저녁을 먹던 중, 기존 연인 '+P[0]+'에게서 전화가 왔다. 린메이는 카메라를 가방에 넣으며 속삭였다. “오늘 촬영팀이랑 있다고 하면 되잖아.”','你和'+R[1]+'拍摄结束后正在吃晚饭，原伴侣'+P[1]+'打来了电话。林媚把相机收进包里，低声说：“就说你今天和拍摄团队在一起不就好了。”'],
+     choices:(P,R)=>[
+       {t:['회사 회식 중이라고 둘러댄다','谎称还在公司聚餐'],kind:'lie',cash:sm?600:400,fx:{bond:-1},r:['통화는 짧게 끝났지만, '+P[0]+'는 “주변이 시끄럽네. 누구랑 있어?”라고 되물었다. 거짓말은 의심만 키웠다.','电话很快结束，但'+P[1]+'追问：“旁边很吵啊。你和谁在一起？”谎言只增加了疑心。']},
+       {t:['지금 누구와 있는지 사실대로 말한다','如实说明现在和谁在一起'],kind:'truth',cash:0,fx:{bond:-3,dream:-1},r:['잠시 침묵이 흐른 뒤 '+P[0]+'는 “그럼 우리 관계는 여기까지야”라고 말했다. 전화기 너머에서 이별이 먼저 도착했다.','沉默片刻后，'+P[1]+'说：“那我们就到此为止吧。”分手先一步从电话那头传来。']},
+       {t:['전화를 끊고 데이트를 서둘러 마친다','挂断电话，匆忙结束约会'],kind:'face',cash:sm?300:200,fx:{bond:-2},r:['당신은 계산을 마치고 자리를 떠났다. '+P[0]+'에게서는 “나중에 제대로 설명해”라는 메시지가 왔다.','你结账后匆忙离开。'+P[1]+'发来消息：“之后给我好好解释。”']}
+     ]},
+    {key:'photo',title:'기존 연인에게 전달된 사진',zh:'传到原伴侣手中的照片',
+     x:(P,R)=>sm
+       ?['호텔 브랜드 행사 사진이 업계 지인의 위챗으로 퍼졌다. 사진에는 당신과 '+R[0]+'가 VIP 테이블에 나란히 앉아 있었다. 얼마 뒤 '+P[0]+'가 같은 사진을 보내 왔다. “업무상 만남이라더니, 왜 나한테는 말하지 않았어?”','酒店品牌活动的照片在业内人士的微信里传开。照片中，你和'+R[1]+'并肩坐在贵宾席。不久后，'+P[1]+'也把照片发了过来：“你不是说是工作往来吗？为什么不告诉我？”']
+       :['촬영 스태프가 올린 비하인드 사진에 당신과 '+R[0]+'의 모습이 함께 찍혔다. 팬 계정이 사진을 저장해 기존 연인 '+P[0]+'에게 전달했다. 메시지에는 짧게 적혀 있었다. “이 사람이 요즘 만나는 사람 맞아?”','工作人员发布的幕后照片里，拍到了你和'+R[1]+'。粉丝账号保存照片后，转发给了原伴侣'+P[1]+'。对方只发来一句：“这就是你最近见的人吗？”'],
+     choices:(P,R)=>[
+       {t:['업무 행사였고 사진은 우연히 찍힌 것이라고 둘러댄다','解释说只是工作活动，照片是偶然拍到的'],kind:'lie',cash:sm?1800:1200,fx:{dream:-1},r:[''+P[0]+'는 사진을 확대해 한참 바라봤다. “그럼 왜 나한테는 그 행사 얘기를 한 번도 안 했어?”',''+P[1]+'把照片放大看了很久：“那为什么你从来没跟我提过这场活动？”']},
+       {t:['사진 속 만남과 숨겨 온 관계를 인정한다','承认照片中的约会和一直隐瞒的关系'],kind:'truth',cash:0,fx:{bond:-3,dream:-2},r:[''+P[0]+'는 사진을 저장한 뒤 대화를 끝냈다. “더는 설명 듣고 싶지 않아.” 기존 관계는 돌이킬 수 없게 됐다.',''+P[1]+'保存照片后结束了对话：“我不想再听解释了。”原来的关系再也无法挽回。']},
+       {t:['사진을 올린 사람에게 삭제를 요청하고 시간을 번다','要求发布者删除照片，争取时间'],kind:'face',cash:sm?1000:1600,fx:{dream:-1,bond:-1},r:['사진은 일부 삭제됐지만 이미 캡처가 퍼진 뒤였다. '+P[0]+'는 답을 기다리겠다고 했다.','部分照片虽然被删除，但截图早已传开。'+P[1]+'说会等你给出答复。']}
+     ]},
+    {key:'collision',title:'같은 장소에 나타난 두 사람',zh:'在同一地点相遇的两个人',
+     x:(P,R)=>sm
+       ?['상하이 호텔 브랜드 갈라 행사장 입구에서 '+P[0]+'와 마주쳤다. '+R[0]+'는 VIP 고객과 인사를 나누다 당신을 발견했다. 두 사람의 시선이 한곳에 멈췄다. '+P[0]+'가 물었다. “두 사람, 서로 아는 사이야?”','在上海酒店品牌晚宴入口，你遇见了'+P[1]+'。'+R[1]+'刚和贵宾客户寒暄完，也看见了你。两人的目光同时停住。'+P[1]+'问：“你们两个，认识？”']
+       :['브랜드 협업 팝업 행사장에 기존 연인 '+P[0]+'가 찾아왔다. 무대 옆에서 촬영 중이던 '+R[0]+'도 당신을 발견했다. 플래시가 터지는 가운데 '+P[0]+'가 다가와 물었다. “나한테는 출장이라고 했잖아. 이 사람은 누구야?”','原伴侣'+P[1]+'来到了品牌合作快闪活动现场。正在舞台旁拍摄的'+R[1]+'也看见了你。闪光灯亮起时，'+P[1]+'走过来问：“你不是说出差吗？这个人是谁？”'],
+     choices:(P,R)=>[
+       {t:['두 사람을 업무상 지인이라고 소개한다','把两人都介绍成工作上的熟人'],kind:'lie',cash:sm?2500:1800,fx:{dream:-1,bond:-2},r:['쑤만칭/린메이는 말을 보태지 않았지만, '+P[0]+'는 당신의 설명을 믿지 않았다. 행사장에 있던 사람들도 대화를 지켜봤다.','苏曼青/林媚没有接话，但'+P[1]+'并不相信你的解释。现场的人也看见了这场对话。']},
+       {t:['두 사람 앞에서 관계를 인정하고 설명한다','当着两人的面承认关系并作出解释'],kind:'truth',cash:0,fx:{bond:-4,dream:-2},r:[''+P[0]+'는 더 듣지 않고 행사장을 떠났다. '+R[0]+'도 “이제 내게도 숨길 수 없겠네요”라고 말했다.',''+P[1]+'没有再听，转身离开活动现场。'+R[1]+'也说：“现在你也没法对我隐瞒了。”']},
+       {t:['행사장을 빠져나가 두 사람의 대화를 피한다','离开活动现场，躲开两人的对话'],kind:'face',cash:sm?1200:900,fx:{bond:-3,dream:-1},r:['당신이 자리를 피한 뒤 두 사람은 서로 연락처를 교환했다. 이제 각자에게 따로 설명할 수 없게 됐다.','你离开后，两人交换了联系方式。你再也无法分别向他们解释。']}
+     ]},
+    {key:'confront',title:'관계에 대한 설명을 요구받다',zh:'被要求解释这段关系',
+     x:(P,R)=>['카페에서 마주 앉은 '+P[0]+'가 휴대전화에 사진과 메시지를 차례로 띄웠다. “언제부터 만났어? 나와의 관계를 유지하면서 왜 숨겼지? 지금 여기서 전부 설명해.”','在咖啡馆坐下后，'+P[1]+'把照片和消息一条条摆在桌上：“你们从什么时候开始的？既然还和我交往，为什么要瞒着我？现在就把一切说清楚。”'],
+     choices:(P,R)=>[
+       {t:['처음부터 외도였다고 인정하고 책임을 받아들인다','承认从一开始就是出轨，并承担责任'],kind:'truth',cash:0,fx:{bond:-4,dream:-2},r:[''+P[0]+'는 더는 질문하지 않았다. “대답은 들었어. 이제 내 삶에서 나가 줘.” 기존 연인과의 관계는 끝났다.',''+P[1]+'没有再问：“我已经得到答案了。请离开我的生活。”你和原伴侣的关系结束了。']},
+       {t:['서로 오해한 것이라며 관계를 부인한다','声称彼此误会，否认这段关系'],kind:'lie',cash:sm?3000:2200,fx:{dream:-2,bond:-3},r:[''+P[0]+'는 대화 기록을 닫았다. “계속 거짓말할 거면 더 말할 필요 없어.” 직장과 지인에게까지 이야기가 번지기 시작했다.',''+P[1]+'关掉聊天记录：“如果你还要继续撒谎，就没必要再谈了。”事情开始传到同事和熟人那里。']},
+       {t:['모든 사실을 밝히고 두 관계를 모두 끝낸다','公开全部事实，结束两段关系'],kind:'end',cash:0,fx:{bond:-5,dream:-3},r:['당신은 더는 숨기지 않았다. 기존 연인과 '+R[0]+' 모두에게 이별을 통보했고, 두 관계는 다시 이어지지 않았다.','你不再隐瞒，向原伴侣和'+R[1]+'都提出分手。两段关系都不会再继续。']}
+     ]}
+   ];
+   stages.forEach((d,index)=>{
+     const flag='cm_'+prefix+'_exposure_'+d.key,prev=index?('cm_'+prefix+'_exposure_'+stages[index-1].key):null;
+     POST.push(EV('CM_rake_'+prefix+'_exposure_'+d.key,2018,2024,s=>{
+       const p=exposurePrior(s);
+       return routeActive(s,who)&&affairStart(s,who)&&p&&exposureLinked(s,who,p)&&
+         !s.f.has(flag)&&(!prev||s.f.has(prev))&&!s.f.has('rake_affair_finalized')&&
+         (s.rakeExposureAt==null||s.anc>=s.rakeExposureAt+1);
+     },s=>{
+       const p=exposurePrior(s),P=NM(s,p),R=NM(s,who),opts=d.choices(P,R);
+       return {k:'event',kl:['秘密关系 · 逐渐败露','秘密关系 · 逐渐败露'],meet:[who,p],
+         t:[d.title,d.zh],h:sm
+          ?['与苏曼青的酒店社交关系不再只是两个人之间的秘密。原伴侣可能从电话、活动照片和行业人脉中拼出真相。','你与苏曼青的酒店社交关系不再只是两个人之间的秘密。原伴侣可能从电话、活动照片和行业人脉中拼出真相。']
+          :['与林媚的关系会留下拍摄照片、社交账号和品牌活动的痕迹。原伴侣不必亲眼看见，也可能从截图和熟人转发中得知。','你与林媚的关系会留下拍摄照片、社交账号和品牌活动的痕迹。原伴侣不必亲眼看见，也可能从截图和熟人转发中得知。'],
+         x:[d.x(P,R)],
+         c:opts.map(o=>{
+           const eff=exposureChoice(who,p,flag,o.kind,o.cash,index>=2);
+           return {t:o.t,fx:o.fx||eff.fx,run:eff.run,r:o.r};
+         })};
+     }));
+   });
+ };
+ addExposureChain('sumanqing');
+ addExposureChain('rake_m');
+
  /* 두 기존 루트를 실제 12단계 구조로 마무리한다. 기존 6단계 쑤만칭/5단계 린메이 뒤에 직업·금전·평판 사건을 이어 붙인다. */
  /* 바람 상대로 만난 경우: 첫 만남 이후(1단계 이벤트를 겪은 뒤)부터 후속 단계가 시작된다 */
  const affairStart=(s,who)=>(s.cheatWith===who||(s.affSet||[]).includes(who)||s.viaAffair===who)&&s.f.has(who==='sumanqing'?'sm_2':'rake_linmei_2');
