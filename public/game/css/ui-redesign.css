@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════
    중국 인생 게임 · Hybrid UI Redesign (통합 최종본)
-   1. 공통 UI (현대극·역사극은 같은 모양, campus만 별도 색)
+   1. 공통 UI (현대극·역사극·구형 저장 데이터)
    2. 홈 화면 런처 (.home-launcher)
    3. 게임 플레이 화면 (#app.wide · 3열 비율 & 선택지 자동 그리드)
    ═══════════════════════════════════════════════════════════════════════ */
@@ -17,14 +17,6 @@
   --ui-soft: light-dark(rgba(184, 50, 39, 0.08), rgba(184, 50, 39, 0.2));
   --ui-shadow: 0 8px 28px light-dark(rgba(28, 25, 23, 0.07), rgba(0, 0, 0, 0.45));
   --ui-radius: 16px;
-}
-
-/* ─── 1. 교정 테마 (현대극·역사극은 :root 기본값) ─── */
-body.campus {
-  --ui-bg: light-dark(#f2f9fe, #0e1622); --ui-surface: light-dark(#ffffff, #162133); --ui-surface-2: light-dark(#eef6ff, #1e2c42);
-  --ui-ink: light-dark(#0f2942, #f0f7ff); --ui-mute: light-dark(#4b6b88, #93b0cc); --ui-line: light-dark(#bae0fd, #2a3e5c);
-  --ui-primary: #0284c7; --ui-accent: #7c3aed; --ui-soft: light-dark(rgba(2,132,199,0.09), rgba(124,58,237,0.22));
-  --main: #0284c7; --acc: #7c3aed;
 }
 
 /* ─── 전역 상단 메뉴 & 공용 컴포넌트 ─── */
