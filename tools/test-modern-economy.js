@@ -31,7 +31,7 @@ const context={
   bizRevenueRange:()=>[9000,9000],
   bizEra:()=>({note:'',total:1}),
   settlePartnerHousehold:()=>null,
-  payStage:()=>false,
+  payStage:s=>+((s.D.scenes[s.i]||{}).y||0)>=2016?1:0,
   round100:n=>Math.round(n/100)*100,
   debtWatch:()=>{},
   LOCAL_HOME:['bj','sh','gd'],
