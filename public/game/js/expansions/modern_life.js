@@ -444,7 +444,8 @@ function modernLifePeriodEnd(s,reason,fx){
   const businessBase=biz?Math.round(econRand(businessRange[0],businessRange[1])/100)*100:0;
   const businessBonus=biz?Math.round(Number(l.businessBonus)||0):0;
   const businessCost=biz?Math.round(Number(l.businessCost)||0):0;
-  const income=biz?businessBase+businessBonus:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:0;
+  const joblessBenefit=l.jobStatus==='unemployed'&&(l.benefitMonths||0)<6&&(l.lastWage||0)>0?Math.round(l.lastWage*.3/10)*10:0;
+  const income=biz?businessBase+businessBonus:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?l.salary:joblessBenefit;
   if(biz){l.salary=income;l.lastBusinessBase=businessBase;l.lastBusinessBonus=businessBonus;l.lastBusinessCost=businessCost}
   const costs=modernFixedCosts(l,s);
   const partnerFinance=settlePartnerHousehold(s,l,costs);
@@ -456,7 +457,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const mortgage=l.mortgage||0;
   const expense=costs.reduce((a,c)=>a+c[1],0);
   const before=Number(s.cash)||0;
-  const cut=['tech','finance'].includes(TRACK[l.storyJob])&&+((s.D.scenes[s.i]||{}).y||0)>=2022&&!biz; /* 2022년 이후 감봉 */
+  const cut=['employed','contract'].includes(l.jobStatus)&&['tech','finance'].includes(TRACK[l.storyJob])&&+((s.D.scenes[s.i]||{}).y||0)>=2022&&!biz; /* 2022년 이후 재직자 감봉: 실업급여에는 적용하지 않음 */
   const paid=cut?round100(income*.85):income;
   const draw=(before+paid+rental<expense&&(l.savings||0)>0)?Math.min(l.savings,expense-(before+paid+rental)):0;   // 모자라면 저축부터 헐어 쓴다
   const available=Math.max(0,before+paid+rental+draw);
@@ -513,8 +514,8 @@ function modernLifePeriodEnd(s,reason,fx){
       if(l.workMonths%12===0){l.skill=(l.skill||0)+1;notes.push('현장에서 배워 직무 능력 +1')}
     }else if(l.jobStatus==='unemployed'){
       l.idleMonths=(l.idleMonths||0)+1;
-      /* 실업급여(失业金): 직전 월급이 있었다면 최대 6개월, 월급의 30%를 받는다 */
-      if((l.benefitMonths||0)<6&&(l.lastWage||0)>0){const ben=Math.round(l.lastWage*.3/10)*10;s.cash=(Number(s.cash)||0)+ben;l.benefitMonths=(l.benefitMonths||0)+1;l.lastBenefit=ben;notes.push('실업급여 +'+ben.toLocaleString('ko-KR')+'위안 ('+l.benefitMonths+'/6개월)')}else l.lastBenefit=0;
+      /* 실업급여(失业金): 직전 월급의 30%를 최대 6개월 지급. 이번 달 소득으로 먼저 잡아 월세·생활비 납부에도 반영한다. */
+      if(joblessBenefit>0){l.benefitMonths=(l.benefitMonths||0)+1;l.lastBenefit=joblessBenefit;notes.push('실업급여 +'+joblessBenefit.toLocaleString('ko-KR')+'위안 ('+l.benefitMonths+'/6개월)')}else l.lastBenefit=0;
       if(l.idleMonths%6===0&&(l.skill||0)>0){l.skill--;notes.push('일을 쉰 시간이 길어 직무 능력 −1')}
     }
     /* 자동 저축: 흑자인 달에 예산 화면에서 정한 비율(기본 10%)만큼 저축한다. 저축에는 연 2% 이자가 붙는다. */
