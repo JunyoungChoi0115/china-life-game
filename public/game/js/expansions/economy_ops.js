@@ -334,7 +334,7 @@ function modernFixedCosts(l,s){
   else if(s&&!l.homeOwned&&RENT_RATE[l.housing]){
     if(livesWithParents(s))rent=0; /* 부모 집에서 다님 */
     else if(['employed','contract'].includes(l.jobStatus))rent=round100((l.salary||0)*RENT_RATE[l.housing]);
-    else rent*=k;
+    else rent=modernPrice(s,({shared:900,solo:1400,outer:600}[l.housing]||0),'housing');
   }
   const plans=new Set(l.costPlans||[]);
   if(plans.has('meal_prep'))list[0][1]=Math.round(list[0][1]*.8);
