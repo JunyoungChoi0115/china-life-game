@@ -476,7 +476,8 @@ window.rakeSlot=(s,id)=>{
   }
   return s.rakePick===id;
 };
-const rakeOn=(s,g)=>GK(s)===g&&(g!=='modern'||rakeSlot(s,'rake_m'));
+/* 북위·당나라는 바람둥이가 드물게 나오도록 외도 2회 이상일 때만 만난다. */
+const rakeOn=(s,g)=>GK(s)===g&&(g==='modern'?rakeSlot(s,'rake_m'):(s.cheatTot||0)>=2);
 /* 1) 만남: 같은 부류는 서로를 알아본다 */
 const RAKE_MEET=(g,y0,y1,T)=>{const id=RAKE[g].id;return EV('meet_'+id,y0,y1,s=>rakeOn(s,g)&&s.rel[id]&&!s.rel[id].met,s=>{const N=NM(s,id),P=curP(s),PN=P?NM(s,P):null;return{k:'event',kl:['风流 · 同类','바람 · 같은 부류'],meet:[id],t:T.t,h:T.h,x:[T.x(N,PN)],c:[
   {t:T.go(N),rom:1,rel:{[id]:2},set:['rake_in'],run:x=>{x.rakeAt=x.anc},r:T.goR(N)},
