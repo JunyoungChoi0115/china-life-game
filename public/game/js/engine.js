@@ -1180,7 +1180,7 @@ const sexOf=p=>{const g=p.g==='opp'?(S.p.g==='f'?'m':'f'):p.g==='same'?S.p.g:p.g
 const SOME_V=3;
 const isSome=(s,id)=>!curP(s)&&!(s.friendOnly||[]).includes(id)&&!!s.rel[id]&&s.rel[id].v>=SOME_V&&cands(s).includes(id);
 const relLabel=(p,r)=>{
-  if(r.gone)return['gone','已故','세상을 떠남'];
+  if(r.gone)return S.g==='modern'?['gone','断了联系','연락이 끊김']:['gone','已故','세상을 떠남'];
   if((p.love&&S.f.has(p.love))||S.partner===p.id){
     if(S.spouse===p.id)return isFem(S,p.id)?['love','妻子','아내']:['love','丈夫','남편'];
     if(S.fiance===p.id)return isFem(S,p.id)?['love fiance','💍 未婚妻','예비 신부']:['love fiance','💍 未婚夫','예비 신랑'];
