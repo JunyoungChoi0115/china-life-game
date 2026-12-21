@@ -168,6 +168,27 @@
    s.cheat=0;s.cheatWith=null;s.viaAffair=null;
  };
  const POST=[];
+ /* 초기 후속 단계에서 관계를 직접 끝낸 경우에도 기존 연인을 함께 정리한다.
+  * 첫 만남에서 거절한 경우는 sm_2/rake_linmei_2 진행 플래그가 없어 대상이 되지 않는다.
+  */
+ POST.push(EV('CM_rake_closed_route_partner_breakup',2018,2024,s=>{
+   const id=s.f.has('sm_closed')?'sumanqing':s.f.has('rake_linmei_left')?'rake_m':null;
+   return !!id&&!s.f.has('rake_prior_partner_forced_breakup')&&
+     s.f.has(id==='sumanqing'?'sm_2':'rake_linmei_2')&&
+     (!!curP(s)||!!s.rakePriorPartner||exTargets(s).length>0);
+ },s=>{
+   const id=s.f.has('sm_closed')?'sumanqing':'rake_m',N=NM(s,id);
+   return {k:'event',kl:['关系的连锁代价','관계의 연쇄적인 대가'],meet:[id],
+     t:['끝난 관계, 남은 이별','结束的关系，留下的分手'],
+     h:['쑤만칭이나 린메이와의 관계를 시작하면서 기존 연인에게 숨긴 사실이 있었다면, 이 관계를 끝낸다고 이전 관계가 원래대로 돌아오지는 않는다. 두 관계 모두 책임을 져야 한다.','如果你在与苏曼青或林媚开始关系时对原伴侣有所隐瞒，那么结束这段关系也不会让旧关系恢复如初。你必须面对两段关系的后果。'],
+     x:[[N[0]+'와의 관계는 끝났다. 하지만 휴대전화에는 아직 기존 연인의 이름이 남아 있었다. 이제 그 사람에게 아무 일도 없었던 것처럼 돌아갈 수는 없었다.','你和'+N[1]+'的关系已经结束，但手机里仍留着原伴侣的名字。你已经无法若无其事地回到那个人身边。']],
+     c:[{t:['현재 연인과도 관계를 끝내고 모든 연락을 정리한다','也与现任伴侣分手，结束所有联系'],fx:{bond:-4,hp:-2,dream:-2},run:x=>{
+       const ids=[...new Set([x.rakePriorPartner,...exTargets(x)].filter(pid=>pid&&pid!==id&&x.rel&&x.rel[pid]))];
+       if(curP(x))dropAll(x);
+       ids.forEach(pid=>{const q=x.rel[pid];if(q){q.gone=true;q.met=true;q.v=-3;q.pt=-30}if(x.ex)delete x.ex[pid]});
+       x.rakePriorPartner=null;x.f.add('rake_prior_partner_forced_breakup');
+     },r:['쑤만칭·린메이와의 관계뿐 아니라 기존 연인과의 관계도 끝났다. 누구에게도 돌아갈 수 없었다.','你不仅结束了与苏曼青或林媚的关系，也失去了原来的伴侣。你再也无法回到任何一段关系里。']} ]};
+ }));
  /* 다른 인물에게도 연애를 시도하면 현재 바람둥이와 즉시 결별하고 호감도 급락 */
  POST.push(EV('CM_rake_affair_new_romance',2018,2024,s=>{
    const id=current(s)||((s.f.has('sm_open_final')||s.f.has('sm_6'))?'sumanqing':(s.f.has('rake_linmei_open')||s.f.has('rake_linmei_committed'))?'rake_m':null);if(!id||!routeActive(s,id)||s.f.has('rake_affair_finalized')||s.f.has('rake_affair_new_romance_declined'))return false;
