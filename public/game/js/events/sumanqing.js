@@ -352,8 +352,8 @@
            return {t:o.t,fx:{...(eff.fx||{}),...(o.fx||{})},run:eff.run,r:o.r};
          })};
      });
-     /* 이 단계가 조건을 만족하면 현대극 일정 선택지에 반드시 한 번 노출한다. */
-     exposureEvent.force=exposureEvent.cond;
+     /* POST는 아래에서 G.modern.inter.unshift로 등록된다. 엔진이 첫 적격 사건을 선택하므로
+      * 이 체인의 순서가 일반 후속 사건보다 먼저 검사된다. */
      POST.push(exposureEvent);
    });
  };
