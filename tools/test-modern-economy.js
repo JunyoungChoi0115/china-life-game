@@ -91,6 +91,11 @@ for(const region of regions)for(const year of years)for(const gender of genders)
   assert.ok(l.debt>=0,'부채 음수 방지');
   assert.ok((l.rentArrears||0)>=0&& (l.mortgageArrears||0)>=0,'연체액 음수 방지');
   assert.equal(l.months,1,'정산은 한 번만 실행');
+  const settledCash=s.cash,settledDebt=l.debt;
+  context.modernLifePeriodEnd(s,'duplicate-settlement',[]);
+  assert.equal(l.months,1,'같은 시기 중복 정산 방지');
+  assert.equal(s.cash,settledCash,'중복 정산 시 현금 변화 방지');
+  assert.equal(l.debt,settledDebt,'중복 정산 시 부채 변화 방지');
   if(job==='unemployed')assert.equal(l.lastIncome,2100,'실업급여가 당월 수입에 포함되어야 함');
   if(job==='employed')assert.equal(l.lastIncome,l.salary,'지역별 급여 계산 결과가 당월 수입에 반영되어야 함');
   if(job==='business')assert.equal(l.lastIncome,9000,'사업 매출이 수입으로 반영되어야 함');
