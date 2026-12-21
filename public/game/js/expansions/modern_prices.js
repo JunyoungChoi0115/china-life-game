@@ -26,7 +26,7 @@ const modernRegionKey = s => {
   if(/成都|四川/.test(city))return 'sc';
   if(/东北|哈尔滨|沈阳|长春|辽宁|吉林|黑龙江/.test(city))return 'ne';
   if(/西部|兰州|西安|乌鲁木齐|甘肃|青海|宁夏|新疆|西藏/.test(city))return 'west';
-  return s&&s.p&&s.p.o||'sd';
+  return s&&s.p&&s.p.o||'zj';
 };
 /* 기존 budget_plan의 COL 밸런스 계수를 실제 현재 위치 우선으로 공용화.
  * 이는 공식 지역 물가 수준 통계가 아니라 게임 밸런스용 잠정 계수다. */
