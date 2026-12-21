@@ -8,6 +8,8 @@
  const eligible=s=>GK(s)==='modern'&&s.p.g==='m'&&rakeSlot(s,ID);
  const after=(s,n)=>s.smAt==null||s.anc>=s.smAt+n;
  const mark=(s,k)=>{s.f.add(k);s.smAt=s.anc};
+ /* 합의 관계를 제안할 수 있을 만큼 지금 연인과의 관계가 안정적인가: 헤어진 적·재회·바람·냉전·큰 의심이 없어야 한다 */
+ const stable=(s,id)=>!!id&&!(s.exHist||[]).includes(id)&&!(s.exAt&&s.exAt[id]!=null)&&!(s.zsReunionState&&s.zsReunionState[id])&&!(s.green&&s.green[id])&&!s.coldWar&&(s.susT||0)<=3&&!(s.cheatTot>0);
  const p={id:ID,img:s=>s&&s.f&&s.f.has('sm_3')&&HAS.has('sumanqing_b')?'sumanqing_b':'sumanqing',n:['쑤만칭','苏曼青'],g:'f',role:['상하이 고급 호텔 브랜드 마케팅 디렉터','上海高端酒店品牌营销总监']};
  if(!G.modern.people.some(x=>x.id===ID))G.modern.people.push(p);
  if(typeof ROM!=='undefined'&&ROM.modern&&!ROM.modern.includes(ID))ROM.modern.push(ID);
@@ -44,7 +46,7 @@
   c:[
    {t:['독점 관계를 원한다고 분명히 말한다','明确表示自己希望建立排他关系'],rel:{[ID]:2},set:['sm_2','sm_exclusive_request'],run:x=>mark(x,'sm_2'),r:['그녀는 당장 약속하지 않고 생각할 시간을 달라고 했다.','她没有立刻答应，只请求一些时间考虑。']},
    ...(!P?[{t:['서로 동의한다면 비독점 관계도 가능하다고 말한다','表示双方知情同意的话，也可以接受非排他关系'],rel:{[ID]:2},set:['sm_2','sm_open_talk'],run:x=>mark(x,'sm_2'),r:['서로 만나는 사람과 지켜야 할 약속을 숨기지 않는다는 원칙을 정했다.','你们约定不隐瞒交往对象，并遵守共同商定的规则。']}]:[]),
-   ...(P?[{t:[PN[0]+'에게 사실을 알리고 세 사람이 동의하는 관계를 제안한다','告诉'+PN[1]+'实情，提议三方知情同意的关系'],rel:{[ID]:1,[curP(s)]:1},set:['sm_2','sm_open_talk','sm_open_agreed',F.informed],run:x=>mark(x,'sm_2'),r:['현재 연인과 쑤만칭 모두에게 관계의 조건을 숨기지 않았다. 세 사람 모두 동의하지 않는다면 이 선택은 유지되지 않는다는 점도 분명히 했다.','你没有向现任伴侣或苏曼青隐瞒关系条件，也明确表示：如果三方不能共同同意，这种关系就不会继续。']}]:[]),
+   ...(P?[stable(s,curP(s))?{t:[PN[0]+'에게 사실을 알리고 세 사람이 동의하는 관계를 제안한다','告诉'+PN[1]+'实情，提议三方知情同意的关系'],rel:{[ID]:1,[curP(s)]:1},set:['sm_2','sm_open_talk','sm_open_agreed',F.informed],run:x=>mark(x,'sm_2'),r:['현재 연인과 쑤만칭 모두에게 관계의 조건을 숨기지 않았다. 세 사람 모두 동의하지 않는다면 이 선택은 유지되지 않는다는 점도 분명히 했다.','你没有向现任伴侣或苏曼青隐瞒关系条件，也明确表示：如果三方不能共同同意，这种关系就不会继续。']}:{t:[PN[0]+'에게 사실을 알리고 쑤만칭과의 약속을 정리한다','告诉'+PN[1]+'实情，并结束与苏曼青的约会'],rel:{[ID]:-1,[curP(s)]:1},set:['sm_2',F.informed,F.closed],run:x=>mark(x,'sm_2'),r:['현재 연인에게 먼저 사실을 알리고 쑤만칭과의 약속을 정리했다. 지금의 관계는 세 사람이 함께 감당할 만큼 안정적이지 않았다.','你先把事情告诉了现任伴侣，并结束了与苏曼青的约会。眼下这段关系还不足以让三个人一起承担。']}]:[]),
    {t:['약속이 겹친 이유와 사전 고지가 없었던 점을 묻는다','询问约会重叠的原因，以及为何没有提前告知'],rel:{[ID]:1},set:['sm_2','sm_clarify'],run:x=>mark(x,'sm_2'),r:['그녀는 업무 일정표를 보여 주며 설명하고, 미리 알리지 않은 점은 사과했다.','她拿出工作日程解释，也为没有提前告知而道歉。']},
    {t:['기대가 다르다면 여기서 관계를 멈춘다','既然期待不同，就在此结束关系'],rel:{[ID]:-2},set:['sm_2',F.closed],run:x=>mark(x,'sm_2'),r:['서로 다른 기준을 억지로 맞추지 않기로 했다.','你们决定不勉强彼此接受不同的标准。']}
   ]})));
