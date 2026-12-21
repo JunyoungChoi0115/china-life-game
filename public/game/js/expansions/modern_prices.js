@@ -31,8 +31,14 @@ const modernRegionKey = s => {
 /* 기존 budget_plan의 COL 밸런스 계수를 실제 현재 위치 우선으로 공용화.
  * 이는 공식 지역 물가 수준 통계가 아니라 게임 밸런스용 잠정 계수다. */
 const modernRegionFactor = s => MODERN_REGION_FACTOR[modernRegionKey(s)]||1;
+/* 지역 임금은 기존 budget_plan의 WAGE 계수를 공용화한다.
+ * 고임금 도시의 소득과 생활비를 함께 올리되, 나이를 임금 배율로 사용하지 않는다. */
+const MODERN_WAGE_FACTOR = Object.freeze({bj:1.3,sh:1.3,gd:1.2,zj:1.1,sd:1,sc:.9,ne:.8,west:.7});
+const modernWageFactor = s => MODERN_WAGE_FACTOR[modernRegionKey(s)]||1;
 const modernPrice = (s, amount, category='services') => {
-  const n=Number(amount)||0, year=modernPriceYear(s);
+  const n=Number(amount)||0;
+  if(!n)return 0;
+  const year=modernPriceYear(s);
   const index=MODERN_CPI_2015[year]||100;
   const sign=n<0?-1:1;
   const result=Math.max(1,Math.round(Math.abs(n)*index/100*modernRegionFactor(s)));
