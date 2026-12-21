@@ -106,7 +106,7 @@ const romCands=s=>{const P=curP(s);return cands(s).filter(id=>id===P||!(s.friend
 /* 지금 가까운 인연: 연인이거나 호감 2단계 이상 (헤어진 사람 제외) */
 /* 헤어진 지 반년이 지났는지 */
 const exLong=(s,id)=>!s.cal||!s.exAt||s.exAt[id]==null||s.cal.y*12+s.cal.m-s.exAt[id]>=6;
-const closeOnes=s=>{const P=curP(s);return romCands(s).filter(id=>id===P||(s.rel[id].v>=2&&!(s.ex&&s.ex[id])))};
+const closeOnes=s=>{const P=curP(s),cw=typeof COWORK!=='undefined'?COWORK:[];return romCands(s).filter(id=>id===P||(s.rel[id].v>=2&&!(s.ex&&s.ex[id])&&!(cw.includes(id)&&!(s.privCow&&s.privCow[id]))))};  /* 직장 동료는 업무 밖(사적) 접촉이 있어야 질투 계산에 포함 */
 const pair=(s,m)=>{const c=romCands(s).filter(id=>s.rel[id].v>=m&&!(s.ex&&s.ex[id]));if(c.length<2)return null;if(c.length===2)return[c[0],c[1]];
   // 호감도 상위 4명 중에서 고른다. 현재 연인이 있으면 반드시 포함하고, 나머지는 판 시드+턴 번호로 정한 결정적 무작위(같은 턴에는 항상 같은 결과)
   const P=curP(s),pool=c.slice(0,4),seed=s.pseed==null?(s.pseed=1+Math.floor(Math.random()*1e9)):s.pseed;
@@ -956,7 +956,7 @@ function start(g,gd,oi,typed){
   syncMoney(S);
   const t=D.tok(S);
   S.tok={ko:{...t.ko,name:nm[0],home:O.n[0],od:O.d[0]},zh:{...t.zh,name:nm[1],home:O.n[1],od:O.d[1]}};
-  S.seen={};S.fired=new Set();S.partner=null;S.jeal=0;S.jealStage=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
+  S.seen={};S.privCow={};S.fired=new Set();S.partner=null;S.jeal=0;S.jealStage=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
   S.relOpen=matchMedia('(min-width:900px)').matches;S.lastRel={};
   if(g==='modern')S.D.scenes.unshift(modernOriginOpening(S));
   if(g==='modern'&&S.D.scenes[2])S.D.scenes[2].c.push(...modernOriginFollowups());
@@ -1172,7 +1172,7 @@ const sexOf=p=>{const g=p.g==='opp'?(S.p.g==='f'?'m':'f'):p.g==='same'?S.p.g:p.g
 const SOME_V=3;
 const isSome=(s,id)=>!curP(s)&&!(s.friendOnly||[]).includes(id)&&!!s.rel[id]&&s.rel[id].v>=SOME_V&&cands(s).includes(id);
 const relLabel=(p,r)=>{
-  if(r.gone)return['gone','已故','세상을 떠남'];
+  if(r.gone)return S.g==='modern'?['gone','断了联系','연락이 끊김']:['gone','已故','세상을 떠남'];
   if((p.love&&S.f.has(p.love))||S.partner===p.id){
     if(S.spouse===p.id)return isFem(S,p.id)?['love','妻子','아내']:['love','丈夫','남편'];
     if(S.fiance===p.id)return isFem(S,p.id)?['love fiance','💍 未婚妻','예비 신부']:['love fiance','💍 未婚夫','예비 신랑'];
@@ -1442,6 +1442,11 @@ function ensureThreeEventChoices(c){
   return c;
 }
 function show(c){
+  if(c&&c.x!==undefined&&!Array.isArray(c.x)){ /* 본문이 배열이 아닌 장면도 멈추지 않게 맞추고, 어느 장면인지 오류 목록에 남긴다 */
+    const bad=c.x;let fixed=[];
+    try{const v=typeof bad==='function'?bad(S):bad;fixed=Array.isArray(v)?v:v==null?[]:[typeof v==='string'?[v,v]:v]}catch(e){fixed=[]}
+    if(typeof bad!=='function')console.error('[장면 본문 형식 오류] id='+(c.id||'?')+' · x='+typeof bad);c={...c,x:fixed};
+  }
   if(typeof c.c==='function')c={...c,c:c.c(S)}; /* 선택지가 함수인 장면(연인 이름 등을 넣는 경우)은 여기서 풀어 둔다 */
   if(curP(S)&&c.k!=='fall'){const cc=susAvoid(c.c);if(cc!==c.c)c={...c,c:cc}}
   const fk=fallK(S);if(fk&&c.k!=='fall'&&!c.c.some(o=>o.run===toPart2))c={...c,c:fallAdjust(c.c,fk),fallN:fk};
@@ -1558,7 +1563,7 @@ for(const k in (o.postRunFx||{})){
   if(typeof syncDebt==='function'){if(!c.k)histPeriodSettle(S,fx);syncDebt(S)}
   for(const k in (o.rel||{})){const d=val(o.rel[k],S);if(!d)continue;const R0=S.rel[k],p=S.D.people.find(x=>x.id===k);
     const before=preL[k]||relLabel(p,R0);const dd=relApply(c,o,k,d);R0.met=true;S.lastRel[k]=dd;S.peak[k]=Math.max(S.peak[k]||0,R0.v);const after=relLabel(p,R0);cards.push([p,dd,before,after,d]);
-    {const romish=o.rom||o.flirt||o.spark;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=1&&closeOnes(S).some(x=>x!==k)){S.jeal++;S._ja=0;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
+    {if(d>0&&typeof COWORK!=='undefined'&&COWORK.includes(k)&&typeof workOnly==='function'&&!workOnly(o,k,S)){S.privCow=S.privCow||{};S.privCow[k]=1}const romish=o.rom||o.flirt||o.spark;S.romT=S.romT||[];if(!o.nj&&romish&&d>0&&!curP(S)&&R0.v>=1&&closeOnes(S).some(x=>x!==k)){S.jeal++;S._ja=0;cards.push(['jeal'])}if(romish&&d>0&&!S.romT.includes(k))S.romT.push(k)}}
   /* 썸·호감이 깊은 인연이 둘 이상이면 질투 수치가 뜬다 */
   {const two=closeOnes(S).length>=2;if(two&&!S.jeal){S.jeal=1;S._ja=1;cards.push(['jeal'])}else if(!two&&S.jeal===1&&S._ja){S.jeal=0;S._ja=0}} /* 선택지로 쌓은 질투는 자동 규칙이 지우지 않는다 */
   if(cw){const ow=cheatTarget(o,S,cw);S._cwNow=ow;S.cheat=(S.cheat||0)+1;S.cheatTot=(S.cheatTot||0)+1;S.cheatAt=S.log.length;if(!(S.cheat>1))S.affSet=[];S.affSet=[...new Set([...(S.affSet||[]),ow])];S.betrayed=cw;S.cheatWith=ow;S.affairOn=typeof STAGE==='function'&&STAGE(S)==='hs'; /* 고등학생 때 시작한 바람은 대학에서도 그대로 이어진다 */if(!isHistG(S))(S.betrayLog=S.betrayLog||[]).push({id:cw,with:ow,by:'player'});S.rel[cw].v=Math.max(-3,S.rel[cw].v-1);cards.push(['cheat',cw])}
