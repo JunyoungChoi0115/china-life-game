@@ -265,6 +265,7 @@ function modernLifeHTML(){
       if(pend)return cell('雇主','회사',`회사 A (현재) · 회사 B 이직 제안 검토 중`);return ''})()}
     ${student?'':cell('所在城市','거주 도시',`${residentCity(S).n[0]} (${residentCity(S).n[1]})`)}
     ${cell('居住','거주',housing)}
+    ${student||!l.commute?'':cell('通勤','통근',`${(l.commute.from||['직장'])[0]} 직장까지 자가용 통근${l.commute.hpLost?' · 체력 -'+l.commute.hpLost:''} (체력이 서서히 줄어든다)`)}
     ${student&&(Number(l.savings)||0)>0?cell('存折','저축 통장',`${num(l.savings)}위안 · 연 2% 이자`):''}
     ${cell('流动资金','현금 여력',`${num(liquidBalance)}위안`)}
     ${cell('净资产','총 순자산',`${num(netWorth)}위안`)}
@@ -1575,7 +1576,7 @@ function modernLifeCashFloor(s,fx){
     l.relocPending={from:{id:from.id,n:from.n},to:{id:to.id,n:to.n},yr:yr(s)};
     if(s.fired)s.fired.delete(RELOC_ID);
   };
-  const RELOC_EV=()=>EV(RELOC_ID,2010,2024,s=>{const l=s.modernLife;return s.g==='modern'&&!!l&&!!l.relocPending&&['employed','contract'].includes(l.jobStatus)&&yr(s)-l.relocPending.yr<=1},s=>{
+  const RELOC_EV=()=>EV(RELOC_ID,2010,2024,s=>{const l=s.modernLife;return s.g==='modern'&&!!l&&!!l.relocPending&&!l.relocNote&&['employed','contract'].includes(l.jobStatus)&&yr(s)-l.relocPending.yr<=1},s=>{
     const l=s.modernLife,rp=l.relocPending,sal=Number(l.salary)||0,rich=(s.cash||0)>=30000,
       ab=Math.min(.3,(l.skill||0)*.02+(l.experience||0)*.01),
       off=Math.round(sal/100)*100,
