@@ -65,7 +65,7 @@ const RELUI = (() => {
     s.since = s.since || {};
     /* 지금 연인이 아니면 그 사람의 기록은 지워서, 다시 사귈 때 처음부터 센다 */
     Object.keys(s.since).forEach(k => { if (k.startsWith('p:') && k !== 'p:' + s.partner) delete s.since[k]; if (k.startsWith('a:') && !(s.cheat > 0 && s.cheatWith === k.slice(2))) delete s.since[k]; });
-    if (s.partner === p.id) { const l = typeof relLabel === 'function' ? relLabel(p, s.rel[p.id]) : null; out.push(`<span class="rel-bdg">♥ ${l && (s.spouse === p.id || s.fiance === p.id) ? l[1] + ' · ' + l[2] : '恋人 · 연인'}</span>`); out.push(sinceBadge(s, 'p:' + p.id)); }
+    if (s.partner === p.id) { const l = typeof relLabel === 'function' ? relLabel(p, s.rel[p.id]) : null; out.push(`<span class="rel-bdg">♥ ${l && (s.spouse === p.id || s.fiance === p.id || (s.modernLife && s.modernLife.cohabitation === 'together')) ? l[1] + ' · ' + l[2] : '恋人 · 연인'}</span>`); out.push(sinceBadge(s, 'p:' + p.id)); }
     else if (s.cheat > 0 && s.cheatWith === p.id) out.push(sinceBadge(s, 'a:' + p.id).replace('사귄 지', '만난 지').replace('在一起', '暗中来往'));
     if (s.f && s.f.has('top_' + p.id)) out.push('<span class="rel-bdg">🤝 生死之交 · 생사의 벗</span>');
     try {
