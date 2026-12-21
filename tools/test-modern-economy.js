@@ -156,6 +156,19 @@ for(const region of regions)for(const year of years){
   assert.equal(s.modernLife.housingRisk,true);
   assert.ok(s.modernLife.debt>0);
 }
+/* 주택담보대출도 두 달 연속 미납이면 원금 연체와 담보 위험이 누적된다. */
+{
+  const s=state({year:2024,region:regions[3],gender:'f',age:35,job:'unemployed',household:'solo',cash:0,savings:0,benefitMonths:6});
+  Object.assign(s.modernLife,{lastWage:0,homeOwned:true,homeValue:360000,mortgage:2500,mortgageMonths:240,mortgageBalance:240000,mortgagePrincipalMonthly:1000,rent:0});
+  context.modernLifePeriodEnd(s,'mortgage-arrears-1',[]);
+  assert.ok(s.modernLife.mortgageArrears>0);
+  assert.equal(s.modernLife.mortgageRisk,undefined);
+  s.anc=2;s.i=1;s.D.scenes.push({y:2024});
+  context.modernLifePeriodEnd(s,'mortgage-arrears-2',[]);
+  assert.ok(s.modernLife.mortgageArrears>0);
+  assert.equal(s.modernLife.mortgageRisk,true);
+  assert.ok(s.modernLife.mortgageBalance>0,'미납 월의 대출 원금은 줄어들지 않아야 함');
+}
 /* 저축은 부족한 달에 먼저 인출되고 잔액이 0 아래로 내려가지 않는다. */
 {
   const s=state({year:2024,region:regions[3],gender:'f',age:35,job:'unemployed',household:'child',cash:0,savings:1000,benefitMonths:6});
