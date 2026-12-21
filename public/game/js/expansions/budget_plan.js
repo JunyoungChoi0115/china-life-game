@@ -123,7 +123,7 @@
   function student(s){
     const stage=STAGE(s),work=stage==='uni'&&s.f.has('nouni'); /* 진학하지 않고 일하는 중 */
     const jobSet=work?JOBS.work:JOBS[stage],planKey=work?'work':stage;
-    const range=work?(s.f.has('trade')?BIZ_PAY.trade[0]:PAY.factory[0]):(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1],share=work||stage==='hs'?1:.7; /* 대학생은 알바를 따로 더한다 */
+    const range=work?(s.f.has('trade')?BIZ_PAY.trade[0]:(s.f.has('factory_shut')&&!s.f.has('factory_rehired')?[0,300]:PAY.factory[0])):(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1],share=work||stage==='hs'?1:.7; /* 대학생은 알바를 따로 더한다 */
     let pl=s.pocketPlan;
     /* 한 해에 본 장면이 5개인 해도, 2개인 해도 1년 용돈은 비슷해야 한다: 한 시기의 길이(=그 해 본 장면 수)에 맞춰 금액을 나눈다 */
     if(!pl||pl.anc!==s.anc||pl.stage!==planKey){

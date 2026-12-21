@@ -254,6 +254,7 @@ function storyJobOf(s){
   if(f.has('grad'))return y<2014?J('grad','대학원생 · 장학금',1500,{status:'student',housing:'dorm'}):J('postgrad','대학원 졸업 후 취업',8000);
   if(f.has('beipiao'))return J('beipiao','베이징 인터넷 회사',6500);
   if(f.has('nouni')&&f.has('trade'))return J('trade','이우 장사',[1000,8000]);
+  if(f.has('factory')&&f.has('factory_shut')&&!f.has('factory_rehired'))return J('factory_shut','공장 폐업 · 구직 중',0,{status:'unemployed',housing:'dorm'});
   if(f.has('factory'))return J('factory','공장 노동자',3500,{housing:'dorm'});
   return null;
 }
@@ -302,8 +303,9 @@ function applyPay(s){
 
 /* 학생 때의 용돈·생활비: 시기마다 받고 대부분 쓴다 */
 function pocketSettle(s,fx){
-  const stage=STAGE(s),range=(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1];
+  const stage=STAGE(s);let range=(POCKET[s.p.o]||POCKET.sd)[stage==='hs'?0:1];
   if(!s||s.pocket?.anc===s.anc)return;
+  if(s.f.has('nouni')&&s.f.has('factory_shut')&&!s.f.has('factory_rehired'))range=[0,300]; /* 공장이 문을 닫아 구직 중이면 일자리 소득이 없다 */
   const income=Math.round(econRand(range[0],range[1])/10)*10;
   const expense=Math.round(income*(econRand(60,90)/100)/10)*10,net=income-expense;
   s.cash=(Number(s.cash)||0)+net;

@@ -234,7 +234,7 @@ function modernLifeHTML(){
   const l=S.modernLife||{}; /* 직장 생활 전(고교·대학 시기)에도 왼쪽에 계속 보여 준다 */
   const stg=typeof STAGE==='function'?STAGE(S):'ad',student=stg!=='ad';
   const worker=student&&S.f.has('nouni');
-  const stuCareer=stg==='hs'?'고등학생':worker?(S.f.has('trade')?'장사 수습':'공장 노동자'):'대학생';
+  const stuCareer=stg==='hs'?'고등학생':worker?(S.f.has('trade')?'장사 수습':(S.f.has('factory_shut')&&!S.f.has('factory_rehired')?'무직 · 구직 중 (공장 폐업)':'공장 노동자')):'대학생';
   const num=v=>Math.round(Number(v)||0).toLocaleString('ko-KR').replace('-','−');
   const it=S.intern,internTag=it&&it.left>0?` · 인턴 (${it.total-it.left+1}/${it.total}개월차)`:'';
   /* 대학 시기에는 '직업' 대신 소속(학생회 등)·알바를 보여 준다. 소속 플래그는 S.f 에 둔다(예: student_council). */
