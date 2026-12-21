@@ -69,9 +69,10 @@
   };
   function preview(){
     const l=S.modernLife,biz=l.jobStatus==='business'&&l.bizRange;
-    let income=biz?0:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?(l.salary||0):0;
+    const joblessBenefit=l.jobStatus==='unemployed'&&(l.benefitMonths||0)<6&&(l.lastWage||0)>0?Math.round(l.lastWage*.3/10)*10:0;
+    let income=biz?0:l.jobStatus==='employed'?(l.salary||6500):l.jobStatus==='contract'?(l.salary||4800):l.jobStatus==='student'?(l.salary||0):joblessBenefit;
     const year=+((S.D.scenes[S.i]||{}).y||0);
-    const cut=!biz&&['tech','finance'].includes(TRACK[l.storyJob])&&year>=2022;
+    const cut=!biz&&['employed','contract'].includes(l.jobStatus)&&['tech','finance'].includes(TRACK[l.storyJob])&&year>=2022;
     if(cut)income=round100(income*.85); /* 실제 정산과 같은 2022년 이후 감액 */
     const costs=modernFixedCosts(l,S).slice();
     const businessCost=biz?Math.round(Number(l.businessCost)||0):0;
