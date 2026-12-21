@@ -17,9 +17,12 @@ function topLevelFunction(src,name){
   return src.slice(start,end+2);
 }
 function topLevelConst(src,name){
-  const line=src.split('\n').find(x=>x.startsWith('const '+name+'='));
-  if(!line)throw new Error('상수를 찾을 수 없습니다: '+name);
-  return line;
+  const lines=src.split('\\n'),start=lines.findIndex(x=>x.startsWith('const '+name+'='));
+  if(start<0)throw new Error('상수를 찾을 수 없습니다: '+name);
+  let end=start;
+  while(end<lines.length&&!lines[end].trimEnd().endsWith('};'))end++;
+  if(end===lines.length)throw new Error('상수 끝을 찾을 수 없습니다: '+name);
+  return lines.slice(start,end+1).join('\\n');
 }
 const context={
   console,Math,JSON,Date,Set,Map,Object,Array,String,Number,RegExp,Promise,Error,
