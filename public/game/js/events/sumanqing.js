@@ -265,6 +265,7 @@
    const r=x.rel[p];r.gone=true;r.met=true;r.v=-3;r.pt=-30;
    if(x.ex)delete x.ex[p];
    if(x.rakePriorPartner===p)x.rakePriorPartner=null;
+   x.f.add('rake_prior_partner_forced_breakup');
  };
  const exposureChoice=(who,partner,flag,kind,cash,severe=false)=>{
    const run=x=>{
