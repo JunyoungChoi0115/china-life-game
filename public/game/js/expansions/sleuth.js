@@ -45,8 +45,10 @@
     s.sleuthAt=s.anc;
     if(kind==='eye')s.cash=(Number(s.cash)||0)-COST_EYE;
     else if(s.v&&'hp' in s.v)s.v.hp=Math.max(1,(Number(s.v.hp)||0)-1);
-    const o=odds(s,P),r=Math.random();
-    let res=r<o.aff?'aff':r<o.aff+o.fling?'fling':'none',missed=false;
+    const o=odds(s,P),r=Math.random(),actual=s.partnerAffair&&s.partnerAffair[P];
+    let res=actual&&actual.active?'aff':r<o.aff?'aff':r<o.aff+o.fling?'fling':'none',missed=false;
+    /* 조사 결과가 실제 외도로 확인되면 영구 기록한다. 기존 확률 조사에서 발견된 경우도 동일한 상태로 통합한다. */
+    if(res==='aff'){s.partnerAffair=s.partnerAffair||{};const st=s.partnerAffair[P]||(s.partnerAffair[P]={active:true,startedAt:s.anc,target:null,signSeen:true});st.discovered=true;st.discoveredAt=s.anc;}
     if(res!=='none'&&Math.random()<MISS[kind]){res='none';missed=true}
     const caught=Math.random()<CAUGHT[kind],N=NM(s,P);
     let text=missed?TXT.miss(N,kind):TXT[res](N,kind);
@@ -92,9 +94,9 @@
   window.FOLLOW.pf_aff=s=>{const P=partner(s)||s.susP,N=NM(s,P);return{id:'pf_aff',k:'event',kl:['疑心 · 证据','의심 · 손에 쥔 증거'],t:['证据在手','손에 쥔 증거'],
     h:['중국어로 연인 몰래 다른 사람을 만나는 일을 \'出轨(외도)\', 동시에 두 사람을 만나는 것을 \'劈腿(양다리)\'라 하고, 그런 사람은 \'渣男·渣女\'라고 부른다.','在中文里，背着恋人和别人往来叫“出轨”，同时脚踏两条船叫“劈腿”，这样的人被称作“渣男”“渣女”。'],
     x:[[`휴대폰에는 사진이 저장돼 있다. ${NJ(N,'에게')} 이 이야기를 어떻게 꺼낼지, 아니면 꺼내지 않을지 생각해야 한다. 손에 쥔 건 증거인데, 마음은 오히려 비어 있다.`,`手机里存着照片。你得想想怎么向${N[1]}开口，或者要不要开口。证据在手，心里却空了一块。`]],
-    c:[{t:T('증거를 내밀고 분명하게 따진다','把证据摆出来，当面问个清楚'),nosus:1,run:x=>{x.susT=clampS((x.susT||0)+2);x.coldWar=true;addRelPts(x,P,-4);if(x.pInf)x.pInf[P]=Math.max(0,(x.pInf[P]||0)-2)},
+    c:[{t:T('증거를 내밀고 분명하게 따진다','把证据摆出来，当面问个清楚'),nosus:1,run:x=>{x.susT=clampS((x.susT||0)+2);x.coldWar=true;addRelPts(x,P,-4);if(x.pInf)x.pInf[P]=Math.max(0,(x.pInf[P]||0)-2);const st=x.partnerAffair&&x.partnerAffair[P];if(st){st.active=false;st.resolved='confronted';st.resolvedAt=x.anc}},
        r:T(`${NJ(N,'는')} 한참 말이 없다가 고개를 숙였다. "…변명하지 않을게." 사과는 짧았고, 방 안의 공기는 오래 무거웠다.`,`${N[1]}沉默了很久才低下头：“……我不找借口。”道歉很短，屋里的空气却沉了很久。`)},
-      {t:T('말없이 이별을 통보한다','一句话不说，提出分手'),nosus:1,fx:{hp:-1},run:x=>{if(typeof breakUp==='function')breakUp(x,P);else dropAll(x)},
+      {t:T('말없이 이별을 통보한다','一句话不说，提出分手'),nosus:1,fx:{hp:-1},run:x=>{const st=x.partnerAffair&&x.partnerAffair[P];if(st){st.active=false;st.resolved='breakup';st.resolvedAt=x.anc}if(typeof breakUp==='function')breakUp(x,P);else dropAll(x)},
        r:T('메시지는 한 줄이었다. "다 알고 있어. 끝내자." 답장은 오지 않았다. 밤새 잠을 설쳤지만, 이상하게 숨은 쉬어졌다.','消息只有一行：“我都知道了，结束吧。”没有回音。一夜没睡好，呼吸却奇怪地顺畅了。')},
       {t:T('모른 척하고 조금 더 지켜본다','先装作不知道，再观察一阵'),nosus:1,fx:{hp:-1},run:x=>{x.susM=clampS(Math.max(8,x.susM||0))},
        r:T('웃으며 저녁을 먹었다. 웃음이 얼굴에 붙어 있지 않았다. 선택을 미룬 건지, 마음을 정리하는 중인지 스스로도 알 수 없었다.','笑着吃完了晚饭，笑却没贴在脸上。是在拖延选择，还是在整理心情，连你自己也说不清。')}]}};
