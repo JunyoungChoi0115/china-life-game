@@ -19,7 +19,7 @@
     const a=Math.pow(p,2.2)*amp,f=(1.8*p*(1-p)+.03)*amp,n=Math.pow(1-p,1.6)+.05,t=a+f+n;
     return{aff:a/t,fling:f/t,none:n/t}};
   const pct=x=>Math.round(x*100);
-  const NJ=(N,j)=>N[0]+josa(N[0],j);
+  const NJ=(N,j)=>N[0]+(j==='에게'||j==='에'||j==='의'?j:josa(N[0],j)); /* 에게·에·의는 받침에 따라 바뀌지 않아 josa 표에 없다 */
 
   const TXT={
     aff:(N,k)=>k==='eye'
