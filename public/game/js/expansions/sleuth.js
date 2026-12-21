@@ -46,11 +46,12 @@
     if(kind==='eye')s.cash=(Number(s.cash)||0)-COST_EYE;
     else if(s.v&&'hp' in s.v)s.v.hp=Math.max(1,(Number(s.v.hp)||0)-1);
     const o=odds(s,P),r=Math.random(),actual=s.partnerAffair&&s.partnerAffair[P];
-    let res=actual&&actual.active?'aff':r<o.aff?'aff':r<o.aff+o.fling?'fling':'none',missed=false;
+    let res=actual&&actual.active?(actual.kind==='misunderstanding'?'none':actual.kind==='flirt'?'fling':'aff'):r<o.aff?'aff':r<o.aff+o.fling?'fling':'none',missed=false;
     /* 조사 결과가 실제 외도로 확인되면 영구 기록한다. 기존 확률 조사에서 발견된 경우도 동일한 상태로 통합한다. */
-    if(res==='aff'&&!(actual&&actual.active)){s.partnerAffair=s.partnerAffair||{};s.partnerAffair[P]={active:true,startedAt:s.anc,target:null,signSeen:true,discovered:false}}
+    if((res==='aff'||res==='fling')&&!(actual&&actual.active)){s.partnerAffair=s.partnerAffair||{};s.partnerAffair[P]={active:true,kind:res==='aff'?'affair':'flirt',startedAt:s.anc,target:null,signSeen:true,discovered:false}}
     if(res!=='none'&&Math.random()<MISS[kind]){res='none';missed=true}
-    if(res==='aff'){const st=(s.partnerAffair=s.partnerAffair||{})[P]||(s.partnerAffair[P]={active:true,startedAt:s.anc,target:null,signSeen:true});st.discovered=true;st.discoveredAt=s.anc;}
+    if(res==='aff'){const st=(s.partnerAffair=s.partnerAffair||{})[P]||(s.partnerAffair[P]={active:true,kind:'affair',startedAt:s.anc,target:null,signSeen:true});st.discovered=true;st.discoveredAt=s.anc;}
+    if(res==='fling'){const st=s.partnerAffair&&s.partnerAffair[P];if(st){st.kind='flirt';st.discovered=true;st.discoveredAt=s.anc;}}
     const caught=Math.random()<CAUGHT[kind],N=NM(s,P);
     let text=missed?TXT.miss(N,kind):TXT[res](N,kind);
     if(res==='aff'){(s.green=s.green||{})[P]=1;s.susM=clampS(10);addRelPts(s,P,-12);s._follow='pf_aff'}
