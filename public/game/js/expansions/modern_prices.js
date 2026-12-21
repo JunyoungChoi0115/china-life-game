@@ -16,11 +16,25 @@ const modernPriceYear = s => {
   return Math.max(2004,Math.min(2024,y));
 };
 const modernPriceFactor = s => (MODERN_CPI_2015[modernPriceYear(s)]||100)/100;
-const modernLifeAge = s => modernPriceYear(s) - 1989;
+const MODERN_REGION_FACTOR = Object.freeze({bj:1.15,sh:1.2,gd:1.1,zj:1,sc:.9,sd:.9,ne:.85,west:.75});
+const modernRegionKey = s => {
+  const city=String(s&&s.loc&&s.loc[1]||'');
+  if(/北京/.test(city))return 'bj';
+  if(/上海/.test(city))return 'sh';
+  if(/广州|深圳|广东/.test(city))return 'gd';
+  if(/杭州|浙江/.test(city))return 'zj';
+  if(/成都|四川/.test(city))return 'sc';
+  if(/东北|哈尔滨|沈阳|长春|辽宁|吉林|黑龙江/.test(city))return 'ne';
+  if(/西部|兰州|西安|乌鲁木齐|甘肃|青海|宁夏|新疆|西藏/.test(city))return 'west';
+  return s&&s.p&&s.p.o||'sd';
+};
+/* 기존 budget_plan의 COL 밸런스 계수를 실제 현재 위치 우선으로 공용화.
+ * 이는 공식 지역 물가 수준 통계가 아니라 게임 밸런스용 잠정 계수다. */
+const modernRegionFactor = s => MODERN_REGION_FACTOR[modernRegionKey(s)]||1;
 const modernPrice = (s, amount, category='services') => {
   const n=Number(amount)||0, year=modernPriceYear(s);
   const index=MODERN_CPI_2015[year]||100;
   const sign=n<0?-1:1;
-  const result=Math.max(1,Math.round(Math.abs(n)*index/100));
+  const result=Math.max(1,Math.round(Math.abs(n)*index/100*modernRegionFactor(s)));
   return sign*result;
 };
