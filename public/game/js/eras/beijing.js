@@ -2053,13 +2053,13 @@ MODERN.inter.unshift(
     W(['상황을 숨기지 않고 함께 해결할 방법을 상의한다','不隐瞒压力，和对方商量共同解决办法'],{fx:{bond:1,dream:1},rel:{[curP(s)]:2},set:['BJ_work_love_overtime_seen','BJ_work_love_talk'],run:s=>{s.workLoveOvertimeAnc=s.anc}},'두 사람은 바쁜 시기에는 짧게라도 서로의 하루를 나누기로 했다.','你们约定，在忙碌的日子里也要抽空分享彼此的一天。')
    ]
   })),
-  EV('BJ_partner_relocation',2021,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!s.f.has('BJ_partner_relocation_seen'),s=>({
+  EV('BJ_partner_relocation',2021,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!s.f.has('BJ_partner_relocation_seen')&&!s.modernLife?.partnerCityResolved,s=>({
    k:'event',t:['두 사람의 도시','两个人的城市'],meet:[curP(s)],
    x:[['연인이 다른 도시에서 좋은 이직 제안을 받았다. 경력에는 큰 기회지만, 지금의 생활과 관계를 어떻게 이어갈지는 아직 정해지지 않았다.','恋人收到另一座城市的优质工作邀约。这是职业发展的好机会，但你们还没想好如何延续现在的生活与感情。']],
    c:[
-    W(['함께 이주할 수 있는 일자리와 생활 조건을 찾아본다','一起寻找能迁居的工作与生活条件'],{fx:{money:-1,dream:1},rel:{[curP(s)]:2},set:['BJ_partner_relocation_seen','BJ_relocation_move'],run:x=>{x.ldr=null}},'당장 결론을 내리지는 않았지만, 두 사람은 같은 도시에서 살아갈 가능성을 구체적으로 알아보기 시작했다.','你们没有立刻做决定，但开始认真了解在同一座城市生活的可能性。'),
-    W(['기한을 정해 장거리 연애를 해 본다','约定期限，先尝试异地恋'],{fx:{bond:1,hp:-1},rel:{[curP(s)]:1},set:['BJ_partner_relocation_seen','BJ_relocation_longdistance'],run:x=>{x.ldr=curP(x)}},'다음 만남 날짜와 연락 방식을 정했다. 막연한 기다림 대신 함께 지킬 약속이 생겼다.','你们约好了下次见面的日期和联系频率。不再只是茫然等待，而是有了共同遵守的约定。'),
-    W(['각자의 경력과 생활 기반을 우선하고 관계의 방향을 다시 논의한다','先尊重各自的职业与生活基础，再重新讨论关系方向'],{fx:{dream:2,bond:-1},rel:{[curP(s)]:-1},set:['BJ_partner_relocation_seen','BJ_relocation_independent']},'서운함은 남았지만 서로의 선택을 존중하기로 했다. 관계를 유지하는 방식도 다시 생각해야 했다.','虽然心里有些失落，你们还是决定尊重彼此的选择，也开始重新思考维系关系的方式。')
+    W(['함께 이주할 수 있는 일자리와 생활 조건을 찾아본다','一起寻找能迁居的工作与生活条件'],{fx:{money:-1,dream:1},rel:{[curP(s)]:2},set:['BJ_partner_relocation_seen','BJ_relocation_move'],run:x=>{x.ldr=null;(x.modernLife||(x.modernLife={})).partnerCityResolved=true;x._cityFrom='move';x._follow='fut_city'}},'당장 결론을 내리지는 않았지만, 두 사람은 같은 도시에서 살아갈 가능성을 구체적으로 알아보기 시작했다.','你们没有立刻做决定，但开始认真了解在同一座城市生活的可能性。'),
+    W(['기한을 정해 장거리 연애를 해 본다','约定期限，先尝试异地恋'],{fx:{bond:1,hp:-1},rel:{[curP(s)]:1},set:['BJ_partner_relocation_seen','BJ_relocation_longdistance'],run:x=>{x.ldr=curP(x);(x.modernLife||(x.modernLife={})).partnerCityResolved=true}},'다음 만남 날짜와 연락 방식을 정했다. 막연한 기다림 대신 함께 지킬 약속이 생겼다.','你们约好了下次见面的日期和联系频率。不再只是茫然等待，而是有了共同遵守的约定。'),
+    W(['각자의 경력과 생활 기반을 우선하고 관계의 방향을 다시 논의한다','先尊重各自的职业与生活基础，再重新讨论关系方向'],{fx:{dream:2,bond:-1},rel:{[curP(s)]:-1},set:['BJ_partner_relocation_seen','BJ_relocation_independent'],run:x=>{(x.modernLife||(x.modernLife={})).partnerCityResolved=true}},'서운함은 남았지만 서로의 선택을 존중하기로 했다. 관계를 유지하는 방식도 다시 생각해야 했다.','虽然心里有些失落，你们还是决定尊重彼此的选择，也开始重新思考维系关系的方式。')
    ]
   })),
   EV('BJ_parent_care_work',2022,2024,s=>hasCareer(s)&&s.rel.family&&s.rel.family.met&&!s.f.has('BJ_parent_care_work_seen'),s=>({
