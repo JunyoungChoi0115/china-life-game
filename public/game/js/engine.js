@@ -1808,7 +1808,86 @@ home.onclick=pick;
 function saveGame(){if(!S||!S.D)return;try{const o={};for(const k in S){if(k==='D')continue;const v=S[k];o[k]=v instanceof Set?{__set:[...v]}:v}
   localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,t:Date.now(),s:o}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
-function readSave(){try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return r&&r.s&&G[r.s.g]?r:null}catch(e){return null}}
+/* 구 교정 모드 저장 데이터는 현대극으로 변환해 이어서 플레이한다.
+   변환은 idempotent하며, campus.js 없이도 과거 저장을 읽을 수 있도록 연도표를 보존한다. */
+function migrateCampusSave(o){
+  if(!o||o.g!=='campus')return o;
+  const D=MODERN, years=[2003,2003,2003,2004,2004,2005,2005,2006,2006,2006,2006,2008,2009,2010];
+  const idMap={desk:'guyan',crm:'rm',sujin:'BJ_debate_sujin',czhou:'czhou'};
+  const mapId=id=>idMap[id]||id;
+  const remapObject=(obj)=>{
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))return obj;
+    const out={};
+    for(const [k,v] of Object.entries(obj)){
+      const nk=mapId(k);
+      if(out[nk]===undefined)out[nk]=v;
+      else if(v&&typeof v==='object'&&out[nk]&&typeof out[nk]==='object')out[nk]={...out[nk],...v};
+    }
+    return out;
+  };
+  o.g='modern';
+  o.p=o.p||{g:'f',o:'sc'};
+  o.p.o='sc';
+  o.D=undefined;
+  const oldIndex=Math.max(0,Math.min(years.length-1,Number.isInteger(o.i)?o.i:0));
+  const oldYear=years[oldIndex]||2005;
+  const modernScenes=D.scenes||[];
+  let target=modernScenes.findIndex(sc=>Number(sc.y)>=Math.max(2005,oldYear));
+  if(target<0)target=modernScenes.length;
+  o.i=target-1;
+  o.part2=false;
+  o.v=o.v||{};
+  const score=Number(o.v.score),dream=Number(o.v.dream),mood=Number(o.v.mood);
+  if(Number.isFinite(score))o.v.dream=Number.isFinite(dream)?Math.round((dream+score)/2):score;
+  else if(!Number.isFinite(dream))o.v.dream=3;
+  if(Number.isFinite(mood))o.v.hp=mood;
+  else if(!Number.isFinite(Number(o.v.hp)))o.v.hp=8;
+  if(!Number.isFinite(Number(o.v.money)))o.v.money=3;
+  if(!Number.isFinite(Number(o.v.bond)))o.v.bond=4;
+  delete o.v.score;delete o.v.mood;
+  o.rel=remapObject(o.rel)||{};
+  o.ex=remapObject(o.ex)||{};
+  o.exAt=remapObject(o.exAt)||{};
+  o.green=remapObject(o.green)||{};
+  o.touch=remapObject(o.touch)||{};
+  o.gain=remapObject(o.gain)||{};
+  o.lastTag=remapObject(o.lastTag)||{};
+  ['partner','betrayed','cheatWith','ldr','fav','rom','fiance','spouse','exPartner'].forEach(k=>{if(typeof o[k]==='string')o[k]=mapId(o[k])});
+  if(Array.isArray(o.links))o.links=o.links.map(link=>Array.isArray(link)?[mapId(link[0]),mapId(link[1]),...link.slice(2)]:link);
+  const flags=o.f&&o.f.__set?o.f.__set:Array.isArray(o.f)?o.f:[];
+  o.f={__set:[...new Set(flags)]};
+  const fired=o.fired&&o.fired.__set?o.fired.__set:Array.isArray(o.fired)?o.fired:[];
+  o.fired={__set:[...new Set(fired)]};
+  const gd=o.p.g==='m'?'m':'f';
+  const origin=D.origins.find(x=>x.id==='sc')||D.origins[0];
+  const base=D.tok({p:o.p,f:new Set(flags)});
+  o.tok={ko:{...base.ko,name:(o.nm||[])[0]||'',home:origin.n[0],od:origin.d[0]},zh:{...base.zh,name:(o.nm||[])[1]||'',home:origin.n[1],od:origin.d[1]}};
+  o.loc=origin.n;
+  o.cash=Number.isFinite(Number(o.cash))?Number(o.cash):0;
+  o.cashUnit=o.cashUnit||'위안';
+  o.seen=o.seen||{};
+  o.privCow=o.privCow||{};
+  o.peak=o.peak||{};
+  o.links=o.links||[];
+  o.cul=Number(o.cul)||0;
+  o.notes=o.notes||[];
+  o.ap=o.ap||{};
+  o.gain=o.gain||{};
+  o.lastTag=o.lastTag||{};
+  o.touch=o.touch||{};
+  o.anc=Number(o.anc)||0;
+  o.dN=Number(o.dN)||0;
+  o.plan=null;o.evAt=null;o.evN=0;o.pkAt=null;o.mrAt=null;
+  const merged={};
+  for(const [id,r] of Object.entries(o.rel)){
+    const k=mapId(id),v=r&&typeof r==='object'?{...r}:{v:Number(r)||0,pt:(Number(r)||0)*10};
+    if(!merged[k]||Number(v.pt??v.v*10)>Number(merged[k].pt??merged[k].v*10))merged[k]=v;
+  }
+  o.rel=merged;
+  D.people.forEach(p=>{if(!o.rel[p.id])o.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});
+  return o;
+}
+function readSave(){try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!r||!r.s)return null;if(r.s.g==='campus'){r.s=migrateCampusSave(r.s);localStorage.setItem(SAVE_KEY,JSON.stringify(r))}return G[r.s.g]?r:null}catch(e){return null}}
 function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.scenes[o.i],y=sc?sc.y:(D.scenes[0]||{}).y,ti=o.part2&&D.title2?D.title2:D.title,nm=o.nm||['',''];
   const d=new Date(r.t),ds=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   let pt='';try{const pid=o.partner||((D.people.find(p=>p.love&&(o.f&&o.f.__set||[]).includes(p.love))||{}).id);if(pid){const pp=D.people.find(p=>p.id===pid),n=typeof pp.n==='function'?pp.n({p:o.p,f:new Set((o.f&&o.f.__set)||[])}):pp.n;pt=`<div class="cont-p">♥ 恋人 ${n[1]}<span class="ko i">연인 ${n[0]}</span></div>`}}catch(e){}
