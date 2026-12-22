@@ -1,0 +1,38 @@
+/* ═══ readable.css · 읽기 편한 화면 ═══
+ * 결과 화면 순서, 「한국어 크게」 표시, 관계표 제목 대비. 다른 CSS보다 나중에 읽힌다.
+ * 화면 글씨는 12px보다 작게 쓰지 않는다. */
+
+/* 결과 화면: 능력치·현금은 결과 문장 아래에 접어 둔다. 왼쪽 패널이 보이는 넓은 화면에서는 겹치므로 숨긴다 */
+.stfold{display:none;margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.stfold>summary{cursor:pointer;padding:11px 14px;font-size:14px;font-weight:700;min-height:44px;box-sizing:border-box}
+.stfold[open]>summary{margin-bottom:10px;border-bottom:1px solid var(--line)}
+.stfold>:not(summary){margin-left:12px!important;margin-right:12px!important}
+.stfold>.stats{margin-bottom:12px!important}
+@media (max-width:680px){.stfold{display:block}}
+
+/* 관계표 제목: 짙은 초록 바탕 위 한국어 */
+@media (min-width:681px){
+  #app .game>.relbox>summary>span>.ko{color:rgba(255,255,255,.92)!important;font-size:13px;font-weight:600}
+}
+
+/* 한국어 크게: 한국어가 본문, 중국어는 바로 아래 작은 글씨 */
+body.kobig .zh.pr{display:block;font-size:max(12px,.8em)!important;font-weight:400;color:var(--mute);line-height:1.55;margin-top:3px}
+body.kobig .zh.pr.i{display:inline;margin:0 0 0 6px}
+body.kobig .ko:not(.pr){font-size:1em;font-weight:inherit;opacity:1}
+body.kobig .play-choices .choice .ch-main .ko{font-size:15px;font-weight:700;margin-top:0}
+body.kobig .play-choices .choice .ch-main .zh{font-weight:400}
+body.kobig .play-choices .choice .ch-main .obadge .ko,body.kobig .play-choices .choice .ch-main .obgt .ko{font-size:12.5px;font-weight:400}
+body.kobig .hero h2 .zh.pr{font-size:max(12px,.62em)!important}
+body.kobig .hero .zh.pr,body.kobig .scene-intro .si-go .zh.pr{color:inherit;opacity:.85}
+
+/* 비율(em)로 줄어드는 작은 글씨도 12px 아래로 내려가지 않게 */
+body:not(.kobig) .ko{font-size:max(12px,.84em)}
+.hero h2 .ko{font-size:max(12px,.6em)}
+
+/* 넓은 화면: 선택지마다 아래에 붙던 인물 표시를 오른쪽 위로 올리고 위쪽 기록을 줄여, 글씨를 덜 줄이고도 한 화면에 들어오게 한다 */
+@media (min-width:1180px){
+  #app.wide .play-choices .choice{position:relative}
+  #app.wide .play-choices .choice:has(.chips>.who:only-child>.mini:only-child)>.ch-main{padding-right:100px;box-sizing:border-box;width:100%}
+  #app.wide .play-choices .choice .chips:has(>.who:only-child>.mini:only-child){position:absolute;top:10px;right:12px;margin:0;max-width:92px}
+  #app.wide .col .flowstage:not(.held):not(.plan) .fl-list{height:96px}
+}

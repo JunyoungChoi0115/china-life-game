@@ -311,9 +311,9 @@ const L=(p,i)=>{
 };
 const P=p=>`<p>${L(p)}</p>`;
 const ctext=o=>{if(o.tt)return o.tt(S);if(o.tv&&S){if(o.tv.tired&&S.D.slow&&S.v[S.D.death]<=2)return o.tv.tired;if(o.tv.close){const[id,n,t]=o.tv.close;if(S.rel[id]&&S.rel[id].v>=n)return t}}return val(o.t,S)};
-function setLang(m){document.body.classList.toggle('noko',m==='zh');document.body.classList.toggle('komode',m==='ko');document.documentElement.lang=m==='ko'?'ko':'zh-CN';kobtn.dataset.m=m;kobtn.textContent=LANGT[m];kobtn.setAttribute('aria-pressed',m!=='zh');kobtn.title='눌러서 바꾸기: 중·한 병기 → 한국어판 → 中文版';try{localStorage.setItem('lang',m)}catch(e){}}
+function setLang(m){document.body.classList.toggle('noko',m==='zh');document.body.classList.toggle('komode',m==='ko'||m==='kb');document.body.classList.toggle('kobig',m==='kb');document.documentElement.lang=m==='ko'||m==='kb'?'ko':'zh-CN';kobtn.dataset.m=m;kobtn.textContent=LANGT[m];kobtn.setAttribute('aria-pressed',m!=='zh');kobtn.title='눌러서 바꾸기: 중·한 병기 → 한국어 크게 → 한국어판 → 中文版';try{localStorage.setItem('lang',m)}catch(e){}}
 function setKo(on){setLang(on?'bi':'zh')}
-kobtn.onclick=()=>setLang(LANGS[(LANGS.indexOf(kobtn.dataset.m||'bi')+1)%3]);
+kobtn.onclick=()=>setLang(LANGS[(LANGS.indexOf(kobtn.dataset.m||'bi')+1)%LANGS.length]);
 try{const m=localStorage.getItem('lang')||(localStorage.getItem('ko')==='0'?'zh':'bi');setLang(LANGS.includes(m)?m:'bi')}catch(e){setLang('bi')}
 const setTitle=p=>{htitle.innerHTML=L(p)};
 const vimg=v=>`<span class="vimg">${['f','m'].map(g=>`<img src="img/thumb/${STYLE}_${v}_${g}.jpg" alt="" loading="lazy">`).join('')}</span>`;
@@ -975,7 +975,7 @@ function cashHTML() {
     <span style="white-space:nowrap;flex:none">现金 <span class="ko i">현금</span></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;max-width:100%;text-align:right">
       <b style="font-variant-numeric:tabular-nums;white-space:nowrap">${amount.toLocaleString('ko-KR').replace('-','−')} ${S.cashUnit || ''}</b>
-      ${yuan?`<small style="color:var(--muted);font-size:11px;line-height:1.35;max-width:100%;overflow-wrap:anywhere">약 ₩${krw.toLocaleString('ko-KR')}<br><span class="ko i">한국 원화 환산 · 1위안≈201원 참고</span></small>`:''}
+      ${yuan?`<small style="color:var(--muted);font-size:12px;line-height:1.35;max-width:100%;overflow-wrap:anywhere">약 ₩${krw.toLocaleString('ko-KR')}<br><span class="ko i">한국 원화 환산 · 1위안≈201원 참고</span></small>`:''}
     </span>
   </div>`;
 }
@@ -1157,7 +1157,7 @@ function econBarHTML(){
   return `<div class="econbar ec2" aria-label="보유 자산">${org?`<div class="eb-org">${head('家世','출신 가문')}<b><span class="ko i">${org[0]}</span><span class="zh">${org[1]}</span></b>${her?`<span class="ko i">가문 전승: ${her}</span>`:''}</div>`:''}<span class="eb-g eb-goods">${head('物资','물자')}${coin+goods||none}</span><span class="eb-g eb-list">${head('产业','산업·토지')}${assets||none}</span><span class="eb-g eb-list">${debt}${rep}</span>${old?`<div class="eb-old"><span class="ko i">선대 자산: ${old}</span></div>`:''}${oldDebt?`<div class="eb-old"><span class="ko i">선대의 빚(기록): ${oldDebt}</span></div>`:''}</div>`;
 }
 function statsHTML(noEcon){
-  return `${cashHTML()}${noEcon?'':historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);const mnote=k==='money'&&S.g==='modern'&&((Number(S.modernLife?.loan?.bal)||0)+(Number(S.modernLife?.debt)||0))>0?`<span class="ko i" style="display:block;font-size:11px;font-weight:400">대출·적자 반영</span>`:'';return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span>${mnote}</b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
+  return `${cashHTML()}${noEcon?'':historicalEconomyHTML()}${S.D.slow?`<div class="culbar">文化理解 <b>${S.cul||0}</b>/10<span class="ko i">중국 문화 이해 · 문화 노트 ${(S.notes||[]).filter(n=>n.ok).length}개</span></div>`:''}<div class="stats">${S.D.stats.map(([k,n,z])=>{const v=S.v[k],c=STC[k]||'var(--main)',l=stLv(v);const mnote=k==='money'&&S.g==='modern'&&((Number(S.modernLife?.loan?.bal)||0)+(Number(S.modernLife?.debt)||0))>0?`<span class="ko i" style="display:block;font-size:12px;font-weight:400">대출·적자 반영</span>`:'';return `<div class="stat" style="--sc:${c}"><b>${z}<span class="ko i">${n}</span>${mnote}</b><span class="n">${v}<em class="slv">${l[1]}<span class="ko i">${l[0]}</span></em>${(S.maxRun||{})[k]>=1?(()=>{const r=S.maxRun[k],th=PEAK_N*(((S.peakTier||{})[k]||0)+1);return `<em class="pk">巅峰 ${Math.min(r,th)}/${th}<span class="ko i">정점 유지</span></em>`})():''}</span><div class="bar"><i style="width:${v*10}%"></i></div></div>`}).join('')}</div>`;
 }
 const isFem=(s,id)=>{const p=s.D.people.find(x=>x.id===id);if(!p)return false;return(p.g==='opp'?(s.p.g==='f'?'m':'f'):p.g==='same'?s.p.g:p.g)==='f'};
 const FV=(s,id,f,m)=>isFem(s,id)?f:m;
@@ -1204,7 +1204,7 @@ function relList(){
   const F=S.focus||new Set();
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
     return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot sel':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>${S.ldr===p.id&&curP(S)===p.id?`<span class="ldr-ic" title="장거리 연애 · 長距離戀愛">✈️</span>`:''}
-</span><span class="tagcol">${S.ldr===p.id&&curP(S)===p.id&&S.ldrCity&&S.ldrCity.for===p.id?`<span class="ldr-city" style="display:block;font-size:11px;font-weight:700;color:var(--mute);text-align:center;margin-bottom:3px;white-space:nowrap">✈ <span class="nm-ko">${S.ldrCity.n[0]}</span> <span class="nm-zh">${S.ldrCity.n[1]}</span></span>`:''}<span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="aff-sm">外遇<span class="ko i">바람 상대</span></span>':''}</span></div>
+</span><span class="tagcol">${S.ldr===p.id&&curP(S)===p.id&&S.ldrCity&&S.ldrCity.for===p.id?`<span class="ldr-city" style="display:block;font-size:12px;font-weight:700;color:var(--mute);text-align:center;margin-bottom:3px;white-space:nowrap">✈ <span class="nm-ko">${S.ldrCity.n[0]}</span> <span class="nm-zh">${S.ldrCity.n[1]}</span></span>`:''}<span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="aff-sm">外遇<span class="ko i">바람 상대</span></span>':''}</span></div>
     <div class="rel-detail">${badges}${loveOf(p.id).map(q=>{const Q=NM(S,q);return `<div class="charm lk-love">💞 ${Q[1]}와(과) 연인 사이<span class="ko i">${Q[0]+josa(Q[0],'와')} 연인 사이 (내가 이어 준 사람)</span></div>`}).join('')}${susLine(p.id)}${affNote(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
 }
 function linksHTML(){
@@ -1467,7 +1467,7 @@ function show(c){
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
   const chips=o=>{let ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));if(!ps.length&&(c.meet||[]).length){const rk=new Set([...Object.values(typeof RAKE!=='undefined'?RAKE:{}).map(r=>r&&r.id),...(typeof RAKE_RIVAL!=='undefined'?Object.values(RAKE_RIVAL).flat():[])]);ps=c.meet.filter(k=>rk.has(k)).map(k=>S.D.people.find(p=>p.id===k))}ps=ps.filter(Boolean);
-    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`);const tg=cheatTarget(o,S,cw);if(tg){const W=NM(S,tg);a.push(`<span class="chip warn">💔 外遇对象 · ${W[1]}<span class="ko i" style="color:inherit">바람 상대 ${W[0]}</span></span>`)}}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
+    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`);const tg=cheatTarget(o,S,cw);if(tg){const W=NM(S,tg);a.push(`<span class="chip warn">💔 外遇对象 · ${W[1]}<span class="ko i" style="color:inherit">바람 상대 ${W[0]}</span></span>`)}}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o&&!o.obg)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
     if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
     return a.length?`<span class="chips">${a.join('')}</span>`:''};
   const cnt=opts.length,gridCls=cnt<=1?'n-1':cnt===2?'n-2':cnt===3?'n-3':cnt===4?'n-4':cnt<=6?'n-6':'n-many';
@@ -1596,11 +1596,12 @@ for(const k in (o.postRunFx||{})){
   S.log.push(le);
   moveLoc(c,o);
   const card=([p,d,b,a,raw])=>{if(p==='cheat'){const V=NM(S,d);return `<div class="rc down warnc"><div><b>⚠️ 外遇 · 바람<span class="ko i">인과응보 예고</span></b><div class="chg">${L([`연인 ${V[0]} 몰래 다른 사람에게 마음을 주었다. 언젠가 대가를 치르게 된다.`,`你背着恋人${V[1]}把心给了别人。总有一天要付出代价。`])}</div></div></div>`}if(p==='jeal')return `<div class="rc down"><div><b>醋意 +1<span class="ko i">질투 +1</span></b><div class="chg">${L(['여러 사람과 동시에 가까워지고 있다. 질투 수치가 쌓이면 사건이 터진다.','你同时和好几个人走得很近。醋意攒多了，迟早会出事。'])}</div><div class="big down">${S.jeal} / 3</div></div></div>`;const n=val(p.n,S);return `<div class="rc ${d>0?'up':d<0?'down':''}">${avHTML(p,96)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b>${S._cwNow&&p.id===S._cwNow?`<span class="tag neg" style="margin-left:6px">外遇对象<span class="ko i">바람 상대</span></span>`:''}<div class="chg"><span class="tag ${b[0]}">${b[1]}</span><span class="ar">→</span><span class="tag ${a[0]}">${a[1]}<span class="ko i">${a[2]}</span></span></div>${a[0]==='ex'&&b[0]!=='ex'?exNote(p.id):''}${S.D.slow?(d===0&&b[1]!==a[1]?'':(d===0?`<div class="big">好感 +0<span class="ko i">이번 시기에는 이미 충분히 가까워졌어요 (시기당 상한 ${isHistG(S)?14:8}점)</span></div>`:`<div class="big ${d>0?'up':'down'}">好感点 ${d>0?'+':''}${d}<span class="ko i">호감 ${d>0?'+':''}${d}점</span></div>`)+`<div class="pg">${L(progTxt(p.id),1)}</div>`):`<div class="big ${d>0?'up':'down'}">${d>0?'好感 +':'好感 '}${d}<span class="ko i">${d>0?'호감 상승':'호감 하락'}</span></div>`}</div></div>`};
-  layout(`${statsHTML()}${head(c)}
+  layout(`${head(c)}
    <div class="picked">选择 · 선택：${L(t)}</div>
    <div class="result">${L(r)}${fx.length?`<div class="fx">${fx.join('')}</div>`:''}</div>${S.rescueTxt?(()=>{const t=S.rescueTxt;S.rescueTxt=null;return `<div class="rc susc"><div><b>九死一生<span class="ko i">구사일생 · 이번 한 번만 살아남았다</span></b><div class="chg">${L(t)}</div></div></div>`})():''}${obgH}${noteH}
    ${cards.length||susH?`<div class="rcs">${cards.map(card).join('')}${susH}</div>`:''}
-   <button class="btn" id="nx" type="button">${dead()?'走向结局 · 운명의 끝으로':'下一幕 · 다음 장면'}</button>`);
+   <button class="btn" id="nx" type="button">${dead()?'走向结局 · 운명의 끝으로':'下一幕 · 다음 장면'}</button>
+   <details class="stfold"><summary>能力与现金<span class="ko i">능력치·현금 보기</span></summary>${statsHTML()}</details>`);
   document.getElementById('nx').onclick=next;saveGame();
 }
 const QUOTE={tang:['…재부팅은 이렇게. 기억하죠?','……重启要这样操作，记得吗？'],family:['밥은 잘 챙겨 먹고 다니니?','吃饭了没？'],guyan:['그 쪽지, 아직 갖고 있어.','那张纸条，我还留着。'],xiabei:['그날 컵라면, 내 인생에서 제일 맛있었어.','那天的泡面，是我这辈子吃过最好吃的。'],boss:['…나쁘지 않았어요. 당신이라서.','……还不错。因为是你。'],mentor:['네가 버틴 거야. 잊지 마.','是你自己撑下来的，别忘了。'],wang:['우리 그때 컵라면, 평생 기억할 거야.','咱们那时候的泡面，我会记一辈子。'],rm:['수박 반쪽 빚진 거, 아직 안 갚았다?','那半个西瓜，你还欠着呢。'],zhao:['다음 창업도 나랑 하는 거다.','下次创业，还得跟我一起。'],fang:['당신은 내가 놓친 가장 좋은 투자였어요.','你是我错过的最好的一笔投资。'],ma:['젊은이, 달걀 하나 더 얹었다.','年轻人，多给你加了个蛋。'],lu:['다음 앨범 첫 곡은 네 얘기야.','下张专辑第一首，写的是你。'],chen:['우선순위, 잊지 마.','记住，先排优先级。'],gul:['네 이야기, 다큐 마지막 장면에 넣었어.','你的故事，我放在了片子的最后一个镜头。'],zhou:['선배 덕분에 끝까지 버텼어요.','多亏了前辈，我才坚持到最后。'],gao2:['자네 글, 계속 쓰게.','你的文章，要一直写下去。'],xuan:['다음 그림엔 네 얼굴을 그릴래.','下一幅画，我想画你。'],sui:['월세는 칼같이, 만두는 넉넉하게. 알지?','房租按时交，饺子管够，记住没？'],liu:['천천히 걸어. 베이징은 안 도망가.','慢慢走，北京跑不了。'],zheng:['어디든 배달해 줄게. 마음도.','哪儿都给你送到，心意也是。'],shen:['계약서 맨 끝까지 읽어요. 사람도요.','合同要读到最后一行，人也一样。'],han:['숫자보다, 왜 시작했는지를 잊지 마요.','别只盯着数字，别忘了你为什么出发。'],
@@ -2094,7 +2095,7 @@ function flowchartHTML(endTitle) {
   bar.id = 'adm-bar';
   bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(17,24,39,0.95);padding:8px 10px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.45);border:1px solid #374151;max-width:94vw;font-family:sans-serif;';
   bar.innerHTML = `
-    <span style="color:#fbbf24;font-size:11px;font-weight:bold;">ADMIN</span>
+    <span style="color:#fbbf24;font-size:12px;font-weight:bold;">ADMIN</span>
     <select id="adm-end-select" style="background:#1f2937;color:#f3f4f6;border:1px solid #4b5563;padding:4px 6px;border-radius:5px;font-size:12px;max-width:240px;">
       <option value="">-- 엔딩/세미엔딩 선택 --</option>
     </select>

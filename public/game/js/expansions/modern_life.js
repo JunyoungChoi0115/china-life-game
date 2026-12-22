@@ -267,7 +267,7 @@ function modernLifeHTML(){
     ${cell('居住','거주',housing)}
     ${student||!l.commute?'':cell('通勤','통근',`${(l.commute.from||['직장'])[0]} 직장까지 자가용 통근${l.commute.hpLost?' · 체력 -'+l.commute.hpLost:''} (체력이 서서히 줄어든다)`)}
     ${student&&(Number(l.savings)||0)>0?cell('存折','저축 통장',`${num(l.savings)}위안 · 연 2% 이자`):''}
-    ${cell('流动资金','현금 여력',`${num(liquidBalance)}위안`)}
+    ${unsecured>0?cell('流动资金','현금 여력',`${num(liquidBalance)}위안`):''}
     ${cell('净资产','총 순자산',`${num(netWorth)}위안`)}
     ${l.homeOwned?cell('房产净值','주택 순자산',`${num(homeEquity)}위안`):''}
     ${student?cell(worker?'月薪':'零花钱',worker?'월급':'용돈',S.pocketPlan&&S.pocketPlan.allow!==undefined?`${num(S.pocketPlan.allow)}위안`:'—'):cell(biz?'营业额':'月薪',biz?'사업 매출':'월급',l.jobStatus?`${num(l.salary)}위안`:'—')}

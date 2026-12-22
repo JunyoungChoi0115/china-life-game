@@ -7,7 +7,7 @@
 .relbox ul li.rel-sec{display:flex!important;justify-content:space-between;align-items:baseline;background:var(--ui-bg,transparent)!important;border:0!important;border-radius:0!important;
   margin:0!important;padding:10px 16px 5px!important;font-size:12.5px;color:var(--ui-mute);cursor:default;position:sticky;top:0;z-index:2}
 .relbox ul li.rel-sec b{font-size:13px;color:var(--ui-ink)}
-.relbox ul li.rel-sec span{font-size:11px}
+.relbox ul li.rel-sec span{font-size:12px}
 .relbox ul li[hidden]{display:none!important}
 .relbox .rel-search{display:block;box-sizing:border-box;width:100%;height:34px;margin:0 0 8px;padding:0 13px;border-radius:12px;border:1px solid var(--ui-line);background:var(--ui-surface-2);color:var(--ui-ink);font:inherit;font-size:12.5px;outline:none}
 .relbox .rel-search:focus{border-color:var(--ui-primary)}
@@ -30,12 +30,12 @@
 body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-weight:800;color:var(--ui-ink)}
 #app .game .relbox .rp-body .rel-item .nm .sex{flex:none;order:1}
 #app .game .relbox .rp-body .rel-item .tag{grid-area:tag;align-self:center;white-space:normal!important;text-align:center;font-size:13px;font-weight:800;padding:5px 11px!important;border-radius:14px!important;line-height:1.15;max-width:none!important}
-#app .game .relbox .rp-body .rel-item .tag .ko{display:block;font-size:9.5px;font-weight:400;opacity:.85}
+#app .game .relbox .rp-body .rel-item .tag .ko{display:block;font-size:12px;font-weight:400;opacity:.85}
 /* 한 줄 카드에는 역할 한 줄과 호감도 막대만 둔다(나머지는 눌러서 여는 상세 창에 있다) */
 #app .game .relbox .rp-body .rel-item .rel-detail{grid-area:dt;display:block!important;margin:0!important;padding:0!important;border:0!important;min-width:0}
 #app .game .relbox .rp-body .rel-item .rel-detail>*{display:none!important}
 #app .game .relbox .rp-body .rel-item .rel-detail>.role,#app .game .relbox .rp-body .rel-item .rel-detail>.meter{display:block!important}
-#app .game .relbox .rp-body .rel-item .rel-detail .role{font-size:11.5px;color:var(--ui-mute);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35;margin:0 0 2px}
+#app .game .relbox .rp-body .rel-item .rel-detail .role{font-size:12px;color:var(--ui-mute);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35;margin:0 0 2px}
 #app .game .relbox .rp-body .rel-item .rel-detail .meter{margin-top:3px}
 
 @media (min-width:681px){
@@ -52,7 +52,7 @@ body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-w
   #app .game>.relbox>summary::before{content:attr(data-d) " ";flex:0 0 100%;box-sizing:border-box;height:50px;padding:16px 4px 0;font-size:13.5px;font-weight:700;letter-spacing:.02em;color:#fff}
   #app .game>.relbox>summary>span{color:#fff;font-weight:900;font-size:17px;white-space:nowrap}
   #app .game>.relbox>summary>span>span[style]{color:rgba(255,255,255,.85)!important}
-  #app .game>.relbox>summary::after{margin-left:auto;color:rgba(255,255,255,.8)!important;background:rgba(255,255,255,.18);border-radius:10px;padding:1px 9px;font-size:11.5px!important}
+  #app .game>.relbox>summary::after{margin-left:auto;color:rgba(255,255,255,.8)!important;background:rgba(255,255,255,.18);border-radius:10px;padding:1px 9px;font-size:12px!important}
   #app .game>.relbox:not([open])>summary{border-radius:36px;padding-bottom:12px!important}
   /* 화면 본문: 안에서만 스크롤 */
   #app .game>.relbox>.rp-body{background:var(--ui-bg,var(--ui-surface-2));border-radius:0 0 34px 34px;max-height:calc(100dvh - 180px);overflow-y:auto;overflow-x:hidden;padding-bottom:16px;scrollbar-width:thin}
@@ -89,37 +89,37 @@ body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-w
 /* 의심 조사 상자(sleuth.js): 왼쪽 패널 맨 아래, 정산 상세 밑 빈 자리 */
 .sleuth{margin:10px 0 0;padding:10px 12px;border:1.5px solid #d9a441;border-radius:12px;background:#fff8e8;break-inside:avoid;font-size:12px;line-height:1.5}
 .sleuth .sl-h{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:4px}
-.sleuth .sl-h>b{font-size:13px;color:#7a4b00}.sleuth .sl-m{font-size:11px;color:#8a6a2a}.sleuth .sl-m b{color:#b45309}
-.sleuth .sl-t{margin:4px 0;color:#6b5a3a;font-size:11.5px}
+.sleuth .sl-h>b{font-size:13px;color:#7a4b00}.sleuth .sl-m{font-size:12px;color:#8a6a2a}.sleuth .sl-m b{color:#b45309}
+.sleuth .sl-t{margin:4px 0;color:#6b5a3a;font-size:12px}
 .sleuth .sl-b{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
 .sleuth .sl-b button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 9px;border:1px solid #d9a441;border-radius:9px;background:#fff;color:#4a3410;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
-.sleuth .sl-b button small{font-weight:400;color:#8a6a2a;font-size:10.5px}
+.sleuth .sl-b button small{font-weight:400;color:#8a6a2a;font-size:12px}
 .sleuth .sl-b button:hover:not(:disabled){background:#fff1cc}.sleuth .sl-b button:disabled{opacity:.45;cursor:not-allowed}
 .sleuth .sl-res{margin-top:8px;padding:8px 10px;border-radius:9px;background:#fff;border-left:4px solid #999}
 .sleuth .sl-res>b{display:block;margin-bottom:3px}
 .sleuth .sl-res.aff{border-left-color:#b91c1c}.sleuth .sl-res.fling{border-left-color:#d97706}.sleuth .sl-res.none{border-left-color:#15803d}.sleuth .sl-res.miss{border-left-color:#6b7280}
 
 /* 주택 시세: 매입가 대비 등락 */
-.lb-cell b em.hv{display:block;font-style:normal;font-size:11px;font-weight:700;color:#6b7280}
+.lb-cell b em.hv{display:block;font-style:normal;font-size:12px;font-weight:700;color:#6b7280}
 .lb-cell b em.hv.up{color:#15803d}.lb-cell b em.hv.dn{color:#c0392b}
-.lb-cell b small.hv-b{display:block;margin:0;font-size:10.5px;font-weight:400;color:var(--muted)}
+.lb-cell b small.hv-b{display:block;margin:0;font-size:12px;font-weight:400;color:var(--muted)}
 .lb-cell.pos b{color:inherit}
 
 /* 부업 상자(상시) */
 .gigbox{margin:10px 0 0;padding:10px 12px;border:1.5px solid #4a9a8a;border-radius:12px;background:#eefaf6;break-inside:avoid;font-size:12px;line-height:1.5}
 .gigbox .gg-h{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:4px}
-.gigbox .gg-h>b{font-size:13px;color:#0f5c4e}.gigbox .gg-m{font-size:11px;color:#2f6f62}.gigbox .gg-m b{color:#0f766e;font-size:13px}
-.gigbox .gg-t{margin:4px 0;color:#3d6a60;font-size:11.5px}
+.gigbox .gg-h>b{font-size:13px;color:#0f5c4e}.gigbox .gg-m{font-size:12px;color:#2f6f62}.gigbox .gg-m b{color:#0f766e;font-size:13px}
+.gigbox .gg-t{margin:4px 0;color:#3d6a60;font-size:12px}
 .gigbox .gg-b{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
 .gigbox .gg-b button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 9px;border:1px solid #4a9a8a;border-radius:9px;background:#fff;color:#164a40;font-size:12px;font-weight:700;text-align:left;cursor:pointer}
-.gigbox .gg-b button small{font-weight:400;color:#2f6f62;font-size:10.5px}
+.gigbox .gg-b button small{font-weight:400;color:#2f6f62;font-size:12px}
 .gigbox .gg-b button:hover:not(:disabled){background:#d9f3ea}.gigbox .gg-b button:disabled{opacity:.45;cursor:not-allowed}
 .gigbox .gg-res{margin-top:8px;padding:8px 10px;border-radius:9px;background:#fff;border-left:4px solid #0f766e}
 .gigbox .gg-res>b{display:block;margin-bottom:3px}
 .gigbox .gg-warn{margin-top:6px;padding:5px 8px;border-radius:7px;background:#fdecea;color:#a12622;font-weight:700}
 
 
-.lb-cell b em.dl{font-style:normal;font-size:10.5px;font-weight:700;margin-left:3px}.lb-cell b em.dl.up{color:#15803d}.lb-cell b em.dl.dn{color:#c0392b}
+.lb-cell b em.dl{font-style:normal;font-size:12px;font-weight:700;margin-left:3px}.lb-cell b em.dl.up{color:#15803d}.lb-cell b em.dl.dn{color:#c0392b}
 
 /* 부업 탭 */
 .relbox .gigbox.gig-tab{margin:10px 14px 14px}
@@ -129,4 +129,4 @@ body.noko #app .game .relbox .rp-body .rel-item .nm .nm-zh{font-size:16px;font-w
 #app .game .relbox .rp-body .rel-item.sel{outline:2.5px solid #1f8f5f;outline-offset:-2px;border-radius:14px;background:rgba(31,143,95,.12)!important;box-shadow:0 0 0 3px rgba(31,143,95,.18)}
 #app .game .relbox .rp-body .rel-sec[data-g="6"]{color:#1f8f5f}
 
-.lb-cell b .lb-badge{display:inline-block;padding:1px 7px;margin-right:3px;border-radius:999px;background:#0f5c4d;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.lb-cell b .lb-badge{display:inline-block;padding:1px 7px;margin-right:3px;border-radius:999px;background:#0f5c4d;color:#fff;font-size:12px;font-weight:700;vertical-align:1px}

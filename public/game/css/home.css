@@ -32,7 +32,7 @@ body.home-v2 #app{max-width:1440px!important;width:100%!important;margin:0 auto!
 .hs.big{grid-row:1/span 3;padding:14px;font-size:13px}
 .hs img{display:block;opacity:0;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hs.ok img{opacity:1}
-.hs-ph{font-size:10px;font-weight:700;letter-spacing:.14em;display:block}
+.hs-ph{font-size:12px;font-weight:700;letter-spacing:.14em;display:block}
 .hs.ok .hs-ph{display:none}
 .hs-c{position:relative}
 .hs.ok .hs-c{align-self:flex-start;background:#F2EFE8;color:#1F1D1A;padding:2px 8px}
@@ -50,7 +50,7 @@ body.home-v2 #app{max-width:1440px!important;width:100%!important;margin:0 auto!
 .hv2-mw{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
 .hv2-map{flex:1 1 360px;max-width:480px;position:relative;aspect-ratio:640/570.6}
 .hv2-map img{position:absolute;inset:0;width:100%;height:100%}
-.hv2-pin{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid #1F1D1A;background:#F2EFE8;color:#1F1D1A;font-size:11px;font-weight:700;line-height:1;z-index:2}
+.hv2-pin{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid #1F1D1A;background:#F2EFE8;color:#1F1D1A;font-size:12px;font-weight:700;line-height:1;z-index:2}
 .hv2-pin.on{border-color:var(--ac);background:var(--ac);color:#F2EFE8;z-index:3}
 .hv2-pin span{display:none;position:absolute;top:50%;transform:translateY(-50%);left:28px;white-space:nowrap;background:#F2EFE8;color:#1F1D1A;padding:1px 6px;font-size:12px;font-weight:700}
 .hv2-pin.on span{display:block}
