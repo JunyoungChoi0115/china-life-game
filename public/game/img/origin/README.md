@@ -10,5 +10,5 @@
 | modern | zj 저장 · ne 하얼빈 · west 서부 산골 · sh 상하이 · bj 베이징 · gd 선전 · sc 청두 · sd 산둥 |
 | palace | han · xb · mer · tu |
 | tang | gl · sog · hm · jf |
-| campus | elite · county · teach · sport |
+| legacy campus saves | elite · county · teach · sport → modern `sc` origin + `cp_hs_*` flags (migration only) |
 | hist | han · xb · tu · mer · med · art · temple · palace |
