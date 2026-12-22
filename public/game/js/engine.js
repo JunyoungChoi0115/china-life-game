@@ -585,12 +585,6 @@ const CASH_START = {
     sc: 400,
     sd: 1200
   },
-  campus: {
-    elite: 800,
-    county: 300,
-    teach: 1000,
-    sport: 500
-  },
   palace: {
     han: 30,
     xb: 50,
@@ -608,7 +602,6 @@ const CASH_START = {
 function cashInfo(s) {
   const units = {
     modern: '위안',
-    campus: '위안',
     palace: '냥',
     tang: '관'
   };
@@ -974,7 +967,7 @@ function stLv(v){return v<=2?['매우 낮음','很低']:v<=4?['낮음','偏低']
 function cashHTML() {
   if (S.g === 'hist' || !Number.isFinite(S.cash)) return ''; // 시대극은 현물·동전 경제를 따로 표시
   const amount=Math.floor(Number(S.cash)||0);
-  const yuan=['modern','campus'].includes(S.g)&&['위안','元'].includes(S.cashUnit||'위안');
+  const yuan=S.g==='modern'&&['위안','元'].includes(S.cashUnit||'위안');
   const krw=yuan?Math.round(amount*201.2):null;
   return `<div class="cashbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;overflow:visible;flex:none;height:auto;min-height:max-content;box-sizing:border-box;max-width:100%">
     <span style="white-space:nowrap;flex:none">现金 <span class="ko i">현금</span></span>
@@ -1290,7 +1283,7 @@ const SCENE_2D=['ldr_check_f','ldr_check_m','caught_m','caught_f','tri_bar_m','t
 const SCENE_NOBG=new Set(['上元灯火']);  // 같은 한국어 제목을 쓰는 연인 일상 이벤트(tp_lantern)는 배경 제외
 function head(c){const key=!SCENE_NOBG.has(c.t[1])&&SCENE_BG[c.t[0]],shared=key&&SCENE_SHARED.includes(key),bg=key&&(!SCENE_COUPLE[key]||canCommit(S,SCENE_COUPLE[key]))&&(!SCENE_MODERN.includes(key)||(GK(S)==='modern'&&!(key==='phonecheck'&&S.ldr&&S.ldr===curP(S))))&&(!SCENE_ONLY[key]||SCENE_ONLY[key]===S.p.g)&&!(key==='phone'&&S.ldr&&S.ldr===curP(S))&&(shared?key:key+'_'+S.p.g);return `<div class="hero play-hero${bg?' has-bg':''}">${bg?`<img class="scene-bg" data-k="${key}" src="img/scene/${STYLE==='2d'&&SCENE_2D.includes(bg)?'2d/':''}${bg}.jpg" alt="">`:''}<div class="hl"><span class="year">${c.y}</span><h2>${L(c.t)}</h2></div></div>`}
 /* 진행 트랙: 연도 기준. 범위 = 그 시대·파트 장면의 첫 해~마지막 해, 중간 핀 = 데이터의 segs 시작 해 */
-const PROG={modern:{k:['현대극','现代篇']},campus:{k:['교정','校园']},palace:{k:['1부 · 평성궁','第一部 · 平城宫'],D:()=>PALACE,end:['2부로','转入第二部']},tang:{k:['2부 · 장안','第二部 · 长安'],D:()=>TANG}};
+const PROG={modern:{k:['현대극','现代篇']},palace:{k:['1부 · 평성궁','第一部 · 平城宫'],D:()=>PALACE,end:['2부로','转入第二部']},tang:{k:['2부 · 장안','第二部 · 长安'],D:()=>TANG}};
 function progressHTML(year){
   const c=PROG[GK(S)];if(!c)return'';
   const D=c.D?c.D():S.D,ys=D.scenes.map(x=>+x.y).filter(Number.isFinite);if(!ys.length)return'';
