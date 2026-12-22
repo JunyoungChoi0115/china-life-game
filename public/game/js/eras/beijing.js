@@ -737,7 +737,7 @@ MODERN.inter.push(
     };
   }),
 
-  EV('BJ_CP_ABROAD_RESULT',2011,2012,s=>s.f.has('study_abroad')&&after(s,'졸업, 그리고 첫 직장'),s=>({
+  EV('BJ_CP_ABROAD_RESULT',2011,2012,s=>(s.f.has('study_abroad')||s.f.has('cp_abroad_departed'))&&after(s,'졸업, 그리고 첫 직장'),s=>({
     t:['합격 통지와 출국 준비','录取通知与出国准备'],
     h:[
       '교환학생과 유학 장학금은 학비뿐 아니라 항공료, 생활비, 비자와 가족의 동의까지 따져야 하는 선택이었다. 합격 통지를 받은 뒤에도 실제로 떠날 수 있을지는 다시 계산해야 했다.',
