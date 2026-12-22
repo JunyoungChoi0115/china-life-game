@@ -43,7 +43,7 @@ function snapshot(t,endKind){
     name:[raw(S.nm[0]),raw(S.nm[1])],gender:S.p.g,origin:O?pair(O.n):null,
     year:last?+last.y:null,age:last?ageOf(last.y):null,
     stats:S.D.stats.map(([k,ko,zh])=>({k,ko,zh,v:S.v[k]})),
-    ending:{id:(S.D.key||'x')+':'+t[0],title:pair(t),kind},
+    ending:{id:(S.D.key||'x')+':'+t[0],title:pair(t.show||t),kind},
     part1Ending:S.p1end?pair(S.p1end[0]):null,
     partner:curP(S)?{id:curP(S),name:nameOf(curP(S))}:null,
     relations:S.D.people.filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i&&S.rel[p.id]&&S.rel[p.id].met).map(p=>{const r=S.rel[p.id],l=relLabel(p,r);return{id:p.id,name:pair(p.n),v:r.v,label:[l[2],l[1]],gone:!!r.gone,ex:!!(S.ex&&S.ex[p.id])}}),
