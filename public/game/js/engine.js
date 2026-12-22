@@ -1855,11 +1855,12 @@ function migrateCampusSave(o){
   ['partner','betrayed','cheatWith','ldr','fav','rom','fiance','spouse','exPartner'].forEach(k=>{if(typeof o[k]==='string')o[k]=mapId(o[k])});
   if(Array.isArray(o.links))o.links=o.links.map(link=>Array.isArray(link)?[mapId(link[0]),mapId(link[1]),...link.slice(2)]:link);
   const flags=o.f&&o.f.__set?o.f.__set:Array.isArray(o.f)?o.f:[];
-  const flagMap={gradschool:'grad',together:'cp_grad_together',same_uni:'cp_grad_together',breakup_grad:'cp_grad_breakup',athlete:'cp_track_team',abroad:'cp_abroad_departed',band:'cp_grad_band',beijing:'cp_legacy_beijing',tog_desk:'tog_gu'};
+  const flagMap={hs_top:'cp_hs_elite',secret_teach:'cp_hs_teacher_family',gradschool:'grad',together:'cp_grad_together',same_uni:'cp_grad_together',breakup_grad:'cp_grad_breakup',athlete:'cp_track_team',abroad:'cp_abroad_departed',band:'cp_grad_band',beijing:'cp_legacy_beijing',tog_desk:'tog_gu',dorm_account:'cp_dorm_account',dorm_help:'cp_dorm_help',dorm_separate:'cp_dorm_separate',qqspace_suspicion:'cp_qqspace_suspicion',tutor_parttime:'cp_tutor_parttime',tutor_deferred:'cp_tutor_deferred',tutor_heavy:'cp_tutor_heavy',internship:'cp_uni_internship',internship_major:'cp_uni_internship_major',thesis_first:'cp_uni_thesis_first'};
   const migratedFlags=[...flags,...flags.map(k=>flagMap[k]).filter(Boolean),...(originFlag[legacyOrigin]?[originFlag[legacyOrigin]]:[])];
   o.f={__set:[...new Set(migratedFlags)]};
   const fired=o.fired&&o.fired.__set?o.fired.__set:Array.isArray(o.fired)?o.fired:[];
-  o.fired={__set:[...new Set(fired)]};
+  const firedMap={cp_mp3:'BJ_CP_mp3',cp_star:'BJ_CP_star',cp_exam:'BJ_CP_exam',cp_grad:'BJ_CP_gradbook',CP_UNI_DORMCOST:'BJ_CP_UNI_DORMCOST',CP_UNI_QQSPACE:'BJ_CP_UNI_QQSPACE',CP_UNI_TUTOR:'BJ_CP_UNI_TUTOR',CP_UNI_INTERN:'BJ_CP_UNI_INTERN',c_apple:'BJ_CP_APPLE',c_letter:'BJ_CP_LETTER'};
+  o.fired={__set:[...new Set(fired.map(id=>firedMap[id]||id))]};
   const gd=o.p.g==='m'?'m':'f';
   const origin=D.origins.find(x=>x.id==='sc')||D.origins[0];
   const base=D.tok({p:o.p,f:new Set(flags)});
