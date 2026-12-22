@@ -1850,7 +1850,7 @@ function migrateCampusSave(o){
   ['partner','betrayed','cheatWith','ldr','fav','rom','fiance','spouse','exPartner'].forEach(k=>{if(typeof o[k]==='string')o[k]=mapId(o[k])});
   if(Array.isArray(o.links))o.links=o.links.map(link=>Array.isArray(link)?[mapId(link[0]),mapId(link[1]),...link.slice(2)]:link);
   const flags=o.f&&o.f.__set?o.f.__set:Array.isArray(o.f)?o.f:[];
-  const flagMap={gradschool:'grad',together:'cp_grad_together',same_uni:'cp_grad_together',breakup_grad:'cp_grad_breakup',athlete:'cp_track_team',abroad:'cp_abroad_departed',band:'cp_grad_band',beijing:'beipiao',tog_desk:'tog_gu'};
+  const flagMap={gradschool:'grad',together:'cp_grad_together',same_uni:'cp_grad_together',breakup_grad:'cp_grad_breakup',athlete:'cp_track_team',abroad:'cp_abroad_departed',band:'cp_grad_band',beijing:'cp_legacy_beijing',tog_desk:'tog_gu'};
   const migratedFlags=[...flags,...flags.map(k=>flagMap[k]).filter(Boolean),...(originFlag[legacyOrigin]?[originFlag[legacyOrigin]]:[])];
   o.f={__set:[...new Set(migratedFlags)]};
   const fired=o.fired&&o.fired.__set?o.fired.__set:Array.isArray(o.fired)?o.fired:[];
