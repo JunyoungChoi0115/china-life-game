@@ -26,7 +26,7 @@
 
   function enter() {
     const g = state.era, D = G[g];
-    document.body.classList.remove('home-v2', 'modern', 'tang', 'campus');
+    document.body.classList.remove('home-v2', 'modern', 'tang');
     document.body.classList.toggle('palace', g === 'hist');
     app.classList.remove('home-launcher', 'wide');
     setTitle(D.title);
@@ -215,7 +215,7 @@
 
   window.pick = pick = function () {
     S = null;
-    document.body.classList.remove('modern', 'palace', 'tang', 'campus');
+    document.body.classList.remove('modern', 'palace', 'tang');
     document.body.classList.add('home-v2');
     app.classList.remove('wide', 'mid', 'home-launcher');
     setTitle(STYLE === 'real' ? ['중국 인생 게임 · 실사판', '中国人生游戏 · 实拍版'] : ['중국 인생 게임 · 2D판', '中国人生游戏 · 2D版']);
