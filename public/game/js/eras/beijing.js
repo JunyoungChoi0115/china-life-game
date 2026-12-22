@@ -2401,11 +2401,11 @@ MODERN.inter.unshift(
      W(['한 사람이 지출을 관리하되 상대에게 내역을 모두 공유한다','由一人管理支出，但向对方公开所有账目'],{fx:{hp:-1,bond:1},rel:{[curP(s)]:1},set:['BJ_couple_household_budget_seen','BJ_budget_managed']},'당장은 편리했지만 관리하는 사람에게 일이 몰리지 않도록 매달 역할을 다시 확인하기로 했다.','这样做暂时比较方便，但你们约定每月重新确认分工，避免所有事务都压在一个人身上。')
     ]
    })),
-   EV('BJ_child_plan',2022,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!s.f.has('BJ_child_plan_seen')&&!(s.modernLife&&s.modernLife.childDecision)&&!!(s.spouse||(s.fiance&&s.modernLife&&s.modernLife.weddingHeld&&!s.modernLife.weddingDelayed)),s=>({
+   EV('BJ_child_plan',2022,2024,s=>bjCanCoupleCulture(s)&&hasCareer(s)&&!s.f.has('BJ_child_plan_seen')&&!(s.modernLife&&s.modernLife.childDecision)&&!!s.spouse,s=>({
     k:'event',t:['아이를 맞이할 시간','要不要迎接一个孩子'],meet:[curP(s)],
     x:[['친구들의 출산 소식이 이어지고 양가 부모님도 손주 이야기를 꺼낸다. 하지만 두 사람의 일은 한창 바쁘고, 집과 저축도 아직 안정적이지 않다. 아이를 원하는 마음과 현실적인 준비를 함께 이야기해야 한다.','朋友们陆续传来生育的消息，双方父母也开始谈起孙辈。但你们的工作正忙，住房和储蓄也还不稳定。你们需要认真讨论自己的愿望与现实准备。']],
     c:[
-     W(['돌봄과 비용을 먼저 계산하고 함께 준비를 시작한다','先核算照护与费用，开始共同准备'],{fx:{money:-1,bond:2,dream:1},rel:{[curP(s)]:2},set:['BJ_child_plan_seen','BJ_child_plan_ready'],run:x=>{const L=x.modernLife||(x.modernLife={});L.childDecision='yes';L.children=1;L.childDecisionYear=BJY(x)}},'출산·육아 비용과 휴직 제도, 돌봄 지원을 함께 조사했다. 막연한 기대 대신 현실적인 준비 목록이 생겼다.','你们一起了解生育与育儿成本、休假制度和照护支持。比起空泛的期待，你们有了一份现实的准备清单。'),
+     W(['돌봄과 비용을 먼저 계산하고 함께 준비를 시작한다','先核算照护与费用，开始共同准备'],{fx:{money:-1,bond:2,dream:1},rel:{[curP(s)]:2},set:['BJ_child_plan_seen','BJ_child_plan_ready'],run:x=>{const L=x.modernLife||(x.modernLife={});L.childDecision='yes';L.childDecisionYear=BJY(x)}},'출산·육아 비용과 휴직 제도, 돌봄 지원을 함께 조사했다. 막연한 기대 대신 현실적인 준비 목록이 생겼다.','你们一起了解生育与育儿成本、休假制度和照护支持。比起空泛的期待，你们有了一份现实的准备清单。'),
      W(['당분간 경력과 주거를 안정시킨 뒤 다시 논의한다','先稳定职业与住房，之后再讨论'],{fx:{money:1,dream:1},rel:{[curP(s)]:1},set:['BJ_child_plan_seen','BJ_child_plan_delay'],run:x=>{const L=x.modernLife||(x.modernLife={});L.childDecision='later';L.childDecisionYear=BJY(x)}},'두 사람은 다시 이야기할 시점을 정했다. 미루는 것이 거절이나 회피가 되지 않도록 계획을 공유했다.','你们约好了再次讨论的时间，也分享了各自的计划，避免把暂缓变成拒绝或逃避。'),
      W(['아이를 갖지 않는 삶도 존중하며 두 사람의 미래를 설계한다','尊重不生育的生活选择，一起规划两人的未来'],{fx:{dream:2,bond:1},rel:{[curP(s)]:2},set:['BJ_child_plan_seen','BJ_child_plan_none'],run:x=>{const L=x.modernLife||(x.modernLife={});L.childDecision='no';L.children=0;L.childDecisionYear=BJY(x)}},'부모 세대의 기대와 별개로 두 사람의 생각을 확인했다. 아이가 있든 없든 함께 살아갈 미래를 구체적으로 그려 보기로 했다.','你们没有把父母一辈的期待当成必须完成的任务，而是确认了彼此的想法，并开始规划无论是否有孩子都能共同生活的未来。')
     ]
@@ -2422,7 +2422,24 @@ MODERN.inter.unshift(
       W(['친구들이 준비한 영상과 축사 중심으로 가볍게 진행한다','以朋友准备的视频和致辞为主，轻松地办完仪式'],{fx:{bond:2,dream:1,cash:Math.round(gift*.6/100)*100},rel:{[P]:2,family:1},set:['BJ_wedding_held'],run:done},`친구들이 몰래 만든 영상이 나오자 연회장이 웃음바다가 됐다. 부모님 세대에게는 낯선 순서였지만, 마지막에는 다 같이 박수를 쳤다. 축의금 ${(Math.round(gift*.6/100)*100).toLocaleString('ko-KR')}위안을 받았다.`,`朋友们偷偷做的视频一放，全场笑成一片。这样的流程对父母辈有些陌生，但最后大家一起鼓了掌。收到礼金${Math.round(gift*.6/100)*100}元。`),
       W(['식은 짧게 마치고 가까운 사람들과 오래 이야기하는 시간을 갖는다','仪式从简，多留些时间和亲近的人聊天'],{fx:{bond:1,hp:1},rel:{[P]:3,family:1},set:['BJ_wedding_held'],run:done},'순서는 줄이고 테이블마다 돌며 한 사람씩 인사를 나눴다. 사진은 몇 장 안 남았지만, 오고 간 이야기는 오래 기억에 남았다.','流程压缩了，你们一桌一桌地过去和每个人聊几句。留下的照片不多，说过的话却记了很久。')
      ]}}),
-   EV('BJ_child_birth',2016,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.childBorn&&!!l.pregnancyConfirmed&&BJY(s)>(l.pregnancyYear||0)&&!!(s.spouse||(s.fiance&&l.weddingHeld))},s=>{
+
+   EV('BJ_marriage_registration',2014,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&!!s.fiance&&s.fiance===curP(s)&&!s.spouse&&!!l.weddingHeld&&!l.marriageRegistered},s=>({
+    k:'event',t:['혼인신고를 마치는 날','登记结婚的日子'],meet:[curP(s),'family'],
+    h:['결혼식을 마쳤다고 법적인 혼인 관계가 자동으로 성립하는 것은 아니다. 두 사람은 신분증과 필요한 서류를 챙겨 혼인登记处를 찾았다. 결혼증(结婚证)을 받으면 법적으로도 부부가 된다.','办完婚礼并不代表法律上的婚姻关系自动成立。你们带好身份证件和所需材料，前往婚姻登记机关。领取结婚证后，才正式成为法律意义上的夫妻。'],
+    c:[
+     W(['두 사람의 뜻을 확인하고 혼인신고를 마친다','确认彼此意愿，完成结婚登记'],{fx:{bond:2,dream:1,money:-1},rel:{[curP(s)]:2,family:1},set:['BJ_marriage_registered','married_ok'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistered=true;L.marriageRegistrationYear=BJY(x)}},'서류에 서명하고 결혼증을 받아 들었다. 결혼식의 약속이 법적인 책임과 권리로 이어졌다.','你们签好文件，领到了结婚证。婚礼上的承诺，也成为法律上的权利与责任。'),
+     W(['서류에 문제가 있어 보완한 뒤 다시 방문한다','材料还需补充，准备齐全后再来'],{fx:{hp:-1},set:['BJ_marriage_registration_deferred'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistrationDeferred=true}},'빠진 서류를 확인해 다시 준비하기로 했다. 혼인신고를 마치기 전까지는 다음 가족 계획도 서두르지 않기로 했다.','你们确认了缺少的材料，决定准备齐全后再来。在完成登记之前，也不急着推进下一步家庭计划。')
+    ]
+   })),
+   EV('BJ_child_pregnancy',2023,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.pregnancyConfirmed&&!l.childBorn&&BJY(s)>(l.childDecisionYear||0)&&!!s.spouse&&!!l.marriageRegistered},s=>({
+    k:'event',t:['기다리던 두 줄','期待已久的两道杠'],meet:[curP(s)],
+    h:['함께 준비하기로 한 뒤 시간이 흘렀다. 임신 테스트기에 두 줄이 나타났고, 병원에서 확인을 받아야 할 때다. 기쁜 마음과 함께 건강, 일, 돌봄 계획도 현실적으로 살펴보기로 했다.','决定一起准备之后，时间慢慢过去。验孕棒上出现了两道杠，你们准备去医院确认。喜悦之外，也开始认真考虑健康、工作与照护安排。'],
+    c:[
+     W(['병원에서 확인을 받고 산전 진료 일정을 함께 세운다','去医院确认，并一起安排产检'],{fx:{money:-1,bond:2,hp:-1},rel:{[curP(s)]:2},set:['BJ_pregnancy_confirmed'],run:x=>{const L=x.modernLife||(x.modernLife={});L.pregnancyConfirmed=true;L.pregnancyYear=BJY(x)}},'병원에서 임신을 확인했다. 두 사람은 산전 진료와 생활 습관을 함께 챙기고, 출산 전까지의 일정을 나눠 정리했다.','医院确认了怀孕。你们一起安排产检和生活作息，也分工整理了预产期前的计划。'),
+     W(['한 번 더 검사하고 충분히 상의한 뒤 다음 단계를 정한다','再检查一次，充分沟通后决定下一步'],{fx:{hp:1,bond:1},rel:{[curP(s)]:1},set:['BJ_pregnancy_recheck'],run:x=>{const L=x.modernLife||(x.modernLife={});L.pregnancyRecheck=true;L.pregnancyRecheckYear=BJY(x)}},'서두르지 않고 병원에서 다시 확인하기로 했다. 서로의 걱정을 듣고 다음 진료에 함께 가기로 약속했다.','你们决定不急着下结论，先去医院复查。听完彼此的担忧后，约好下次一起就诊。')
+    ]
+   })),
+   EV('BJ_child_birth',2016,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.childBorn&&!!l.pregnancyConfirmed&&BJY(s)>(l.pregnancyYear||0)&&!!s.spouse},s=>{
     const l=s.modernLife,P=curP(s),N=NM(s,P),pf=isFem(s,P),mf=s.p.g==='f',who=(mf&&!pf)?0:(!mf&&pf)?1:2,
       done=x=>{const L=x.modernLife;L.childBorn=true;L.childBirthYear=BJY(x);L.children=1;L.stress=Math.min(20,(L.stress||0)+1)};
     const intro=[
