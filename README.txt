@@ -1,32 +1,20 @@
-# 캠퍼스 콘텐츠 현대극 이전 2차 패치
+# 교정 콘텐츠의 현대극 통합 기록
 
-## 적용 대상
-- `public/game/js/eras/beijing.js` 한 파일만 수정합니다.
-- `campus.js`, `engine.js`, `common.js`, `relations.js`는 수정하지 않습니다.
-- 기존 `BJ_CP_apple`, `BJ_CP_letter`, `BJ_CP_steal`은 보존합니다.
+교정 모드의 독립 실행 데이터 파일은 제거했습니다. 고교·대학 시절의 주요 사건, 인물, 관계, 진로 선택은 현대극 `MODERN`으로 이전했습니다.
 
-## 적용 방법 (Codespaces 터미널)
-저장소 루트(`/workspaces/china-life-game`)에서 아래 명령을 실행합니다.
+## 현재 구조
+- 현대극 데이터: `public/game/js/eras/beijing.js`
+- 구형 교정 저장 변환: `public/game/js/engine.js`의 `migrateCampusSave()`
+- 공통 관계·상태 시스템: `public/game/js/events/common.js`
+- `public/game/js/expansions/campus_rumor.js`는 현대극의 학교·대학 루머 확장이므로 유지합니다.
+- 독립 교정 모드 파일 `public/game/js/eras/campus.js`는 삭제했습니다.
 
-```bash
-python3 campus_transfer_phase2.py
-npm run check
-git diff --check
-git diff --stat
-```
+## 저장 데이터 호환
+구형 저장의 시대 키 `campus`는 불러오는 과정에서 `modern`으로 변환됩니다. 기존 성별, 이름, 진행 연도, 기록, 현금, 관계와 주요 플래그를 유지하고, 구형 인물 ID와 스탯·결말 플래그는 현대극 ID와 체계로 대응합니다. 2005년 이전 진행은 현대극 첫 학교 장면으로 이어집니다.
 
-검증에서 오류가 나거나 이벤트가 중복되었다는 메시지가 나오면 추가로 실행하지 말고 현재 파일 상태를 확인하세요.
+## 확인 사항
+- 수정된 게임 데이터 JavaScript의 구문 검사
+- 신규 이전 이벤트 ID 중복 검사
+- 구형 저장 변환 함수의 합성 저장 데이터 테스트
 
-## 이번 수정
-- 신규: `BJ_CP_yuandan` — 원단 문예 공연, 2006년 첫 장면
-- 신규: `BJ_CP_train` — 하늘길 열차, 2007년 고3 여름 이후
-- 보완: `BJ_CP_star` — 구옌 한 명 고정에서 현재 연애 후보 최대 2명 동적 선택으로 변경
-- 보완: `BJ_CP_gradbook` — 2010년에서 2011년으로 이동, 후보 동적 선택
-- 원단 공연의 듀엣 결과에 이어폰 한쪽을 나누는 원본 캠퍼스 모티프를 반영했습니다.
-
-## 적용 후 확인
-`npm run check`가 통과하면 게임에서 현대극을 새로 시작해 다음을 확인합니다.
-1. 2005년 두 번째 학교 장면 이후 원단 문예 공연이 나오는지
-2. 2007년 `고3의 여름` 이후 하늘길 열차가 나오는지
-3. 유리병 속의 별에서 고정된 구옌 외에 다른 연애 후보도 표시되는지
-4. 졸업 앨범 이벤트가 2011년 졸업 장면 직전에 나오는지
+브라우저 실플레이 및 전체 `npm run check`는 별도로 실행해야 합니다.
