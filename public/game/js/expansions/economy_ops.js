@@ -347,8 +347,9 @@ function modernFixedCosts(l,s){
   /* 과거 미납금은 당월 주거비를 낸 뒤 소액 분할 상환한다. */
   if(l.rentArrears>0)list.push(['월세 연체 상환',Math.min(l.rentArrears,Math.max(100,Math.round((rent||400)*.25)))]);
   if(l.mortgageArrears>0)list.push(['주택대출 연체 상환',Math.min(l.mortgageArrears,Math.max(100,Math.round((l.mortgage||400)*.25)))]);
-  if(l.children)list.push(['자녀 양육',modernPrice(s,1200*l.children,'education')]);
+  if(l.children&&!(l.childDecision==='yes'&&!l.childBorn))list.push(['자녀 양육',modernPrice(s,1200*l.children,'education')]);
   if(l.childcare==='daycare')list.push(['보육비',modernPrice(s,450,'education')]);
+  if(l.kinderCost)list.push(['유치원',modernPrice(s,l.kinderCost,'education')]);
   if(l.parentSupport)list.push(['부모 생활비',modernPrice(s,300,'health')]);
   if(l.jobStatus==='business')list.push(...shopCosts(l,s));
   return list;

@@ -463,7 +463,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const draw=(before+paid+rental<expense&&(l.savings||0)>0)?Math.min(l.savings,expense-(before+paid+rental)):0;   // 모자라면 저축부터 헐어 쓴다
   const available=Math.max(0,before+paid+rental+draw);
   /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
-  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'점포 임대료':1.6,'사무실 임대료':1.6,'인건비':2.9,'외주 인건비':2.9,'재료비':3.5,'상품 사입비':3.5,'서버·장비비':3.6,'배송·포장비':3.6,'영업비':3.6,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'대출 상환':8.5,'통신':9,'부모 생활비':10,'경조사·잡비':11};
+  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'점포 임대료':1.6,'사무실 임대료':1.6,'인건비':2.9,'외주 인건비':2.9,'재료비':3.5,'상품 사입비':3.5,'서버·장비비':3.6,'배송·포장비':3.6,'영업비':3.6,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'대출 상환':8.5,'통신':9,'부모 생활비':10,'경조사·잡비':11,'유치원':3.2};
   let funds=available;
   const payments=costs.map(([name,amount])=>({name,amount,paid:0,unpaid:0}))
     .sort((a,b)=>(priority[a.name]||50)-(priority[b.name]||50))
@@ -638,7 +638,7 @@ function modernLifeSummary(s){
   const rows=[['현재 현금',money(s.cash)],['누적 저축',money(l.savings)],['일반 부채',money(generalDebt)],['총 순자산',Math.round(netWorth).toLocaleString('ko-KR')+'위안'],[l.jobStatus==='business'?'최근 사업 손익':'월급',l.jobStatus==='business'&&l.salary<0?'−'+money(-l.salary):money(l.salary)],
     ['직무 능력',String(l.skill||0)],['실무 경험',String(l.experience||0)],['가족 지원 누계',money(l.familySupport)],['생활 경과',(l.months||0)+'개월']];
   if(loan>0)rows.push(['주택대출 잔여',money(loan)]);
-  if(l.childDecision)rows.push(['가족 계획',l.childDecision==='yes'?'자녀 '+(l.children||1)+'명':l.childDecision==='no'?'무자녀 선택':'출산 보류']);
+  if(l.childDecision)rows.push(['가족 계획',l.childDecision==='yes'?(l.childBorn?'자녀 '+(l.children||1)+'명'+(l.secondDecision==='yes'?' · 둘째 준비 중':''):'아이를 준비하는 중'):l.childDecision==='no'?'무자녀 선택':'출산 보류']);
   if(l.parentSupport)rows.push(['부모 노후 지원',money(l.parentSupport)]);
   return{tags:[work,home,family,stability],rows,notes};
 }
@@ -698,7 +698,7 @@ function birthDue(s){const l=s.modernLife||{};if(l.pregnancyYm&&s.cal)return s.c
     h:['출산과 양육은 개인과 부부의 선택이다. 중국에서는 주거 여건, 직장 복귀, 돌봄을 맡을 가족의 거리, 보육 비용 등을 함께 고려하는 가정이 많다. 아이를 갖지 않거나 결정을 미루는 선택도 존중받아야 한다.','生育和养育是个人与伴侣共同面对的选择。住房、工作安排、家人能否帮忙照护以及托育费用，都是需要考虑的现实因素。不生育或暂缓决定同样是可以尊重的选择。'],
     x:s=>[childReask(s)?['“그때 나중에 다시 이야기하자고 했잖아.” 저녁상을 치우다 말고 이야기가 이어졌다. 그사이 형편도 마음도 조금씩 달라졌다. 두 사람은 이번에는 답을 정해 보기로 했다.','“那时候不是说以后再谈吗？”收拾碗筷的时候，话题又被提了起来。这两年，条件和心境都有了些变化。你们决定这次好好给出一个答案。']:['친구들의 육아 이야기가 늘었다. 두 사람은 아이를 원하는지, 지금의 형편으로 돌볼 수 있을지 차분히 대화를 시작했다.','身边朋友越来越常谈起育儿。你们开始认真讨论是否想要孩子，以及目前是否有能力承担照护。']],
     c:[
-      {t:['아이를 갖기로 하고 출산·양육 계획을 세운다','决定要孩子，开始规划生育与养育'],fx:{cash:s=>modernPrice(s,-500,'services'),bond:2},run:s=>{const l=family(s);l.childDecision='yes';l.children=1;l.childDecisionYear=+((s.D.scenes[s.i]||{}).y||2024);l.childcare='family';l.stress+=1},r:['두 사람은 가족의 도움과 직장 일정을 확인하며 준비를 시작했다. 기쁨과 걱정이 함께 찾아왔다.','你们开始确认家人能提供的帮助和工作安排。期待与担忧同时涌上心头。']},
+      {t:['아이를 갖기로 하고 출산·양육 계획을 세운다','决定要孩子，开始规划生育与养育'],fx:{cash:s=>modernPrice(s,-500,'services'),bond:2},run:s=>{const l=family(s);l.childDecision='yes';l.childDecisionYear=+((s.D.scenes[s.i]||{}).y||2024);l.childcare='family';l.stress+=1},r:['두 사람은 가족의 도움과 직장 일정을 확인하며 준비를 시작했다. 기쁨과 걱정이 함께 찾아왔다.','你们开始确认家人能提供的帮助和工作安排。期待与担忧同时涌上心头。']},
       {t:['당장은 출산을 미루고 주거와 경제 기반을 다진다','暂缓生育，先稳定住房和经济基础'],fx:{dream:1},run:s=>{const l=family(s);if(l.childDecision==='later')l.childReasked=true;else s.fired.delete('ml_child_planning');l.childDecision='later';l.childDecisionYear=+((s.D.scenes[s.i]||{}).y||2024)},r:['지금은 서두르지 않기로 했다. 형편과 마음이 준비되면 다시 이야기하기로 했다.','你们决定不急于做出决定，等经济条件和心态更成熟时再讨论。']},
       {t:['아이 없이 두 사람의 삶과 관계에 집중한다','选择不生育，把精力放在两个人的生活与关系上'],fx:{bond:2,hp:1},run:s=>{const l=family(s);l.childDecision='no';l.children=0},r:['두 사람은 서로의 뜻을 확인했다. 가족의 형태는 남들과 같을 필요가 없었다.','你们确认了彼此的想法，也明白家庭不必只有一种形式。']}
     ]

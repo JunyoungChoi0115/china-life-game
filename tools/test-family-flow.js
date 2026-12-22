@@ -61,6 +61,18 @@ for(const g of['m','f']){
   for(let i=0;i<40;i++){run(`__F.setup('${g}','${p}',2016)`);play('ml_marriage_proposal',0,tag);run(`(()=>{S.plan=null;S.dN=0;S.ap={};const j=S.i+1;dailyNext(j)})()`);assert.ok(run(`S.plan&&S.plan.ids.includes('ml_family_wedding')`),`${g}: 약혼 뒤 결혼 준비가 선택지에 없음`)}
   /* 아이가 없으면 아이 사건이 나오지 않는다 */
   run(`__F.setup('${g}','${p}',2022)`);assert.ok(!run(`__F.on('BJ_double_reduction_education')`),`${g}: 아이가 없는데 방과 후 사건`);
+  /* 아이가 자란 뒤: 유치원 · 둘째 · 학군집 */
+  const child=(y,b,extra='')=>run(`__F.setup('${g}','${p}',${y});S.spouse='${p}';S.fiance=null;Object.assign(S.modernLife,{childDecision:'yes',childBorn:true,childBirthYear:${b},children:1,marriageRegistered:true,weddingHeld:true,weddingBudgetResolved:true,coupleHousingResolved:true});syncStoryJob(S);S.cash=900000;${extra}`);
+  const cost=n=>run(`(modernFixedCosts(S.modernLife,S).find(x=>x[0]==='${n}')||[0,0])[1]`);
+  for(let k=0;k<3;k++)for(let i=0;i<8;i++){child(2021,2018);const t=`${tag} 유치원#${k}`;play('EX_kindergarten',k,t);assert.equal(cost('유치원')>0,k<2,t);if(k===1)assert.ok(cost('유치원')>1500);assert.ok(!run(`__F.on('EX_kindergarten')`))}
+  for(let k=0;k<3;k++){child(2021,2018);const t=`${tag} 둘째#${k}`,one=cost('자녀 양육');play('EX_second_child_talk',k,t);assert.ok(!run(`__F.on('EX_second_child_birth')`),t);run('__F.to(2023,2)');
+    if(k===0){for(let q=0;q<3;q++){if(q){child(2021,2018);play('EX_second_child_talk',0,t);run('__F.to(2023,2)')}play('EX_second_child_birth',q,t);assert.equal(run('S.modernLife.children'),2);assert.ok(cost('자녀 양육')>=one*1.9,t);assert.ok(!run(`__F.on('EX_second_child_birth')||__F.on('EX_second_child_talk')`))}}
+    else assert.ok(!run(`__F.on('EX_second_child_birth')`),t)}
+  for(const own of[0,1])for(const[y,m,kind]of[[2020,3,'early'],[2021,3,'late']])for(let k=0;k<3;k++){const t=`${tag} 학군집 ${own}/${kind}/${k}`;child(y,2018,`S.cal.m=${m};${own?"mlBuyHome(S,360000,'기본형');":''}`);
+    const before=run('S.cash');play('EX_school_district_home',0,t);assert.ok(run(`S.modernLife.homeType==='학군집'&&S.modernLife.schoolHome==='${kind}'&&S.cash>=0&&S.cash<${before}&&S.modernLife.mortgage>0`),t);const v=run('S.modernLife.homeValue');
+    run('__F.to(2022,8)');play('EX_school_district_result',k,t);assert.equal(run('S.modernLife.homeValue')<v,kind==='late',t);assert.ok(!run(`__F.on('EX_school_district_result')||__F.on('EX_school_district_home')`),t)}
+  for(const own of[0,1])for(const k of[1,2]){child(2021,2018,own?"mlBuyHome(S,360000,'기본형');":'');const r0=run('S.modernLife.rent');play('EX_school_district_home',k,tag);assert.equal(run('S.modernLife.rent')-r0,!own&&k===2?1500:0);run('__F.to(2022,8)');assert.ok(!run(`__F.on('EX_school_district_result')`))}
+  run(`__F.setup('${g}','${p}',2021);S.spouse='${p}';Object.assign(S.modernLife,{childDecision:'yes',children:1})`);assert.equal(cost('자녀 양육'),0,'태어나기 전 양육비');assert.ok(!run(`['EX_kindergarten','EX_second_child_talk','EX_school_district_home'].some(i=>__F.on(i))`));
   /* 별거 중에는 임신·출산으로 이어지지 않는다 */
   run(`__F.setup('${g}','${p}',2023);S.spouse='${p}';S.modernLife.childDecision='yes';S.modernLife.childDecisionYear=2020;S.marriageSeparated=true;S.modernLife.marriageSeparated=true;syncMarriage(S)`);
   assert.ok(!run(`!!S.modernLife.marriageRegistered||__F.on('BJ_pregnancy_confirmation')||__F.on('BJ_child_pregnancy')`),`${g}: 별거 중 임신 사건`);
@@ -70,4 +82,4 @@ for(const g of['m','f']){
 const uniq=a=>[...new Set(a)].sort();
 assert.deepEqual(uniq(traces.m),uniq(traces.f),'남녀 주인공의 단계별 상태가 다름');
 assert.deepEqual(errors.filter(e=>e.includes('[장면')),[],'장면 형식 오류');
-console.log(`✓ 가족 흐름: 남녀 ${cases}개 경로(결혼·혼인신고·임신·출산) 동일하게 완주`);
+console.log(`✓ 가족 흐름: 남녀 ${cases}개 경로(결혼·혼인신고·임신·출산) 동일하게 완주, 유치원·둘째·학군집 확인`);
