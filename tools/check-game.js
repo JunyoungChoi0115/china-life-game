@@ -150,8 +150,8 @@ for (const [gk, D] of Object.entries(G)) {
 /* ── 4. 소스 훑기: 사건 안 선택지(동적으로 만들어지는 것)의 스탯 키·인물 ID·플래그 ── */
 const ERA_STATS = {}; // 파일별 허용 스탯
 for (const f of files) {
-  const m = /eras\/(beijing|pingcheng|changan|campus|hist)\.js$/.exec(f);
-  const key = m && { beijing: 'modern', pingcheng: 'palace', changan: 'tang', campus: 'campus', hist: 'hist' }[m[1]];
+  const m = /eras\/(beijing|pingcheng|changan|hist)\.js$/.exec(f);
+  const key = m && { beijing: 'modern', pingcheng: 'palace', changan: 'tang', hist: 'hist' }[m[1]];
   ERA_STATS[f] = key && G[key] ? new Set(G[key].stats.map((s) => s[0])) : allStats;
 }
 // 시대극 경제 효과 키는 능력치가 아니라 engine.js 의 applyHistoricalEconomyEffect 가 처리한다
