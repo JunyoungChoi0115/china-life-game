@@ -1342,11 +1342,13 @@ function next(){S.lastRel={};if(typeof rakeBothCheck==='function')rakeBothCheck(
     {const py=S.i>=0?+sc[S.i].y:0,b=(S.D.inter||[]).find(e=>e.between&&!S.fired.has(e.id)&&e.y0>=py&&e.y0<y&&e.cond(S));if(b){S.fired.add(b.id);const ec=b.make(S);ec.y=String(b.y0);ec.k='event';return show(ec)}}
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const mine=e=>!H&&typeof mrSlot!=='undefined'&&mrSlot.owns(S,e);
-    const e=H?null:(S.D.inter||[]).find(e=>!mine(e)&&elig(e));
+    const e=H?null:(S.D.inter||[]).find(e=>!e.extra&&!mine(e)&&elig(e));
     {const pk=S.pkAt===j?null:(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.pkAt=j;S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
     if(e&&S.evN<2){S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
     /* 이번 생의 인연: 위 2칸과 별도로 시기마다 한 번 */
     if(!H&&S.g==='modern'&&S.mrAt!==j&&typeof mrSlot!=='undefined'){const m=mrSlot.next(S,elig);if(m){S.mrAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=sc[j].y;ec.k=m.k||'culture';return show(ec)}}
+    /* 추가 생활 사건(extra): 기존 사건 칸을 빼앗지 않도록 장면마다 따로 한 번 */
+    if(!H&&S.g==='modern'&&S.xtAt!==j){const m=(S.D.inter||[]).find(e=>e.extra&&elig(e));if(m){S.xtAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=sc[j].y;ec.k=m.k||'event';return show(ec)}}
     if(H&&S.evN<2){const L=(S.D.inter||[]).filter(e=>e.k!=='stat'&&elig(e)),f=L.find(e=>e.k==='fall');
       const R=L.filter(isRomEv),I=L.filter(e=>!isRomEv(e)&&e.k!=='fall'),hR=S.hR||0,hI=S.hI||0,rnd=a=>a[Math.floor(Math.random()*a.length)];
       let e2=f||L.find(e=>e.k==='secret');if(!e2){if(R.length&&hR*2<=hI)e2=rnd(R);else if(I.length&&hI<2*(hR+1))e2=rnd(I);else if(R.length)e2=rnd(R)}
@@ -1880,7 +1882,7 @@ function migrateCampusSave(o){
   o.touch=o.touch||{};
   o.anc=Number(o.anc)||0;
   o.dN=Number(o.dN)||0;
-  o.plan=null;o.evAt=null;o.evN=0;o.pkAt=null;o.mrAt=null;
+  o.plan=null;o.evAt=null;o.evN=0;o.pkAt=null;o.mrAt=null;o.xtAt=null;
   const merged={};
   for(const [id,r] of Object.entries(o.rel)){
     const k=mapId(id),v=r&&typeof r==='object'?{...r}:{v:Number(r)||0,pt:(Number(r)||0)*10};
