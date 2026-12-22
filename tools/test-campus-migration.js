@@ -50,7 +50,7 @@ for(let i=0;i<years.length;i++){
   assert.ok(out.rel.rm,'roommate relationship mapped');
   assert.ok(out.rel.BJ_debate_sujin,'debate leader relationship mapped');
   assert.ok(out.f.__set.includes(originFlags[i%origins.length]),'origin flag preserved');
-  for(const f of ['cp_grad_academic','cp_grad_together','cp_grad_breakup','cp_track_team','cp_abroad_departed','cp_grad_band','cp_legacy_beijing','tog_gu'])assert.ok(out.f.__set.includes(f),'mapped flag '+f);
+  for(const f of ['grad','cp_grad_together','cp_grad_breakup','cp_track_team','cp_abroad_departed','cp_grad_band','cp_legacy_beijing','tog_gu'])assert.ok(out.f.__set.includes(f),'mapped flag '+f);
   assert.deepEqual(Array.from(out.fired.__set),['cp_mp3','cp_exam'],'fired event IDs preserved');
   assert.deepEqual(out.unknownKeep,{ok:true},'unknown save fields preserved');
   assert.equal(out.tok.ko.name,'위칭','Korean player token');
