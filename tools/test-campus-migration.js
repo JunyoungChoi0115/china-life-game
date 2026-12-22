@@ -7,6 +7,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const engine=fs.readFileSync(path.join(root,'public/game/js/engine.js'),'utf8');
+const beijing=fs.readFileSync(path.join(root,'public/game/js/eras/beijing.js'),'utf8');
 const start=engine.indexOf('function migrateCampusSave(o){');
 const end=engine.indexOf('\nfunction readSave()',start);
 assert.ok(start>=0&&end>start,'migrateCampusSave 함수가 있어야 함');
@@ -58,6 +59,7 @@ for(let i=0;i<years.length;i++){
   assert.equal(out.tok.zh.name,'余晴','Chinese player token');
   assert.equal(out.tok.ko.home,'쓰촨 청두 예술·교사 가정','origin token refreshed');
 }
+assert.ok(beijing.includes("s.f.has('study_abroad')||s.f.has('cp_abroad_departed')"),'abroad result accepts the migrated and new modern abroad flag');
 const modern={g:'modern',i:2};
 assert.equal(migrate(modern),modern,'modern save must be unchanged');
 const noEra=migrate(null);
