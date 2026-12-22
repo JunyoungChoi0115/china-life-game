@@ -231,7 +231,7 @@ public/game/img/real/kou.jpg,실사,kou.jpg,기존 저장소 파일(기록 미�
 public/game/img/real/kzhe.jpg,실사,kzhe.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
 public/game/img/real/libai.jpg,실사,libai.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/정원에서 잔을 든 고대 선비.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,이백 장안편 초상화
 public/game/img/real/linfu.jpg,실사,linfu.jpg,ChatGPT 이미지 생성(이번 대화에서 생성 확인),Downloads/자금성의 근엄한 궁정 관리.png,JPEG 품질 90 변환,별도 확인 필요,기록 확인(대화 내 생성 이력),원본 메타데이터 및 이용 권한 확인,이임보 장안편 초상화
-public/game/img/real/linzhi.jpg,실사,linzhi.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
+public/game/img/real/linzhi.jpg,실사,linzhi.jpg,사용자 제공(Gemini 생성),Gemini_Generated_Image_92cf9abe1d50aecb.png,상반신 자르기·900×1200 축소,확인 필요,사용자 제공 확인,이용 권한 확인,2026-12-23 린즈 그림
 public/game/img/real/liu.jpg,실사,liu.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
 public/game/img/real/luli.jpg,실사,luli.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
 public/game/img/real/luxiao.jpg,실사,luxiao.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
@@ -437,3 +437,6 @@ public/game/img/thumb/style_2d.jpg,썸네일,style_2d.jpg,기존 저장소 파�
 public/game/img/thumb/style_real.jpg,썸네일,style_real.jpg,기존 저장소 파일(기록 미확인),기록 없음,기록 없음,확인 필요,출처 미확인,원본 이미지·생성 도구·이용 권한 확인,현재 저장소에 포함된 기존 이미지
 public/game/img/2d/zhoulin_ad.jpg,2D 일러스트,zhoulin_ad.jpg,사용자 제공(Gemini 생성),Gemini_Generated_Image_110c969c02dfe5b1_3.png,상반신 자르기·900×1200 축소,확인 필요,사용자 제공 확인,이용 권한 확인,2026-12-23 졸업 후 모습으로 추가
 public/game/img/2d/zhoumingyuan_ad.jpg,2D 일러스트,zhoumingyuan_ad.jpg,사용자 제공(Gemini 생성),Gemini_Generated_Image_110c969c02dfe5b1_4.png,상반신 자르기·900×1200 축소,확인 필요,사용자 제공 확인,이용 권한 확인,2026-12-23 졸업 후 모습으로 추가
+public/game/img/real/rival_m.jpg,실사,rival_m.jpg,사용자 제공(Gemini 생성),Gemini_Generated_Image_6525484c1eb254f9.png,상반신 자르기·900×1200 축소,확인 필요,사용자 제공 확인,이용 권한 확인,2026-12-23 청처 어른 그림
+public/game/img/real/best_m_uni.jpg,실사,best_m_uni.jpg,사용자 제공(Gemini 생성),Gemini_Generated_Image_fcfb261eb6144203.png,상반신 자르기·900×1200 축소,확인 필요,사용자 제공 확인,이용 권한 확인,2026-12-23 장펑 대학생 그림
+public/game/img/real/best_m.jpg,실사,best_m.jpg,사용자 제공(Gemini 생성),Gemini_Generated_Image_8ff4a48cb994cdf5.png,상반신 자르기·900×1200 축소,확인 필요,사용자 제공 확인,이용 권한 확인,2026-12-23 장펑 직장인 그림
