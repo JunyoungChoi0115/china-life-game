@@ -13,7 +13,7 @@ function apply(){
 }
 apply();
 const $=id=>document.getElementById(id),mask=$('setmask');
-const open=()=>{$('s_lang').value=kobtn.dataset.m||'bi';$('s_fs').value=P.fs;$('s_theme').value=P.theme;$('s_style').value=STYLE;$('s_motion').value=P.motion;$('s_gloss').value=P.gloss;{const ar=$('s_admrow'),can=!!(window.DEX&&DEX.canAdmin&&DEX.canAdmin());if(ar){ar.style.display=can?'':'none';if(can)$('s_admin').value=DEX.isAdmin()?'1':'0'}}mask.classList.add('on')};
+const open=()=>{$('s_lang').value=kobtn.dataset.m||'kb';$('s_fs').value=P.fs;$('s_theme').value=P.theme;$('s_style').value=STYLE;$('s_motion').value=P.motion;$('s_gloss').value=P.gloss;{const ar=$('s_admrow'),can=!!(window.DEX&&DEX.canAdmin&&DEX.canAdmin());if(ar){ar.style.display=can?'':'none';if(can)$('s_admin').value=DEX.isAdmin()?'1':'0'}}mask.classList.add('on')};
 const close=()=>mask.classList.remove('on');
 $('setbtn').onclick=open;$('s_close').onclick=close;
 mask.addEventListener('click',e=>{if(e.target===mask)close()});

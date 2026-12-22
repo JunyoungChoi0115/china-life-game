@@ -311,10 +311,12 @@ const L=(p,i)=>{
 };
 const P=p=>`<p>${L(p)}</p>`;
 const ctext=o=>{if(o.tt)return o.tt(S);if(o.tv&&S){if(o.tv.tired&&S.D.slow&&S.v[S.D.death]<=2)return o.tv.tired;if(o.tv.close){const[id,n,t]=o.tv.close;if(S.rel[id]&&S.rel[id].v>=n)return t}}return val(o.t,S)};
-function setLang(m){document.body.classList.toggle('noko',m==='zh');document.body.classList.toggle('komode',m==='ko'||m==='kb');document.body.classList.toggle('kobig',m==='kb');document.documentElement.lang=m==='ko'||m==='kb'?'ko':'zh-CN';kobtn.dataset.m=m;kobtn.textContent=LANGT[m];kobtn.setAttribute('aria-pressed',m!=='zh');kobtn.title='눌러서 바꾸기: 중·한 병기 → 한국어 크게 → 한국어판 → 中文版';try{localStorage.setItem('lang',m)}catch(e){}}
-function setKo(on){setLang(on?'bi':'zh')}
-kobtn.onclick=()=>setLang(LANGS[(LANGS.indexOf(kobtn.dataset.m||'bi')+1)%LANGS.length]);
-try{const m=localStorage.getItem('lang')||(localStorage.getItem('ko')==='0'?'zh':'bi');setLang(LANGS.includes(m)?m:'bi')}catch(e){setLang('bi')}
+/* 기본은 「한국어 크게」. auto=true 는 처음 열 때의 자동 적용이라 사용자가 고른 것으로 저장하지 않는다 */
+function setLang(m,auto){document.body.classList.toggle('noko',m==='zh');document.body.classList.toggle('komode',m==='ko'||m==='kb');document.body.classList.toggle('kobig',m==='kb');document.documentElement.lang=m==='ko'||m==='kb'?'ko':'zh-CN';kobtn.dataset.m=m;kobtn.textContent=LANGT[m];kobtn.setAttribute('aria-pressed',m!=='zh');kobtn.title='눌러서 바꾸기: 한국어 크게 → 중·한 병기 → 한국어판 → 中文版';if(auto!==true)try{localStorage.setItem('lang',m);localStorage.setItem('lang_set','1')}catch(e){}}
+function setKo(on){setLang(on?'kb':'zh')}
+kobtn.onclick=()=>setLang(LANGS[(LANGS.indexOf(kobtn.dataset.m||'kb')+1)%LANGS.length]);
+/* 예전에는 고르지 않아도 'bi'가 저장됐으므로, 직접 고른 표시(lang_set)가 없는 'bi'는 새 기본값으로 연다 */
+try{let m=localStorage.getItem('lang')||(localStorage.getItem('ko')==='0'?'zh':'kb');if(m==='bi'&&!localStorage.getItem('lang_set'))m='kb';setLang(LANGS.includes(m)?m:'kb',true)}catch(e){setLang('kb',true)}
 const setTitle=p=>{htitle.innerHTML=L(p)};
 const vimg=v=>`<span class="vimg">${['f','m'].map(g=>`<img src="img/thumb/${STYLE}_${v}_${g}.jpg" alt="" loading="lazy">`).join('')}</span>`;
 const HERO_TICK=[
@@ -1374,7 +1376,7 @@ function moveLoc(c,o){
   if(c.t[0]==='남쪽으로 간 황제'){if(/남정에|따라간다|기병대/.test(ot))S.loc=['과보(장강 북안)','瓜步（长江北岸）'];else if(/전령/.test(ot))S.loc=['북방 군진','北疆军镇']}
   else if(GK(S)==='palace'&&+c.y>450&&/과보|북방/.test(S.loc[0]))S.loc=['평성궁','平城宫'];
   if(fl.includes('retake')||fl.includes('home')||fl.includes('kaogong'))S.loc=home;
-  else for(const f of fl)if(LOC_FLAG[f])S.loc=LOC_FLAG[f];
+  else for(const f of fl)if(LOC_FLAG[f]&&!(f==='restore'&&GK(S)==='palace'))S.loc=LOC_FLAG[f]; /* 평성궁의 restore(황손 복위)는 영무로 가는 일이 아니다 */
 }
 /* 배경 사진이 있는 장면은 선택지 전에 사진 전체와 상황을 먼저 팝업으로 보여 준다(사진이 배너에서 잘려 보이는 문제) */
 const INTRO_SEEN=new Set();
@@ -1728,16 +1730,17 @@ function ending(){clearSave();
   app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t.show||t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
    ${typeof modernLifeEndingHTML==='function'?modernLifeEndingHTML(S):''}${histEconomyEndingHTML(S)}
    ${lastWords()}
+   ${typeof lifeCardHTML==='function'?lifeCardHTML(t):''}
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
    ${S.D.slow&&S.notes.length?`<h3>${L(['배운 중국 문화','学到的中国文化'],1)}</h3><ul class="notes">${[...new Map(S.notes.map(n=>[n.n[0],n])).values()].map(n=>`<li class="${n.ok?'ok':'ng'}"><b>${n.t[1]}<span class="ko i">${n.t[0]}</span></b>${L(n.n)}</li>`).join('')}</ul>`:''}
    <h3>${L(['최종 관계도','最终关系图'],1)}</h3>${mindMap()}
    <h3>${S.nm[1]}的人生足迹<span class="ko i">${S.nm[0]}의 인생 경로와 지도</span></h3>${routeHTML()}${mapHTML()}${flowchartHTML(t)}
-   <h3>${S.nm[1]}的人生年表<span class="ko i">${S.nm[0]}의 인생 연표</span></h3>${lifeSum(t)}
+   <h3>${S.nm[1]}的各阶段场景<span class="ko i">${S.nm[0]}의 시기별 장면</span></h3>${lifeSum(t)}
    <details class="tlall"><summary>${L(['전체 연표 펼치기','展开完整年表'],1)}</summary><ol class="tl">${S.log.map(l=>`<li><div class="y">${l.y}${l.loc?`<span class="locc">📍 ${l.loc[1]}<span class="ko i">${l.loc[0]}</span></span>`:''}</div><div class="t">${L(l.t)}</div><div class="h">${L(l.h)}</div><div class="c"><b>选择 · 선택</b> ${L(l.c)}${L(l.r)}</div></li>`).join('')}
     <li><div class="y">终 · 끝</div><div class="t">${L(t.show||t)}</div></li></ol></details>
    <button class="btn" id="re" type="button">同一人物重来 · 다시 하기</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>${lifeId?'<button class="btn ghost" id="lvopen" type="button">人生档案 · 이 인생 기록 보기</button>':''}`;
   if(lifeId)document.getElementById('lvopen').onclick=()=>LIVES.open(lifeId);
-  bindMap();
+  bindMap();if(typeof bindLifeCard==='function')bindLifeCard(t);
   const k={g:S.g,gd:S.p.g,oi:S.D.origins.indexOf(O),nm:S.typed};
   document.getElementById('re').onclick=()=>start(k.g,k.gd,k.oi,k.nm);
   document.getElementById('ns').onclick=()=>setup(k.g);

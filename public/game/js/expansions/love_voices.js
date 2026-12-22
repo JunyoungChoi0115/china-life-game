@@ -5,6 +5,7 @@
  *  - far: 장거리 연애 중. 직접 만나야 하는 선택지는 null 을 돌려주어 빼 둔다.
  */
 (()=>{
+  const ORG=['bj','sh','gd','sc','sd','ne','zj','west'];
   const J=(n,p)=>n[0]+josa(n[0],p),same=(s,o)=>s.p.o===o||s.p.o2===o;
   const mlOwned=s=>{const l=s.modernLife||{};return !!l.homeOwned||l.housing==='owned'};
   /* V[사건 ID] = {who, m, f, 출신: …} — 각 항목은 (s,{P,N,far,c}) => 선택지 | null */
@@ -84,9 +85,9 @@
       if(o.engage){const b=card.c.find(x=>(x.set||[]).includes('engaged'));if(!b)return;o={...o,set:b.set,fx:{...(b.fx||{}),...(o.fx||{})},run:b.run};delete o.engage}
       out.push({...(O?{rom:1}:{}),...o,slot:'f',...(tag?{o:tag}:{})})};
     put(W[s.p.g]&&W[s.p.g](s,arg));
-    const o=['bj','sh','gd','sc','sd','ne','zj','west'].find(k=>W[k]&&same(s,k));if(o)put(W[o](s,arg),o);
+    const o=ORG.find(k=>W[k]&&same(s,k));if(o)put(W[o](s,arg),o);
     if(!out.length)return card;
-    return{...card,c:[...card.c,...out],...(card.pool?{pool:id==='ml_marriage_proposal'?card.pool+out.length:Math.max(4,card.pool)}:{})};
+    return{...card,_who:P,c:[...card.c,...out],...(card.pool?{pool:id==='ml_marriage_proposal'?card.pool+out.length:Math.max(4,card.pool)}:{})};
   };
   for(const L of[MODERN.inter,MODERN.daily])for(const e of L)if(V[e.id]&&!e._voiced){const mk=e.make;e._voiced=1;e.make=s=>add(e.id,s,mk(s))}
   /* 「설날의 맞선」은 본편 장면이라 조건을 단 선택지로 더한다 */
@@ -105,5 +106,16 @@
     ]}};
   const he=MODERN.daily.find(e=>e.id==='mp_house');
   if(he&&!he._voiced){const mk=he.make;he._voiced=1;he.make=s=>{const c=mk(s);return s.p.g==='f'&&curP(s)?{...c,...HOUSE(s)}:c}}
-  window.loveVoices={add,V};
+  /* 놓친 갈림길: 다른 성별·출신이었다면 열렸을 선택지 문구. 이름은 그 성별에서 만날 사람 이름으로 바꾼다 */
+  const missed=(c,s)=>{
+    const id=V[c.id]?c.id:V[c.t&&c.t[0]]?c.t[0]:null,g=s.p.g==='f'?'m':'f',alt=Object.assign(Object.create(s),{p:{...s.p,g}}),out=[];
+    if(c.id==='mp_house')return[{g,t:g==='f'?HOUSE(alt).c[0].t:['"둘이 함께 모아서 사겠습니다." 계획표를 보여 드린다','“我们俩一起攒钱买。”拿出存钱计划给二老看']}];
+    if(!id)return out;
+    const P=c._who||null,arg=x=>({P,O:null,N:P?NM(x,P):null,far:!!P&&!!s.ldr&&s.ldr===P,c:c.c||[]});
+    const put=(k,x,tag)=>{let o=null;try{o=V[id][k](x,arg(x))}catch(e){}if(o){const n=NM(x,'guyan');out.push({...tag,t:o.t.map((v,i)=>v.replace(/\{gu\}/g,n[i]))})}};
+    put(g,alt,{g});
+    for(const k of ORG)if(V[id][k]&&!same(s,k))put(k,s,{o:k});
+    return out;
+  };
+  window.loveVoices={add,V,missed};
 })();
