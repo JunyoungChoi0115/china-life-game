@@ -128,7 +128,7 @@ const linkEv=(id,a,b,y0,y1,t,txt,res)=>EV(id,y0,y1,s=>s.rel[a]&&s.rel[b]&&s.rel[
     {t:['괜히 엮지 않고 지켜본다','不去牵线，静静看着'],r:['각자의 길이 그대로 흘러갔다.','各自的路，照旧向前。']}]}});
 const jealRivals=s=>romCands(s).filter(id=>id!==curP(s)&&!(s.ex&&s.ex[id]));
 const jealEv=(y0,y1,ns='')=>EV(ns+'jeal',y0,y1,s=>!!curP(s)&&s.jeal>=(hsSus(s)?2:3)&&jealRivals(s).length>0,s=>{const a=curP(s),b=jealRivals(s)[0],A=NM(s,a),B=NM(s,b),P=!!s.D.anc,yr=+((s.log[s.log.length-1]||{}).y||0);return{k:'culture',t:['엎질러진 식초','打翻的醋坛子'],h:P?['중국 역대 궁정에서 총애를 둘러싼 질투는 종종 독살이나 저주(巫蛊) 고발로까지 번졌다. 궁에서는 질투가 곧 목숨의 문제였다.','中国历代宫廷里，争宠引起的嫉妒常常演变成下毒或“巫蛊”告发。在宫里，醋意关乎性命。']:['중국어에서 질투를 \'식초를 마신다(吃醋)\'고 하는데, 당나라 재상 방현령(房玄龄)의 부인이 첩을 들이느니 독주(실은 식초)를 마시겠다고 했다는 이야기에서 유래했다고 전해진다.','汉语用“吃醋”形容嫉妒，相传源于唐代宰相房玄龄夫人宁饮“毒酒”（实为醋）也不许丈夫纳妾的故事。'],
- x:[P?[`회랑 끝에서 ${A[0]}가 굳은 얼굴로 비단 손수건 하나를 내밀었다. 당신이 늘 지니던 손수건이 ${B[0]}의 처소 앞에 떨어져 있었다고 했다. ${FV(s,a,'"이것이 왜 거기 있었어요?"','"이것이 왜 거기 있었소?"')}`,`回廊尽头，${A[1]}沉着脸递来一方丝帕。那是你随身带的帕子，却落在了${B[1]}的住处门口：“它怎么会在那里？”`]:yr&&yr<2012?[`굳은 얼굴의 ${A[0]}. 내민 노트북 화면에는 ${B[0]}의 QQ 공간(QQ空间)에 올라온 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把笔记本推过来，屏幕上是${B[1]}QQ空间里的照片，你就站在旁边笑着：“解释一下吧。”`]:[`굳은 얼굴의 ${A[0]}. 내민 휴대폰에는 ${B[0]}가 위챗 모멘트(朋友圈)에 올린 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把手机递过来，${B[1]}发的朋友圈里，你就在旁边笑着：“解释一下吧。”`]],
+ x:[P?[`회랑 끝에서 ${A[0]+josa(A[0],'가')} 굳은 얼굴로 비단 손수건 하나를 내밀었다. 당신이 늘 지니던 손수건이 ${B[0]}의 처소 앞에 떨어져 있었다고 했다. ${FV(s,a,'"이것이 왜 거기 있었어요?"','"이것이 왜 거기 있었소?"')}`,`回廊尽头，${A[1]}沉着脸递来一方丝帕。那是你随身带的帕子，却落在了${B[1]}的住处门口：“它怎么会在那里？”`]:yr&&yr<2012?[`굳은 얼굴의 ${A[0]}. 내민 노트북 화면에는 ${B[0]}의 QQ 공간(QQ空间)에 올라온 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把笔记本推过来，屏幕上是${B[1]}QQ空间里的照片，你就站在旁边笑着：“解释一下吧。”`]:[`굳은 얼굴의 ${A[0]}. 내민 휴대폰에는 ${B[0]+josa(B[0],'가')} 위챗 모멘트(朋友圈)에 올린 사진, 그 곁에서 웃고 있는 당신이 있었다. "설명해 봐."`,`${A[1]}沉着脸把手机递过来，${B[1]}发的朋友圈里，你就在旁边笑着：“解释一下吧。”`]],
  c:[{t:[`"오해야." ${A[0]}의 마음을 달랜다`,`“是误会。”安抚${A[1]}`],run:s=>{s.jeal=0},soft:1,rel:{[a]:1,[b]:-1},r:['말은 통했지만, 마음 한구석에 작은 금이 남았다.','话是说通了，可心里还是留下了一道小小的裂痕。']},
     P?{t:['"그대가 상관할 일이 아니오." 차갑게 돌아선다','“这不是你该管的事。”冷冷转身'],run:s=>{s.jeal=0},fx:{life:-1},set:['rumor'],rel:{[a]:-2},r:['주렴이 거칠게 흔들렸다. 다음 날, 그 손수건 이야기가 귀비전에서 흘러나왔다.','珠帘被狠狠甩开。第二天，那方丝帕的事从贵妃殿里传了出来。']}:{soft:1,t:['"내 사생활이야!" 화를 낸다','“这是我的私事！”发了火'],run:s=>{s.jeal=0},fx:{hp:-1},rel:{[a]:-2},r:['문이 쾅 닫혔다.','门“砰”地一声关上了。']},
     {t:[`이참에 ${A[0]}에게 마음을 정했다고 말한다`,`趁这个机会，告诉${A[1]}你已经想清楚了`],rom:1,cr:5,run:s=>{s.jeal=0;choosePartner(a)(s)},rel:{[a]:2,[b]:-2},r:['식초 냄새가 사라지고, 오래 참았던 웃음이 터졌다.','醋味散了，憋了很久的笑终于绷不住了。']},
@@ -144,26 +144,26 @@ const singleJealEvent=s=>{
   const id='single_jeal_'+stage;
   if(s.fired&&s.fired.has(id))return null;
   const x=stage===1
-    ?[hist?`${A[0]}의 말수가 눈에 띄게 줄었다. 마주쳐도 예전처럼 먼저 다가오지 않는다. ${B[0]}와 함께 있는 모습을 본 뒤부터다.`:`${A[0]}의 답장이 갑자기 짧아졌다. 예전엔 먼저 보내던 메시지도 이제는 한참 뒤에야 온다. ${B[0]}와 함께 찍힌 사진을 본 뒤부터다.`,
+    ?[hist?`${A[0]}의 말수가 눈에 띄게 줄었다. 마주쳐도 예전처럼 먼저 다가오지 않는다. ${B[0]+josa(B[0],'와')} 함께 있는 모습을 본 뒤부터다.`:`${A[0]}의 답장이 갑자기 짧아졌다. 예전엔 먼저 보내던 메시지도 이제는 한참 뒤에야 온다. ${B[0]+josa(B[0],'와')} 함께 찍힌 사진을 본 뒤부터다.`,
       hist?`${A[1]}的话明显少了。即使见面，也不像从前那样主动靠近。自从看见你和${B[1]}在一起之后，便是如此。`:`${A[1]}的回复突然变短了。以前总会主动发来的消息，如今也要等很久。自从看见你和${B[1]}的合照之后，便是如此。`]
     :stage===2
-    ?[hist?`${A[0]}는 일부러 당신을 피하는 듯했다. ${B[0]}와 가까워지는 모습을 더는 모른 척할 수 없다는 기색이었다.`:`${A[0]}는 일부러 아무렇지 않은 척했다. 단체 대화방에서는 평소처럼 웃었지만, 당신에게만 먼저 말을 걸지 않았다. ${B[0]}와 가까워지는 모습을 의식하고 있는 게 분명했다.`,
+    ?[hist?`${A[0]+josa(A[0],'는')} 일부러 당신을 피하는 듯했다. ${B[0]+josa(B[0],'와')} 가까워지는 모습을 더는 모른 척할 수 없다는 기색이었다.`:`${A[0]+josa(A[0],'는')} 일부러 아무렇지 않은 척했다. 단체 대화방에서는 평소처럼 웃었지만, 당신에게만 먼저 말을 걸지 않았다. ${B[0]+josa(B[0],'와')} 가까워지는 모습을 의식하고 있는 게 분명했다.`,
       hist?`${A[1]}似乎刻意避开你。看着你与${B[1]}越来越亲近，已经无法继续装作毫不在意。`:`${A[1]}故意装作若无其事。在群聊里照常说笑，却唯独不再主动找你。显然，${sexOf(s.D.people.find(p=>p.id===a))[0]==='f'?'她':'他'}很在意你和${B[1]}越来越亲近。`]
     :[hist?`두 사람이 마침내 같은 말을 꺼냈다. 더는 애매한 관계로 기다릴 수 없다고 한다. 오늘, 당신의 대답을 듣고 싶어 한다.`:`두 사람에게서 거의 동시에 연락이 왔다. 더는 애매한 관계로 기다릴 수 없다고 한다. 오늘, 당신의 대답을 듣고 싶어 한다.`,
       hist?`两人终于说出了同样的话：不想再这样不明不白地等下去。今天，他们要听你的答复。`:`几乎同时收到了两人的消息。他们都说不想再维持暧昧关系，今天就要听到你的答复。`];
   const choice=(who,other,idx)=>({
     t:stage===3
-      ?[`${who[0]}를 선택하고 마음을 전한다`,`选择${who[1]}，向对方表明心意`]
+      ?[`${who[0]+josa(who[0],'를')} 선택하고 마음을 전한다`,`选择${who[1]}，向对方表明心意`]
       :stage===1
       ?[`${who[0]}에게 먼저 연락한다`,`先主动联系${who[1]}`]
-      :[`${who[0]}와 단둘이 만나 솔직히 이야기한다`,`和${who[1]}单独见面，坦诚谈一谈`],
+      :[`${who[0]+josa(who[0],'와')} 단둘이 만나 솔직히 이야기한다`,`和${who[1]}单独见面，坦诚谈一谈`],
     ...(stage===3?{rom:1,cr:5,run:s=>{choosePartner(idx)(s);s.jeal=0;s.jealStage=3}}:{run:s=>{s.jealStage=stage}}),
     rel:{[idx]:stage===3?2:1,[other]:stage===3?-3:stage===2?-2:-1},
     r:stage===3
       ?[`${who[0]}와의 관계를 선택했다. 다른 한 사람에게도 더는 애매한 희망을 남기지 않기로 했다.`,`${who[1]}와의 관계를 선택했다. 다른 한 사람에게도 더는 애매한 희망을 남기지 않기로 했다.`]
       :stage===1
       ?[`당신이 먼저 손을 내밀자 ${who[0]}의 표정이 조금 풀렸다. 하지만 다른 한 사람의 시선도 여전히 느껴졌다.`,`你先伸出了手，${who[1]}的神情稍稍缓和。但另一人的目光依然落在你身上。`]
-      :[`${who[0]}는 당신의 말을 들었지만, 이제 기다림이 길어지고 있다는 사실을 분명히 했다.`,`${who[1]}听完了你的话，却明确表示，等待已经太久了。`]
+      :[`${who[0]+josa(who[0],'는')} 당신의 말을 들었지만, 이제 기다림이 길어지고 있다는 사실을 분명히 했다.`,`${who[1]}听完了你的话，却明确表示，等待已经太久了。`]
   });
   return {
     id,y0:0,y1:9999,k:'event',fixedChoices:stage===3,
@@ -183,10 +183,10 @@ const FOE=(id,y0,y1,ex)=>EV(id,y0,y1,s=>foeOf(s,ex).length,s=>{const e=foeOf(s,e
   /* 내 바람 때문에 헤어진 전 연인이면: 소문 대신 '복수'로 나올 수도 있고, 맞받아치는 복수 선택지도 생긴다 */
   const cx=M&&((s.betrayLog||[]).some(b=>b.id===e&&b.by==='player')||(s.f.has('cheater')&&s.exKind==='mine'));
   if(!cx)return out;
-  const revenge={t:[`${E[0]}가 한 것과 똑같이 되갚아 준다`,`以牙还牙，照${E[1]}的做法还回去`],fx:{bond:-2,hp:-1},rel:{[e]:-3},set:['revenge_war'],r:['후련함은 하루였다. 소문은 이제 양쪽에서 돌았고, 서로의 친구들이 하나둘 입을 다물었다.','痛快只有一天。流言变成两边在传，双方的朋友一个个闭了嘴。']};
+  const revenge={t:[`${E[0]+josa(E[0],'가')} 한 것과 똑같이 되갚아 준다`,`以牙还牙，照${E[1]}的做法还回去`],fx:{bond:-2,hp:-1},rel:{[e]:-3},set:['revenge_war'],r:['후련함은 하루였다. 소문은 이제 양쪽에서 돌았고, 서로의 친구들이 하나둘 입을 다물었다.','痛快只有一天。流言变成两边在传，双方的朋友一个个闭了嘴。']};
   if(Math.random()>=.5)return{...out,c:[...out.c,revenge]};
   return{...out,t:['복수의 시작','报复开始了'],
-    x:[[`${E[0]}는 소문만 퍼뜨리지 않았다. 당신이 바람을 피웠다는 캡처와 실명이 거래처·직장 단체방, SNS에 한꺼번에 올라왔다. 이건 소문이 아니라 계획된 복수다.`,`${E[1]}没有只停留在传闲话。你出轨的聊天截图和真名，同时出现在客户群、同事群和朋友圈里。这不是流言，是有预谋的报复。`]],
+    x:[[`${E[0]+josa(E[0],'는')} 소문만 퍼뜨리지 않았다. 당신이 바람을 피웠다는 캡처와 실명이 거래처·직장 단체방, SNS에 한꺼번에 올라왔다. 이건 소문이 아니라 계획된 복수다.`,`${E[1]}没有只停留在传闲话。你出轨的聊天截图和真名，同时出现在客户群、同事群和朋友圈里。这不是流言，是有预谋的报复。`]],
     c:[{t:['공개 사과문을 올리고 책임을 인정한다','发公开道歉信，承认责任'],fx:{hp:-1,bond:1},rel:{[e]:2},r:['댓글은 차가웠지만 사과문은 더 번지지 않았다. 며칠 뒤 게시물이 내려갔다.','评论很冷，但道歉信没有被继续扩散。几天后，帖子被撤了。']},
        {t:['변호사를 통해 명예훼손으로 대응한다','请律师，以名誉侵权应对'],fx:{money:-1,dream:1},rel:{[e]:-2},r:['내용증명이 오가고 게시물은 삭제됐다. 변호사 비용이 적지 않았다.','律师函发出去，帖子被删了。律师费不是小数目。']},
        {t:['합의금을 내고 조용히 끝낸다','赔一笔钱，私下了结'],fx:{money:-2},rel:{[e]:1},r:['"여기까지만 해." 합의서에 서명하고 나서야 게시물이 사라졌다.','“到此为止。”签完和解协议，帖子才消失。']},
@@ -266,7 +266,7 @@ function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
       const due=main.find(e=>e.force&&e.force(S));
       if(due&&!pool.includes(due)){pool.length=Math.min(pool.length,2);pool.push(due)}
       /* 사업·주거는 보조 선택지: 핵심 일상·문화 선택지 두 개를 보장하고 가끔 세 번째 자리에만 노출 */
-      if(side.length&&pool.length>=2&&Math.random()<.28){const pick=side[Math.floor(Math.random()*side.length)];if(pool.length>=3)pool[2]=pick;else pool.push(pick)}
+      if(!due&&side.length&&pool.length>=2&&Math.random()<.28){const pick=side[Math.floor(Math.random()*side.length)];if(pool.length>=3)pool[2]=pick;else pool.push(pick)}
     }else{
       const due=el.find(e=>e.force&&e.force(S));
       if(due&&!pool.includes(due)){pool.length=Math.min(pool.length,2);pool.push(due)}
@@ -284,9 +284,11 @@ function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
   app.querySelectorAll('.choice.plan').forEach(b=>b.onclick=()=>{const e=el.find(x=>x.id===b.dataset.id);if(!e.repeat)S.fired.add(e.id);else if(typeof modernLifeMarkAction==='function')modernLifeMarkAction(S,e.id);S.ap[si]=ap-1;S.dN=(S.dN||0)+1;const ec=e.make(S);ec.y=sc.y;ec._lifePeriodAction=true;show(ec)});
   app.querySelector('.choice.skip').onclick=()=>{S.dN=9;if(typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'skip');next()};
   scrollTo(0,0)}
+/* 월간 생활 선택지는 고른 뒤 3년(건강 관리는 1년) 동안 다시 제안하지 않는다(사업 운영은 매달 필요하므로 제외) */
+const monthlyRest=(s,id)=>{const at=/^ml_monthly_/.test(id)&&s.modernLife&&(s.modernLife.monthlyAt||{})[id];return !!at&&!!s.cal&&s.cal.y*12+s.cal.m-at<(id==='ml_monthly_wellbeing'?12:36)};
 function dailyNext(j){if(!S.D.daily||S.i<0)return false;if(typeof syncDebt==='function'){syncDebt(S);syncStoryJob(S)}const sc=S.D.scenes,y=+sc[j].y,si=segOf(y),ap=S.ap[si]??AP_MAX;
   if((S.dN||0)>=2||ap<=0)return false;
-  const el=S.D.daily.filter(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e)&&!(e.repeat&&S.modernLife&&S.modernLife.monthActionIds&&S.modernLife.monthActionIds.includes(e.id))&&!(e.q&&S.g==='modern'&&S.cuA===S.anc));
+  const el=S.D.daily.filter(e=>!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e)&&!(e.repeat&&S.modernLife&&S.modernLife.monthActionIds&&S.modernLife.monthActionIds.includes(e.id))&&!monthlyRest(S,e.id)&&!(e.q&&S.g==='modern'&&S.cuA===S.anc));
   if(!el.length)return false;planner(j,el,si);return true}
 /* ───────── 引擎 ───────── */
 const app=document.getElementById('app'),htitle=document.getElementById('htitle'),home=document.getElementById('home'),kobtn=document.getElementById('kobtn');
@@ -1203,7 +1205,7 @@ function relList(){
   return RELUI.render(S,(p,badges)=>{const r=S.rel[p.id],[c,z,k]=relLabel(p,r),w=S.D.slow?Math.min(50,Math.abs(r.pt??r.v*10)/30*50):Math.abs(r.v)/3*50,[sc,sz,sk]=sexOf(p),n=val(p.n,S);
     return `<li tabindex="0" class="rel-item${r.gone?' gone':''}${S.lastRel[p.id]?' hot sel':''}${F.has(p.id)?' focus':''}">${avHTML(p,72)}<div class="rb"><div class="top"><span class="nm"><span class="nm-ko">${n[0]}</span><span class="nm-zh">${n[1]}</span><span class="sex ${sc}" title="${sk}">${sz}</span>${S.ldr===p.id&&curP(S)===p.id?`<span class="ldr-ic" title="장거리 연애 · 長距離戀愛">✈️</span>`:''}
 </span><span class="tagcol">${S.ldr===p.id&&curP(S)===p.id&&S.ldrCity&&S.ldrCity.for===p.id?`<span class="ldr-city" style="display:block;font-size:11px;font-weight:700;color:var(--mute);text-align:center;margin-bottom:3px;white-space:nowrap">✈ <span class="nm-ko">${S.ldrCity.n[0]}</span> <span class="nm-zh">${S.ldrCity.n[1]}</span></span>`:''}<span class="tag ${c}">${z}<span class="ko i">${k}</span></span>${isAff(p.id)?'<span class="aff-sm">外遇<span class="ko i">바람 상대</span></span>':''}</span></div>
-    <div class="rel-detail">${badges}${loveOf(p.id).map(q=>{const Q=NM(S,q);return `<div class="charm lk-love">💞 ${Q[1]}와(과) 연인 사이<span class="ko i">${Q[0]}와 연인 사이 (내가 이어 준 사람)</span></div>`}).join('')}${susLine(p.id)}${affNote(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
+    <div class="rel-detail">${badges}${loveOf(p.id).map(q=>{const Q=NM(S,q);return `<div class="charm lk-love">💞 ${Q[1]}와(과) 연인 사이<span class="ko i">${Q[0]+josa(Q[0],'와')} 연인 사이 (내가 이어 준 사람)</span></div>`}).join('')}${susLine(p.id)}${affNote(p.id)}${exNote(p.id)}<div class="role">${L(val(p.role,S))}</div>${(ROM[GK(S)]||[]).includes(p.id)&&!ageOK(p.id)?`<div class="charm" style="color:var(--mute)">🤝 年龄差大，是忘年之交<span class="ko i">나이 차가 커서 우정으로 이어지는 사이</span></div>`:''}${cands(S).includes(p.id)&&charmOf(S,p.id)?`<div class="charm">💗 ${charmOf(S,p.id)[1]}<span class="ko i">${charmOf(S,p.id)[0]}</span></div>`:''}<div class="meter"><i class="${r.v<0?'n':'p'}" style="width:${w}%"></i></div></div></div></li>`});
 }
 function linksHTML(){
   if(!S.links.length)return '';
@@ -1249,7 +1251,7 @@ const CAUGHT=(y0,y1,ns='')=>EV(ns+'caught',y0,y1,s=>{const cp=curP(s),o=s.cheatW
     r:[`${V[0]+josa(V[0],'가')} 먼저 일어섰다. 문이 닫히는 소리가 조용해서 더 크게 들렸다. 사과는 이미 한 번 써 버렸다는 걸, 그제야 알았다.`,`${V[1]}先站了起来。关门的声音很轻，反而更重。你这才明白，道歉的机会早在上一次就用掉了。`]};
   s.fired.delete(ns+'caught');s.susDone=s.susDone||{};return{k:'event',kl:['因果报应 · 疑心 '+s.susT+'/10','인과응보 · 의심이 터지다'],t:['들통난 마음','败露的心事'],
   h:M?['중국에는 \'뿌린 대로 거둔다(种瓜得瓜，种豆得豆)\'는 말이 있다. 인터넷에서는 바람피운 사람을 \'渣男·渣女(쓰레기 남자·여자)\'라 부르며, 연인 사이 잘못을 빌 때 \'보증서(保证书)\'를 써 주는 일도 흔하다.','俗话说“种瓜得瓜，种豆得豆”。网上把劈腿的人叫“渣男”“渣女”；情侣之间犯了错，写一份“保证书”认错也很常见。']:['중국에는 \'뿌린 대로 거둔다(种瓜得瓜，种豆得豆)\'는 말이 있다. 전국시대 장수 염파(廉颇)는 가시나무를 지고 찾아가 잘못을 빌었는데, 여기서 \'부형청죄(负荆请罪)\'라는 말이 생겼다.','俗话说“种瓜得瓜，种豆得豆”。战国名将廉颇背着荆条登门谢罪，留下了“负荆请罪”的典故。'],
-  x:[M?[`${V[0]+josa(V[0],'가')} 말없이 휴대폰을 내밀었다. 화면에는 당신과 ${O[0]+josa(O[0],'가')} ${app[0]}로 주고받은 메시지가 떠 있었다. 공통 친구 단톡방에는 이미 캡처가 돌고 있었다.`,`${V[1]}一言不发地把手机递过来。屏幕上，是你和${O[1]}的${app[1]}聊天记录。共同好友的群里，截图已经传开了。`]:[`${V[0]+josa(V[0],'가')} 당신과 ${O[0]}의 밀회를 알게 되었다. 소문은 이미 ${tang?'장안 저잣거리':'귀비전'}까지 퍼졌다.`,`${V[1]}知道了你和${O[1]}私会的事。传言已经传到了${tang?'长安的街巷':'贵妃殿'}。`]],
+  x:[M?[`${V[0]+josa(V[0],'가')} 말없이 휴대폰을 내밀었다. 화면에는 당신과 ${O[0]+josa(O[0],'가')} ${app[0]+josa(app[0],'로')} 주고받은 메시지가 떠 있었다. 공통 친구 단톡방에는 이미 캡처가 돌고 있었다.`,`${V[1]}一言不发地把手机递过来。屏幕上，是你和${O[1]}的${app[1]}聊天记录。共同好友的群里，截图已经传开了。`]:[`${V[0]+josa(V[0],'가')} 당신과 ${O[0]}의 밀회를 알게 되었다. 소문은 이미 ${tang?'장안 저잣거리':'귀비전'}까지 퍼졌다.`,`${V[1]}知道了你和${O[1]}私会的事。传言已经传到了${tang?'长安的街巷':'贵妃殿'}。`]],
   c:M?((L=>cn>=2?[N1,L[3],L[4]].map(cw):cn>=1?[N1,N2,N3,L[3],L[4]].map(cw):L.map(cw))([
      {t:[`${V[0]} 앞에서 ${O[0]}의 ${app[0]+josa(app[0],'를')} 삭제·차단하고, 휴대폰 비밀번호를 넘기고, 보증서를 쓴다`,`当着${V[1]}的面删除并拉黑${O[1]}的${app[1]}，交出手机密码，写下保证书`],fx:{bond:-1,hp:-1,hp:-1},rel:{[v]:-1,[o]:-3},run:s=>{s.cheat=0;choosePartner(v)(s);susSync(s);s.susT=6;s.susM=Math.max(s.susM,2)},r:[`${V[0]+josa(V[0],'는')} 보증서를 반으로 접어 서랍에 넣었다. "이번이 마지막이야." 그날 이후 당신 휴대폰에는 잠금이 없다.`,`${V[1]}把保证书对折，收进了抽屉：“这是最后一次。”从那以后，你的手机再也没设过密码。`]},
      {t:[`'坦白从宽', 처음부터 끝까지 다 털어놓고 ${V[0]}의 결정에 맡긴다`,`坦白从宽：把来龙去脉全说出来，让${V[1]}决定`],fx:{bond:-1},rel:{[v]:s=>keep(s)?1:-2,[o]:-2},run:s=>{s.cheat=0;keep(s)?(choosePartner(v)(s),susSync(s),s.susT=5):(s.exKind='mine',dropAll(s))},r:s=>keep(s)?[`${V[0]+josa(V[0],'는')} 오래 말이 없었다. "솔직하게 말해 줘서 한 번은 믿어 볼게. 두 번은 없어."`,`${V[1]}沉默了很久：“看在你说实话的份上，我再信你一次。没有第二次。”`]:[`"말해 줘서 고마워. 그런데 이제 널 못 믿겠어." ${V[0]+josa(V[0],'는')} 당신이 준 선물을 상자에 담아 문 앞에 내놓았다.`,`“谢谢你说实话。可我已经没法再相信你了。”${V[1]}把你送的东西装进纸箱，放在了门口。`]},
@@ -1269,7 +1271,7 @@ const COLD=(id,y0,y1)=>EV(id,y0,y1,s=>{const cp=curP(s);return cp&&s.rel[cp]&&s.
      {t:s.ldr===cp?['처음 만났던 날의 사진과 메시지를 함께 보며 이야기한다','一起翻看初遇那天的照片和消息']:['처음 만난 곳을 함께 다시 찾아간다','一起回到初遇的地方'],fx:M?{bond:1}:{life:1},rel:{[cp]:1},r:s.ldr===cp?['화면을 공유해 오래된 대화를 한 줄씩 넘겨 보았다. 변한 건 거리뿐이라고, 서로 먼저 말했다.','你们共享屏幕，一条条翻着旧聊天记录。两人几乎同时说：变的只是距离。']:['그곳은 그대로였다. 변한 건 우리뿐이었고, 그래서 다시 시작할 수 있었다.','那里还是老样子。变的只是我们，所以还能重新开始。']},
      {t:['"우리, 여기까지 하자." 헤어짐을 말한다','“我们，就到这里吧。”提出分手'],fx:M?{bond:-1}:{life:0},rel:{[cp]:-1},set:['brokeup'],run:dropAll,r:['서로를 탓하지 않고 헤어졌다. 그게 마지막 배려였다.','你们没有互相指责，就这样分开了。这是最后的体贴。']}]}});
 /* 장면 배경 그림(실사판): 제목 → img/scene/<이름>_<주인공 성별>.jpg */
-const SCENE_BG={'싼리툰의 삼자대면':'tri_bar','들통난 마음':'caught','졸업식의 편지':'place_classroom','졸업 앨범의 마지막 장':'place_classroom','너만을 위한 수업':'place_classroom','논문 답변':'place_classroom','대학원 설명회':'place_classroom','학생회 선거':'place_classroom','798 예술구의 스케치':'place_art_studio','완성되지 않은 그림':'place_art_studio','첫 개인전':'place_art_studio','밤늦은 작업실':'place_art_studio','너를 그린 이유':'place_art_studio','서로 다른 세계':'place_art_studio','마지막 전시회':'place_art_studio','798에서 다시 만난 사람들':'place_art_studio','편집실의 붉은 펜':'place_publisher','독립 작업실':'place_art_studio','기숙사 야식 창업과 축제의 밤':'place_livehouse','축제 백스테이지':'place_livehouse','공연 취소 통보':'place_livehouse','마지막 공연인가':'place_livehouse','공연장의 임대료':'place_livehouse','가로채인 기획안':'place_meeting','감사팀의 불시 조사와 핵심 증인':'place_meeting','감원과 고용 불안':'place_meeting','승진과 연봉 협상':'place_meeting','투자 계약서':'place_meeting','투자 실패의 책임':'place_meeting','투자자의 이름':'place_meeting','동업자의 이탈':'place_meeting','베이징서역의 재회':'place_station','완행열차 표 한 장':'place_station','춘절 귀향':'place_station','서로 다른 도시':'place_station','다시 만나는 사람들':'place_station','돌아갈 곳':'place_station','첫 유료 촬영':'place_photo_studio','사진전의 초대장':'place_photo_studio','촬영팀의 해산':'place_photo_studio','병실의 방문객':'place_hospital','응급실에서의 재회':'place_hospital','4-2-1 가족 구조의 무게: 병원 대기실과 야근':'place_hospital','루프탑 바의 치명적 유혹':'place_rooftop','새벽 옥상에서 만난 낯선 이웃':'place_rooftop','7월 21일의 폭우':'place_rain_street','비 오는 날의 약속':'place_rain_street','비 오는 날의 우산':'place_rain_street','비 오는 날의 재회 요청':'place_rain_street','상견례 식탁의 차이리(彩礼)와 공동명의':'place_restaurant','결혼 비용과 彩礼':'place_restaurant','결혼할까, 조금 더 함께 걸어갈까?':'place_riverside','고향에 남을 것인가':'place_riverside','서로 다른 길':'place_cafe','그림을 그리지 않는 날':'place_cafe','찻잔 옆의 두 손가락':'place_cafe','함께 살 집을 구할까':'place_livingroom','同居 · 함께 살 집 정하기':'place_livingroom','领证 · 혼인 등록과 결혼의 결정':'place_livingroom','흔들기 홍바오':'place_livingroom','서시에서 들은 세 번의 낙타 방울':'hidden_changan_west_market','곡강 연못 난간에 새겨진 미완성 시':'hidden_tang_qujiang','철거 안내문 아래 남은 작은 가게':'hidden_shanghai_alley','궁성 담장 너머로 건너온 등불':'hidden_wei_palace_garden','따라오는 시선':'suspicion_follow','붙여진 탐정':'suspicion_detective','위챗페이와 어러머, 문 앞의 야식':'culture_delivery','996과 워라밸 논쟁':'culture_996','인민공원 맞선 코너의 A4 용지와 비혼 선언':'culture_match','새벽 세 시의 응급실, 비어 있는 보호자 서명란':'culture_solo_er','고관대작의 대문 앞, 시문집(温卷)을 들고 선 아침':'culture_wenjuan','붉은 융단 위의 회오리, 서역 호선무(胡旋舞) 열풍':'culture_huxuan','어양에서 불어오는 불길한 바람과 장안의 취생몽사':'culture_fanzhen','졸업 시즌, 이별 시즌':'grad','하늘길 열차':'tibet','칠석의 문자 두 통':'qixi','광군절의 고백':'gg','설날, 누구를 데려갈까':'spring','5월 20일의 홍바오':'d520','중추절 밤의 월병':'zq','10년 만의 동창회':'reunion','두 개의 동심결':'txj','결발의 약속':'hair','백두의 맹세':'vow','문지기의 등불':'luli','끊어진 비파 줄':'pipa','약봉지 속 당귀':'danggui','출정 전의 버드나무 가지':'willow','평성에서 구운 유리잔':'glass','붉은 잎에 쓴 시':'leaf','서량의 노래':'xiliang','녹원의 활쏘기 내기':'archery','악삭 판 위의 내기':'wosuo','파교의 버들가지':'baqiao','호선무를 배우는 밤':'huxuan','이별 통보':'breakup','식어 가는 마음':'cooling','"휴대폰 좀 보여 줘"':'phonecheck','엎어 놓은 휴대폰':'phone','"그냥 친구야"':'friend','전 연인의 청첩장':'wedding','나만 못 보는 모멘트':'moments','설에 데려갈 사람':'newyear','어느 집에서 설을 쇨까':'whose','연말 회식 연회(年会)의 경품 추첨':'yearend','미디 음악제의 무대':'festival','학사모 술을 넘기는 순간':'tassel','평안야의 사과':'apple','두 통의 편지':'letter','KTV의 듀엣곡':'ktv','상원절의 등불':'t_lantern','장생전의 칠석':'t_qiqiao','칠석의 걸교':'qiqiao','"지금 어디야?"':'ldr_check'};
+const SCENE_BG={'싼리툰의 삼자대면':'tri_bar','들통난 마음':'caught','졸업식의 편지':'place_classroom','졸업 앨범의 마지막 장':'place_classroom','너만을 위한 수업':'place_classroom','논문 답변':'place_classroom','대학원 설명회':'place_classroom','학생회 선거':'place_classroom','798 예술구의 스케치':'place_art_studio','완성되지 않은 그림':'place_art_studio','첫 개인전':'place_art_studio','밤늦은 작업실':'place_art_studio','너를 그린 이유':'place_art_studio','서로 다른 세계':'place_art_studio','마지막 전시회':'place_art_studio','798에서 다시 만난 사람들':'place_art_studio','편집실의 붉은 펜':'place_publisher','독립 작업실':'place_art_studio','기숙사 야식 창업과 축제의 밤':'place_livehouse','축제 백스테이지':'place_livehouse','공연 취소 통보':'place_livehouse','마지막 공연인가':'place_livehouse','공연장의 임대료':'place_livehouse','가로채인 기획안':'place_meeting','감사팀의 불시 조사와 핵심 증인':'place_meeting','감원과 고용 불안':'place_meeting','승진과 연봉 협상':'place_meeting','투자 계약서':'place_meeting','투자 실패의 책임':'place_meeting','투자자의 이름':'place_meeting','동업자의 이탈':'place_meeting','베이징서역의 재회':'place_station','완행열차 표 한 장':'place_station','춘절 귀향':'place_station','서로 다른 도시':'place_station','다시 만나는 사람들':'place_station','돌아갈 곳':'place_station','첫 유료 촬영':'place_photo_studio','사진전의 초대장':'place_photo_studio','촬영팀의 해산':'place_photo_studio','병실의 방문객':'place_hospital','응급실에서의 재회':'place_hospital','4-2-1 가족 구조의 무게: 병원 대기실과 야근':'place_hospital','루프탑 바의 치명적 유혹':'place_rooftop','새벽 옥상에서 만난 낯선 이웃':'place_rooftop','7월 21일의 폭우':'place_rain_street','비 오는 날의 약속':'place_rain_street','비 오는 날의 우산':'place_rain_street','비 오는 날의 재회 요청':'place_rain_street','상견례 식탁의 차이리(彩礼)와 공동명의':'place_restaurant','결혼 비용과 차이리(彩礼)':'place_restaurant','결혼할까, 조금 더 함께 걸어갈까?':'place_riverside','고향에 남을 것인가':'place_riverside','서로 다른 길':'place_cafe','그림을 그리지 않는 날':'place_cafe','찻잔 옆의 두 손가락':'place_cafe','함께 살 집을 구할까':'place_livingroom','동거 · 함께 살 집 정하기':'place_livingroom','링정(领证) · 혼인 등록과 결혼의 결정':'place_livingroom','흔들기 홍바오':'place_livingroom','서시에서 들은 세 번의 낙타 방울':'hidden_changan_west_market','곡강 연못 난간에 새겨진 미완성 시':'hidden_tang_qujiang','철거 안내문 아래 남은 작은 가게':'hidden_shanghai_alley','궁성 담장 너머로 건너온 등불':'hidden_wei_palace_garden','따라오는 시선':'suspicion_follow','붙여진 탐정':'suspicion_detective','위챗페이와 어러머, 문 앞의 야식':'culture_delivery','996과 워라밸 논쟁':'culture_996','인민공원 맞선 코너의 A4 용지와 비혼 선언':'culture_match','새벽 세 시의 응급실, 비어 있는 보호자 서명란':'culture_solo_er','고관대작의 대문 앞, 시문집(温卷)을 들고 선 아침':'culture_wenjuan','붉은 융단 위의 회오리, 서역 호선무(胡旋舞) 열풍':'culture_huxuan','어양에서 불어오는 불길한 바람과 장안의 취생몽사':'culture_fanzhen','졸업 시즌, 이별 시즌':'grad','하늘길 열차':'tibet','칠석의 문자 두 통':'qixi','광군절의 고백':'gg','설날, 누구를 데려갈까':'spring','5월 20일의 홍바오':'d520','중추절 밤의 월병':'zq','10년 만의 동창회':'reunion','두 개의 동심결':'txj','결발의 약속':'hair','백두의 맹세':'vow','문지기의 등불':'luli','끊어진 비파 줄':'pipa','약봉지 속 당귀':'danggui','출정 전의 버드나무 가지':'willow','평성에서 구운 유리잔':'glass','붉은 잎에 쓴 시':'leaf','서량의 노래':'xiliang','녹원의 활쏘기 내기':'archery','악삭 판 위의 내기':'wosuo','파교의 버들가지':'baqiao','호선무를 배우는 밤':'huxuan','이별 통보':'breakup','식어 가는 마음':'cooling','"휴대폰 좀 보여 줘"':'phonecheck','엎어 놓은 휴대폰':'phone','"그냥 친구야"':'friend','전 연인의 청첩장':'wedding','나만 못 보는 모멘트':'moments','설에 데려갈 사람':'newyear','어느 집에서 설을 쇨까':'whose','연말 회식 연회(年会)의 경품 추첨':'yearend','미디 음악제의 무대':'festival','학사모 술을 넘기는 순간':'tassel','평안야의 사과':'apple','두 통의 편지':'letter','KTV의 듀엣곡':'ktv','상원절의 등불':'t_lantern','장생전의 칠석':'t_qiqiao','칠석의 걸교':'qiqiao','"지금 어디야?"':'ldr_check'};
 /* 연인 분위기 그림: 그 인물과 사귀거나 사귈 수 있을 때만 */
 const SCENE_COUPLE={newyear:'guyan',whose:'xiabei',yearend:'boss',festival:'chuhang',tassel:'anxi'};
 /* 한쪽 성별 그림만 있는 장면 */
@@ -1330,7 +1332,11 @@ addEventListener('resize',()=>{if(app.classList.contains('wide'))fitPlay()});
 const isHistG=s=>['palace','tang'].includes(GK(s));
 const ROM_RE=/^(top_|conf_|lk_|tp_|t_lantern|t_qiqiao|qiqiao|txj|jeal|caught|cold|sus)/;
 const isRomEv=e=>ROM_RE.test(baseId(e.id));
-function next(){S.lastRel={};if(typeof rakeBothCheck==='function')rakeBothCheck(S);if(typeof ldrTick==='function')ldrTick(S);
+/* 어떤 경로로 결혼했든(예: 상견례, 인물 루트) 배우자가 있으면 혼인 등록 기록을 맞춘다. 별거·이혼은 건드리지 않는다 */
+function syncMarriage(s){const l=s&&s.g==='modern'&&s.modernLife;if(!l||!s.spouse||l.marriageSeparated||s.marriageSeparated)return;
+  if(s.fiance===s.spouse)s.fiance=null;
+  l.marriageRegistered=true;if(!l.marriageYear)l.marriageYear=l.marriageRegistrationYear||+((s.D.scenes[s.i]||{}).y||0)||undefined}
+function next(){S.lastRel={};syncMarriage(S);if(typeof rakeBothCheck==='function')rakeBothCheck(S);if(typeof ldrTick==='function')ldrTick(S);
   const sc=S.D.scenes;
   if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
   if(typeof window.gigReset==='function')window.gigReset(S);   // 부업 상자: 새 사건마다 3번 다시 충전
@@ -1342,11 +1348,13 @@ function next(){S.lastRel={};if(typeof rakeBothCheck==='function')rakeBothCheck(
     {const py=S.i>=0?+sc[S.i].y:0,b=(S.D.inter||[]).find(e=>e.between&&!S.fired.has(e.id)&&e.y0>=py&&e.y0<y&&e.cond(S));if(b){S.fired.add(b.id);const ec=b.make(S);ec.y=String(b.y0);ec.k='event';return show(ec)}}
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const mine=e=>!H&&typeof mrSlot!=='undefined'&&mrSlot.owns(S,e);
-    const e=H?null:(S.D.inter||[]).find(e=>!mine(e)&&elig(e));
+    const e=H?null:(S.D.inter||[]).find(e=>!e.extra&&!mine(e)&&elig(e));
     {const pk=S.pkAt===j?null:(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.pkAt=j;S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
     if(e&&S.evN<2){S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
     /* 이번 생의 인연: 위 2칸과 별도로 시기마다 한 번 */
     if(!H&&S.g==='modern'&&S.mrAt!==j&&typeof mrSlot!=='undefined'){const m=mrSlot.next(S,elig);if(m){S.mrAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=sc[j].y;ec.k=m.k||'culture';return show(ec)}}
+    /* 추가 생활 사건(extra): 기존 사건 칸을 빼앗지 않도록 장면마다 따로 한 번 */
+    if(!H&&S.g==='modern'&&S.xtAt!==j){const m=(S.D.inter||[]).find(e=>e.extra&&elig(e));if(m){S.xtAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=sc[j].y;ec.k=m.k||'event';return show(ec)}}
     if(H&&S.evN<2){const L=(S.D.inter||[]).filter(e=>e.k!=='stat'&&elig(e)),f=L.find(e=>e.k==='fall');
       const R=L.filter(isRomEv),I=L.filter(e=>!isRomEv(e)&&e.k!=='fall'),hR=S.hR||0,hI=S.hI||0,rnd=a=>a[Math.floor(Math.random()*a.length)];
       let e2=f||L.find(e=>e.k==='secret');if(!e2){if(R.length&&hR*2<=hI)e2=rnd(R);else if(I.length&&hI<2*(hR+1))e2=rnd(I);else if(R.length)e2=rnd(R)}
@@ -1435,6 +1443,7 @@ function ensureThreeEventChoices(c){
   return c;
 }
 function show(c){
+  if(c&&c.x===undefined){console.error('[장면 본문 없음] id='+(c.id||(c.t&&c.t[0])||'?'));c={...c,x:[]}} /* 본문이 빠진 장면도 멈추지 않게 한다 */
   if(c&&c.x!==undefined&&!Array.isArray(c.x)){ /* 본문이 배열이 아닌 장면도 멈추지 않게 맞추고, 어느 장면인지 오류 목록에 남긴다 */
     const bad=c.x;let fixed=[];
     try{const v=typeof bad==='function'?bad(S):bad;fixed=Array.isArray(v)?v:v==null?[]:[typeof v==='string'?[v,v]:v]}catch(e){fixed=[]}
@@ -1486,11 +1495,14 @@ function show(c){
   scrollTo(0,0);
 }
 function dead(){return S.v[S.D.death]<=0||[...S.f].some(k=>k.startsWith('over_'))}
+/* 다음 단계까지 필요한 상승량: 7까지는 1, 7에서 8은 3, 8에서 9는 5, 9에서 10은 7. 모은 만큼은 S.soft 에 남는다 */
+const softCost=v=>v>=9?7:v>=8?5:v>=7?3:1;
+function softGain(s,k,d){s.soft=s.soft||{};let v=s.v[k],p=(Number(s.soft[k])||0)+d,g=0;while(v<10&&p>=softCost(v)){p-=softCost(v);v++;g++}s.soft[k]=v>=10?0:p;return g}
 function choose(c,o){
   // 선택 효과가 관계·연인 상태를 바꾸기 전에 모든 선택지 문구를 보존한다.
   const choiceHistory=c.c.map((opt,idx)=>({idx,t:ctext(opt),o:opt.o||null}));
   S._chg={};
-  const t=ctext(o),r=cheatText(o,S)||val(o.r,S),fx=[],cards=[];
+  const t=ctext(o),r0=cheatText(o,S),fx=[],cards=[];let r=r0||val(o.r,S);
   S.lastRel={};S.focus=new Set();S._cwNow=null;const cw=cheatWarn(o,S);
   
 /* 현대극: '돈'은 현금에서 계산한다. 현금 효과가 없는 기존 money 효과만 현금으로 환산한다. */
@@ -1515,7 +1527,13 @@ for(const k in (o.fx||{})){
     // 기존 능력치 처리: 원래 로직 유지
     if(applyHistoricalEconomyEffect(k,d,S,fx))continue;
     if(!(k in S.v))continue;
-    if(d>1&&k!==S.D.death&&S.v[k]>=(typeof S.D.soft==='function'?S.D.soft(S):S.D.soft||8))d=Math.ceil(d/2);
+    /* 현대극 꿈·연애: 높을수록 천천히 오른다(SOFT_COST 참고) */
+    if(d>0&&S.g==='modern'&&(k==='dream'||k==='bond')){
+      const g=softGain(S,k,d);
+      if(!g){if(S.v[k]<10){const st=S.D.stats.find(x=>x[0]===k),c=softCost(S.v[k]);fx.push(`<span class="up" style="opacity:.7">${st[2]} ↗ ${S.soft[k]}/${c}<span class="ko i">${st[1]}이 조금 쌓였어요</span></span>`.replace(st[1]+'이',st[1]+josa(st[1],'이')))}continue}
+      d=g;
+    }
+    else if(d>1&&k!==S.D.death&&S.v[k]>=(typeof S.D.soft==='function'?S.D.soft(S):S.D.soft||8))d=Math.ceil(d/2);
     else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
     if(!d)continue;
     S.v[k]=clamp(S.v[k]+d);
@@ -1541,9 +1559,12 @@ for(const k in (o.fx||{})){
   S.D.people.forEach(p=>{const R=S.rel[p.id];if(R&&R.met&&!(o.rel&&p.id in o.rel))prePt[p.id]={pt:ptOf(R),l:relLabel(p,R)}});
   const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
   const preP=curP(S);
-  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;if(typeof syncStoryJob==='function')syncStoryJob(S);if(c._lifePeriodAction&&S.g==='modern'&&S.dN>=2&&typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete',fx);
+  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;
+  /* 확률로 갈리는 결과(s._rr 등)는 run 에서 정해지므로, 그 값을 읽는 결과 문장은 run 뒤에 다시 만든다 */
+  if(!r0&&o.run&&typeof o.r==='function'&&/\b\w+\._\w/.test(o.r.toString()))r=val(o.r,S)||r;
+  if(typeof syncStoryJob==='function')syncStoryJob(S);if(c._lifePeriodAction&&S.g==='modern'&&S.dN>=2&&typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete',fx);
   /* 약혼·결혼한 상대를 기록 (호칭 표시용) */
-  if((o.set||[]).includes('engaged')&&curP(S))S.fiance=curP(S);
+  if((o.set||[]).includes('engaged')&&curP(S)&&S.spouse!==curP(S))S.fiance=curP(S);
   if((o.set||[]).includes('married_ok')&&curP(S)){S.spouse=curP(S);S.fiance=null}
 
 // 시대 전환 이후 적용할 경제 효과
@@ -1703,7 +1724,7 @@ function ending(){clearSave();
   const O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
   app.classList.add('wide');
   
-  app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
+  app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t.show||t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
    ${typeof modernLifeEndingHTML==='function'?modernLifeEndingHTML(S):''}${histEconomyEndingHTML(S)}
    ${lastWords()}
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
@@ -1712,7 +1733,7 @@ function ending(){clearSave();
    <h3>${S.nm[1]}的人生足迹<span class="ko i">${S.nm[0]}의 인생 경로와 지도</span></h3>${routeHTML()}${mapHTML()}${flowchartHTML(t)}
    <h3>${S.nm[1]}的人生年表<span class="ko i">${S.nm[0]}의 인생 연표</span></h3>${lifeSum(t)}
    <details class="tlall"><summary>${L(['전체 연표 펼치기','展开完整年表'],1)}</summary><ol class="tl">${S.log.map(l=>`<li><div class="y">${l.y}${l.loc?`<span class="locc">📍 ${l.loc[1]}<span class="ko i">${l.loc[0]}</span></span>`:''}</div><div class="t">${L(l.t)}</div><div class="h">${L(l.h)}</div><div class="c"><b>选择 · 선택</b> ${L(l.c)}${L(l.r)}</div></li>`).join('')}
-    <li><div class="y">终 · 끝</div><div class="t">${L(t)}</div></li></ol></details>
+    <li><div class="y">终 · 끝</div><div class="t">${L(t.show||t)}</div></li></ol></details>
    <button class="btn" id="re" type="button">同一人物重来 · 다시 하기</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>${lifeId?'<button class="btn ghost" id="lvopen" type="button">人生档案 · 이 인생 기록 보기</button>':''}`;
   if(lifeId)document.getElementById('lvopen').onclick=()=>LIVES.open(lifeId);
   bindMap();
@@ -1880,7 +1901,7 @@ function migrateCampusSave(o){
   o.touch=o.touch||{};
   o.anc=Number(o.anc)||0;
   o.dN=Number(o.dN)||0;
-  o.plan=null;o.evAt=null;o.evN=0;o.pkAt=null;o.mrAt=null;
+  o.plan=null;o.evAt=null;o.evN=0;o.pkAt=null;o.mrAt=null;o.xtAt=null;
   const merged={};
   for(const [id,r] of Object.entries(o.rel)){
     const k=mapId(id),v=r&&typeof r==='object'?{...r}:{v:Number(r)||0,pt:(Number(r)||0)*10};
@@ -2032,7 +2053,7 @@ function flowchartHTML(endTitle) {
   nodesHTML += `
     <div class="fc-node ending" style="left:${endX}px;top:${endY}px;width:${NODE_W + 20}px;height:${NODE_H}px;">
       <span class="fc-icon">🏁</span>
-      <span class="fc-txt">${esc(endTitle[0])}</span>
+      <span class="fc-txt">${esc((endTitle.show||endTitle)[0])}</span>
     </div>`;
 
   setTimeout(async () => {

@@ -68,8 +68,8 @@
       x:[['졸업장이 손에 들어왔다. 주변 친구들은 하나둘 취업 소식을 전한다. 책상 위에는 채용 공고와 시험 안내서가 뒤섞여 있다.','毕业证拿到手了。身边的朋友陆续传来入职消息，桌上却堆着招聘信息和考试资料。']],
       c:[
         {t:['학교 취업박람회에 가서 여러 회사에 지원한다','去学校招聘会，向几家公司投简历'],fx:{cash:s=>modernPrice(s,-80,'services'),dream:1},run:s=>{const l=life(s);l.applications+=3;l.career='구직 중'},r:['이력서 세 장을 내고 면접 연락을 기다리기 시작했다.','投出了三份简历，开始等待面试通知。']},
-        {t:['考公(공무원 시험)에 집중한다','专心准备考公（公务员考试）'],fx:{cash:s=>modernPrice(s,-180,'education'),dream:1,hp:-1},run:s=>{const l=life(s);l.skill+=2;l.career='공무원 시험 준비'},r:['모의고사 점수는 올랐지만, 친구들의 출근 이야기가 마음에 걸렸다.','模拟考试成绩提高了，可朋友们上班的话题还是让你有些焦虑。']},
-        {t:['考研(대학원 시험)을 준비하며 전문성을 쌓는다','准备考研，继续积累专业能力'],fx:{cash:s=>modernPrice(s,-250,'education'),dream:2,hp:-1},run:s=>{const l=life(s);l.skill+=2;l.career='대학원 진학 준비'},r:['당장은 수입이 없지만, 더 깊이 공부할 시간을 얻었다.','暂时没有收入，却换来了继续深入学习的时间。']},
+        {t:['공무원 시험(考公)에 집중한다','专心准备考公（公务员考试）'],fx:{cash:s=>modernPrice(s,-180,'education'),dream:1,hp:-1},run:s=>{const l=life(s);l.skill+=2;l.career='공무원 시험 준비'},r:['모의고사 점수는 올랐지만, 친구들의 출근 이야기가 마음에 걸렸다.','模拟考试成绩提高了，可朋友们上班的话题还是让你有些焦虑。']},
+        {t:['대학원 시험(考研)을 준비하며 전문성을 쌓는다','准备考研，继续积累专业能力'],fx:{cash:s=>modernPrice(s,-250,'education'),dream:2,hp:-1},run:s=>{const l=life(s);l.skill+=2;l.career='대학원 진학 준비'},r:['당장은 수입이 없지만, 더 깊이 공부할 시간을 얻었다.','暂时没有收入，却换来了继续深入学习的时间。']},
         {t:['우선 아르바이트나 계약직부터 시작한다','先从兼职或合同工做起'],fx:{cash:500,hp:-1},run:s=>{const l=life(s);l.experience+=1;l.career='초기 실무 경험'},r:['작은 경력 한 줄이 생겼다. 다음 지원서에는 쓸 말이 조금 늘었다.','简历上多了一段工作经历，下次求职时终于有了更多可写的内容。']}
       ]
     }),
@@ -132,7 +132,7 @@
       };
       return DE('ml_home_purchase',2015,2024,s=>adult(s)&&s.modernLife&&s.modernLife.started&&!s.modernLife.homeOwned&&(Number(s.cash)||0)>=Math.round(360000*({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1)*.2)&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),{
         tz:['집을 사는 것이 가능할까?','现在有能力买房了吗？'],
-        t:['买房 · 내 집 마련','买房 · 购置住房'],
+        t:['집 구입 · 내 집 마련','买房 · 购置住房'],
         h:['주택 가격은 출신 지역과 도시 규모에 따라 다르다. 아래 가격은 게임 밸런스용 가상 시세다. 계약금은 집값의 20%이며 나머지는 주택담보대출로 마련한다. 신용점수가 낮으면 대출을 받기 어렵다.','房价会因城市规模和地区而异。以下价格是游戏平衡用的虚拟价格。首付为房价的20%，其余通过住房贷款支付。信用评分较低时，贷款会更加困难。'],
         x:[['월급과 저축을 확인해 보니 이제 집을 살 수 있을 것 같다. 다만 집이 커질수록 계약금과 매달 갚아야 할 대출금도 커진다.','核算工资和存款后，你觉得现在可以考虑买房了。但房子越大，首付和每月还款也越高。']],
         c:[
@@ -143,15 +143,15 @@
         ]
       });
     })(),
-    DE('ml_family_wedding',2014,2024,s=>adult(s)&&s.modernLife&&(s.spouse||s.fiance)&&(!s.modernLife.weddingBudgetResolved||(s.modernLife.weddingDelayed&&s.anc>s.modernLife.weddingDelayedAnc)),{
+    DE('ml_family_wedding',2014,2024,s=>adult(s)&&s.modernLife&&(s.spouse||s.fiance)&&!s.modernLife.weddingHeld&&(!s.modernLife.weddingBudgetResolved||(s.modernLife.weddingDelayed&&s.anc>s.modernLife.weddingDelayedAnc)),{
       tz:['결혼을 앞두고 양가가 비용을 이야기한다','婚礼临近，双方家庭开始讨论费用'],
-      t:['결혼 비용과 彩礼','婚礼开支与彩礼'],
-      h:['중국의 결혼 준비에는 예식·연회·사진·주거 비용이 들 수 있고, 일부 지역과 가정에서는 彩礼(신부 측에 전달하는 예물·금전)와 嫁妆(신부 측 혼수) 관습을 두고 의견 차이가 생기기도 한다. 관습과 금액은 지역·가정마다 크게 다르며 모든 가정에 동일하게 적용되지는 않는다.','中国婚礼可能涉及仪式、宴席、摄影和住房费用。在部分地区和家庭，彩礼与嫁妆也可能引发意见分歧。习俗和金额因地区与家庭差异很大，并非所有家庭都一样。'],
-      x:[['양가 부모님이 식사 자리에 모였다. 예식 규모와 집 마련, 彩礼 이야기가 조심스럽게 오간다.','双方父母坐在一起吃饭，婚礼规模、住房和彩礼的话题被谨慎地提起。']],
+      t:['결혼 비용과 차이리(彩礼)','婚礼开支与彩礼'],
+      h:['중국의 결혼 준비에는 예식·연회·사진·주거 비용이 들 수 있고, 일부 지역과 가정에서는 차이리(彩礼, 신부 측에 전달하는 예물·금전)와 혼수(嫁妆, 신부 측 혼수) 관습을 두고 의견 차이가 생기기도 한다. 관습과 금액은 지역·가정마다 크게 다르며 모든 가정에 동일하게 적용되지는 않는다.','中国婚礼可能涉及仪式、宴席、摄影和住房费用。在部分地区和家庭，彩礼与嫁妆也可能引发意见分歧。习俗和金额因地区与家庭差异很大，并非所有家庭都一样。'],
+      x:[['양가 부모님이 식사 자리에 모였다. 예식 규모와 집 마련, 차이리(彩礼) 이야기가 조심스럽게 오간다.','双方父母坐在一起吃饭，婚礼规模、住房和彩礼的话题被谨慎地提起。']],
       c:[
         {t:['양가가 감당할 수 있는 선에서 소박하게 준비한다','在双方家庭都能承担的范围内简办婚礼'],fx:{cash:s=>modernPrice(s,-2500,'services'),bond:1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=false;l.weddingCost=2500},r:['규모는 크지 않았지만 서로의 의견을 존중하며 준비를 마쳤다.','婚礼规模不大，但双方尊重彼此意见，顺利完成了准备。']},
         {t:['가족의 체면과 손님을 고려해 연회를 크게 연다','考虑家庭面子和宾客，举办较大规模的宴席'],fx:{cash:s=>modernPrice(s,-6000,'services'),bond:1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=false;l.weddingCost=6000;l.stress+=2},r:['많은 친척과 지인이 축하해 주었다. 다만 한동안 지출을 줄여야 한다.','许多亲友前来祝贺，但接下来一段时间必须减少开支。']},
-        {t:['비용과 彩礼 문제를 다시 논의하고 날짜를 미룬다','重新讨论费用和彩礼问题，推迟婚期'],fx:{dream:-1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;s.fired.delete('ml_family_wedding')},r:['서로 서운한 마음은 남았지만, 감당하기 어려운 부담을 억지로 떠안지는 않기로 했다.','虽然彼此仍有些失落，但你们决定不勉强承担无法承受的负担。']}
+        {t:['비용과 차이리(彩礼) 문제를 다시 논의하고 날짜를 미룬다','重新讨论费用和彩礼问题，推迟婚期'],fx:{dream:-1},run:s=>{const l=life(s);l.weddingBudgetResolved=true;l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;s.fired.delete('ml_family_wedding')},r:['서로 서운한 마음은 남았지만, 감당하기 어려운 부담을 억지로 떠안지는 않기로 했다.','虽然彼此仍有些失落，但你们决定不勉强承担无法承受的负担。']}
       ]
     }),
     DE('ml_social_insurance',2011,2024,s=>adult(s)&&s.modernLife&&['employed','contract'].includes(s.modernLife.jobStatus)&&!s.modernLife.insuranceReviewed,{
@@ -221,7 +221,7 @@
         {t:['일정 금액을 먼저 저축하고 남은 돈으로 생활한다','先存下一笔钱，再用剩余的钱生活'],fx:{cash:s=>modernPrice(s,-600,'services')},run:s=>{const l=life(s);l.savings+=600},r:['통장에 비상금이 조금씩 쌓이기 시작했다.','存折里的应急储蓄开始一点点增加。']},
         {t:['부모님께 생활비를 보내 드린다','给父母寄生活费'],fx:{bond:1},sendHome:1,r:['통장 잔액을 확인하고 송금 화면을 열었다. 수리비에 얼마를 보탤지 정해야 한다.','你看了看存款余额，打开转账页面，得决定给维修费添多少。']},
         {t:['필요한 지출을 정리하고 절약한 250위안을 저축한다','整理必要开支，把省下的250元转入储蓄'],fx:{cash:s=>modernPrice(s,-250,'health')},run:s=>{const l=life(s);l.savings+=250},r:['작은 지출을 줄였을 뿐인데 월말의 부담이 달라졌다.','只是减少了一些零碎开支，月底的压力就有所不同。']},
-        {t:['친구들과 외식하며 스트레스를 푼다','和朋友聚餐，放松一下'],fx:{cash:s=>modernPrice(s,-220,'food'),bond:1,hp:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['이번 달 저축은 줄었지만, 오랜만에 마음 편히 웃었다。','这个月存下的钱少了些，但你久违地轻松笑了出来。']}
+        {t:['친구들과 외식하며 스트레스를 푼다','和朋友聚餐，放松一下'],fx:{cash:s=>modernPrice(s,-220,'food'),bond:1,hp:1},run:s=>{const l=life(s);l.stress=Math.max(0,l.stress-1)},r:['이번 달 저축은 줄었지만, 오랜만에 마음 편히 웃었다.','这个月存下的钱少了些，但你久违地轻松笑了出来。']}
       ]
     })
   );
@@ -321,6 +321,7 @@ function modernLifeMarkAction(s,id){
   const l=s.modernLife||(s.modernLife={version:1,skill:0,experience:0,savings:0,stress:0,debt:0,months:0,applications:0,career:'미정'});
   l.monthActionIds=l.monthActionIds||[];
   if(!l.monthActionIds.includes(id))l.monthActionIds.push(id);
+  if(s.cal)(l.monthlyAt=l.monthlyAt||{})[id]=s.cal.y*12+s.cal.m;
 }
 /* 업종별 월 매출 범위: 운영비 85% 보정 후 평균이 기본 생활비+운영비를 대체로 충당하도록 조정. 낮은 달의 손실 위험은 유지한다. */
 const BIZ_RANGES={food:[[-1000,6400],[0,10500]],it:[[-500,5500],[-1000,12000]],retail:[[-800,6000],[0,11200]],service:[[-500,5300],[500,10500]]};
@@ -463,7 +464,7 @@ function modernLifePeriodEnd(s,reason,fx){
   const draw=(before+paid+rental<expense&&(l.savings||0)>0)?Math.min(l.savings,expense-(before+paid+rental)):0;   // 모자라면 저축부터 헐어 쓴다
   const available=Math.max(0,before+paid+rental+draw);
   /* 실제 납부 우선순위: 주거비·공과금·식비·돌봄을 먼저 내고 선택적 지출은 뒤로 미룬다. */
-  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'점포 임대료':1.6,'사무실 임대료':1.6,'인건비':2.9,'외주 인건비':2.9,'재료비':3.5,'상품 사입비':3.5,'서버·장비비':3.6,'배송·포장비':3.6,'영업비':3.6,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'대출 상환':8.5,'통신':9,'부모 생활비':10,'경조사·잡비':11};
+  const priority={'월세':1,'월세 연체 상환':1.5,'주택대출':2,'주택대출 연체 상환':2.5,'점포 임대료':1.6,'사무실 임대료':1.6,'인건비':2.9,'외주 인건비':2.9,'재료비':3.5,'상품 사입비':3.5,'서버·장비비':3.6,'배송·포장비':3.6,'영업비':3.6,'공과금':3,'식비':4,'자녀 양육':5,'보육비':6,'社保':7,'교통':8,'대출 상환':8.5,'통신':9,'부모 생활비':10,'경조사·잡비':11,'유치원':3.2};
   let funds=available;
   const payments=costs.map(([name,amount])=>({name,amount,paid:0,unpaid:0}))
     .sort((a,b)=>(priority[a.name]||50)-(priority[b.name]||50))
@@ -540,6 +541,8 @@ function modernLifePeriodEnd(s,reason,fx){
       if(over&&(l.stress||0)>=8&&Math.random()<.3){s.v.hp=Math.max(1,(Number(s.v.hp)||0)-1);notes.push('과로로 체력 −1')}
       else if(!over&&(Number(s.v.hp)||0)<8&&Math.random()<.4){s.v.hp=Math.min(10,(Number(s.v.hp)||0)+1);notes.push('몸을 추스르며 체력 +1')}
     }
+    /* 높은 꿈·연애 수치는 바쁜 일상에 조금씩 닳는다(8부터). 관심을 두는 선택으로 다시 올릴 수 있다 */
+    if(s.v)for(const[k,ko]of[['dream','일상에 치여 꿈 −1'],['bond','바쁘게 지내느라 연애 −1']]){const v=Number(s.v[k])||0;if(v>=8&&Math.random()<(v>=9?.25:.12)){s.v[k]=v-1;notes.push(ko)}}
     if(biz){
       const e=bizEra(l,s);l.bizNote=e.note;
       if(net<0)l.bizLoss=(l.bizLoss||0)+1;else l.bizLoss=Math.max(0,(l.bizLoss||0)-1);
@@ -638,7 +641,7 @@ function modernLifeSummary(s){
   const rows=[['현재 현금',money(s.cash)],['누적 저축',money(l.savings)],['일반 부채',money(generalDebt)],['총 순자산',Math.round(netWorth).toLocaleString('ko-KR')+'위안'],[l.jobStatus==='business'?'최근 사업 손익':'월급',l.jobStatus==='business'&&l.salary<0?'−'+money(-l.salary):money(l.salary)],
     ['직무 능력',String(l.skill||0)],['실무 경험',String(l.experience||0)],['가족 지원 누계',money(l.familySupport)],['생활 경과',(l.months||0)+'개월']];
   if(loan>0)rows.push(['주택대출 잔여',money(loan)]);
-  if(l.childDecision)rows.push(['가족 계획',l.childDecision==='yes'?'자녀 '+(l.children||1)+'명':l.childDecision==='no'?'무자녀 선택':'출산 보류']);
+  if(l.childDecision)rows.push(['가족 계획',l.childDecision==='yes'?(l.childBorn?'자녀 '+(l.children||1)+'명'+(l.secondDecision==='yes'?' · 둘째 준비 중':''):'아이를 준비하는 중'):l.childDecision==='no'?'무자녀 선택':'출산 보류']);
   if(l.parentSupport)rows.push(['부모 노후 지원',money(l.parentSupport)]);
   return{tags:[work,home,family,stability],rows,notes};
 }
@@ -660,6 +663,19 @@ function modernLifeEndingHTML(s){
   </section>`;
 }
 
+/* 누가 아이를 가지는지: 'me' 주인공 / 'partner' 상대 / 'both' 그 밖 */
+function whoExpects(s){const P=curP(s);if(!P)return s.p.g==='f'?'me':'both';const pf=isFem(s,P),mf=s.p.g==='f';return mf&&!pf?'me':!mf&&pf?'partner':'both'}
+/* 임신 확인 시점을 연도와 달로 남긴다. 출산은 여덟 달이 지난 뒤에 온다 */
+function markPregnancy(s){const l=s.modernLife||(s.modernLife={});l.pregnancyConfirmed=true;l.pregnancyYear=+((s.D.scenes[s.i]||{}).y||2024);l.pregnancyYm=s.cal?s.cal.y*12+s.cal.m:null}
+/* 혼인신고를 미뤘거나 식만 올리기로 했는지. 결혼 비용을 미룬 weddingDelayed 와는 따로 기록한다 */
+const lifeYm=s=>s.cal?s.cal.y*12+s.cal.m:+((s.D.scenes[s.i]||{}).y||0)*12;
+const delayRegistration=s=>{const l=s.modernLife;l.regAskYm=lifeYm(s)+12;l.regDeclined=false;l.marriageDecision='delayed';s.fired.delete('BJ_marriage_registration');s.fired.delete('ml_marriage_registration')};
+const declineRegistration=s=>{const l=s.modernLife;l.regDeclined=true;l.regAskYm=lifeYm(s)+12;l.marriageDecision='ceremony_only';s.fired.delete('ml_marriage_registration')};
+const registrationOpen=s=>{const l=s.modernLife||{};return !l.regAskYm||lifeYm(s)>=l.regAskYm};
+/* '나중에'를 고른 가족 계획은 2년 뒤 한 번만 다시 묻는다 */
+const childReask=s=>{const l=s.modernLife||{};return l.childDecision==='later'&&!l.childReasked&&+((s.D.scenes[s.i]||{}).y||0)-(l.childDecisionYear||9999)>=2};
+function birthDue(s){const l=s.modernLife||{};if(l.pregnancyYm&&s.cal)return s.cal.y*12+s.cal.m-l.pregnancyYm>=8;return +((s.D.scenes[s.i]||{}).y||2024)>(l.pregnancyYear||0)}
+
 /* ───────── 가족 형성·중년기 생활 확장 ───────── */
 (()=>{
     /* 혼인 등록을 마쳤거나, 약혼 상태라도 결혼식을 올린 뒤에만 부부로 본다 */
@@ -679,27 +695,30 @@ function modernLifeEndingHTML(s){
     ]
   });
 
-  add('ml_child_planning',2016,2024,s=>married(s)&&s.modernLife.weddingBudgetResolved&&!s.modernLife.childDecision&&!s.f.has('BJ_child_plan_seen'),{
+  add('ml_child_planning',2016,2024,s=>married(s)&&!!s.spouse&&((s.modernLife.weddingBudgetResolved&&!s.modernLife.childDecision&&!s.f.has('BJ_child_plan_seen'))||childReask(s)),{
     tz:['아이를 맞이할지, 두 사람의 생활을 더 이어갈지 이야기한다','你们开始讨论是否要孩子，还是继续享受两个人的生活'],
     t:['출산과 가족 계획','生育与家庭计划'],
     h:['출산과 양육은 개인과 부부의 선택이다. 중국에서는 주거 여건, 직장 복귀, 돌봄을 맡을 가족의 거리, 보육 비용 등을 함께 고려하는 가정이 많다. 아이를 갖지 않거나 결정을 미루는 선택도 존중받아야 한다.','生育和养育是个人与伴侣共同面对的选择。住房、工作安排、家人能否帮忙照护以及托育费用，都是需要考虑的现实因素。不生育或暂缓决定同样是可以尊重的选择。'],
-    x:[['친구들의 육아 이야기가 늘었다. 두 사람은 아이를 원하는지, 지금의 형편으로 돌볼 수 있을지 차분히 대화를 시작했다.','身边朋友越来越常谈起育儿。你们开始认真讨论是否想要孩子，以及目前是否有能力承担照护。']],
+    x:s=>[childReask(s)?['“그때 나중에 다시 이야기하자고 했잖아.” 저녁상을 치우다 말고 이야기가 이어졌다. 그사이 형편도 마음도 조금씩 달라졌다. 두 사람은 이번에는 답을 정해 보기로 했다.','“那时候不是说以后再谈吗？”收拾碗筷的时候，话题又被提了起来。这两年，条件和心境都有了些变化。你们决定这次好好给出一个答案。']:['친구들의 육아 이야기가 늘었다. 두 사람은 아이를 원하는지, 지금의 형편으로 돌볼 수 있을지 차분히 대화를 시작했다.','身边朋友越来越常谈起育儿。你们开始认真讨论是否想要孩子，以及目前是否有能力承担照护。']],
     c:[
-      {t:['아이를 갖기로 하고 출산·양육 계획을 세운다','决定要孩子，开始规划生育与养育'],fx:{cash:s=>modernPrice(s,-500,'services'),bond:2},run:s=>{const l=family(s);l.childDecision='yes';l.children=1;l.childDecisionYear=+((s.D.scenes[s.i]||{}).y||2024);l.childcare='family';l.stress+=1},r:['두 사람은 가족의 도움과 직장 일정을 확인하며 준비를 시작했다. 기쁨과 걱정이 함께 찾아왔다.','你们开始确认家人能提供的帮助和工作安排。期待与担忧同时涌上心头。']},
-      {t:['당장은 출산을 미루고 주거와 경제 기반을 다진다','暂缓生育，先稳定住房和经济基础'],fx:{dream:1},run:s=>{const l=family(s);l.childDecision='later'},r:['지금은 서두르지 않기로 했다. 형편과 마음이 준비되면 다시 이야기하기로 했다.','你们决定不急于做出决定，等经济条件和心态更成熟时再讨论。']},
+      {t:['아이를 갖기로 하고 출산·양육 계획을 세운다','决定要孩子，开始规划生育与养育'],fx:{cash:s=>modernPrice(s,-500,'services'),bond:2},run:s=>{const l=family(s);l.childDecision='yes';l.childDecisionYear=+((s.D.scenes[s.i]||{}).y||2024);l.childcare='family';l.stress+=1},r:['두 사람은 가족의 도움과 직장 일정을 확인하며 준비를 시작했다. 기쁨과 걱정이 함께 찾아왔다.','你们开始确认家人能提供的帮助和工作安排。期待与担忧同时涌上心头。']},
+      {t:['당장은 출산을 미루고 주거와 경제 기반을 다진다','暂缓生育，先稳定住房和经济基础'],fx:{dream:1},run:s=>{const l=family(s);if(l.childDecision==='later')l.childReasked=true;else s.fired.delete('ml_child_planning');l.childDecision='later';l.childDecisionYear=+((s.D.scenes[s.i]||{}).y||2024)},r:['지금은 서두르지 않기로 했다. 형편과 마음이 준비되면 다시 이야기하기로 했다.','你们决定不急于做出决定，等经济条件和心态更成熟时再讨论。']},
       {t:['아이 없이 두 사람의 삶과 관계에 집중한다','选择不生育，把精力放在两个人的生活与关系上'],fx:{bond:2,hp:1},run:s=>{const l=family(s);l.childDecision='no';l.children=0},r:['두 사람은 서로의 뜻을 확인했다. 가족의 형태는 남들과 같을 필요가 없었다.','你们确认了彼此的想法，也明白家庭不必只有一种形式。']}
     ]
   });
 
-  add('BJ_pregnancy_confirmation',2016,2024,s=>married(s)&&(s.modernLife.childDecision==='yes'&&!s.modernLife.childBorn)&&!s.modernLife.pregnancyConfirmed,{
+  add('BJ_pregnancy_confirmation',2016,2024,s=>married(s)&&!!s.spouse&&(s.modernLife.childDecision==='yes'&&!s.modernLife.childBorn)&&!s.modernLife.pregnancyConfirmed,{
     tz:['임신 준비를 시작한 뒤, 병원에서 확인을 받아 본다','开始备孕后，去医院确认身体状况'],
     t:['임신 확인과 초기 검진','确认怀孕与初期检查'],
     h:['임신을 준비하거나 임신 가능성을 확인할 때는 의료기관의 상담과 검진이 중요하다. 임신·출산 관련 의료 서비스와 비용, 직장 제도는 지역과 개인 상황에 따라 차이가 있다.','备孕或确认是否怀孕时，向医疗机构咨询并接受检查很重要。孕产医疗服务、费用和职场制度会因地区与个人情况而异。'],
-    x:[['생리가 늦어져 검사를 받았다. 결과를 기다리는 동안 두 사람은 기대와 걱정이 뒤섞인 마음으로 앞으로의 생활을 이야기한다.','月经推迟后，你去做了检查。等待结果时，你们带着期待与担忧，讨论着接下来的生活。']],
+    x:s=>{const P=curP(s),N=P?NM(s,P):['배우자','伴侣'],w=whoExpects(s);return[
+      w==='me'?['생리가 늦어져 검사를 받았다. 결과를 기다리는 동안 두 사람은 기대와 걱정이 뒤섞인 마음으로 앞으로의 생활을 이야기한다.','月经推迟后，你去做了检查。等待结果时，你们带着期待与担忧，讨论着接下来的生活。']
+      :w==='partner'?[`생리가 늦어졌다는 ${N[0]}의 말에 함께 병원에 가서 검사를 받았다. 결과를 기다리는 동안 두 사람은 기대와 걱정이 뒤섞인 마음으로 앞으로의 생활을 이야기한다.`,`${N[1]}说月经推迟了，你陪着去医院做了检查。等待结果时，你们带着期待与担忧，讨论着接下来的生活。`]
+      :['병원에서 검사 결과를 기다린다. 두 사람은 기대와 걱정이 뒤섞인 마음으로 앞으로의 생활을 이야기한다.','你们在医院等待检查结果，带着期待与担忧，讨论着接下来的生活。']]},
     c:[
-      {t:['검사 결과를 확인하고 산부인과에서 정기 진료를 시작한다','确认检查结果，并开始在妇产科定期产检'],fx:{cash:s=>modernPrice(s,-350,'health'),bond:2},run:s=>{const l=family(s);l.pregnancyConfirmed=true;l.pregnancyCare='regular';l.pregnancyYear=+((s.D.scenes[s.i]||{}).y||2024)},r:['임신 사실을 확인한 뒤 필요한 검진 일정을 잡았다. 기쁜 마음과 함께 건강과 생활을 챙겨야 한다는 책임감도 생겼다.','确认怀孕后，你们安排了必要的检查。喜悦之外，也感到照顾健康与生活的责任。']},
-      {t:['검진과 함께 직장 휴가·보험 적용 범위를 먼저 확인한다','检查身体的同时，先了解职场休假与保险保障'],fx:{cash:s=>modernPrice(s,-120,'services'),dream:1},run:s=>{const l=family(s);l.pregnancyConfirmed=true;l.pregnancyCare='work_plan';l.insuranceCheckedForBirth=true},r:['두 사람은 회사 인사팀과 보험 적용 범위를 확인했다. 제도를 미리 알아 두니 막연한 불안이 조금 줄었다.','你们向公司人事部门确认了休假和保险范围。提前了解制度后，心里的不安减轻了一些。']},
-      {t:['양가 가족에게 알리고 산전 검진을 함께 준비한다','告诉双方家人，一起安排产前检查'],fx:{bond:2,cash:s=>modernPrice(s,-250,'services')},run:s=>{const l=family(s);l.pregnancyConfirmed=true;l.pregnancyCare='family_support'},r:['가족들은 각자 다른 방식으로 기뻐했다. 도움을 받되 부부의 결정과 생활 리듬도 존중해 달라고 부탁했다.','家人各自表达了喜悦。你们接受关心，也说明希望大家尊重夫妻自己的决定与生活节奏。']}
+      {t:['검사 결과를 확인하고 산부인과에서 정기 진료를 시작한다','确认检查结果，并开始在妇产科定期产检'],fx:{cash:s=>modernPrice(s,-350,'health'),bond:2},run:s=>{const l=family(s);markPregnancy(s);l.pregnancyCare='regular'},r:['임신 사실을 확인한 뒤 필요한 검진 일정을 잡았다. 기쁜 마음과 함께 건강과 생활을 챙겨야 한다는 책임감도 생겼다.','确认怀孕后，你们安排了必要的检查。喜悦之外，也感到照顾健康与生活的责任。']},
+      {t:['검진과 함께 직장 휴가·보험 적용 범위를 먼저 확인한다','检查身体的同时，先了解职场休假与保险保障'],fx:{cash:s=>modernPrice(s,-120,'services'),dream:1},run:s=>{const l=family(s);markPregnancy(s);l.pregnancyCare='work_plan';l.insuranceCheckedForBirth=true},r:['두 사람은 회사 인사팀과 보험 적용 범위를 확인했다. 제도를 미리 알아 두니 막연한 불안이 조금 줄었다.','你们向公司人事部门确认了休假和保险范围。提前了解制度后，心里的不安减轻了一些。']},
+      {t:['양가 가족에게 알리고 산전 검진을 함께 준비한다','告诉双方家人，一起安排产前检查'],fx:{bond:2,cash:s=>modernPrice(s,-250,'services')},run:s=>{const l=family(s);markPregnancy(s);l.pregnancyCare='family_support'},r:['가족들은 각자 다른 방식으로 기뻐했다. 도움을 받되 부부의 결정과 생활 리듬도 존중해 달라고 부탁했다.','家人各自表达了喜悦。你们接受关心，也说明希望大家尊重夫妻自己的决定与生活节奏。']}
     ]
   });
 
@@ -801,7 +820,7 @@ MODERN.daily.filter(e=>/^(BJ_)?ml_/.test(e.id)).forEach(e=>{
       x:[['팀에서 근무 방식을 다시 논의하기 시작했다. 출근을 계속할지, 재택근무를 신청할지, 주중 며칠만 사무실에 나올지 선택해야 한다.','团队开始重新讨论办公方式。你需要决定继续到办公室上班、申请远程办公，还是每周只去几天。']],
       c:[
         {t:['주 2~3일 재택근무를 신청한다','申请每周两到三天远程办公'],fx:{hp:1,dream:1},run:s=>{const l=life(s);l.remoteWorkResolved=true;l.workMode='hybrid';l.stress=Math.max(0,l.stress-1)},r:['통근 시간이 줄어들어 생활에 여유가 생겼다. 대신 업무 진행 상황을 더 꼼꼼히 공유하기로 했다.','通勤时间减少，生活宽裕了一些。作为交换，你们约定更及时地同步工作进度。']},
-        {t:['사무실 출근을 유지하고 동료와 직접 협업한다','继续到办公室上班，保持面对面协作'],fx:{bond:1},run:s=>{const l=life(s);l.remoteWorkResolved=true;l.workMode='office';l.experience+=1},r:['동료와 바로 의견을 나누기 쉬워졌다. 다만 출퇴근 시간은 여전히 부담이었다。','与同事当面沟通更方便了，但通勤依旧占用了不少时间。']},
+        {t:['사무실 출근을 유지하고 동료와 직접 협업한다','继续到办公室上班，保持面对面协作'],fx:{bond:1},run:s=>{const l=life(s);l.remoteWorkResolved=true;l.workMode='office';l.experience+=1},r:['동료와 바로 의견을 나누기 쉬워졌다. 다만 출퇴근 시간은 여전히 부담이었다.','与同事当面沟通更方便了，但通勤依旧占用了不少时间。']},
         {t:['업무 성과를 근거로 출퇴근 시간을 조정해 달라고 요청한다','以工作成果为依据，申请调整上下班时间'],fx:{dream:1},run:s=>{const l=life(s);l.remoteWorkResolved=true;l.workMode='flex';l.skill+=1},r:['출근 시간을 늦추는 대신 결과물과 진행 상황을 정기적으로 보고하기로 했다.','你争取到了弹性上班时间，同时承诺定期汇报成果和进度。']}
       ]
     }),
@@ -869,9 +888,9 @@ function modernLifeCashFloor(s,fx){
 (()=>{
   const FEE=20,POST=18,ym=s=>s.cal?s.cal.y*12+s.cal.m:0;
   const city=s=>residentCity(s).id;
-  /* 호적지에 사는 사람(베이징 토박이가 베이징에 있는 경우)은 대상이 아니다 */
+  /* 호적지에 사는 사람(베이징·상하이 토박이, 고향으로 돌아간 사람)은 대상이 아니다 */
   const permit=s=>{
-    if(s.g!=='modern'||STAGE(s)!=='ad'||(s.p.o==='bj'&&city(s)==='bj'))return null;
+    if(s.g!=='modern'||STAGE(s)!=='ad'||city(s)==='home'||(['bj','sh'].includes(s.p.o)&&city(s)===s.p.o))return null;
     if(!s.permit||s.permit.city!==city(s))s.permit={city:city(s),since:ym(s),issued:null,next:0};
     return s.permit;
   };
@@ -881,15 +900,21 @@ function modernLifeCashFloor(s,fx){
   const later=n=>s=>{s.permit.next=ym(s)+n;s.permit.late=1};
   /* 한 번 미룬 뒤 6개월 넘게 지났을 때만 효력이 완전히 끊긴다 */
   const lapsed=s=>!!s.permit.late&&ym(s)-s.permit.issued>=18;
+  /* 첫 신청 / 미뤄 둔 신청 / 새 도시에서 신청 / 기한을 넘겨 다시 신청 */
+  const applyKind=s=>s.permit&&s.permit.late?'later':!s.permitSeen?'first':s.permitSeen!==city(s)?'moved':'again';
+  const APPLY={
+    first:()=>[['거주증 첫 신청','首次申领居住证'],['거주등록을 한 지 반년이 지났다. 이제 거주증을 신청할 수 있다. 신분증과 임대차 계약서를 챙기면 된다.','办完居住登记已经半年了，可以申领居住证了。带上身份证和租房合同就行。']],
+    later:()=>[['미뤄 둔 거주증 신청','拖了很久的居住证'],['서랍을 정리하다 작년에 넣어 둔 서류 봉투를 발견했다. 거주증은 아직도 신청하지 않은 채였다.','整理抽屉时，你翻出了去年塞进去的材料袋。居住证到现在还没去办。']],
+    moved:C=>[['새 도시에서 거주증 신청','在新城市申领居住证'],[`${C[0]}에 거주등록을 한 지 반년이 지났다. 예전 도시의 거주증은 여기서 쓸 수 없어 새로 신청해야 한다.`,`在${C[1]}办完居住登记已经半年了。之前城市的居住证在这里不能用，得重新申领。`]],
+    again:()=>[['거주증 다시 신청','重新申领居住证'],['거주등록부터 다시 한 지 반년이 지났다. 이번에는 기한을 넘기지 않겠다고 마음먹으며 서류를 챙긴다.','重新办理居住登记后，又过了半年。你一边收拾材料，一边告诉自己这次别再过期了。']]};
   const apply=EV('BJ_permit_apply',2011,2024,s=>{const p=permit(s);return !!p&&p.issued==null&&ym(s)-p.since>=6&&ym(s)>=p.next&&(s.permitAsk||0)<2},
-    (s=>{s.permitAsk=(s.permitAsk||0)+1;return card('BJ_permit_apply',['거주증 첫 신청','首次申领居住证'],
-      ['거주등록을 한 지 반년이 지났다. 이제 거주증을 신청할 수 있다. 신분증과 임대차 계약서를 챙기면 된다.','办完居住登记已经半年了，可以申领居住证了。带上身份证和租房合同就行。'],
-      [{t:['파출소에 가서 신청한다 (무료)','去派出所申领（免费）'],fx:{dream:1},run:s=>{s.permit.issued=ym(s);s.f.add('permit')},r:['보름 뒤 새 거주증이 나왔다. 이 도시에 발을 붙였다는 실감이 났다.','半个月后，新的居住证办下来了。你第一次觉得自己在这座城市站住了脚。']},
-       {t:['바쁘니 다음에 신청한다','太忙了，下次再办'],run:later(12),r:['서류 봉투를 서랍에 넣었다.','你把材料袋塞进了抽屉。']}])(s)}));
-  const renew=EV('BJ_permit_renew',2011,2024,s=>{const p=permit(s);return !!p&&p.issued!=null&&ym(s)-p.issued>=12&&ym(s)>=p.next&&(s.permitRenews||0)<2},
+    (s=>{s.permitAsk=(s.permitAsk||0)+1;const C=residentCity(s).n,W=APPLY[applyKind(s)](C);return card('BJ_permit_apply',W[0],W[1],
+      [{t:['파출소에 가서 신청한다 (무료)','去派出所申领（免费）'],fx:{dream:1},run:s=>{s.permitSeen=city(s);s.permit.issued=ym(s);s.permit.late=0;s.f.add('permit')},r:['보름 뒤 새 거주증이 나왔다. 이 도시에 발을 붙였다는 실감이 났다.','半个月后，新的居住证办下来了。你第一次觉得自己在这座城市站住了脚。']},
+       {t:['바쁘니 다음에 신청한다','太忙了，下次再办'],run:s=>{s.permitSeen=city(s);later(12)(s)},r:['서류 봉투를 서랍에 넣었다.','你把材料袋塞进了抽屉。']}])(s)}));
+  const renew=EV('BJ_permit_renew',2011,2024,s=>{const p=permit(s);return !!p&&p.issued!=null&&ym(s)-p.issued>=((s.permitRenews||0)?30:12)&&ym(s)>=p.next&&(s.permitRenews||0)<2},
     s=>{s.fired.delete('BJ_permit_renew');s.permitRenews=(s.permitRenews||0)+1;const gone=lapsed(s);
-      return{k:'event',kl:KL,t:['만료된 거주증','过期的居住证'],h:H,
-        x:[gone?['거주증 기한을 훌쩍 넘겼다. 창구 직원이 고개를 젓는다. "유예 기간이 지났어요. 거주등록부터 다시 하셔야 합니다."','居住证早就过了期限。窗口工作人员摇摇头：“宽限期已过，得从居住登记重新办起。”']:['거주증이 만료되었다. 유예 기간 안에 보충 갱신을 해야 지금까지 쌓은 거주 연한이 이어진다.','居住证过期了。必须在宽限期内补办签注，之前累计的居住年限才能接上。']],
+      return{k:'event',kl:KL,t:s.permitRenews>1?['또 돌아온 거주증 갱신','居住证又到期了']:['만료된 거주증','过期的居住证'],h:H,
+        x:[gone?['거주증 기한을 훌쩍 넘겼다. 창구 직원이 고개를 젓는다. "유예 기간이 지났어요. 거주등록부터 다시 하셔야 합니다."','居住证早就过了期限。窗口工作人员摇摇头：“宽限期已过，得从居住登记重新办起。”']:s.permitRenews>1?['달력에 적어 둔 날짜가 또 돌아왔다. 이제는 필요한 서류를 외우고, 창구가 한산한 시간도 안다. 이 도시에서 보낸 시간이 그만큼 쌓였다.','日历上记着的日子又到了。需要哪些材料你已经背得出来，也知道窗口什么时候人少。在这座城市的日子，就这样一点点攒了起来。']:['거주증이 만료되었다. 유예 기간 안에 보충 갱신을 해야 지금까지 쌓은 거주 연한이 이어진다.','居住证过期了。必须在宽限期内补办签注，之前累计的居住年限才能接上。']],
         c:gone?[{t:['거주등록부터 다시 한다','从居住登记重新办起'],fx:{hp:-1},run:s=>{s.permit={city:city(s),since:ym(s),issued:null,next:0};s.permitAsk=0;s.f.delete('permit')},r:['쌓아 둔 거주 연한이 처음으로 돌아갔다.','累计的居住年限归零了。']}]
         :[{t:[`창구에 가서 보충 갱신한다 (수수료 ${FEE}위안)`,`去窗口补办签注（工本费${FEE}元）`],fx:{cash:-FEE,hp:-1},run:s=>{s.permit.issued=ym(s);s.permit.late=0},r:['반나절을 줄 서서 새 도장을 받았다.','排了半天队，盖上了新的签注。']},
           {t:[`우편 수령으로 갱신한다 (수수료와 택배비 ${FEE+POST}위안)`,`办理邮寄签注（工本费加快递费${FEE+POST}元）`],fx:{cash:-(FEE+POST)},run:s=>{s.permit.issued=ym(s);s.permit.late=0},r:['며칠 뒤 택배로 새 거주증이 도착했다.','几天后，新的居住证快递到了。']},
@@ -947,19 +972,19 @@ function modernLifeCashFloor(s,fx){
     s=>STAGE(s)==='ad'&&s.modernLife?.started&&affairNow(s)&&!s.modernLife.coupleHousingResolved&&!s.modernLife.cohabWhoDone,
     {
       tz:['두 사람 중 누구와 살림을 합칠지 정해야 한다','得决定和两个人中的谁住到一起'],
-      t:['同居 · 누구와 함께 살까','同居 · 和谁一起住'],
+      t:['동거 · 누구와 함께 살까','同居 · 和谁一起住'],
       h:['중국에서는 연인이 함께 집을 구하면 보증금·월세와 임대 계약을 공동으로 부담하는 일이 많다. 계약서와 이웃, 공과금 고지서에 이름이 남기 때문에 비밀을 유지하기가 훨씬 어려워진다.','在中国，情侣合租或同居时，押金、房租和租赁合同往往要共同承担。合同、邻居和水电账单上都会留下名字，想继续瞒着就难多了。'],
-      x:s=>{const P=NM(s,curP(s)),O=NM(s,s.cheatWith);return[[`${P[0]}는 "이제 같이 살 집을 보자"고 한다. 그런데 ${O[0]}도 같은 말을 꺼냈다. 두 사람 모두와 이어 온 관계라, 이번에는 한쪽을 골라야 한다.`,`${P[1]}说“该一起找房子了”。可${O[1]}也说了同样的话。你同时维系着两段关系，这一次，必须选一个。`]]},
+      x:s=>{const P=NM(s,curP(s)),O=NM(s,s.cheatWith);return[[`${P[0]+josa(P[0],'는')} "이제 같이 살 집을 보자"고 한다. 그런데 ${O[0]}도 같은 말을 꺼냈다. 두 사람 모두와 이어 온 관계라, 이번에는 한쪽을 골라야 한다.`,`${P[1]}说“该一起找房子了”。可${O[1]}也说了同样的话。你同时维系着两段关系，这一次，必须选一个。`]]},
       c:s=>{const p=curP(s),o=s.cheatWith,P=NM(s,p),O=NM(s,o);return[
-        {t:[`${P[0]}와 함께 살 집을 구하고, ${O[0]}와의 관계는 비밀로 이어 간다`,`和${P[1]}一起找房子，继续瞒着和${O[1]}的关系`],rel:{[p]:1,[o]:-1},fx:{hp:-1},run:x=>{x.modernLife.cohabWhoDone=true;susSync(x);x.susT=Math.min(10,(x.susT||0)+2)},r:[`계약서에는 ${P[0]}의 이름이 나란히 적혔다. 휴대폰은 이제 한 집 안에서 숨겨야 한다.`,`合同上并排写下了${P[1]}的名字。从今往后，你得在同一个屋檐下藏好手机。`]},
-        {t:[`${O[0]}와 함께 살기로 하고, ${P[0]}와는 헤어진다`,`选择和${O[1]}同居，和${P[1]}分手`],rel:{[o]:2,[p]:-3},fx:{bond:-1},run:x=>{x.modernLife.cohabWhoDone=true;x.exKind='mine';dropAll(x);choosePartner(o)(x);x.f.add('cheater')},r:[`${P[0]}에게 모든 걸 말하고 짐을 쌌다. 오래 끌어 온 선택이었다. ${O[0]}와 새 집의 열쇠를 나눠 가졌다.`,`你把一切告诉${P[1]}，收拾了行李。这是拖了很久的选择。你和${O[1]}各拿了一把新家的钥匙。`]},
+        {t:[`${P[0]+josa(P[0],'와')} 함께 살 집을 구하고, ${O[0]}와의 관계는 비밀로 이어 간다`,`和${P[1]}一起找房子，继续瞒着和${O[1]}的关系`],rel:{[p]:1,[o]:-1},fx:{hp:-1},run:x=>{x.modernLife.cohabWhoDone=true;susSync(x);x.susT=Math.min(10,(x.susT||0)+2)},r:[`계약서에는 ${P[0]}의 이름이 나란히 적혔다. 휴대폰은 이제 한 집 안에서 숨겨야 한다.`,`合同上并排写下了${P[1]}的名字。从今往后，你得在同一个屋檐下藏好手机。`]},
+        {t:[`${O[0]+josa(O[0],'와')} 함께 살기로 하고, ${P[0]}와는 헤어진다`,`选择和${O[1]}同居，和${P[1]}分手`],rel:{[o]:2,[p]:-3},fx:{bond:-1},run:x=>{x.modernLife.cohabWhoDone=true;x.exKind='mine';dropAll(x);choosePartner(o)(x);x.f.add('cheater')},r:[`${P[0]}에게 모든 걸 말하고 짐을 쌌다. 오래 끌어 온 선택이었다. ${O[0]+josa(O[0],'와')} 새 집의 열쇠를 나눠 가졌다.`,`你把一切告诉${P[1]}，收拾了行李。这是拖了很久的选择。你和${O[1]}各拿了一把新家的钥匙。`]},
         {t:['둘 다 정리하고 당분간 혼자 산다','两边都了断，暂时一个人住'],rel:{[p]:-2,[o]:-2},fx:{hp:-1,dream:1},run:x=>{x.modernLife.cohabWhoDone=true;x.modernLife.coupleHousingResolved=true;x.exKind='mine';dropAll(x)},r:['두 사람 모두에게 따로 이야기했다. 한동안 연락이 끊겼고, 집은 혼자 쓰기로 했다.','你分别找两个人谈了。联系断了一阵，你决定先一个人住。']}]}});
   MODERN.daily.push(cohabWho);
   const cohabit=DE('ml_couple_housing',2014,2024,
     s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&(!!curP(s)||!!s.spouse||!!s.fiance)&&!s.modernLife.coupleHousingResolved&&(!s.modernLife.partnerHomeResolved||s.modernLife.cohabitation==='together')&&(!affairNow(s)||!!s.modernLife.cohabWhoDone)&&!(s.ldr&&s.ldr===curP(s)),
     {
       tz:['연인과 함께 살 집을 알아보기 시작했다','开始寻找和伴侣一起居住的房子'],
-      t:['同居 · 함께 살 집 정하기','同居 · 选择共同住所'],
+      t:['동거 · 함께 살 집 정하기','同居 · 选择共同住所'],
       h:['관계가 깊어지면서 함께 지낼 공간을 고민하게 됐다. 집의 위치와 크기에 따라 보증금과 월세가 크게 달라진다. 아래 금액은 두 사람이 부담하는 월 주거비 중 플레이어 몫을 단순화한 게임 수치다.','随着关系加深，你们开始考虑共同生活的空间。房屋位置和面积会显著影响押金与房租。以下金额是游戏简化的玩家个人承担部分。'],
       x:[['퇴근 후 부동산 앱을 함께 살펴봤다. 작은 집에서 시작할지, 조금 더 넓고 교통이 편리한 곳을 고를지 의견을 나눴다.','下班后，你们一起浏览租房信息，讨论是从小房子开始，还是选择更宽敞、交通更方便的住所。']],
       c:[
@@ -974,7 +999,7 @@ function modernLifeCashFloor(s,fx){
     s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.homeOwned&&!s.modernLife.homeSalePrompted,
     {
       tz:['이사나 자금 계획 때문에 집을 팔지 고민하게 됐다','因搬家或资金安排，你开始考虑是否出售房产'],
-      t:['房产交易 · 집을 팔까?','房产交易 · 주택 매도'],
+      t:['부동산 거래 · 집을 팔까?','房产交易 · 出售房屋'],
       h:['부동산 가격은 지역 경기와 시장 상황에 따라 오르거나 내릴 수 있다. 매도할 때는 중개·세금 등 거래 비용과 남은 주택담보대출을 정산해야 한다. 아래 거래 수수료는 게임용 단순화 수치다.','房价会随地区经济和市场状况上涨或下跌。出售时需要结算中介、税费等交易成本以及剩余房贷。以下交易费用为游戏简化数值。'],
       x:[['현재 집의 시세를 확인했다. 계속 보유해 살 수도 있고, 대출을 정리한 뒤 다른 곳으로 옮길 수도 있다.','你查看了房屋当前估值。可以继续持有自住，也可以结清贷款后搬到别处。']],
       c:[
@@ -989,7 +1014,7 @@ function modernLifeCashFloor(s,fx){
     s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&(s.modernLife.homeSaleCount||0)>0&&(Number(s.cash)||0)>=Math.round(360000*({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1)*.2)&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),
     {
       tz:['다시 집을 마련할 기회가 생겼다','再次出现了购房机会'],
-      t:['重新买房 · 다시 내 집 마련','重新买房 · 再次购置住房'],
+      t:['재구입 · 다시 내 집 마련','重新买房 · 再次购置住房'],
       h:['이전 주택을 매도한 뒤 자금과 신용 상태를 다시 점검했다. 이번에는 현재 시세와 매달 감당할 수 있는 대출금을 신중히 비교해야 한다.','出售之前的房产后，你重新检查了资金和信用状况。这次需要谨慎比较当前房价和每月能够承担的贷款。'],
       x:[['집을 다시 마련할 만큼 자금이 모였다. 이전보다 더 작은 집을 고를 수도 있고, 저축을 더 모을 수도 있다.','你已经积攒了足够的资金再次购房。可以选择比以前更小的房子，也可以继续储蓄。']],
       c:[
@@ -1009,12 +1034,12 @@ function modernLifeCashFloor(s,fx){
     s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.modernLife.homeOwned&&(s.modernLife.homeSaleCount||0)===0&&s.modernLife.homeDecision==='later'&&(Number(s.cash)||0)>=Math.round(360000*({bj:1.55,sh:1.55,sz:1.45,gd:1.3,zj:1.15}[s.p.o]||1)*.2)&&(Number(s.modernLife.creditScore===undefined?100:s.modernLife.creditScore)>=40),
     {
       tz:['내 집 마련을 다시 검토해 본다','再次考虑购置自己的住房'],
-      t:['买房计划 · 주택 구입 재검토','买房计划 · 重新考虑购房'],
+      t:['구입 계획 · 주택 구입 재검토','买房计划 · 重新考虑购房'],
       h:['지난번에는 매수를 미뤘지만, 저축과 소득이 달라졌다. 집값과 대출 상환액을 다시 비교해 볼 수 있다.','上次你推迟了购房，但储蓄和收入已经发生变化。现在可以重新比较房价和贷款金额。'],
       x:[['현재 자금으로 선택할 수 있는 주택을 살펴봤다. 무리하지 않는 범위에서 다시 결정할 수 있다.','你查看了目前资金能够选择的住房，可以在不勉强自己的范围内重新决定。']],
       c:[
-        {t:['외곽 기본형 주택을 구입한다','购买郊区基础型住宅'],if:s=>(Number(s.cash)||0)>=price(s,360000)*.2,run:s=>{const l=life(s),v=price(s,360000),loan=v*.8,year=+((s.D.scenes[s.i]||{}).y||2015);s.cash-=v*.2;l.homeOwned=true;l.housing='owned';l.rent=0;l.homeType='기본형';l.homeValue=v;l.homePurchasePrice=v;l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;l.mortgageBalance=loan;l.mortgagePrincipalMonthly=Math.round(loan/240);l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;l.homeDecision='bought';if(typeof syncMoney==='function')syncMoney(s)},r:['이번에는 감당할 수 있는 가격대의 집을 선택했다.','这次你选择了自己能够承担的房子。']},
-        {t:['도심 가족형 아파트를 구입한다','购买市区家庭型公寓'],if:s=>(Number(s.cash)||0)>=price(s,620000)*.2,run:s=>{const l=life(s),v=price(s,620000),loan=v*.8,year=+((s.D.scenes[s.i]||{}).y||2015);s.cash-=v*.2;l.homeOwned=true;l.housing='owned';l.rent=0;l.homeType='가족형';l.homeValue=v;l.homePurchasePrice=v;l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;l.mortgageBalance=loan;l.mortgagePrincipalMonthly=Math.round(loan/240);l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;l.homeDecision='bought';if(typeof syncMoney==='function')syncMoney(s)},r:['도심의 넓은 집을 마련했다. 매달 대출 상환을 꾸준히 관리해야 한다.','你买下了市区的宽敞住宅，需要持续管理每月的房贷。']},
+        {t:['외곽 기본형 주택을 구입한다','购买郊区基础型住宅'],if:s=>(Number(s.cash)||0)>=price(s,360000)*.2,run:s=>{window.mlBuyHome(s,360000,'기본형');s.modernLife.homeDecision='bought'},r:['이번에는 감당할 수 있는 가격대의 집을 선택했다.','这次你选择了自己能够承担的房子。']},
+        {t:['도심 가족형 아파트를 구입한다','购买市区家庭型公寓'],if:s=>(Number(s.cash)||0)>=price(s,620000)*.2,run:s=>{window.mlBuyHome(s,620000,'가족형');s.modernLife.homeDecision='bought'},r:['도심의 넓은 집을 마련했다. 매달 대출 상환을 꾸준히 관리해야 한다.','你买下了市区的宽敞住宅，需要持续管理每月的房贷。']},
         {t:['조금 더 저축하고 다음에 결정한다','继续储蓄，以后再决定'],run:s=>{s.modernLife.homeDecision='later'},r:['조급하게 결정하지 않고 자금을 더 모으기로 했다.','你决定不急于做决定，继续积累资金。']}
       ]
     });
@@ -1050,15 +1075,15 @@ function modernLifeCashFloor(s,fx){
     h:['매달 한 가지 운영 전략을 선택한다. 비용을 더 써서 성장과 매출을 노릴 수도 있고, 지출을 줄여 손실 위험을 낮출 수도 있다. 업종에 따라 효과가 다르다.','每个月选择一项经营策略。可以增加投入争取增长和营业额，也可以削减开支降低亏损风险。不同领域的策略效果各异。'],
     x:[['이번 달 운영 계획을 세워야 한다. 어떤 선택을 하느냐에 따라 매출과 비용, 다음 달의 사업 기반이 달라질 수 있다.','你需要制定本月经营计划。不同选择会影响营业额、成本和下个月的经营基础。']],
     c:[
-      {t:['요식업: 신메뉴·재료 품질에 투자한다','餐饮：投资新菜品与食材品质'],if:s=>s.modernLife.businessType==='food',run:s=>{const l=life(s);l.businessPlan='food_quality';l.businessPlanAnc=s.anc;l.businessCost=1800;l.businessBonus=3200;l.businessSkill=(l.businessSkill||0)+1},r:['재료와 메뉴를 개선했다. 비용은 늘었지만 입소문과 재방문을 기대할 수 있다。','你改进了食材和菜单。成本增加了，但有望带来口碑和回头客。']},
+      {t:['요식업: 신메뉴·재료 품질에 투자한다','餐饮：投资新菜品与食材品质'],if:s=>s.modernLife.businessType==='food',run:s=>{const l=life(s);l.businessPlan='food_quality';l.businessPlanAnc=s.anc;l.businessCost=1800;l.businessBonus=3200;l.businessSkill=(l.businessSkill||0)+1},r:['재료와 메뉴를 개선했다. 비용은 늘었지만 입소문과 재방문을 기대할 수 있다.','你改进了食材和菜单。成本增加了，但有望带来口碑和回头客。']},
       {t:['요식업: 배달 플랫폼과 판촉을 강화한다','餐饮：加强外卖平台与促销'],if:s=>s.modernLife.businessType==='food',run:s=>{const l=life(s);l.businessPlan='food_delivery';l.businessPlanAnc=s.anc;l.businessCost=1000;l.businessBonus=2300;l.businessSkill=(l.businessSkill||0)+1},r:['배달 주문과 신규 고객을 늘리는 데 집중했다. 주문은 늘 수 있지만 플랫폼 수수료도 발생한다.','你把重点放在外卖订单和新客上。订单可能增加，但平台也会收取佣金。']},
-      {t:['IT: 제품 개발과 서버 안정성에 투자한다','IT：投资产品开发与服务器稳定性'],if:s=>s.modernLife.businessType==='it',run:s=>{const l=life(s);l.businessPlan='it_product';l.businessPlanAnc=s.anc;l.businessCost=2600;l.businessBonus=4800;l.businessSkill=(l.businessSkill||0)+2},r:['개발 시간을 확보하고 서비스를 개선했다. 당장 비용은 들지만 장기 계약과 유료 이용자를 기대한다。','你投入时间改进产品和服务。虽然短期成本增加，但有望获得长期合同和付费用户。']},
-      {t:['IT: 유지보수·기업 계약 고객을 확보한다','IT：争取维护业务与企业合同客户'],if:s=>s.modernLife.businessType==='it',run:s=>{const l=life(s);l.businessPlan='it_contract';l.businessPlanAnc=s.anc;l.businessCost=700;l.businessBonus=2600;l.businessSkill=(l.businessSkill||0)+1},r:['기업 고객과 유지보수 계약을 논의했다. 대박은 어렵지만 반복 수입을 확보할 가능성이 생겼다。','你与企业客户洽谈了维护合同。虽然难以一夜暴富，但有机会获得稳定的重复收入。']},
-      {t:['유통: 잘 팔리는 상품을 추가 사입한다','零售：补充采购畅销商品'],if:s=>s.modernLife.businessType==='retail',run:s=>{const l=life(s);l.businessPlan='retail_stock';l.businessPlanAnc=s.anc;l.businessCost=2200;l.businessBonus=3900;l.businessSkill=(l.businessSkill||0)+1},r:['인기 상품의 재고를 늘렸다. 잘 팔리면 이익이 커지지만 재고 부담도 함께 커진다。','你增加了畅销商品的库存。卖得好时利润会提高，但库存压力也会增加。']},
-      {t:['유통: 광고보다 재고 회전과 비용 절감에 집중한다','零售：重视库存周转与成本控制，而非广告'],if:s=>s.modernLife.businessType==='retail',run:s=>{const l=life(s);l.businessPlan='retail_lean';l.businessPlanAnc=s.anc;l.businessCost=300;l.businessBonus=1200;l.businessSkill=(l.businessSkill||0)+1},r:['재고를 무리하게 늘리지 않고 잘 팔리는 상품 위주로 운영했다。','你没有盲目增加库存，而是集中经营畅销商品。']},
-      {t:['전문 서비스: 자격·기술 교육과 포트폴리오에 투자한다','专业服务：投资技能培训与作品集'],if:s=>s.modernLife.businessType==='service',run:s=>{const l=life(s);l.businessPlan='service_skill';l.businessPlanAnc=s.anc;l.businessCost=900;l.businessBonus=2500;l.businessSkill=(l.businessSkill||0)+2},r:['전문성을 높이는 데 투자했다. 다음 프로젝트의 단가를 높일 기반을 만들었다。','你投资提升专业能力，为提高下一个项目的报价打下基础。']},
-      {t:['전문 서비스: 신규 고객 영업과 소개 네트워크를 넓힌다','专业服务：拓展新客户与转介绍网络'],if:s=>s.modernLife.businessType==='service',run:s=>{const l=life(s);l.businessPlan='service_sales';l.businessPlanAnc=s.anc;l.businessCost=500;l.businessBonus=1800;l.businessSkill=(l.businessSkill||0)+1},r:['소개와 영업에 시간을 썼다. 계약을 따내면 수입이 늘지만 성사되지 않을 수도 있다。','你花时间拓展人脉和客户。若签下合同，收入会增加，但也可能没有成果。']},
-      {t:['이번 달은 신규 투자 없이 현금과 비용을 관리한다','本月不追加投资，优先管理现金与成本'],run:s=>{const l=life(s);l.businessPlan='conservative';l.businessPlanAnc=s.anc;l.businessCost=0;l.businessBonus=0},r:['무리한 확장 대신 현금 흐름을 지키기로 했다。','你决定不冒险扩张，而是优先维持现金流。']}
+      {t:['IT: 제품 개발과 서버 안정성에 투자한다','IT：投资产品开发与服务器稳定性'],if:s=>s.modernLife.businessType==='it',run:s=>{const l=life(s);l.businessPlan='it_product';l.businessPlanAnc=s.anc;l.businessCost=2600;l.businessBonus=4800;l.businessSkill=(l.businessSkill||0)+2},r:['개발 시간을 확보하고 서비스를 개선했다. 당장 비용은 들지만 장기 계약과 유료 이용자를 기대한다.','你投入时间改进产品和服务。虽然短期成本增加，但有望获得长期合同和付费用户。']},
+      {t:['IT: 유지보수·기업 계약 고객을 확보한다','IT：争取维护业务与企业合同客户'],if:s=>s.modernLife.businessType==='it',run:s=>{const l=life(s);l.businessPlan='it_contract';l.businessPlanAnc=s.anc;l.businessCost=700;l.businessBonus=2600;l.businessSkill=(l.businessSkill||0)+1},r:['기업 고객과 유지보수 계약을 논의했다. 대박은 어렵지만 반복 수입을 확보할 가능성이 생겼다.','你与企业客户洽谈了维护合同。虽然难以一夜暴富，但有机会获得稳定的重复收入。']},
+      {t:['유통: 잘 팔리는 상품을 추가 사입한다','零售：补充采购畅销商品'],if:s=>s.modernLife.businessType==='retail',run:s=>{const l=life(s);l.businessPlan='retail_stock';l.businessPlanAnc=s.anc;l.businessCost=2200;l.businessBonus=3900;l.businessSkill=(l.businessSkill||0)+1},r:['인기 상품의 재고를 늘렸다. 잘 팔리면 이익이 커지지만 재고 부담도 함께 커진다.','你增加了畅销商品的库存。卖得好时利润会提高，但库存压力也会增加。']},
+      {t:['유통: 광고보다 재고 회전과 비용 절감에 집중한다','零售：重视库存周转与成本控制，而非广告'],if:s=>s.modernLife.businessType==='retail',run:s=>{const l=life(s);l.businessPlan='retail_lean';l.businessPlanAnc=s.anc;l.businessCost=300;l.businessBonus=1200;l.businessSkill=(l.businessSkill||0)+1},r:['재고를 무리하게 늘리지 않고 잘 팔리는 상품 위주로 운영했다.','你没有盲目增加库存，而是集中经营畅销商品。']},
+      {t:['전문 서비스: 자격·기술 교육과 포트폴리오에 투자한다','专业服务：投资技能培训与作品集'],if:s=>s.modernLife.businessType==='service',run:s=>{const l=life(s);l.businessPlan='service_skill';l.businessPlanAnc=s.anc;l.businessCost=900;l.businessBonus=2500;l.businessSkill=(l.businessSkill||0)+2},r:['전문성을 높이는 데 투자했다. 다음 프로젝트의 단가를 높일 기반을 만들었다.','你投资提升专业能力，为提高下一个项目的报价打下基础。']},
+      {t:['전문 서비스: 신규 고객 영업과 소개 네트워크를 넓힌다','专业服务：拓展新客户与转介绍网络'],if:s=>s.modernLife.businessType==='service',run:s=>{const l=life(s);l.businessPlan='service_sales';l.businessPlanAnc=s.anc;l.businessCost=500;l.businessBonus=1800;l.businessSkill=(l.businessSkill||0)+1},r:['소개와 영업에 시간을 썼다. 계약을 따내면 수입이 늘지만 성사되지 않을 수도 있다.','你花时间拓展人脉和客户。若签下合同，收入会增加，但也可能没有成果。']},
+      {t:['이번 달은 신규 투자 없이 현금과 비용을 관리한다','本月不追加投资，优先管理现金与成本'],run:s=>{const l=life(s);l.businessPlan='conservative';l.businessPlanAnc=s.anc;l.businessCost=0;l.businessBonus=0},r:['무리한 확장 대신 현금 흐름을 지키기로 했다.','你决定不冒险扩张，而是优先维持现金流。']}
     ]
   });
   manage.repeat=true;manage.side=true;MODERN.daily.push(manage);
@@ -1101,20 +1126,20 @@ function modernLifeCashFloor(s,fx){
 
  const friends=DE('ml_friend_wedding',2012,2024,
   s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&marriageAge(s)>=23&&marriageAge(s)<=35&&(!s.modernLife.lastFriendWeddingYear||year(s)-s.modernLife.lastFriendWeddingYear>=2),{
-  tz:['친구의 결혼식 초대장이 도착했다','收到了朋友的婚礼请柬'],t:['친구의 결혼식과 红包','朋友的婚礼与红包'],
-  h:['중국 결혼식에서는 친척과 친구가 红包(축의금)을 전달하고 연회에서 오랜만에 친지와 동창을 만난다. 액수와 예절은 지역·관계·가정 형편에 따라 다르므로 무리할 필요는 없다.','中国婚礼上，亲友常会送红包，并在婚宴上与久未见面的亲友和同学相聚。金额和礼数因地区、关系与家庭情况而异，不必勉强攀比。'],
+  tz:['친구의 결혼식 초대장이 도착했다','收到了朋友的婚礼请柬'],t:['친구의 결혼식과 훙바오(红包)','朋友的婚礼与红包'],
+  h:['중국 결혼식에서는 친척과 친구가 훙바오(红包, 축의금)를 전달하고 연회에서 오랜만에 친지와 동창을 만난다. 액수와 예절은 지역·관계·가정 형편에 따라 다르므로 무리할 필요는 없다.','中国婚礼上，亲友常会送红包，并在婚宴上与久未见面的亲友和同学相聚。金额和礼数因地区、关系与家庭情况而异，不必勉强攀比。'],
   x:s=>[['동창 단체 대화방에 결혼식 사진이 올라왔다. '+region(s)[0]+' 이번에는 어떻게 축하할지 생각하게 된다.','同学群里传来了婚礼照片。'+region(s)[1]+' 你开始考虑这次该如何表达祝福。']],
   c:[
-   {t:['직접 참석해 축하하고 형편에 맞는 红包를 건넨다','亲自到场祝贺，按自己的能力送红包'],fx:{cash:s=>modernPrice(s,-300,'services'),bond:1},run:s=>{const l=life(s);l.lastFriendWeddingYear=year(s);l.friendWeddingCount=(l.friendWeddingCount||0)+1;s.fired.delete('ml_friend_wedding')},r:['오랜 친구들과 다시 만났다. 축의금보다 함께 축하하는 마음이 중요하다고 느꼈다.','你再次见到了老朋友。比起红包金额，一起分享喜悦更重要。']},
+   {t:['직접 참석해 축하하고 형편에 맞는 훙바오(红包)를 건넨다','亲自到场祝贺，按自己的能力送红包'],fx:{cash:s=>modernPrice(s,-300,'services'),bond:1},run:s=>{const l=life(s);l.lastFriendWeddingYear=year(s);l.friendWeddingCount=(l.friendWeddingCount||0)+1;s.fired.delete('ml_friend_wedding')},r:['오랜 친구들과 다시 만났다. 축의금보다 함께 축하하는 마음이 중요하다고 느꼈다.','你再次见到了老朋友。比起红包金额，一起分享喜悦更重要。']},
    {t:['고향까지 내려가 가족과 함께 참석한다','回老家，和家人一起参加婚礼'],fx:{cash:s=>modernPrice(s,-650,'services'),bond:2},run:s=>{const l=life(s);l.lastFriendWeddingYear=year(s);l.friendWeddingCount=(l.friendWeddingCount||0)+1},r:['오랜만에 고향 사람들을 만났다. 결혼식은 친구뿐 아니라 가족과의 관계도 이어 주었다.','你久违地见到了家乡的人。婚礼不仅连接着朋友，也维系着家人之间的关系。']},
-   {t:['일정이 맞지 않아 축하 메시지와 红包를 보낸다','时间不合适，发送祝福和红包'],fx:{cash:s=>modernPrice(s,-180,'services'),bond:1},run:s=>{life(s).lastFriendWeddingYear=year(s);s.fired.delete('ml_friend_wedding')},r:['직접 가지는 못했지만 축하 인사를 전했다.','虽然没能亲自到场，你还是送上了祝福。']},
+   {t:['일정이 맞지 않아 축하 메시지와 훙바오(红包)를 보낸다','时间不合适，发送祝福和红包'],fx:{cash:s=>modernPrice(s,-180,'services'),bond:1},run:s=>{life(s).lastFriendWeddingYear=year(s);s.fired.delete('ml_friend_wedding')},r:['직접 가지는 못했지만 축하 인사를 전했다.','虽然没能亲自到场，你还是送上了祝福。']},
    {t:['이번에는 참석하지 않고 생활비와 저축을 우선한다','这次不参加，优先安排生活费和储蓄'],run:s=>{life(s).lastFriendWeddingYear=year(s)},r:['축하하는 마음은 전했지만, 자신의 생활 기반을 지키는 것도 중요했다.','你表达了祝福，也明白守住自己的生活基础同样重要。']}
   ]});
  add(friends);
 
  const pressure=DE('ml_marriage_pressure',2012,2024,
   s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.spouse&&!s.fiance&&marriageAge(s)>=24&&marriageAge(s)<=35&&(!s.modernLife.lastMarriagePressureYear||year(s)-s.modernLife.lastMarriagePressureYear>=3),{
-  tz:['명절에 친척들이 결혼 계획을 묻는다','节日期间，亲戚们开始询问你的婚姻计划'],t:['催婚 · 결혼에 대한 가족의 기대','催婚 · 家庭对婚姻的期待'],
+  tz:['명절에 친척들이 결혼 계획을 묻는다','节日期间，亲戚们开始询问你的婚姻计划'],t:['결혼 독촉 · 결혼에 대한 가족의 기대','催婚 · 家庭对婚姻的期待'],
   h:['중국에서는 춘절 등 가족이 모이는 시기에 결혼과 소개팅(相亲)에 관한 질문을 받기도 한다. 세대·지역·가정마다 분위기는 다르며, 결혼하지 않는 선택도 존중받아야 한다.','在中国，春节等家庭团聚时，年轻人有时会被问到婚姻和相亲。不同世代、地区和家庭的氛围并不相同，不结婚也应被视为个人生活选择。'],
   x:s=>[['식사 도중 친척이 “언제 좋은 소식 들려줄 거니?”라고 묻는다. '+region(s)[0],'吃饭时，亲戚问：“什么时候才能听到你的好消息？”'+region(s)[1]]],
   c:[
@@ -1176,14 +1201,14 @@ function modernLifeCashFloor(s,fx){
  add(proposal);
 
  const registration=DE('ml_marriage_registration',2014,2024,
-  s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!!s.fiance&&!s.spouse&&s.modernLife.weddingBudgetResolved&&s.modernLife.weddingHeld&&!s.modernLife.marriageRegistered&&(!s.modernLife.weddingDelayed||s.anc>(s.modernLife.weddingDelayedAnc||0)),{
-  tz:['결혼식 준비를 마쳤다. 혼인 등록을 할까?','婚礼准备告一段落，要去办理结婚登记吗？'],t:['领证 · 혼인 등록과 결혼의 결정','领证 · 办理结婚登记'],
+  s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!!s.fiance&&!s.spouse&&s.modernLife.weddingBudgetResolved&&s.modernLife.weddingHeld&&!s.modernLife.marriageRegistered&&registrationOpen(s),{
+  tz:['결혼식 준비를 마쳤다. 혼인 등록을 할까?','婚礼准备告一段落，要去办理结婚登记吗？'],t:['링정(领证) · 혼인 등록과 결혼의 결정','领证 · 办理结婚登记'],
   h:['중국에서는 결혼식 연회와 법적 혼인 등록(结婚登记)이 구분된다. 가족 행사를 치렀더라도 두 사람이 혼인 등록을 할 시점과 의사는 별도로 확인할 필요가 있다.','在中国，婚宴和法律上的结婚登记是两回事。即使举办了家庭仪式，也需要另行确认双方是否愿意以及何时办理结婚登记。'],
   x:[['연인과 결혼식 준비를 마쳤다. 이제 민정국(民政局)에 가서 혼인 등록을 할지, 조금 더 기다릴지 결정해야 한다.','你们已经完成婚礼准备。现在要决定是否去民政局办理结婚登记，还是再等一段时间。']],
   c:[
    {t:['서로 동의해 혼인 등록을 하고 부부가 된다','双方同意办理结婚登记，正式成为夫妻'],set:['married_ok'],fx:{bond:2},run:s=>{const l=life(s);l.marriageRegistered=true;l.marriageYear=year(s);l.weddingDelayed=false;l.marriageDecision='registered'},r:['두 사람은 혼인 등록을 마쳤다. 이제 공동의 생활을 함께 꾸려 가게 됐다.','你们办理了结婚登记，从此开始共同经营生活。']},
-   {t:['혼인 등록은 1년 뒤로 미루고 서로의 준비 상태를 살핀다','把结婚登记推迟一年，再确认彼此是否准备妥当'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='delayed';s.fired.delete('ml_marriage_registration')},r:['결혼은 두 사람이 모두 준비됐을 때 하기로 했다.','你们决定等双方都准备好再结婚。']},
-   {t:['예식은 치렀지만 법적 혼인 등록은 당분간 하지 않는다','虽然举办了婚礼，但暂时不办理法律上的结婚登记'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='ceremony_only';s.fired.delete('ml_marriage_registration')},r:['가족 행사는 마쳤지만 법적 등록은 보류했다. 이후의 생활과 선택을 계속 논의하기로 했다.','家庭仪式已经完成，但法律登记暂缓。你们决定继续讨论今后的生活与选择。']}
+   {t:['혼인 등록은 1년 뒤로 미루고 서로의 준비 상태를 살핀다','把结婚登记推迟一年，再确认彼此是否准备妥当'],fx:{bond:1},run:s=>{delayRegistration(s)},r:['결혼은 두 사람이 모두 준비됐을 때 하기로 했다.','你们决定等双方都准备好再结婚。']},
+   {t:['예식은 치렀지만 법적 혼인 등록은 당분간 하지 않는다','虽然举办了婚礼，但暂时不办理法律上的结婚登记'],fx:{bond:1},run:s=>{declineRegistration(s)},r:['가족 행사는 마쳤지만 법적 등록은 보류했다. 이후의 생활과 선택을 계속 논의하기로 했다.','家庭仪式已经完成，但法律登记暂缓。你们决定继续讨论今后的生活与选择。']}
   ]});
  add(registration);
 
@@ -1192,7 +1217,7 @@ function modernLifeCashFloor(s,fx){
    tz:['별거 중인 배우자와 앞으로의 법적·생활상 관계를 정한다','与分居中的配偶商量今后的法律与生活安排'],
    t:['별거 이후, 혼인 관계를 어떻게 할까?','分居之后，婚姻关系该如何处理？'],
    h:['별거와 법적 이혼은 같은 일이 아니다. 감정적인 결별 뒤에도 주거, 재산, 자녀 돌봄, 법적 절차를 차분히 정리해야 한다. 관계를 회복할지, 이혼할지, 별거를 이어 갈지는 당사자의 의사와 안전을 우선해 결정한다.','分居并不等于法律上的离婚。感情破裂后，仍需处理住房、财产、子女照护和法律手续。是否修复关系、办理离婚或继续分居，应优先考虑当事人的意愿与安全。'],
-   x:s=>{const n=NM(s,s.spouse);return [[n[0]+'와 떨어져 지낸 시간이 이어지고 있다. 법적으로는 아직 부부지만, 앞으로의 생활을 더 미룰 수는 없다.','你和'+n[1]+'已经分居一段时间。法律上仍是夫妻，但不能再无限期拖延今后的安排。']]},
+   x:s=>{const n=NM(s,s.spouse);return [[n[0]+josa(n[0],'와')+' 떨어져 지낸 시간이 이어지고 있다. 법적으로는 아직 부부지만, 앞으로의 생활을 더 미룰 수는 없다.','你和'+n[1]+'已经分居一段时间。法律上仍是夫妻，但不能再无限期拖延今后的安排。']]},
    c:s=>{const id=s.spouse;return [
     {t:['서로 다시 대화하고 관계 회복을 시도한다','重新沟通，尝试修复关系'],rel:{[id]:2},fx:{bond:2},run:x=>{choosePartner(id)(x);x.marriageSeparated=false;const l=life(x);l.marriageSeparated=false;l.marriageSeparationResolved=true;l.marriageReconciledYear=year(x)},r:['두 사람은 다시 함께 살기로 서두르지 않고, 신뢰와 생활 규칙부터 천천히 회복하기로 했다.','你们没有急着恢复共同生活，而是决定先慢慢重建信任与日常规则。']},
     {t:['법적 이혼 절차를 진행하고 재산·양육 문제를 정리한다','办理法律离婚手续，并处理财产与子女抚养问题'],fx:{hp:1},run:x=>{const l=life(x);x.spouse=null;x.marriageSeparated=false;l.marriageRegistered=false;l.marriageSeparated=false;l.marriageEnded=true;l.divorceYear=year(x);l.marriageSeparationResolved=true;x.f.add('marriage_divorced')},r:['두 사람은 필요한 절차와 생활 정리를 마치고 각자의 삶을 다시 꾸리기로 했다.','你们完成了必要手续与生活安排，决定重新建立各自的生活。']},
@@ -1203,7 +1228,7 @@ function modernLifeCashFloor(s,fx){
 
  const midlife=DE('ml_midlife_single_choice',2021,2024,
   s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!s.spouse&&!s.fiance&&age(s)>=33&&!s.modernLife.midlifeMarriageChoice,{
-  tz:['서른 중반, 앞으로의 삶을 어떻게 꾸릴지 생각한다','三十五岁前后，开始思考今后想过怎样的生活'],t:['三十五岁 · 결혼과 비혼, 나만의 인생','三十五岁 · 婚姻、单身与自己的人生'],
+  tz:['서른 중반, 앞으로의 삶을 어떻게 꾸릴지 생각한다','三十五岁前后，开始思考今后想过怎样的生活'],t:['서른다섯 · 결혼과 비혼, 나만의 인생','三十五岁 · 婚姻、单身与自己的人生'],
   h:['주변 친구들의 결혼과 출산 소식이 이어져도 모든 사람이 같은 시기에 같은 선택을 할 필요는 없다. 늦은 결혼, 새로운 만남, 비혼, 동거 등 삶의 형태는 다양하다. 중요한 것은 주변의 압박이 아니라 자신의 의사와 생활 조건이다.','即使身边不断传来朋友结婚、生育的消息，也不代表每个人都必须在同一时间作出相同选择。晚婚、重新认识新朋友、单身或同居，都是不同的人生方式。重要的是个人意愿和现实条件，而不是外界压力。'],
   x:s=>[['어느덧 서른 중반이다. '+region(s)[0]+' 친구들의 삶은 서로 다른 방향으로 흘러가고, 이제 자신의 다음 시기를 생각해 볼 때가 됐다.','不知不觉已到三十五岁前后。'+region(s)[1]+' 朋友们走上了不同的人生道路，你也开始思考自己的下一阶段。']],
   c:[
@@ -1262,7 +1287,7 @@ function modernLifeCashFloor(s,fx){
     return{id:'ml_late_follow',k:'event',kl:['送命题 · 追加题','송명제 · 추가 문제'],
       t:['“그럼 말해 봐, 뭐가 잘못인데?” · 송명제 추가 문제','“那你说说，你错哪儿了？”'],
       h:['중국 연애 밈에서 \'送命题(쑹밍티)\'는 \'목숨을 내놓아야 풀 수 있는 문제\'라는 뜻으로, 어떻게 답해도 틀리기 쉬운 연인의 질문을 가리킨다. 정답은 보통 변명이 아니라 상대의 감정을 구체적으로 짚어 주는 것이다.','中国恋爱梗里的“送命题”，指怎么答都容易出错的恋人提问。标准答案往往不是辩解，而是具体说出对方的感受。'],
-      x:[[`${n[0]}가 팔짱을 끼고 당신을 바라본다. 정답이 정해져 있는 질문인지, 진심을 보려는 질문인지 알 수 없다.`,`${n[1]}抱着手臂看着你。你分不清这是一道有标准答案的题，还是想看你的真心。`]],
+      x:[[`${n[0]+josa(n[0],'가')} 팔짱을 끼고 당신을 바라본다. 정답이 정해져 있는 질문인지, 진심을 보려는 질문인지 알 수 없다.`,`${n[1]}抱着手臂看着你。你分不清这是一道有标准答案的题，还是想看你的真心。`]],
       c:[
         {t:['“게임하느라 세 시간 답을 못 했어. 기다리는 동안 뒷전이 된 기분이었을 것 같아.” 구체적으로 짚는다','“我只顾着打游戏，三个小时没回你。你等的时候，肯定觉得自己被放在了后面。”'],rel:{[p]:2},fx:{bond:1},set:['lr_good'],r:['“……还算你有良心。”(……그래도 양심은 있네.) 상대의 어깨가 천천히 내려갔다. 송명제를 무사히 통과했다. 업적 「送命题幸存者」를 획득했다.','“……还算你有良心。”对方的肩膀慢慢放松下来。你顺利通过了这道送命题。获得成就「送命题幸存者」。']},
         {t:['“내가 다 잘못했어. 전부 내 탓이야.” 뭉뚱그려 사과한다','“我哪儿都错了，都是我的错。”笼统地认错'],rel:{[p]:-2},set:['lr_perf'],r:['“你就是在敷衍我。”(그냥 대충 넘기려는 거지.) 가장 흔한 오답이다. 구체적인 이유 없는 사과는 사과로 들리지 않는다. 업적 「万能认错」를 획득했다.','“你就是在敷衍我。”这是最常见的错误答案。没有具体理由的道歉，听起来就不像道歉。获得成就「万能认错」。']},
@@ -1285,11 +1310,11 @@ function modernLifeCashFloor(s,fx){
    s=>adult(s)&&s.modernLife?.started&&s.modernLife.insuranceReviewed&&['employed','contract'].includes(s.modernLife.jobStatus)&&((s.f&&(s.f.has('career_switch')||s.f.has('career_retrain')))||s.modernLife.reemploy||s.modernLife.applications>0)&&!s.modernLife.insuranceTransferResolved,{
     tz:['이직한 뒤 사회보험 납부 기록을 이어야 한다','换工作后，需要衔接社会保险缴费记录'],
     t:['이직과 사회보험의 연속성','换工作与社会保险连续缴纳'],
-    h:['중국에서 직장을 옮길 때는 기존 사회보험 납부 기록과 새 직장의 가입 절차를 확인해야 한다. 지역을 옮기는 경우 이전·转移接续 절차와 실제 적용 시점도 확인할 필요가 있다. 납부 공백과 개인 부담은 가입 유형과 지역에 따라 달라진다.','在中国更换工作时，需要核对原有社保缴费记录和新单位的参保手续。跨地区就业还要了解转移接续流程和实际生效时间。缴费中断与个人负担会因参保类型和地区而异。'],
+    h:['중국에서 직장을 옮길 때는 기존 사회보험 납부 기록과 새 직장의 가입 절차를 확인해야 한다. 지역을 옮기는 경우 이전·승계(转移接续) 절차와 실제 적용 시점도 확인할 필요가 있다. 납부 공백과 개인 부담은 가입 유형과 지역에 따라 달라진다.','在中国更换工作时，需要核对原有社保缴费记录和新单位的参保手续。跨地区就业还要了解转移接续流程和实际生效时间。缴费中断与个人负担会因参保类型和地区而异。'],
     x:[['이직을 마치고 첫 급여명세서를 받았다. 이전 회사의 사회보험 납부가 언제 끝났는지, 새 회사의 가입은 언제 시작되는지 확인해야 한다는 생각이 들었다.','换工作后，你拿到了第一张新工资单。你意识到需要确认上一家公司的社保何时停止，以及新单位从何时开始缴纳。']],
     c:[
      {t:['이전 납부 기록과 새 회사의 가입 내역을 모두 확인한다','核对原单位缴费记录和新单位参保信息'],fx:{cash:s=>modernPrice(s,-100,'services'),dream:1},run:s=>{const l=life(s);l.insuranceTransferResolved=true;l.insuranceTransferChecked=true;l.insured=true;l.insuranceGap=false},r:['인사 담당자와 납부 내역을 대조하고 필요한 이전 절차를 확인했다. 기록을 확인해 두니 노후 준비도 조금 더 구체적으로 보였다.','你与人事核对了缴费记录，并确认了所需的转移手续。记录清楚后，养老规划也变得更具体。']},
-     {t:['지역 사회보험 창구에 문의해 이전·续缴 절차를 확인한다','向当地社保窗口咨询转移接续手续'],fx:{cash:s=>modernPrice(s,-50,'services'),hp:-1},run:s=>{const l=life(s);l.insuranceTransferResolved=true;l.insuranceTransferChecked=true;l.insuranceDeskConsulted=true},r:['지역과 가입 유형에 따라 절차가 다르다는 설명을 들었다. 확인한 내용을 새 회사와 공유하기로 했다.','你了解到手续会因地区和参保类型而不同，并决定把确认的信息告知新单位。']},
+     {t:['지역 사회보험 창구에 문의해 이전·계속 납부(续缴) 절차를 확인한다','向当地社保窗口咨询转移接续手续'],fx:{cash:s=>modernPrice(s,-50,'services'),hp:-1},run:s=>{const l=life(s);l.insuranceTransferResolved=true;l.insuranceTransferChecked=true;l.insuranceDeskConsulted=true},r:['지역과 가입 유형에 따라 절차가 다르다는 설명을 들었다. 확인한 내용을 새 회사와 공유하기로 했다.','你了解到手续会因地区和参保类型而不同，并决定把确认的信息告知新单位。']},
      {t:['당장은 급여와 업무 적응을 우선하고 다음 달 다시 확인한다','暂时优先适应新工作，下个月再确认'],fx:{hp:1},run:s=>{const l=life(s);l.insuranceTransferResolved=true;l.insuranceGap=l.insured===false;l.insuranceReviewDeferred=true},r:['새 업무에 적응하느라 확인을 미뤘다. 다음 급여명세서를 받을 때는 반드시 다시 살펴보기로 했다.','你忙着适应新工作，暂时推迟了确认。你提醒自己，下次拿到工资单时一定要重新检查。']}
     ]
    }),
@@ -1309,7 +1334,7 @@ function modernLifeCashFloor(s,fx){
    s=>adult(s)&&s.modernLife?.started&&s.f?.has('BJ_childcare_work_return_seen')&&!s.modernLife.parentingValuesResolved,{
     tz:['아이를 어떻게 키울지, 부모의 기준을 맞춰 본다','讨论如何养育孩子，协调父母双方的教育观念'],
     t:['비교보다 아이의 속도를 존중하기','尊重孩子自己的成长节奏，而不是互相比较'],
-    h:['중국의 도시 생활에서는 조기교육과 성적 경쟁, 이른바 “鸡娃”에 대한 부담을 느끼는 부모도 있다. 아이의 관심과 발달을 존중하면서도 생활 습관과 배움의 기회를 마련하는 균형이 필요하다.','在中国城市生活中，一些父母会感受到早教和成绩竞争，也就是所谓“鸡娃”的压力。既要尊重孩子的兴趣与成长节奏，也要为良好习惯和学习机会创造条件。'],
+    h:['중국의 도시 생활에서는 조기교육과 성적 경쟁, 이른바 “지와(鸡娃)”에 대한 부담을 느끼는 부모도 있다. 아이의 관심과 발달을 존중하면서도 생활 습관과 배움의 기회를 마련하는 균형이 필요하다.','在中国城市生活中，一些父母会感受到早教和成绩竞争，也就是所谓“鸡娃”的压力。既要尊重孩子的兴趣与成长节奏，也要为良好习惯和学习机会创造条件。'],
     x:[['어린이집 친구들의 특별활동과 학습 이야기를 듣고 나니 우리 아이에게도 무언가 더 해 줘야 할 것 같은 마음이 들었다. 하지만 아이가 무엇을 좋아하는지, 부모의 기대가 앞서고 있는지 먼저 생각해 보기로 했다.','听到托育机构里其他孩子参加兴趣班和学习的消息，你也觉得是不是该为自己的孩子多做些什么。但你决定先想想孩子真正喜欢什么，以及父母的期待是否走在了孩子前面。']],
     c:[
      {t:['아이의 관심을 관찰하고 놀이와 독서로 자연스럽게 경험을 넓힌다','观察孩子的兴趣，通过游戏和阅读自然拓展体验'],fx:{bond:1,dream:1},run:s=>{life(s).parentingValuesResolved=true;life(s).parentingStyle='interest'},r:['아이에게 맞는 속도를 찾기로 했다. 함께 책을 읽고 놀며 작은 변화를 살피는 시간이 늘었다.','你们决定寻找适合孩子的节奏。一起阅读、游戏，并留意孩子细微变化的时间增加了。']},
@@ -1326,7 +1351,7 @@ function modernLifeCashFloor(s,fx){
     {id:'zhou',kind:'marriage',title:['교실 밖에서도 함께 걷는 길','走出教室后的共同道路'],
      tz:['저우린과 결혼한 뒤, 일과 가족의 미래를 다시 상의한다','与周琳结婚后，你们重新商量工作与家庭的未来'],
      h:['교사의 전근과 승진은 개인의 경력뿐 아니라 가족의 거주지, 자녀 교육, 부모 돌봄에도 영향을 준다. 어느 한쪽의 희생을 당연하게 여기지 않고 두 사람의 장기 계획을 함께 세우는 것이 중요하다.','教师调动与晋升不仅影响个人职业，也会牵动家庭居住地、子女教育和照顾长辈的安排。重要的是共同规划，而不是把任何一方的牺牲视为理所当然。'],
-     x:n=>[`결혼 후에도 ${n[0]}는 학생들의 상담과 수업 준비로 바빴다. 새 학기에는 교육 지원이 더 좋은 지역으로 옮길 기회가 생겼다. “우리 둘의 생활도 생각해야 하니까, 이번에는 혼자 결정하고 싶지 않아.”`,`结婚后，${n[1]}仍忙于学生辅导和备课。新学期有机会调往教育资源更好的地区：“这次我不想一个人决定，毕竟也要考虑我们的生活。”`],
+     x:n=>[`결혼 후에도 ${n[0]+josa(n[0],'는')} 학생들의 상담과 수업 준비로 바빴다. 새 학기에는 교육 지원이 더 좋은 지역으로 옮길 기회가 생겼다. “우리 둘의 생활도 생각해야 하니까, 이번에는 혼자 결정하고 싶지 않아.”`,`结婚后，${n[1]}仍忙于学生辅导和备课。新学期有机会调往教育资源更好的地区：“这次我不想一个人决定，毕竟也要考虑我们的生活。”`],
      choices:[
       {t:['함께 이주하고 두 사람의 직업 계획을 다시 짠다','一起搬迁，重新安排两人的职业计划'],fx:{bond:2,dream:1},rel:{zhou:2},r:['두 사람은 각자의 경력을 이어 갈 방법을 하나씩 찾아냈다. 새 동네에서 저우린은 교실을, 당신은 새로운 일상을 천천히 만들어 갔다.','你们逐步找到兼顾双方事业的办法。在新的街区，周琳重新熟悉教室，你也慢慢建立起新的日常。']},
       {t:['당분간 주말 부부로 지내며 이동 시점을 다시 정한다','暂时周末团聚，重新商定搬迁时间'],fx:{bond:1,hp:-1},rel:{zhou:1},r:['떨어져 지내는 시간이 쉽지는 않았지만, 언제 다시 함께 살지 구체적인 날짜를 정했다. 기다림이 막연한 희생이 되지 않도록 두 사람은 계속 대화했다.','分开生活并不容易，但你们约定了重新同住的具体时间。为了不让等待变成无期限的牺牲，你们一直保持沟通。']},
@@ -1415,7 +1440,7 @@ function modernLifeCashFloor(s,fx){
   const scare=DE('ml_affair_scare',2008,2013,s=>carry(s)&&s.fired.has('ml_affair_carry')&&!s.fired.has('ml_affair_scare'),{
     tz:['잠금 화면에 뜬 메시지 미리보기','锁屏上弹出的消息预览'],
     t:['들킬 뻔한 밤','差点露馅的夜晚'],h:note,
-    x:s=>{const{P,O}=names(s);return[[`${P[0]}와 밥을 먹는 사이, 테이블에 올려 둔 휴대폰 화면이 켜졌다. ${O[0]}의 이름과 메시지 미리보기가 그대로 떴다. ${P[0]}의 시선이 잠깐 화면에 머물렀다.`,`和${P[1]}吃饭时，桌上的手机亮了。${O[1]}的名字和消息预览一览无余。${P[1]}的目光在屏幕上停了一瞬。`]]},
+    x:s=>{const{P,O}=names(s);return[[`${P[0]+josa(P[0],'와')} 밥을 먹는 사이, 테이블에 올려 둔 휴대폰 화면이 켜졌다. ${O[0]}의 이름과 메시지 미리보기가 그대로 떴다. ${P[0]}의 시선이 잠깐 화면에 머물렀다.`,`和${P[1]}吃饭时，桌上的手机亮了。${O[1]}的名字和消息预览一览无余。${P[1]}的目光在屏幕上停了一瞬。`]]},
     c:s=>{const{P,O}=names(s),p=curP(s),o=s.cheatWith;return[
       {t:['"스팸이야, 광고." 태연하게 화면을 뒤집는다','“垃圾广告。”若无其事地把手机扣过去'],rel:{[p]:-1},run:x=>bump(x,2),r:['넘어가긴 했다. 하지만 그 뒤로 상대가 내 휴대폰을 한 번 더 보게 됐다.','糊弄过去了。可从那以后，对方多看了你的手机一眼。']},
       {t:['자연스럽게 화제를 돌리고, 그날 밤 대화방을 전부 정리한다','自然地岔开话题，当晚把聊天记录全清了'],fx:{hp:-1},rel:{[o]:-1},run:x=>bump(x,1),r:['가슴이 쿵쿵 뛰었다. 이제 흔적은 거의 없다. 대신 마음 한쪽이 계속 불안하다.','心跳得厉害。痕迹几乎没了，可心里一直悬着。']},
@@ -1426,7 +1451,7 @@ function modernLifeCashFloor(s,fx){
     x:s=>{const{P,O}=names(s);return[[`${P[0]}의 "오늘 뭐 했어?" 한마디에도 심장이 내려앉는다. 둘러대는 말이 점점 자연스러워지는 게 오히려 무섭다. 새벽 세 시, 두 사람의 연락처를 번갈아 보다 잠을 놓쳤다.`,`光是${P[1]}一句“今天干嘛了？”，心就往下沉。谎话说得越来越自然，反而让你害怕。凌晨三点，你在两个联系人之间来回翻看，彻底睡不着。`]]},
     c:s=>{const{P,O}=names(s),b=typeof NM==='function'&&s.rel.best&&!s.rel.best.gone?NM(s,'best'):null,p=curP(s),o=s.cheatWith;return[
       {t:['아무에게도 말하지 않고 버텨 본다','谁也不说，硬撑着'],fx:{hp:-1,hp:-1},run:x=>bump(x,1),r:['낮에는 멀쩡한 척했다. 밤마다 천장만 보게 됐다.','白天装作没事，夜里只能盯着天花板。']},
-      ...(b?[{t:[`${b[0]}에게만 털어놓는다`,`只对${b[1]}说了`],fx:{hp:1},rel:{best:1},run:x=>bump(x,1),r:[`${b[0]}가 한숨을 쉬었다. "그러다 둘 다 잃는다." 속은 시원한데, 말이 계속 귀에 남았다.`,`${b[1]}叹了口气：“这样下去，两边都会丢。”心里轻松了些，可这话一直在耳边。`]}]:[]),
+      ...(b?[{t:[`${b[0]}에게만 털어놓는다`,`只对${b[1]}说了`],fx:{hp:1},rel:{best:1},run:x=>bump(x,1),r:[`${b[0]+josa(b[0],'가')} 한숨을 쉬었다. "그러다 둘 다 잃는다." 속은 시원한데, 말이 계속 귀에 남았다.`,`${b[1]}叹了口气：“这样下去，两边都会丢。”心里轻松了些，可这话一直在耳边。`]}]:[]),
       {t:[`${O[0]}에게 "이제 그만하자"고 말한다`,`对${O[1]}说：“到此为止吧。”`],fx:{hp:-1},rel:{[o]:-2},run:endIt,r:['답장이 오기까지 한 시간이 걸렸다. "…알았어." 그것뿐이었다. 오랜만에 푹 잤다.','等了一个小时才收到回复：“……知道了。”仅此而已。你很久没睡得这么沉。']},
       {t:[`${P[0]}에게 모든 걸 말하기로 마음먹는다`,`下决心把一切告诉${P[1]}`],fx:{bond:-1,hp:-1},rel:{[p]:-2,[o]:-1},run:x=>{endIt(x);bump(x,3)},r:['말하는 데 십 분, 침묵은 훨씬 길었다. 어떻게 끝나든 더는 숨기지 않아도 된다.','说出来只用了十分钟，沉默却长得多。无论结局如何，你不必再瞒了。']}]}});
   [carryEv,scare,anx].forEach(e=>MODERN.daily.push(e));
@@ -1444,7 +1469,7 @@ function modernLifeCashFloor(s,fx){
    const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.incomeGrowth=true;
    return{kl:['共同生活 · 收入变化','공동생활 · 소득의 변화'],t:['연인의 월급이 달라진 날','伴侣收入增加的日子'],
     h:['직업과 경력이 쌓이면서 연인의 소득에도 변화가 생겼다. 하지만 소득이 늘었다고 두 사람의 생활 방식까지 저절로 정해지는 것은 아니다.','随着职业发展，伴侣的收入也发生了变化。但收入增加，并不意味着两个人的生活方式会自动改变。'],
-    x:[[n[0]+'가 급여 명세서를 보다가 웃었다. 이번 달 수입이 꽤 늘었다고 한다. '+n[0]+'는 그 돈을 어떻게 쓸지 아직 정하지 않았지만, 한결 여유로운 표정이었다.',n[1]+'看着工资单笑了起来。这个月的收入增加了不少。'+n[1]+'还没决定怎么安排这笔钱，但神情明显轻松了许多。']],
+    x:[[n[0]+josa(n[0],'가')+' 급여 명세서를 보다가 웃었다. 이번 달 수입이 꽤 늘었다고 한다. '+n[0]+josa(n[0],'는')+' 그 돈을 어떻게 쓸지 아직 정하지 않았지만, 한결 여유로운 표정이었다.',n[1]+'看着工资单笑了起来。这个月的收入增加了不少。'+n[1]+'还没决定怎么安排这笔钱，但神情明显轻松了许多。']],
     c:[
      {t:['고생한 만큼 좋은 일이 생겼다며 진심으로 축하한다','真心祝贺对方，告诉对方这是辛苦后的收获'],fx:{bond:2},rel:{[p]:2},r:['두 사람은 좋아하는 음식을 먹으며 작은 축하를 했다. 소득의 변화가 함께 기뻐할 일이 되었다.','你们吃了喜欢的食物，简单庆祝了一下。收入的变化也成了可以一起高兴的事。']},
      {t:['앞으로의 생활에서 서로 원하는 것을 이야기한다','聊聊今后各自期待的生活'],fx:{bond:1,dream:1},rel:{[p]:1},r:['돈을 어떻게 쓸지 정하기보다 서로 어떤 생활을 원하는지 먼저 나눴다.','你们没有急着决定钱怎么花，而是先聊起彼此期待怎样的生活。']},
@@ -1455,7 +1480,7 @@ function modernLifeCashFloor(s,fx){
    const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.spending=true;
    return{kl:['共同生活 · 消费习惯','공동생활 · 소비 습관'],t:['택배 상자가 쌓인 현관','玄关堆起的快递箱'],
     h:['함께 살다 보면 각자 돈을 쓰는 방식이 자연스럽게 드러난다. 소비 습관은 단순히 옳고 그름의 문제가 아니라, 무엇에 만족과 안정을 느끼는지와도 이어져 있다.','共同生活后，彼此的消费习惯会逐渐显现。消费方式不只是对错问题，也与一个人从什么事情中获得满足和安全感有关。'],
-    x:[[ '현관 한쪽에 택배 상자가 몇 개 놓여 있었다. '+n[0]+'는 업무에 필요한 물건과 좋아하는 취미 용품을 샀다고 설명했다. 최근 개인 소비가 늘어난 것도 사실이었다.','玄关一角放着几个快递箱。'+n[1]+'解释说，买的是工作需要的东西和喜欢的兴趣用品。最近个人消费确实增加了。']],
+    x:[[ '현관 한쪽에 택배 상자가 몇 개 놓여 있었다. '+n[0]+josa(n[0],'는')+' 업무에 필요한 물건과 좋아하는 취미 용품을 샀다고 설명했다. 최근 개인 소비가 늘어난 것도 사실이었다.','玄关一角放着几个快递箱。'+n[1]+'解释说，买的是工作需要的东西和喜欢的兴趣用品。最近个人消费确实增加了。']],
     c:[
      {t:['무엇이 필요했고 무엇이 즐거웠는지 먼저 들어 본다','先听听哪些是必需品，哪些带来了快乐'],fx:{bond:2},rel:{[p]:2},r:['상대는 자신이 돈을 쓰는 이유를 차분히 설명했다. 판단보다 이해가 먼저라는 걸 알게 됐다.','对方平静地解释了花钱的理由。你意识到，比起评判，理解更重要。']},
      {t:['공동생활비와 개인 소비의 경계만 확인한다','只确认共同生活费与个人消费的界限'],fx:{bond:1},rel:{[p]:1},r:['각자 자유롭게 쓸 돈과 함께 책임질 비용을 구분하자 불필요한 오해가 줄었다.','区分各自可以自由支配的钱和共同承担的费用后，不必要的误会减少了。']},
@@ -1466,7 +1491,7 @@ function modernLifeCashFloor(s,fx){
    const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.savingsMilestone=true;
    return{kl:['共同生活 · 储蓄','공동생활 · 저축'],t:['연인이 모아 둔 비상금','伴侣攒下的应急储蓄'],
     h:['꾸준히 일하고 소비를 조절한 결과, 연인에게도 자신만의 여유 자금이 생겼다. 각자의 저축은 개인의 안전망이면서 함께 살아갈 때 서로를 안심시키는 기반이 될 수 있다.','持续工作并调整消费后，伴侣也攒下了一笔个人余钱。个人储蓄既是自己的安全网，也能成为共同生活时彼此安心的基础。'],
-    x:[[n[0]+'가 통장 잔액을 보여 주었다. 예상보다 꽤 많은 돈이 모여 있었다. '+n[0]+'는 이 돈을 당장 쓰기보다 혹시 모를 상황에 대비해 두고 싶다고 했다.',n[1]+'给你看了账户余额。里面攒下的钱比预想的多。'+n[1]+'说，比起马上花掉，更想把这笔钱留作应急。']],
+    x:[[n[0]+josa(n[0],'가')+' 통장 잔액을 보여 주었다. 예상보다 꽤 많은 돈이 모여 있었다. '+n[0]+josa(n[0],'는')+' 이 돈을 당장 쓰기보다 혹시 모를 상황에 대비해 두고 싶다고 했다.',n[1]+'给你看了账户余额。里面攒下的钱比预想的多。'+n[1]+'说，比起马上花掉，更想把这笔钱留作应急。']],
     c:[
      {t:['스스로 만든 안전망이라며 응원한다','鼓励对方，说这是靠自己建立的安全感'],fx:{bond:2},rel:{[p]:2},r:['연인은 안도한 듯 웃었다. 서로의 경제적 독립을 존중하는 일이 관계에도 도움이 됐다.','伴侣安心地笑了。尊重彼此的经济独立，也让关系更加稳固。']},
      {t:['언젠가 함께하고 싶은 경험을 이야기한다','聊聊以后想一起体验的事情'],fx:{bond:1,dream:1},rel:{[p]:1},r:['당장 돈을 합치지는 않았지만 함께 꾸릴 미래에 대해 조금 더 구체적으로 이야기했다.','你们没有立刻合并资金，却更具体地聊起了想共同创造的未来。']},
@@ -1477,7 +1502,7 @@ function modernLifeCashFloor(s,fx){
    const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.incomeInstability=true;
    return{kl:['共同生活 · 工作压力','공동생활 · 일과 소득의 불안'],t:['평소보다 무거운 퇴근길','比平时更沉重的下班路'],
     h:['프리랜서의 수입 공백이나 직장의 불안정은 개인의 문제가 아니라 함께 사는 사람의 생활 리듬에도 영향을 준다. 이럴 때는 상대를 몰아붙이기보다 상황과 감정을 먼저 살피는 대화가 필요하다.','自由职业收入中断或工作不稳定，不只影响个人，也会影响共同生活的节奏。这时，比起责备，更需要先了解对方的处境和感受。'],
-    x:[[n[0]+'가 요즘 일이 예전 같지 않다고 털어놓았다. 이번 달 수입도 줄었고, 공동생활비 분담을 제때 채우지 못한 것이 마음에 걸린다고 했다.',n[1]+'坦言最近工作不如从前。这个月收入也减少了，没能按时承担共同生活费用让'+n[1]+'很介意。']],
+    x:[[n[0]+josa(n[0],'가')+' 요즘 일이 예전 같지 않다고 털어놓았다. 이번 달 수입도 줄었고, 공동생활비 분담을 제때 채우지 못한 것이 마음에 걸린다고 했다.',n[1]+'坦言最近工作不如从前。这个月收入也减少了，没能按时承担共同生活费用让'+n[1]+'很介意。']],
     c:[
      {t:['당장 해결책을 요구하지 않고 이야기를 들어 준다','不急着要求解决办法，先认真倾听'],fx:{bond:2,hp:1},rel:{[p]:2},r:['상대는 한참 이야기를 한 뒤 조금 편안해졌다. 당장 답을 찾지 못해도 혼자가 아니라는 사실이 힘이 되었다.','对方说了很久，终于放松了一些。即使暂时找不到答案，知道自己并非独自面对，也成了力量。']},
      {t:['상황이 나아질 때까지 공동생활의 우선순위를 함께 살핀다','在情况好转前，一起梳理共同生活的优先事项'],fx:{bond:1,dream:1},rel:{[p]:1},r:['두 사람은 꼭 필요한 비용과 미뤄도 되는 일을 구분했다. 누구 한 사람에게 책임을 몰아주지 않기로 했다.','你们区分了必要开支和可以暂缓的事项，也决定不把责任全部压在一个人身上。']},
@@ -1493,9 +1518,9 @@ function modernLifeCashFloor(s,fx){
    const debt=Math.max(0,Number(ph.sharedArrears)||0),share=Math.max(25,Math.min(70,Math.round((Number(ph.lastIncome)||0)/Math.max(1,(Number(ph.lastIncome)||0)+(Number(l.lastIncome)||0))*100)));
    return{kl:['共同生活 · 费用分担','공동생활 · 생활비 분담'],t:['쌓여 가는 공동생활비','不断累积的共同生活费'],
     h:['共同生活费由双方共同承担，但收入、个人消费和工作稳定性会影响实际分担能力。比起把欠款简单归咎于某一方，更重要的是确认账目、重新协商比例。','공동생활비는 함께 책임지는 비용이지만 소득과 개인 소비, 직업 안정성에 따라 실제 부담 능력은 달라진다. 미납을 한쪽의 탓으로만 돌리기보다 내역을 확인하고 분담 방식을 다시 합의할 필요가 있다.'],
-    x:[[n[0]+'가 공동생활비 정산 내역을 조심스럽게 꺼냈다. 미납액은 '+debt.toLocaleString('ko-KR')+'위안까지 쌓였다. '+n[0]+'는 일부러 피한 것은 아니라며, 최근 생활비를 어떻게 나눠야 할지 모르겠다고 말했다.',n[1]+'小心翼翼地拿出共同生活费的结算记录。欠款已经累积到'+debt.toLocaleString('zh-CN')+'元。'+n[1]+'说并非故意拖欠，只是不知道最近该怎么分担生活开支。']],
+    x:[[n[0]+josa(n[0],'가')+' 공동생활비 정산 내역을 조심스럽게 꺼냈다. 미납액은 '+debt.toLocaleString('ko-KR')+'위안까지 쌓였다. '+n[0]+josa(n[0],'는')+' 일부러 피한 것은 아니라며, 최근 생활비를 어떻게 나눠야 할지 모르겠다고 말했다.',n[1]+'小心翼翼地拿出共同生活费的结算记录。欠款已经累积到'+debt.toLocaleString('zh-CN')+'元。'+n[1]+'说并非故意拖欠，只是不知道最近该怎么分担生活开支。']],
     c:[
-     {t:['내가 미납액을 대신 내고 이번 달은 정리한다','由我先补上欠款，把这个月的账结清'],if:x=>(Number(x.cash)||0)>=debt,fx:{bond:-1},rel:{[p]:1},run:x=>{const q=record(x);x.cash=Math.max(0,(Number(x.cash)||0)-debt);q.sharedArrears=0;q.arrearsMonths=0;q.playerAdvanceDebt=(Number(q.playerAdvanceDebt)||0)+debt;if(typeof syncMoney==='function')syncMoney(x)},r:['당장의 미납은 사라졌다. '+n[0]+'는 고맙다고 했지만, 당신은 이 돈을 언제 어떻게 돌려받을지 마음 한구석에 남았다.','欠款暂时清零了。'+n[1]+'向你道谢，但你心里仍惦记着这笔钱以后该如何处理。']},
+     {t:['내가 미납액을 대신 내고 이번 달은 정리한다','由我先补上欠款，把这个月的账结清'],if:x=>(Number(x.cash)||0)>=debt,fx:{bond:-1},rel:{[p]:1},run:x=>{const q=record(x);x.cash=Math.max(0,(Number(x.cash)||0)-debt);q.sharedArrears=0;q.arrearsMonths=0;q.playerAdvanceDebt=(Number(q.playerAdvanceDebt)||0)+debt;if(typeof syncMoney==='function')syncMoney(x)},r:['당장의 미납은 사라졌다. '+n[0]+josa(n[0],'는')+' 고맙다고 했지만, 당신은 이 돈을 언제 어떻게 돌려받을지 마음 한구석에 남았다.','欠款暂时清零了。'+n[1]+'向你道谢，但你心里仍惦记着这笔钱以后该如何处理。']},
      {t:['각자의 소득에 맞춰 분담 비율을 다시 정한다','按双方收入重新协商分担比例'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x),ll=x.modernLife;q.shareRateOverride=Math.max(25,Math.min(70,Math.round((Number(q.lastIncome)||0)/Math.max(1,(Number(q.lastIncome)||0)+(Number(ll.lastIncome)||0))*100)));q.neglectMonths=0},r:['두 사람은 월급과 고정 지출을 펼쳐 놓고 분담 비율을 다시 정했다. 한쪽이 무리하지 않는 선에서 미납부터 천천히 줄이기로 했다.','你们摊开工资和固定开支，重新商定了分担比例。先在不让任何一方勉强的范围内，慢慢减少欠款。']},
      {t:['가계부를 함께 공개하고 한 달 동안 소비를 조정한다','一起公开账目，并在一个月内调整消费'],fx:{bond:1},rel:{[p]:2},run:x=>{const q=record(x);q.nextPersonalSpendMultiplier=.78;q.ledgerAgreementUntil=(Number(x.anc)||0)+1},r:['서로의 지출 내역을 확인하자 오해가 줄었다. 한 달 동안 불필요한 개인 소비를 줄이고 공동생활비를 먼저 채우기로 했다.','看过彼此的支出记录后，误会减少了。你们决定一个月内减少非必要的个人消费，优先补足共同生活费。']},
      {t:['당분간 따로 살고 생활비 통장을 분리한다','暂时分开居住，分开管理生活费'],fx:{bond:-1},run:x=>{const ll=x.modernLife;ll.coupleHousingStyle='separate';if(String(ll.housing||'').startsWith('couple'))ll.housing='studio';const q=record(x);q.events.separate=true},r:['두 사람은 당분간 각자 생활하기로 했다. 공동생활비 정산은 멈췄지만, 관계를 어떻게 이어 갈지는 다시 이야기해야 한다.','你们决定暂时分开生活。共同生活费结算停止了，但关系要如何继续，还需要重新讨论。']},
@@ -1506,7 +1531,7 @@ function modernLifeCashFloor(s,fx){
    const p=partnerNow(s),n=name(s),ph=record(s);ph.events=ph.events||{};ph.events.arrearsCrisis=true;
    return{kl:['共同生活 · 관계의 한계','공동생활 · 관계의 한계'],t:['더는 미룰 수 없는 생활비 문제','再也无法拖延的生活费问题'],
     h:['장기간 공동생활비 미납이 이어지면 돈의 문제가 신뢰와 책임의 문제로 번질 수 있다. 이 시점에서는 계속 함께 살지, 경제생활을 분리할지, 관계를 끝낼지 현실적으로 결정해야 한다.','长期拖欠共同生活费，金钱问题可能逐渐变成信任与责任问题。到了这一步，需要认真决定是否继续共同生活、分开经济，或结束关系。'],
-    x:[[n[0]+'가 다시 정산 내역을 바라보았다. 미납은 여섯 달 넘게 이어졌고, 더는 다음 달로 미룰 수 없었다. “우리, 이 문제를 정말 해결할 수 있을까?”라는 질문에 쉽게 대답할 수 없었다.',n[1]+'再次看着结算记录。欠款已经持续了六个月以上，不能再拖到下个月了。“我们真的能解决这个问题吗？”面对这个问题，你一时答不上来。']],
+    x:[[n[0]+josa(n[0],'가')+' 다시 정산 내역을 바라보았다. 미납은 여섯 달 넘게 이어졌고, 더는 다음 달로 미룰 수 없었다. “우리, 이 문제를 정말 해결할 수 있을까?”라는 질문에 쉽게 대답할 수 없었다.',n[1]+'再次看着结算记录。欠款已经持续了六个月以上，不能再拖到下个月了。“我们真的能解决这个问题吗？”面对这个问题，你一时答不上来。']],
     c:[
      {t:['마지막으로 분담 계획을 세우고 함께 해결한다','最后一次制定分担计划，一起解决问题'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.shareRateOverride=Math.max(25,Math.min(70,Math.round((Number(q.lastIncome)||0)/Math.max(1,(Number(q.lastIncome)||0)+(Number(x.modernLife.lastIncome)||0))*100)));q.nextPersonalSpendMultiplier=.72;q.neglectMonths=0;q.events.crisisResolved=true},r:['두 사람은 미납을 한 번에 해결할 수 없다는 사실을 인정했다. 대신 매달 갚을 금액과 생활비 우선순위를 정하고, 이번에는 약속을 기록으로 남겼다.','你们承认欠款无法一次解决，于是确定每月补缴金额和生活费优先顺序，并把这次约定认真记录下来。']},
      {t:['공동생활비를 완전히 분리하고 별거한다','彻底分开共同生活费，开始分居'],fx:{bond:-1},run:x=>{const ll=x.modernLife;ll.coupleHousingStyle='separate';if(String(ll.housing||'').startsWith('couple'))ll.housing='studio';const q=record(x);q.events.separate=true},r:['두 사람은 잠시 따로 살기로 했다. 생활비는 더 이상 섞이지 않으며, 관계도 다시 확인해야 하는 단계에 들어섰다.','你们暂时分开居住。生活费不再混在一起，关系也进入了需要重新确认的阶段。']},
@@ -1525,7 +1550,7 @@ function modernLifeCashFloor(s,fx){
    const partnerSpends=partnerRate>=playerRate;
    return{kl:['共同生活 · 消费观','공동생활 · 소비관'],t:['서로 다른 씀씀이','不同的消费习惯'],
     h:['个人消费达到收入的较高比例时，双方可能对储蓄、享受和共同责任产生不同期待。关键不是谁花得更多，而是消费是否影响了共同生活。','개인 소비가 소득에서 차지하는 비율이 높아지면 저축과 삶의 만족, 공동 책임을 두고 기대가 달라질 수 있다. 중요한 것은 누가 더 많이 썼느냐가 아니라 그 소비가 공동생활에 영향을 주는지 함께 확인하는 일이다.'],
-    x:[[partnerSpends?n[0]+'의 카드 명세서에는 개인 소비가 소득의 약 '+Math.round(partnerRate*100)+'%를 차지하고 있었다. 당신의 월간 지출도 적지 않았지만, 이번 달 공동생활비가 빠듯해진 이유를 함께 살펴볼 필요가 있었다.':'이번 달에는 당신의 월간 지출이 소득의 약 '+Math.round(playerRate*100)+'%까지 올라갔다. '+n[0]+'는 자신도 생활비를 보태고 있는데, 함께 모을 돈이 남지 않는 것 같다고 조심스럽게 말했다.',partnerSpends?'伴侣的账单显示，个人消费约占收入的'+Math.round(partnerRate*100)+'%。你的月度支出也不少，但你们需要一起看看共同生活费为何变得紧张。':'这个月，你的月度支出约占收入的'+Math.round(playerRate*100)+'%。伴侣委婉地说，自己也在承担生活费，却似乎总是存不下共同的钱。']],
+    x:[[partnerSpends?n[0]+'의 카드 명세서에는 개인 소비가 소득의 약 '+Math.round(partnerRate*100)+'%를 차지하고 있었다. 당신의 월간 지출도 적지 않았지만, 이번 달 공동생활비가 빠듯해진 이유를 함께 살펴볼 필요가 있었다.':'이번 달에는 당신의 월간 지출이 소득의 약 '+Math.round(playerRate*100)+'%까지 올라갔다. '+n[0]+josa(n[0],'는')+' 자신도 생활비를 보태고 있는데, 함께 모을 돈이 남지 않는 것 같다고 조심스럽게 말했다.',partnerSpends?'伴侣的账单显示，个人消费约占收入的'+Math.round(partnerRate*100)+'%。你的月度支出也不少，但你们需要一起看看共同生活费为何变得紧张。':'这个月，你的月度支出约占收入的'+Math.round(playerRate*100)+'%。伴侣委婉地说，自己也在承担生活费，却似乎总是存不下共同的钱。']],
     c:[
      {t:['서로의 소비 내역을 공개하고 기준을 함께 정한다','公开彼此的消费记录，一起制定标准'],fx:{bond:1},rel:{[p]:2},run:x=>{const q=record(x);q.nextPersonalSpendMultiplier=.82;q.ledgerAgreementUntil=(Number(x.anc)||0)+1},r:['필요한 지출과 줄일 수 있는 지출을 나누자 대화가 한결 차분해졌다. 한 달 동안 합의한 기준을 지켜 보기로 했다.','区分必要支出和可以减少的支出后，谈话平静了许多。你们决定先试着遵守一个月的共同标准。']},
      {t:['각자 자유롭게 쓸 개인 예산을 정한다','分别设定各自可以自由支配的个人预算'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.personalBudgetAgreement=true},r:['공동생활비와 개인 용돈을 구분했다. 서로의 취향을 통제하지 않으면서도 책임질 비용은 지킬 수 있게 됐다.','你们把共同生活费和个人零用钱区分开来，既不控制彼此的喜好，也能守住共同责任。']},
@@ -1539,7 +1564,7 @@ function modernLifeCashFloor(s,fx){
     x:[[n[0]+'의 지출 내역을 함께 확인하다가 공동생활비와 별도로 빠져나간 결제를 발견했다. 금액은 작지 않았지만, 어디에 쓴 돈인지는 아직 알 수 없었다.',n[1]+'一起查看支出记录时，你发现一笔没有计入共同生活费的付款。金额不小，但还不知道钱花在了哪里。']],
     c:[
      {t:['추궁하기 전에 어떤 사정이 있었는지 차분히 묻는다','不急着追问，先平静地询问原因'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.hiddenSpendHandled='talk';q.nextPersonalSpendMultiplier=.9},r:['상대는 가족에게 보낸 돈과 개인적인 사정을 설명했다. 모두를 당장 공개할 수는 없지만, 공동생활비에 영향을 주는 부분은 함께 조정하기로 했다.','对方解释了给家人的汇款和个人情况。虽然无法立刻公开一切，但你们决定共同调整影响生活费的部分。']},
-     {t:['공동생활비에 영향을 주는 지출만 합의 대상으로 삼는다','只把影响共同生活费的支出列入协商范围'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.hiddenSpendHandled='boundary'},r:['서로의 사생활을 모두 들여다보지는 않기로 했다. 대신 함께 책임지는 비용만큼은 숨기지 않기로 약속했다。','你们决定不窥探彼此的全部隐私，但约定不隐瞒共同承担的费用。']},
+     {t:['공동생활비에 영향을 주는 지출만 합의 대상으로 삼는다','只把影响共同生活费的支出列入协商范围'],fx:{bond:1},rel:{[p]:1},run:x=>{const q=record(x);q.hiddenSpendHandled='boundary'},r:['서로의 사생활을 모두 들여다보지는 않기로 했다. 대신 함께 책임지는 비용만큼은 숨기지 않기로 약속했다.','你们决定不窥探彼此的全部隐私，但约定不隐瞒共同承担的费用。']},
      {t:['설명을 피하는 태도까지 포함해 신뢰 문제로 받아들인다','把回避解释的态度也视为信任问题'],fx:{bond:-1},rel:{[p]:-1},r:['돈보다 설명을 피했다는 사실이 더 오래 마음에 남았다. 이후에는 작은 지출에도 서로 예민해질 수 있다.','比起钱本身，对方回避解释的态度更让你介意。此后，你们可能会对小额支出也变得敏感。']}
     ]};
   })
@@ -1641,3 +1666,8 @@ function modernLifeCashFloor(s,fx){
     EV('ml_ldr_term2',2012,2024,s=>live(s)&&s.ldrExt===1&&yr(s)-s.ldrY>=2,mk(true))
   ];
 })();
+
+/* ───────── 결혼·임신을 결정한 뒤의 다음 단계는 일정 선택지에 반드시 올린다 ─────────
+ * planner 의 force 를 쓴다. 고를지 말지는 플레이어가 정한다. 비용 문제로 미룬 결혼은 여섯 시기 뒤부터 다시 올린다. */
+[['ml_family_wedding',s=>!s.modernLife.weddingDelayed||s.anc>=(s.modernLife.weddingDelayedAnc||0)+6],['ml_child_planning',()=>true],['BJ_pregnancy_confirmation',()=>true],['ml_marriage_registration',s=>!s.modernLife.regDeclined]]
+ .forEach(([id,f])=>{const e=MODERN.daily.find(x=>x.id===id);if(e)e.force=s=>!!s.modernLife&&f(s)});
