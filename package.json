@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check": "node tools/check-game.js && node tools/test-modern-economy.js && node tools/test-campus-migration.js",
+    "check": "node tools/check-game.js && node tools/test-modern-economy.js && node tools/test-campus-migration.js && node tools/test-family-flow.js",
     "test:economy": "node tools/test-modern-economy.js"
   },
   "dependencies": {

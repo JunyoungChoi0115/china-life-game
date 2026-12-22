@@ -660,6 +660,12 @@ function modernLifeEndingHTML(s){
   </section>`;
 }
 
+/* 누가 아이를 가지는지: 'me' 주인공 / 'partner' 상대 / 'both' 그 밖 */
+function whoExpects(s){const P=curP(s);if(!P)return s.p.g==='f'?'me':'both';const pf=isFem(s,P),mf=s.p.g==='f';return mf&&!pf?'me':!mf&&pf?'partner':'both'}
+/* 임신 확인 시점을 연도와 달로 남긴다. 출산은 여덟 달이 지난 뒤에 온다 */
+function markPregnancy(s){const l=s.modernLife||(s.modernLife={});l.pregnancyConfirmed=true;l.pregnancyYear=+((s.D.scenes[s.i]||{}).y||2024);l.pregnancyYm=s.cal?s.cal.y*12+s.cal.m:null}
+function birthDue(s){const l=s.modernLife||{};if(l.pregnancyYm&&s.cal)return s.cal.y*12+s.cal.m-l.pregnancyYm>=8;return +((s.D.scenes[s.i]||{}).y||2024)>(l.pregnancyYear||0)}
+
 /* ───────── 가족 형성·중년기 생활 확장 ───────── */
 (()=>{
     /* 혼인 등록을 마쳤거나, 약혼 상태라도 결혼식을 올린 뒤에만 부부로 본다 */
@@ -695,11 +701,14 @@ function modernLifeEndingHTML(s){
     tz:['임신 준비를 시작한 뒤, 병원에서 확인을 받아 본다','开始备孕后，去医院确认身体状况'],
     t:['임신 확인과 초기 검진','确认怀孕与初期检查'],
     h:['임신을 준비하거나 임신 가능성을 확인할 때는 의료기관의 상담과 검진이 중요하다. 임신·출산 관련 의료 서비스와 비용, 직장 제도는 지역과 개인 상황에 따라 차이가 있다.','备孕或确认是否怀孕时，向医疗机构咨询并接受检查很重要。孕产医疗服务、费用和职场制度会因地区与个人情况而异。'],
-    x:[['생리가 늦어져 검사를 받았다. 결과를 기다리는 동안 두 사람은 기대와 걱정이 뒤섞인 마음으로 앞으로의 생활을 이야기한다.','月经推迟后，你去做了检查。等待结果时，你们带着期待与担忧，讨论着接下来的生活。']],
+    x:s=>{const P=curP(s),N=P?NM(s,P):['배우자','伴侣'],w=whoExpects(s);return[
+      w==='me'?['생리가 늦어져 검사를 받았다. 결과를 기다리는 동안 두 사람은 기대와 걱정이 뒤섞인 마음으로 앞으로의 생활을 이야기한다.','月经推迟后，你去做了检查。等待结果时，你们带着期待与担忧，讨论着接下来的生活。']
+      :w==='partner'?[`생리가 늦어졌다는 ${N[0]}의 말에 함께 병원에 가서 검사를 받았다. 결과를 기다리는 동안 두 사람은 기대와 걱정이 뒤섞인 마음으로 앞으로의 생활을 이야기한다.`,`${N[1]}说月经推迟了，你陪着去医院做了检查。等待结果时，你们带着期待与担忧，讨论着接下来的生活。`]
+      :['병원에서 검사 결과를 기다린다. 두 사람은 기대와 걱정이 뒤섞인 마음으로 앞으로의 생활을 이야기한다.','你们在医院等待检查结果，带着期待与担忧，讨论着接下来的生活。']]},
     c:[
-      {t:['검사 결과를 확인하고 산부인과에서 정기 진료를 시작한다','确认检查结果，并开始在妇产科定期产检'],fx:{cash:s=>modernPrice(s,-350,'health'),bond:2},run:s=>{const l=family(s);l.pregnancyConfirmed=true;l.pregnancyCare='regular';l.pregnancyYear=+((s.D.scenes[s.i]||{}).y||2024)},r:['임신 사실을 확인한 뒤 필요한 검진 일정을 잡았다. 기쁜 마음과 함께 건강과 생활을 챙겨야 한다는 책임감도 생겼다.','确认怀孕后，你们安排了必要的检查。喜悦之外，也感到照顾健康与生活的责任。']},
-      {t:['검진과 함께 직장 휴가·보험 적용 범위를 먼저 확인한다','检查身体的同时，先了解职场休假与保险保障'],fx:{cash:s=>modernPrice(s,-120,'services'),dream:1},run:s=>{const l=family(s);l.pregnancyConfirmed=true;l.pregnancyCare='work_plan';l.insuranceCheckedForBirth=true},r:['두 사람은 회사 인사팀과 보험 적용 범위를 확인했다. 제도를 미리 알아 두니 막연한 불안이 조금 줄었다.','你们向公司人事部门确认了休假和保险范围。提前了解制度后，心里的不安减轻了一些。']},
-      {t:['양가 가족에게 알리고 산전 검진을 함께 준비한다','告诉双方家人，一起安排产前检查'],fx:{bond:2,cash:s=>modernPrice(s,-250,'services')},run:s=>{const l=family(s);l.pregnancyConfirmed=true;l.pregnancyCare='family_support'},r:['가족들은 각자 다른 방식으로 기뻐했다. 도움을 받되 부부의 결정과 생활 리듬도 존중해 달라고 부탁했다.','家人各自表达了喜悦。你们接受关心，也说明希望大家尊重夫妻自己的决定与生活节奏。']}
+      {t:['검사 결과를 확인하고 산부인과에서 정기 진료를 시작한다','确认检查结果，并开始在妇产科定期产检'],fx:{cash:s=>modernPrice(s,-350,'health'),bond:2},run:s=>{const l=family(s);markPregnancy(s);l.pregnancyCare='regular'},r:['임신 사실을 확인한 뒤 필요한 검진 일정을 잡았다. 기쁜 마음과 함께 건강과 생활을 챙겨야 한다는 책임감도 생겼다.','确认怀孕后，你们安排了必要的检查。喜悦之外，也感到照顾健康与生活的责任。']},
+      {t:['검진과 함께 직장 휴가·보험 적용 범위를 먼저 확인한다','检查身体的同时，先了解职场休假与保险保障'],fx:{cash:s=>modernPrice(s,-120,'services'),dream:1},run:s=>{const l=family(s);markPregnancy(s);l.pregnancyCare='work_plan';l.insuranceCheckedForBirth=true},r:['두 사람은 회사 인사팀과 보험 적용 범위를 확인했다. 제도를 미리 알아 두니 막연한 불안이 조금 줄었다.','你们向公司人事部门确认了休假和保险范围。提前了解制度后，心里的不安减轻了一些。']},
+      {t:['양가 가족에게 알리고 산전 검진을 함께 준비한다','告诉双方家人，一起安排产前检查'],fx:{bond:2,cash:s=>modernPrice(s,-250,'services')},run:s=>{const l=family(s);markPregnancy(s);l.pregnancyCare='family_support'},r:['가족들은 각자 다른 방식으로 기뻐했다. 도움을 받되 부부의 결정과 생활 리듬도 존중해 달라고 부탁했다.','家人各自表达了喜悦。你们接受关心，也说明希望大家尊重夫妻自己的决定与生活节奏。']}
     ]
   });
 
