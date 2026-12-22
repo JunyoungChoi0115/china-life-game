@@ -1225,6 +1225,8 @@ function meSrc(){const y=+((S.D.scenes[S.i]||{}).y||0),g=GK(S),gd=S.p.g,c=[];
   /* 고교 졸업 후 청년기: 지방대(_uni_local)·대도시 대학(_uni_city)·장사(_trade)·그 밖의 비진학(_work) */
   /* 대학생 사진은 두 장을 반씩 쓴다: 1~2학년(2007~2008)은 지방대·대도시 대학 사진, 3학년부터 졸업 장면까지는 _uni 사진 */
   if(g==='modern'&&yg&&STAGE(S)!=='hs'){const u=S.f.has('nouni')?(S.f.has('trade')?'trade':'work'):S.f.has('local')?'uni_local':S.f.has('beijing')?'uni_city':'',late=`me_modern_${gd}_uni`,k=u&&(u.startsWith('uni_')&&y>=2009&&ME_OK.has(late)?late:`me_modern_${gd}_${u}`);if(k&&ME_OK.has(k))return `${IMGDIR}/${k}.jpg`}
+  /* 직장인이 출신지가 아닌 다른 도시(상하이·선전·항저우·청두 등)에서 일하면, 그 도시의 그림이 있을 때 출신 그림 대신 쓴다 */
+  if(g==='modern'&&!yg&&STAGE(S)==='ad'&&S.modernLife&&typeof residentCity==='function'){const cid=residentCity(S).id,ck={sh:'sh',sz:'gd',gz:'gd',hz:'zj',cd:'sc'}[cid],k=ck&&`me_modern_${ck}_${gd}`;if(k&&k!==`me_modern_${o}_${gd}`&&ME_OK.has(k))return `${IMGDIR}/${k}.jpg`}
   const rk=regionMe(g,o,gd);if(STYLE==='2d'){if(rk&&yg&&STAGE(S)==='hs')return `${IMGDIR}/${rk}.jpg`}else if(rk&&!ownHs&&!(o==='west'&&inCity))return `${IMGDIR}/${rk}.jpg`;
   if(g==='modern'&&yg){const st=STAGE(S),a=st==='hs'?'_hs':'_uni';c.push(`me_${g}_${o}_${gd}${a}`);if(a==='_uni'&&o==='sc')c.push(`me_campus_${gd}`);c.push(`me_${g}_${gd}${a}`)}
   if(yg)c.push(`me_${g}_${o}_${gd}_y`,`me_${g}_${gd}_y`,`me_${g}_${o}_${gd}`,`me_${g}_${gd}`);
