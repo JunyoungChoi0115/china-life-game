@@ -2434,13 +2434,15 @@ MODERN.inter.unshift(
       W(['식은 짧게 마치고 가까운 사람들과 오래 이야기하는 시간을 갖는다','仪式从简，多留些时间和亲近的人聊天'],{fx:{bond:1,hp:1},rel:{[P]:3,family:1},set:['BJ_wedding_held'],run:done},'순서는 줄이고 테이블마다 돌며 한 사람씩 인사를 나눴다. 사진은 몇 장 안 남았지만, 오고 간 이야기는 오래 기억에 남았다.','流程压缩了，你们一桌一桌地过去和每个人聊几句。留下的照片不多，说过的话却记了很久。')
      ]}}),
 
-   EV('BJ_marriage_registration',2014,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&!!s.fiance&&s.fiance===curP(s)&&!s.spouse&&!!l.weddingHeld&&!l.marriageRegistered},s=>({
+   EV('BJ_marriage_registration',2014,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&!!s.fiance&&s.fiance===curP(s)&&!s.spouse&&!!l.weddingHeld&&!l.marriageRegistered&&!l.regDeclined&&registrationOpen(s)},s=>({
     k:'event',t:['혼인신고를 마치는 날','登记结婚的日子'],meet:[curP(s),'family'],
     h:['중국에서는 결혼식을 올렸다고 법적인 혼인 관계가 자동으로 성립하지 않는다. 혼인등기처(婚姻登记处)에서 결혼증(结婚证)을 받아야 법적으로도 부부가 된다.','在中国，办完婚礼并不代表法律上的婚姻关系自动成立。在婚姻登记处领取结婚证后，才正式成为法律意义上的夫妻。'],
     x:[[`${NM(s,curP(s))[0]+josa(NM(s,curP(s))[0],'와')} 신분증과 필요한 서류를 챙겨 혼인등기처를 찾았다. 붉은 배경 앞에 나란히 앉아 사진을 찍고, 번호표를 쥔 채 차례를 기다린다.`,`你和${NM(s,curP(s))[1]}带好身份证件和所需材料，来到婚姻登记处。在红色背景前并肩拍了照，拿着号码牌等待叫号。`]],
     c:[
      W(['두 사람의 뜻을 확인하고 혼인신고를 마친다','确认彼此意愿，完成结婚登记'],{fx:{bond:2,dream:1,money:-1},rel:{[curP(s)]:2,family:1},set:['BJ_marriage_registered','married_ok'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistered=true;L.marriageRegistrationYear=BJY(x)}},'서류에 서명하고 결혼증을 받아 들었다. 결혼식의 약속이 법적인 책임과 권리로 이어졌다.','你们签好文件，领到了结婚证。婚礼上的承诺，也成为法律上的权利与责任。'),
-     W(['예약 시간을 다시 잡고 필요한 서류를 갖춰 혼인신고를 마친다','重新预约时间，备齐材料后完成登记'],{fx:{hp:-1,bond:1,money:-1},rel:{[curP(s)]:1},set:['BJ_marriage_registered','married_ok'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistered=true;L.marriageRegistrationYear=BJY(x)}},'서류를 다시 확인한 뒤 예약한 시간에 방문해 결혼증을 받았다. 번거로운 절차였지만 법적인 부부가 되었다.','你们重新核对材料，按预约时间前往登记并领到了结婚证。手续虽有些繁琐，但你们正式成为法律上的夫妻。')
+     W(['예약 시간을 다시 잡고 필요한 서류를 갖춰 혼인신고를 마친다','重新预约时间，备齐材料后完成登记'],{fx:{hp:-1,bond:1,money:-1},rel:{[curP(s)]:1},set:['BJ_marriage_registered','married_ok'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistered=true;L.marriageRegistrationYear=BJY(x)}},'서류를 다시 확인한 뒤 예약한 시간에 방문해 결혼증을 받았다. 번거로운 절차였지만 법적인 부부가 되었다.','你们重新核对材料，按预约时间前往登记并领到了结婚证。手续虽有些繁琐，但你们正式成为法律上的夫妻。'),
+     W(['번호표를 돌려주고 혼인신고를 1년 뒤로 미룬다','退回号码牌，把登记推迟一年'],{fx:{dream:1},run:delayRegistration},'등기처 앞 벤치에 나란히 앉아 한참 이야기했다. 서두르지 않기로 했고, 내년 이맘때 다시 오기로 달력에 적어 두었다.','你们并肩坐在登记处门前的长椅上，聊了很久。决定不急于一时，在日历上写下：明年这个时候再来。'),
+     W(['결혼식은 올렸으니 법적 등록은 하지 않고 지낸다','婚礼已经办过，暂不办理法律登记'],{fx:{bond:1},run:declineRegistration},'두 사람은 서류 봉투를 들고 그대로 집에 돌아왔다. 함께 사는 모습은 달라지지 않았다. 마음이 바뀌면 언제든 다시 이야기하기로 했다.','你们拿着材料袋原样回了家。一起生活的样子并没有改变。约好了，要是哪天改了主意，随时再谈。')
     ]
    })),
    EV('BJ_child_pregnancy',2023,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.pregnancyConfirmed&&!l.childBorn&&BJY(s)>(l.childDecisionYear||0)&&!!s.spouse&&!!l.marriageRegistered},s=>({

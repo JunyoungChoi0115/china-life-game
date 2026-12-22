@@ -143,7 +143,7 @@
         ]
       });
     })(),
-    DE('ml_family_wedding',2014,2024,s=>adult(s)&&s.modernLife&&(s.spouse||s.fiance)&&(!s.modernLife.weddingBudgetResolved||(s.modernLife.weddingDelayed&&s.anc>s.modernLife.weddingDelayedAnc)),{
+    DE('ml_family_wedding',2014,2024,s=>adult(s)&&s.modernLife&&(s.spouse||s.fiance)&&!s.modernLife.weddingHeld&&(!s.modernLife.weddingBudgetResolved||(s.modernLife.weddingDelayed&&s.anc>s.modernLife.weddingDelayedAnc)),{
       tz:['결혼을 앞두고 양가가 비용을 이야기한다','婚礼临近，双方家庭开始讨论费用'],
       t:['결혼 비용과 彩礼','婚礼开支与彩礼'],
       h:['중국의 결혼 준비에는 예식·연회·사진·주거 비용이 들 수 있고, 일부 지역과 가정에서는 彩礼(신부 측에 전달하는 예물·금전)와 嫁妆(신부 측 혼수) 관습을 두고 의견 차이가 생기기도 한다. 관습과 금액은 지역·가정마다 크게 다르며 모든 가정에 동일하게 적용되지는 않는다.','中国婚礼可能涉及仪式、宴席、摄影和住房费用。在部分地区和家庭，彩礼与嫁妆也可能引发意见分歧。习俗和金额因地区与家庭差异很大，并非所有家庭都一样。'],
@@ -664,6 +664,13 @@ function modernLifeEndingHTML(s){
 function whoExpects(s){const P=curP(s);if(!P)return s.p.g==='f'?'me':'both';const pf=isFem(s,P),mf=s.p.g==='f';return mf&&!pf?'me':!mf&&pf?'partner':'both'}
 /* 임신 확인 시점을 연도와 달로 남긴다. 출산은 여덟 달이 지난 뒤에 온다 */
 function markPregnancy(s){const l=s.modernLife||(s.modernLife={});l.pregnancyConfirmed=true;l.pregnancyYear=+((s.D.scenes[s.i]||{}).y||2024);l.pregnancyYm=s.cal?s.cal.y*12+s.cal.m:null}
+/* 혼인신고를 미뤘거나 식만 올리기로 했는지. 결혼 비용을 미룬 weddingDelayed 와는 따로 기록한다 */
+const lifeYm=s=>s.cal?s.cal.y*12+s.cal.m:+((s.D.scenes[s.i]||{}).y||0)*12;
+const delayRegistration=s=>{const l=s.modernLife;l.regAskYm=lifeYm(s)+12;l.regDeclined=false;l.marriageDecision='delayed';s.fired.delete('BJ_marriage_registration');s.fired.delete('ml_marriage_registration')};
+const declineRegistration=s=>{const l=s.modernLife;l.regDeclined=true;l.regAskYm=lifeYm(s)+12;l.marriageDecision='ceremony_only';s.fired.delete('ml_marriage_registration')};
+const registrationOpen=s=>{const l=s.modernLife||{};return !l.regAskYm||lifeYm(s)>=l.regAskYm};
+/* '나중에'를 고른 가족 계획은 2년 뒤 한 번만 다시 묻는다 */
+const childReask=s=>{const l=s.modernLife||{};return l.childDecision==='later'&&!l.childReasked&&+((s.D.scenes[s.i]||{}).y||0)-(l.childDecisionYear||9999)>=2};
 function birthDue(s){const l=s.modernLife||{};if(l.pregnancyYm&&s.cal)return s.cal.y*12+s.cal.m-l.pregnancyYm>=8;return +((s.D.scenes[s.i]||{}).y||2024)>(l.pregnancyYear||0)}
 
 /* ───────── 가족 형성·중년기 생활 확장 ───────── */
@@ -685,19 +692,19 @@ function birthDue(s){const l=s.modernLife||{};if(l.pregnancyYm&&s.cal)return s.c
     ]
   });
 
-  add('ml_child_planning',2016,2024,s=>married(s)&&s.modernLife.weddingBudgetResolved&&!s.modernLife.childDecision&&!s.f.has('BJ_child_plan_seen'),{
+  add('ml_child_planning',2016,2024,s=>married(s)&&!!s.spouse&&((s.modernLife.weddingBudgetResolved&&!s.modernLife.childDecision&&!s.f.has('BJ_child_plan_seen'))||childReask(s)),{
     tz:['아이를 맞이할지, 두 사람의 생활을 더 이어갈지 이야기한다','你们开始讨论是否要孩子，还是继续享受两个人的生活'],
     t:['출산과 가족 계획','生育与家庭计划'],
     h:['출산과 양육은 개인과 부부의 선택이다. 중국에서는 주거 여건, 직장 복귀, 돌봄을 맡을 가족의 거리, 보육 비용 등을 함께 고려하는 가정이 많다. 아이를 갖지 않거나 결정을 미루는 선택도 존중받아야 한다.','生育和养育是个人与伴侣共同面对的选择。住房、工作安排、家人能否帮忙照护以及托育费用，都是需要考虑的现实因素。不生育或暂缓决定同样是可以尊重的选择。'],
-    x:[['친구들의 육아 이야기가 늘었다. 두 사람은 아이를 원하는지, 지금의 형편으로 돌볼 수 있을지 차분히 대화를 시작했다.','身边朋友越来越常谈起育儿。你们开始认真讨论是否想要孩子，以及目前是否有能力承担照护。']],
+    x:s=>[childReask(s)?['“그때 나중에 다시 이야기하자고 했잖아.” 저녁상을 치우다 말고 이야기가 이어졌다. 그사이 형편도 마음도 조금씩 달라졌다. 두 사람은 이번에는 답을 정해 보기로 했다.','“那时候不是说以后再谈吗？”收拾碗筷的时候，话题又被提了起来。这两年，条件和心境都有了些变化。你们决定这次好好给出一个答案。']:['친구들의 육아 이야기가 늘었다. 두 사람은 아이를 원하는지, 지금의 형편으로 돌볼 수 있을지 차분히 대화를 시작했다.','身边朋友越来越常谈起育儿。你们开始认真讨论是否想要孩子，以及目前是否有能力承担照护。']],
     c:[
       {t:['아이를 갖기로 하고 출산·양육 계획을 세운다','决定要孩子，开始规划生育与养育'],fx:{cash:s=>modernPrice(s,-500,'services'),bond:2},run:s=>{const l=family(s);l.childDecision='yes';l.children=1;l.childDecisionYear=+((s.D.scenes[s.i]||{}).y||2024);l.childcare='family';l.stress+=1},r:['두 사람은 가족의 도움과 직장 일정을 확인하며 준비를 시작했다. 기쁨과 걱정이 함께 찾아왔다.','你们开始确认家人能提供的帮助和工作安排。期待与担忧同时涌上心头。']},
-      {t:['당장은 출산을 미루고 주거와 경제 기반을 다진다','暂缓生育，先稳定住房和经济基础'],fx:{dream:1},run:s=>{const l=family(s);l.childDecision='later'},r:['지금은 서두르지 않기로 했다. 형편과 마음이 준비되면 다시 이야기하기로 했다.','你们决定不急于做出决定，等经济条件和心态更成熟时再讨论。']},
+      {t:['당장은 출산을 미루고 주거와 경제 기반을 다진다','暂缓生育，先稳定住房和经济基础'],fx:{dream:1},run:s=>{const l=family(s);if(l.childDecision==='later')l.childReasked=true;else s.fired.delete('ml_child_planning');l.childDecision='later';l.childDecisionYear=+((s.D.scenes[s.i]||{}).y||2024)},r:['지금은 서두르지 않기로 했다. 형편과 마음이 준비되면 다시 이야기하기로 했다.','你们决定不急于做出决定，等经济条件和心态更成熟时再讨论。']},
       {t:['아이 없이 두 사람의 삶과 관계에 집중한다','选择不生育，把精力放在两个人的生活与关系上'],fx:{bond:2,hp:1},run:s=>{const l=family(s);l.childDecision='no';l.children=0},r:['두 사람은 서로의 뜻을 확인했다. 가족의 형태는 남들과 같을 필요가 없었다.','你们确认了彼此的想法，也明白家庭不必只有一种形式。']}
     ]
   });
 
-  add('BJ_pregnancy_confirmation',2016,2024,s=>married(s)&&(s.modernLife.childDecision==='yes'&&!s.modernLife.childBorn)&&!s.modernLife.pregnancyConfirmed,{
+  add('BJ_pregnancy_confirmation',2016,2024,s=>married(s)&&!!s.spouse&&(s.modernLife.childDecision==='yes'&&!s.modernLife.childBorn)&&!s.modernLife.pregnancyConfirmed,{
     tz:['임신 준비를 시작한 뒤, 병원에서 확인을 받아 본다','开始备孕后，去医院确认身体状况'],
     t:['임신 확인과 초기 검진','确认怀孕与初期检查'],
     h:['임신을 준비하거나 임신 가능성을 확인할 때는 의료기관의 상담과 검진이 중요하다. 임신·출산 관련 의료 서비스와 비용, 직장 제도는 지역과 개인 상황에 따라 차이가 있다.','备孕或确认是否怀孕时，向医疗机构咨询并接受检查很重要。孕产医疗服务、费用和职场制度会因地区与个人情况而异。'],
@@ -1191,14 +1198,14 @@ function modernLifeCashFloor(s,fx){
  add(proposal);
 
  const registration=DE('ml_marriage_registration',2014,2024,
-  s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!!s.fiance&&!s.spouse&&s.modernLife.weddingBudgetResolved&&s.modernLife.weddingHeld&&!s.modernLife.marriageRegistered&&(!s.modernLife.weddingDelayed||s.anc>(s.modernLife.weddingDelayedAnc||0)),{
+  s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.started&&!!s.fiance&&!s.spouse&&s.modernLife.weddingBudgetResolved&&s.modernLife.weddingHeld&&!s.modernLife.marriageRegistered&&registrationOpen(s),{
   tz:['결혼식 준비를 마쳤다. 혼인 등록을 할까?','婚礼准备告一段落，要去办理结婚登记吗？'],t:['领证 · 혼인 등록과 결혼의 결정','领证 · 办理结婚登记'],
   h:['중국에서는 결혼식 연회와 법적 혼인 등록(结婚登记)이 구분된다. 가족 행사를 치렀더라도 두 사람이 혼인 등록을 할 시점과 의사는 별도로 확인할 필요가 있다.','在中国，婚宴和法律上的结婚登记是两回事。即使举办了家庭仪式，也需要另行确认双方是否愿意以及何时办理结婚登记。'],
   x:[['연인과 결혼식 준비를 마쳤다. 이제 민정국(民政局)에 가서 혼인 등록을 할지, 조금 더 기다릴지 결정해야 한다.','你们已经完成婚礼准备。现在要决定是否去民政局办理结婚登记，还是再等一段时间。']],
   c:[
    {t:['서로 동의해 혼인 등록을 하고 부부가 된다','双方同意办理结婚登记，正式成为夫妻'],set:['married_ok'],fx:{bond:2},run:s=>{const l=life(s);l.marriageRegistered=true;l.marriageYear=year(s);l.weddingDelayed=false;l.marriageDecision='registered'},r:['두 사람은 혼인 등록을 마쳤다. 이제 공동의 생활을 함께 꾸려 가게 됐다.','你们办理了结婚登记，从此开始共同经营生活。']},
-   {t:['혼인 등록은 1년 뒤로 미루고 서로의 준비 상태를 살핀다','把结婚登记推迟一年，再确认彼此是否准备妥当'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='delayed';s.fired.delete('ml_marriage_registration')},r:['결혼은 두 사람이 모두 준비됐을 때 하기로 했다.','你们决定等双方都准备好再结婚。']},
-   {t:['예식은 치렀지만 법적 혼인 등록은 당분간 하지 않는다','虽然举办了婚礼，但暂时不办理法律上的结婚登记'],fx:{bond:1},run:s=>{const l=life(s);l.weddingDelayed=true;l.weddingDelayedAnc=s.anc;l.marriageDecision='ceremony_only';s.fired.delete('ml_marriage_registration')},r:['가족 행사는 마쳤지만 법적 등록은 보류했다. 이후의 생활과 선택을 계속 논의하기로 했다.','家庭仪式已经完成，但法律登记暂缓。你们决定继续讨论今后的生活与选择。']}
+   {t:['혼인 등록은 1년 뒤로 미루고 서로의 준비 상태를 살핀다','把结婚登记推迟一年，再确认彼此是否准备妥当'],fx:{bond:1},run:s=>{delayRegistration(s)},r:['결혼은 두 사람이 모두 준비됐을 때 하기로 했다.','你们决定等双方都准备好再结婚。']},
+   {t:['예식은 치렀지만 법적 혼인 등록은 당분간 하지 않는다','虽然举办了婚礼，但暂时不办理法律上的结婚登记'],fx:{bond:1},run:s=>{declineRegistration(s)},r:['가족 행사는 마쳤지만 법적 등록은 보류했다. 이후의 생활과 선택을 계속 논의하기로 했다.','家庭仪式已经完成，但法律登记暂缓。你们决定继续讨论今后的生活与选择。']}
   ]});
  add(registration);
 
@@ -1656,3 +1663,8 @@ function modernLifeCashFloor(s,fx){
     EV('ml_ldr_term2',2012,2024,s=>live(s)&&s.ldrExt===1&&yr(s)-s.ldrY>=2,mk(true))
   ];
 })();
+
+/* ───────── 결혼·임신을 결정한 뒤의 다음 단계는 일정 선택지에 반드시 올린다 ─────────
+ * planner 의 force 를 쓴다. 고를지 말지는 플레이어가 정한다. 비용 문제로 미룬 결혼은 여섯 시기 뒤부터 다시 올린다. */
+[['ml_family_wedding',s=>!s.modernLife.weddingDelayed||s.anc>=(s.modernLife.weddingDelayedAnc||0)+6],['ml_child_planning',()=>true],['BJ_pregnancy_confirmation',()=>true],['ml_marriage_registration',s=>!s.modernLife.regDeclined]]
+ .forEach(([id,f])=>{const e=MODERN.daily.find(x=>x.id===id);if(e)e.force=s=>!!s.modernLife&&f(s)});

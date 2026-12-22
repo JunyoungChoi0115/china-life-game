@@ -266,7 +266,7 @@ function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
       const due=main.find(e=>e.force&&e.force(S));
       if(due&&!pool.includes(due)){pool.length=Math.min(pool.length,2);pool.push(due)}
       /* 사업·주거는 보조 선택지: 핵심 일상·문화 선택지 두 개를 보장하고 가끔 세 번째 자리에만 노출 */
-      if(side.length&&pool.length>=2&&Math.random()<.28){const pick=side[Math.floor(Math.random()*side.length)];if(pool.length>=3)pool[2]=pick;else pool.push(pick)}
+      if(!due&&side.length&&pool.length>=2&&Math.random()<.28){const pick=side[Math.floor(Math.random()*side.length)];if(pool.length>=3)pool[2]=pick;else pool.push(pick)}
     }else{
       const due=el.find(e=>e.force&&e.force(S));
       if(due&&!pool.includes(due)){pool.length=Math.min(pool.length,2);pool.push(due)}

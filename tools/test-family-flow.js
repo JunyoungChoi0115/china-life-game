@@ -48,6 +48,17 @@ for(const g of['m','f']){
   play('ml_family_wedding',0,tag);play('BJ_wedding_ceremony',0,tag);run('__F.to(2022,2)');play('BJ_child_plan',0,tag);run('__F.to(2023,3)');play('BJ_child_pregnancy',0,tag);run('__F.to(2024,1)');play('BJ_child_birth',0,tag);cases++;
   /* 이미 결혼한 사람이 다시 약혼 상태가 되지 않는다 */
   assert.equal(run(`S.f.add('tog_gu');S.D.scenes.find(x=>x.t[0]==='10년 만의 동창회').c.some(o=>(o.set||[]).includes('engaged')&&o.if(S))||!!S.fiance`),false,`${g}: 기혼인데 청혼 선택지`);
+  /* 혼인신고 미루기 → 1년 안에는 닫히고 1년 뒤 다시 열린다. 결혼 비용은 다시 묻지 않는다 */
+  const wed=t=>{run(`__F.setup('${g}','${p}',2016)`);play('ml_marriage_proposal',0,t);play('ml_family_wedding',0,t);play('BJ_wedding_ceremony',0,t)};
+  wed(tag+' 미루기');play('BJ_marriage_registration',2,tag);assert.ok(!run(`!!S.spouse||__F.on('BJ_marriage_registration')||__F.on('ml_marriage_registration')||__F.on('ml_family_wedding')||__F.on('ml_child_planning')`),`${g}: 미룬 직후 다시 열림`);
+  run('__F.to(2017,3)');play('BJ_marriage_registration',0,tag);assert.ok(run('!!S.spouse&&S.modernLife.marriageRegistered'));
+  wed(tag+' 식만');play('BJ_marriage_registration',3,tag);run('__F.to(2018,3)');assert.ok(!run(`__F.on('BJ_marriage_registration')||__F.on('BJ_pregnancy_confirmation')`));play('ml_marriage_registration',0,tag);assert.ok(run('!!S.spouse'),`${g}: 식만 올린 뒤 등록`);
+  /* '아이는 나중에' → 2년 뒤 한 번만 다시 묻는다 */
+  for(const first of['ml_child_planning','BJ_child_plan']){const[y1,y2]=first==='BJ_child_plan'?[2022,2024]:[2018,2020];wed(tag+' 나중에');play('BJ_marriage_registration',0,tag);run(`__F.to(${y1},2)`);play(first,1,tag);
+    assert.ok(!run(`__F.on('ml_child_planning')||__F.on('BJ_child_plan')`),`${g}: 바로 다시 물음`);run(`__F.to(${y2},3)`);const q=play('ml_child_planning',1,tag);assert.ok(/나중에 다시/.test(q.body));
+    run('__F.to(2024,12)');assert.ok(!run(`__F.on('ml_child_planning')||__F.on('BJ_child_plan')`),`${g}: 두 번 넘게 물음`)}
+  /* 결정한 뒤의 다음 단계는 일정 선택지에 반드시 오른다 */
+  for(let i=0;i<40;i++){run(`__F.setup('${g}','${p}',2016)`);play('ml_marriage_proposal',0,tag);run(`(()=>{S.plan=null;S.dN=0;S.ap={};const j=S.i+1;dailyNext(j)})()`);assert.ok(run(`S.plan&&S.plan.ids.includes('ml_family_wedding')`),`${g}: 약혼 뒤 결혼 준비가 선택지에 없음`)}
   /* 아이가 없으면 아이 사건이 나오지 않는다 */
   run(`__F.setup('${g}','${p}',2022)`);assert.ok(!run(`__F.on('BJ_double_reduction_education')`),`${g}: 아이가 없는데 방과 후 사건`);
   /* 별거 중에는 임신·출산으로 이어지지 않는다 */
