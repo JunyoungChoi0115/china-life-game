@@ -353,7 +353,7 @@ function consentHTML(){
 const redraw=()=>{const m=$('lvmask');if(m?.classList.contains('on')&&$('lv_body').querySelector('.lvtabs'))home_()};
 
 /* ── 화면 ── */
-const ERA={modern:'현대극',hist:'시대극',palace:'평성궁',tang:'장안'};
+const ERA={modern:'현대극',hist:'시대극',palace:'평성궁',tang:'장안',campus:'현대극(구 교정)'};
 const KIND={bad:'배드 엔딩',mid:'중도 엔딩',happy:'해피 엔딩'};
 const $=id=>document.getElementById(id);
 const T=p=>p?`${esc(p[1])} <small>${esc(p[0])}</small>`:'';
