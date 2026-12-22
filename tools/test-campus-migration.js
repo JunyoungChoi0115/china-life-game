@@ -30,8 +30,8 @@ for(let i=0;i<years.length;i++){
     nm:['위칭','余晴'],cash:1234,
     v:{score:7,dream:5,bond:6,mood:4},
     rel:{desk:{v:2,pt:24,met:true},guyan:{v:1,pt:10,met:true},crm:{v:2,pt:20,met:true},sujin:{v:1,pt:12,met:true}},
-    partner:'desk',f:{__set:['gradschool','together','breakup_grad','athlete','abroad','band','beijing','tog_desk']},
-    fired:{__set:['cp_mp3','cp_exam']},log:[{y:'2010'}],unknownKeep:{ok:true}
+    partner:'desk',f:{__set:['hs_top','secret_teach','gradschool','together','breakup_grad','athlete','abroad','band','beijing','tog_desk','dorm_account','dorm_help','dorm_separate','qqspace_suspicion','tutor_parttime','tutor_deferred','tutor_heavy','internship','internship_major','thesis_first']},
+    fired:{__set:['cp_mp3','cp_exam','cp_grad','CP_UNI_DORMCOST','c_apple','c_letter']},log:[{y:'2010'}],unknownKeep:{ok:true}
   };
   const out=migrate(save);
   const expectedYear=Math.max(2005,years[i]);
@@ -50,8 +50,9 @@ for(let i=0;i<years.length;i++){
   assert.ok(out.rel.rm,'roommate relationship mapped');
   assert.ok(out.rel.BJ_debate_sujin,'debate leader relationship mapped');
   assert.ok(out.f.__set.includes(originFlags[i%origins.length]),'origin flag preserved');
-  for(const f of ['grad','cp_grad_together','cp_grad_breakup','cp_track_team','cp_abroad_departed','cp_grad_band','cp_legacy_beijing','tog_gu'])assert.ok(out.f.__set.includes(f),'mapped flag '+f);
-  assert.deepEqual(Array.from(out.fired.__set),['cp_mp3','cp_exam'],'fired event IDs preserved');
+  for(const f of ['cp_hs_elite','cp_hs_teacher_family','grad','cp_grad_together','cp_grad_breakup','cp_track_team','cp_abroad_departed','cp_grad_band','cp_legacy_beijing','tog_gu'])assert.ok(out.f.__set.includes(f),'mapped flag '+f);
+  assert.deepEqual(Array.from(out.fired.__set),['BJ_CP_mp3','BJ_CP_exam','BJ_CP_gradbook','BJ_CP_UNI_DORMCOST','BJ_CP_APPLE','BJ_CP_LETTER'],'fired event IDs remapped');
+  for(const f of ['cp_dorm_account','cp_dorm_help','cp_dorm_separate','cp_qqspace_suspicion','cp_tutor_parttime','cp_tutor_deferred','cp_tutor_heavy','cp_uni_internship','cp_uni_internship_major','cp_uni_thesis_first'])assert.ok(out.f.__set.includes(f),'migrated school/campus flag '+f);
   assert.deepEqual(out.unknownKeep,{ok:true},'unknown save fields preserved');
   assert.equal(out.tok.ko.name,'위칭','Korean player token');
   assert.equal(out.tok.zh.name,'余晴','Chinese player token');
