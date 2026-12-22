@@ -160,7 +160,7 @@ header #home{font-weight:700!important}
 }
 
 .komode .rel-item .nm-zh {
-  font-size:11px;
+  font-size:12px;
   font-weight:400;
   color:var(--ui-mute);
 }
@@ -175,7 +175,7 @@ header #home{font-weight:700!important}
 }
 
 /* ── 6. 플레이 화면 한 화면에 담기 (넓은 화면) ── */
-.econ{border:1px solid var(--ui-line);border-radius:10px;margin:0 0 8px;font-size:11.5px;text-align:center}
+.econ{border:1px solid var(--ui-line);border-radius:10px;margin:0 0 8px;font-size:12px;text-align:center}
 .econ>summary{cursor:pointer;padding:5px 8px;list-style:none;font-weight:700}
 .econ>summary::-webkit-details-marker{display:none}
 .econ>summary::after{content:" ▾"}
@@ -212,8 +212,8 @@ header #home{font-weight:700!important}
 /* 선택지 3열(fit3)은 쓰지 않는다: 항상 가로 한 줄씩 */
 @media (min-width:1180px){#app.wide .play-choices.n-many{max-height:none;overflow:visible}}
 @media (min-width:1180px){
-  #app.wide .game .side .culbar .ko{font-size:10px}
-  #app.wide .game .side .stat b .ko{font-size:10px;white-space:nowrap;letter-spacing:-.03em}
+  #app.wide .game .side .culbar .ko{font-size:12px}
+  #app.wide .game .side .stat b .ko{font-size:12px;white-space:nowrap;letter-spacing:-.03em}
 }
 /* 아래·위 바깥 여백이 남아 몇 px 스크롤이 생기던 것을 없앤다 */
 @media (min-width:1180px){
@@ -227,12 +227,12 @@ header #home{font-weight:700!important}
 .eb-g strong{grid-column:1/-1}
 .eb-g:empty{display:none}
 .eb-g strong{color:var(--ui-primary);font-size:12px}
-.econbar .ko{display:inline;margin:0 0 0 3px;font-size:10.5px}
+.econbar .ko{display:inline;margin:0 0 0 3px;font-size:12px}
 .eb-i{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 4px}
 .eb-i.wide{grid-column:1/-1}
 .eb-i b{font-variant-numeric:tabular-nums}
 .eb-i.zero{opacity:.55}
-.eb-i em{font-style:normal;font-weight:800;font-size:11px;padding:0 4px;border-radius:5px}
+.eb-i em{font-style:normal;font-weight:800;font-size:12px;padding:0 4px;border-radius:5px}
 .eb-i em.up{color:#16803c;background:rgba(22,128,60,.12)}
 .eb-i em.down{color:#b91c1c;background:rgba(185,28,28,.12)}
 .eb-more{position:relative}
@@ -250,7 +250,7 @@ body:not(.noko) .eb-i .eb-n>.ko{margin:0;font-size:12px}
 #app.wide .game .relbox .rel-item .rb,#app.wide .game .relbox .rel-item .top,#relpop .rb,#relpop .top{display:flex!important;flex-direction:column;align-items:center!important;text-align:center;gap:4px;width:100%}
 .rel-item .nm,#relpop .nm{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 5px;width:100%;word-break:keep-all}
 .rel-item .nm .nm-ko,#relpop .nm-ko{flex:0 0 100%;font-size:15px;font-weight:800;color:var(--ui-ink);line-height:1.35}
-.rel-item .nm .nm-zh,#relpop .nm-zh{font-size:11.5px;font-weight:400;color:var(--ui-mute)}
+.rel-item .nm .nm-zh,#relpop .nm-zh{font-size:12px;font-weight:400;color:var(--ui-mute)}
 body.noko .nm .nm-ko{display:none}
 body.noko .nm .nm-zh{font-size:15px;font-weight:800;color:var(--ui-ink)}
 #app.wide .game .relbox .rel-item .rel-detail{display:none!important}
@@ -310,7 +310,7 @@ body.noko .nm .nm-zh{font-size:15px;font-weight:800;color:var(--ui-ink)}
   #app.wide .game .side .me img,#app.wide .game .side .me .meph{height:clamp(150px,calc(100dvh - 500px),320px)!important;max-width:100%}
   #app.wide .game .side .stat{padding:8px 10px!important}
   #app.wide .game .side .stat b{font-size:13px!important}
-  #app.wide .game .side .stat b .ko{font-size:11.5px}
+  #app.wide .game .side .stat b .ko{font-size:12px}
   #app.wide .game .side .stat .n{font-size:19px!important}
   #app.wide .game .side .cashbar{font-size:15px}
   #app.wide .game .side .culbar{font-size:12.5px!important}
@@ -329,8 +329,8 @@ body.noko .nm .nm-zh{font-size:15px;font-weight:800;color:var(--ui-ink)}
 
 /* 관계표: 인연 단계 배지는 그대로 두고, 바람 상대 표시는 그 밑에 작게 */
 .rel-item .tagcol{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;grid-area:tag;align-self:center}
-.rel-item .aff-sm{display:block;font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap;color:#b42318;background:rgba(180,35,24,.1);border-radius:8px;padding:1px 7px}
-.rel-item .aff-sm .ko{display:inline;margin-left:3px;font-size:9.5px;font-weight:400;opacity:.9}
+.rel-item .aff-sm{display:block;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;color:#b42318;background:rgba(180,35,24,.1);border-radius:8px;padding:1px 7px}
+.rel-item .aff-sm .ko{display:inline;margin-left:3px;font-size:12px;font-weight:400;opacity:.9}
 /* 어드민 바 끄기·켜기(관리자 계정의 관계표 폰 우측 상단 버튼) */
 body.adm-hide #adm-bar,body.adm-hide #adm-panel{display:none!important}
 .relbox>summary{position:relative}
