@@ -1703,7 +1703,7 @@ function ending(){clearSave();
   const O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
   app.classList.add('wide');
   
-  app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
+  app.innerHTML=`<div class="ending"><em>${endKind(t[0])}</em><h2>${L(t.show||t)}</h2><p>${L(d)}</p><div class="who">${S.nm[1]} · ${S.p.g==='m'?'男':'女'} · ${O.n[1]}<span class="ko i">${S.nm[0]} · ${S.p.g==='m'?'남성':'여성'} · ${O.n[0]}</span></div><p id="ending-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
    ${typeof modernLifeEndingHTML==='function'?modernLifeEndingHTML(S):''}${histEconomyEndingHTML(S)}
    ${lastWords()}
    <h3>${L(['최종 능력치','最终属性'],1)}</h3>${statsHTML()}
@@ -1712,7 +1712,7 @@ function ending(){clearSave();
    <h3>${S.nm[1]}的人生足迹<span class="ko i">${S.nm[0]}의 인생 경로와 지도</span></h3>${routeHTML()}${mapHTML()}${flowchartHTML(t)}
    <h3>${S.nm[1]}的人生年表<span class="ko i">${S.nm[0]}의 인생 연표</span></h3>${lifeSum(t)}
    <details class="tlall"><summary>${L(['전체 연표 펼치기','展开完整年表'],1)}</summary><ol class="tl">${S.log.map(l=>`<li><div class="y">${l.y}${l.loc?`<span class="locc">📍 ${l.loc[1]}<span class="ko i">${l.loc[0]}</span></span>`:''}</div><div class="t">${L(l.t)}</div><div class="h">${L(l.h)}</div><div class="c"><b>选择 · 선택</b> ${L(l.c)}${L(l.r)}</div></li>`).join('')}
-    <li><div class="y">终 · 끝</div><div class="t">${L(t)}</div></li></ol></details>
+    <li><div class="y">终 · 끝</div><div class="t">${L(t.show||t)}</div></li></ol></details>
    <button class="btn" id="re" type="button">同一人物重来 · 다시 하기</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>${lifeId?'<button class="btn ghost" id="lvopen" type="button">人生档案 · 이 인생 기록 보기</button>':''}`;
   if(lifeId)document.getElementById('lvopen').onclick=()=>LIVES.open(lifeId);
   bindMap();
@@ -2032,7 +2032,7 @@ function flowchartHTML(endTitle) {
   nodesHTML += `
     <div class="fc-node ending" style="left:${endX}px;top:${endY}px;width:${NODE_W + 20}px;height:${NODE_H}px;">
       <span class="fc-icon">🏁</span>
-      <span class="fc-txt">${esc(endTitle[0])}</span>
+      <span class="fc-txt">${esc((endTitle.show||endTitle)[0])}</span>
     </div>`;
 
   setTimeout(async () => {

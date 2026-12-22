@@ -869,9 +869,9 @@ function modernLifeCashFloor(s,fx){
 (()=>{
   const FEE=20,POST=18,ym=s=>s.cal?s.cal.y*12+s.cal.m:0;
   const city=s=>residentCity(s).id;
-  /* 호적지에 사는 사람(베이징 토박이가 베이징에 있는 경우)은 대상이 아니다 */
+  /* 호적지에 사는 사람(베이징·상하이 토박이, 고향으로 돌아간 사람)은 대상이 아니다 */
   const permit=s=>{
-    if(s.g!=='modern'||STAGE(s)!=='ad'||(s.p.o==='bj'&&city(s)==='bj'))return null;
+    if(s.g!=='modern'||STAGE(s)!=='ad'||city(s)==='home'||(['bj','sh'].includes(s.p.o)&&city(s)===s.p.o))return null;
     if(!s.permit||s.permit.city!==city(s))s.permit={city:city(s),since:ym(s),issued:null,next:0};
     return s.permit;
   };
@@ -881,11 +881,17 @@ function modernLifeCashFloor(s,fx){
   const later=n=>s=>{s.permit.next=ym(s)+n;s.permit.late=1};
   /* 한 번 미룬 뒤 6개월 넘게 지났을 때만 효력이 완전히 끊긴다 */
   const lapsed=s=>!!s.permit.late&&ym(s)-s.permit.issued>=18;
+  /* 첫 신청 / 미뤄 둔 신청 / 새 도시에서 신청 / 기한을 넘겨 다시 신청 */
+  const applyKind=s=>s.permit&&s.permit.late?'later':!s.permitSeen?'first':s.permitSeen!==city(s)?'moved':'again';
+  const APPLY={
+    first:()=>[['거주증 첫 신청','首次申领居住证'],['거주등록을 한 지 반년이 지났다. 이제 거주증을 신청할 수 있다. 신분증과 임대차 계약서를 챙기면 된다.','办完居住登记已经半年了，可以申领居住证了。带上身份证和租房合同就行。']],
+    later:()=>[['미뤄 둔 거주증 신청','拖了很久的居住证'],['서랍을 정리하다 작년에 넣어 둔 서류 봉투를 발견했다. 거주증은 아직도 신청하지 않은 채였다.','整理抽屉时，你翻出了去年塞进去的材料袋。居住证到现在还没去办。']],
+    moved:C=>[['새 도시에서 거주증 신청','在新城市申领居住证'],[`${C[0]}에 거주등록을 한 지 반년이 지났다. 예전 도시의 거주증은 여기서 쓸 수 없어 새로 신청해야 한다.`,`在${C[1]}办完居住登记已经半年了。之前城市的居住证在这里不能用，得重新申领。`]],
+    again:()=>[['거주증 다시 신청','重新申领居住证'],['거주등록부터 다시 한 지 반년이 지났다. 이번에는 기한을 넘기지 않겠다고 마음먹으며 서류를 챙긴다.','重新办理居住登记后，又过了半年。你一边收拾材料，一边告诉自己这次别再过期了。']]};
   const apply=EV('BJ_permit_apply',2011,2024,s=>{const p=permit(s);return !!p&&p.issued==null&&ym(s)-p.since>=6&&ym(s)>=p.next&&(s.permitAsk||0)<2},
-    (s=>{s.permitAsk=(s.permitAsk||0)+1;return card('BJ_permit_apply',['거주증 첫 신청','首次申领居住证'],
-      ['거주등록을 한 지 반년이 지났다. 이제 거주증을 신청할 수 있다. 신분증과 임대차 계약서를 챙기면 된다.','办完居住登记已经半年了，可以申领居住证了。带上身份证和租房合同就行。'],
-      [{t:['파출소에 가서 신청한다 (무료)','去派出所申领（免费）'],fx:{dream:1},run:s=>{s.permit.issued=ym(s);s.f.add('permit')},r:['보름 뒤 새 거주증이 나왔다. 이 도시에 발을 붙였다는 실감이 났다.','半个月后，新的居住证办下来了。你第一次觉得自己在这座城市站住了脚。']},
-       {t:['바쁘니 다음에 신청한다','太忙了，下次再办'],run:later(12),r:['서류 봉투를 서랍에 넣었다.','你把材料袋塞进了抽屉。']}])(s)}));
+    (s=>{s.permitAsk=(s.permitAsk||0)+1;const C=residentCity(s).n,W=APPLY[applyKind(s)](C);return card('BJ_permit_apply',W[0],W[1],
+      [{t:['파출소에 가서 신청한다 (무료)','去派出所申领（免费）'],fx:{dream:1},run:s=>{s.permitSeen=city(s);s.permit.issued=ym(s);s.permit.late=0;s.f.add('permit')},r:['보름 뒤 새 거주증이 나왔다. 이 도시에 발을 붙였다는 실감이 났다.','半个月后，新的居住证办下来了。你第一次觉得自己在这座城市站住了脚。']},
+       {t:['바쁘니 다음에 신청한다','太忙了，下次再办'],run:s=>{s.permitSeen=city(s);later(12)(s)},r:['서류 봉투를 서랍에 넣었다.','你把材料袋塞进了抽屉。']}])(s)}));
   const renew=EV('BJ_permit_renew',2011,2024,s=>{const p=permit(s);return !!p&&p.issued!=null&&ym(s)-p.issued>=12&&ym(s)>=p.next&&(s.permitRenews||0)<2},
     s=>{s.fired.delete('BJ_permit_renew');s.permitRenews=(s.permitRenews||0)+1;const gone=lapsed(s);
       return{k:'event',kl:KL,t:['만료된 거주증','过期的居住证'],h:H,
@@ -1013,8 +1019,8 @@ function modernLifeCashFloor(s,fx){
       h:['지난번에는 매수를 미뤘지만, 저축과 소득이 달라졌다. 집값과 대출 상환액을 다시 비교해 볼 수 있다.','上次你推迟了购房，但储蓄和收入已经发生变化。现在可以重新比较房价和贷款金额。'],
       x:[['현재 자금으로 선택할 수 있는 주택을 살펴봤다. 무리하지 않는 범위에서 다시 결정할 수 있다.','你查看了目前资金能够选择的住房，可以在不勉强自己的范围内重新决定。']],
       c:[
-        {t:['외곽 기본형 주택을 구입한다','购买郊区基础型住宅'],if:s=>(Number(s.cash)||0)>=price(s,360000)*.2,run:s=>{const l=life(s),v=price(s,360000),loan=v*.8,year=+((s.D.scenes[s.i]||{}).y||2015);s.cash-=v*.2;l.homeOwned=true;l.housing='owned';l.rent=0;l.homeType='기본형';l.homeValue=v;l.homePurchasePrice=v;l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;l.mortgageBalance=loan;l.mortgagePrincipalMonthly=Math.round(loan/240);l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;l.homeDecision='bought';if(typeof syncMoney==='function')syncMoney(s)},r:['이번에는 감당할 수 있는 가격대의 집을 선택했다.','这次你选择了自己能够承担的房子。']},
-        {t:['도심 가족형 아파트를 구입한다','购买市区家庭型公寓'],if:s=>(Number(s.cash)||0)>=price(s,620000)*.2,run:s=>{const l=life(s),v=price(s,620000),loan=v*.8,year=+((s.D.scenes[s.i]||{}).y||2015);s.cash-=v*.2;l.homeOwned=true;l.housing='owned';l.rent=0;l.homeType='가족형';l.homeValue=v;l.homePurchasePrice=v;l.homePurchaseYear=year;l.homeMarketYear=year;l.homeRegion=s.p.o;l.mortgageBalance=loan;l.mortgagePrincipalMonthly=Math.round(loan/240);l.mortgage=Math.round(loan*.006);l.mortgageMonths=240;l.homeSalePrompted=false;l.homeDecision='bought';if(typeof syncMoney==='function')syncMoney(s)},r:['도심의 넓은 집을 마련했다. 매달 대출 상환을 꾸준히 관리해야 한다.','你买下了市区的宽敞住宅，需要持续管理每月的房贷。']},
+        {t:['외곽 기본형 주택을 구입한다','购买郊区基础型住宅'],if:s=>(Number(s.cash)||0)>=price(s,360000)*.2,run:s=>{window.mlBuyHome(s,360000,'기본형');s.modernLife.homeDecision='bought'},r:['이번에는 감당할 수 있는 가격대의 집을 선택했다.','这次你选择了自己能够承担的房子。']},
+        {t:['도심 가족형 아파트를 구입한다','购买市区家庭型公寓'],if:s=>(Number(s.cash)||0)>=price(s,620000)*.2,run:s=>{window.mlBuyHome(s,620000,'가족형');s.modernLife.homeDecision='bought'},r:['도심의 넓은 집을 마련했다. 매달 대출 상환을 꾸준히 관리해야 한다.','你买下了市区的宽敞住宅，需要持续管理每月的房贷。']},
         {t:['조금 더 저축하고 다음에 결정한다','继续储蓄，以后再决定'],run:s=>{s.modernLife.homeDecision='later'},r:['조급하게 결정하지 않고 자금을 더 모으기로 했다.','你决定不急于做决定，继续积累资金。']}
       ]
     });
