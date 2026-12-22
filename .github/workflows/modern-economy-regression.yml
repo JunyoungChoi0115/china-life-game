@@ -3,6 +3,7 @@ name: Modern economy regression
 on:
   push:
     branches:
+      - main
       - feature/modern-economy-pricing-2004-2024
   pull_request:
     branches:
