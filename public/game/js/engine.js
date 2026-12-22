@@ -241,7 +241,12 @@ function reqFail(o){if(o.cashLock)return o.cashLock;const q=o.req;if(!q)return n
   for(const k in q.st||{}){if(S.v[k]<q.st[k]){const t=STL(S,k);return[`${t[0]} ${q.st[k]} 이상이 필요해요`,`需要${t[1]}达到${q.st[k]}`]}}
   if(q.cul&&(S.cul||0)<q.cul)return[`중국 풍습을 더 알아야 해요 (문화 이해 ${q.cul})`,`需要更懂中国风俗（文化理解${q.cul}）`];
   return null}
+let POOL=null; /* 방금 보여 준 선택지 번호. 새로고침해도 같은 구성이 나오도록 저장 상태에 함께 넣는다 */
 function poolPick(c,av){const n=c.pool;if(!n||av.length<=n)return av;
+  const keep=S.opt;S.opt=null;
+  if(keep){const same=av.filter(([,j])=>keep.includes(j));if(same.length===keep.length){POOL=keep;return same}}
+  const out=poolDraw(c,av);POOL=out.map(([,j])=>j);return out}
+function poolDraw(c,av){const n=c.pool;
   const sl=([o])=>o.slot||'r',out=av.filter(x=>sl(x)==='f');
   const cs=av.filter(x=>sl(x)==='c'),cOk=cs.find(x=>!reqFail(x[0]));if(cOk)out.push(cOk);else if(cs.length)out.push(cs[0]);
   const rest=av.filter(x=>!out.includes(x)&&sl(x)!=='c'&&!x[0].fill);
@@ -250,7 +255,7 @@ function poolPick(c,av){const n=c.pool;if(!n||av.length<=n)return av;
   if(out.every(([o])=>reqFail(o))){const u=av.find(([o])=>!reqFail(o));if(u)out.push(u)}
   return out.sort((a,b)=>a[1]-b[1])}
 const segOf=y=>{const i=(S.D.segs||[]).findIndex(([a,b])=>y>=a&&y<=b);return i<0?0:i};
-function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
+function planner(j,el,si){HOLD=null;const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
   if(!S.plan||S.plan.j!==j||S.plan.n!==S.dN){
     const seen=e=>Object.keys(SEEN).some(k=>k.startsWith(S.g+':'+e.id+'#'));
     const rnd=a=>a.map(e=>[e,seen(e)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
@@ -274,6 +279,10 @@ function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
     pool.sort(()=>Math.random()-.5);S.plan={j,n:S.dN,ids:pool.map(e=>e.id)}
   }
   const cards=S.plan.ids.map(id=>el.find(e=>e.id===id)).filter(Boolean);
+  /* 고른 일정과 난수를 함께 저장해 두어, 답하기 전에 새로고침해도 같은 일정이 다시 열린다 */
+  const pickPlan=(id,seed)=>{S.pick={id,seed:S.rs=seed||1+Math.floor(Math.random()*2147483000)};
+    dealCard(()=>{S.pick=null;const e=el.find(x=>x.id===id);if(!e.repeat)S.fired.add(e.id);else if(typeof modernLifeMarkAction==='function')modernLifeMarkAction(S,e.id);S.ap[si]=ap-1;S.dN=(S.dN||0)+1;const ec=e.make(S);ec.y=sc.y;ec._lifePeriodAction=true;show(ec)})};
+  if(S.pick){const k=S.pick;S.pick=null;if(cards.some(e=>e.id===k.id))return pickPlan(k.id,k.seed)}
   const who=e=>val(e.who,S).filter(id=>S.rel[id]).map(id=>{const p=S.D.people.find(x=>x.id===id),n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('');
   layout(`${statsHTML()}${typeof modernLifeHTML==='function'&&matchMedia('(max-width:680px)').matches?modernLifeHTML():''}${head({y:sc.y,t:['이번 시기, 무엇을 할까?','这段日子，做点什么？']})}
    ${fallK(S)?`<div class="hist fallnote"><b>${FL(fallK(S),'loc')[1]}<span class="ko i">${FL(fallK(S),'loc')[0]}에서</span></b>${L(FL(fallK(S),'line'))}</div>`:''}
@@ -281,7 +290,7 @@ function planner(j,el,si){const sc=S.D.scenes[j],ap=S.ap[si]??AP_MAX;
    <div class="choices">${cards.map(e=>`<button class="choice plan" data-id="${e.id}" type="button">${L(e.tz)}${val(e.who,S).length?`<span class="chips"><span class="who">${who(e)}</span></span>`:''}</button>`).join('')}
    <button class="choice skip" type="button">${L(['이 시기는 조용히 보내고 다음 사건으로','这段日子平静度过，直接进入下一个事件'])}</button></div>${typeof tradePanelHTML==='function'?tradePanelHTML():''}`);
   if(typeof bindTradePanel==='function')bindTradePanel(()=>planner(j,el,si));
-  app.querySelectorAll('.choice.plan').forEach(b=>b.onclick=()=>{const e=el.find(x=>x.id===b.dataset.id);if(!e.repeat)S.fired.add(e.id);else if(typeof modernLifeMarkAction==='function')modernLifeMarkAction(S,e.id);S.ap[si]=ap-1;S.dN=(S.dN||0)+1;const ec=e.make(S);ec.y=sc.y;ec._lifePeriodAction=true;show(ec)});
+  app.querySelectorAll('.choice.plan').forEach(b=>b.onclick=()=>pickPlan(b.dataset.id));
   app.querySelector('.choice.skip').onclick=()=>{S.dN=9;if(typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'skip');next()};
   scrollTo(0,0)}
 /* 월간 생활 선택지는 고른 뒤 3년(건강 관리는 1년) 동안 다시 제안하지 않는다(사업 운영은 매달 필요하므로 제외) */
@@ -926,12 +935,18 @@ function modernOriginIntro(s){
  const m={zj:['이우 상인 가정에서 자란 당신은 숫자와 사람 사이에서 자신만의 길을 찾으려 한다.','你在义乌商人家庭长大，正试着在数字与人情之间找到自己的路。'],ne:['구조조정의 여파가 남은 하얼빈 가정에서 가족의 책임과 자신의 꿈을 함께 짊어졌다.','在仍受国企改革影响的哈尔滨家庭里，你同时背负着家庭责任与自己的梦想。'],west:['산골 마을에서 조부모와 자란 당신에게 공부는 더 넓은 세상으로 향하는 길이었다.','在山村由祖辈抚养长大的你，把读书看作通往更广阔世界的道路。'],sh:['상하이 중산층 가정의 기대 속에서 자랐지만, 이제 자신의 선택을 해 보고 싶다.','你在上海中产家庭的期待中长大，如今也想试着作出自己的选择。'],bj:['베이징 후퉁에서 나고 자란 당신은 익숙한 동네와 바깥세상 사이에서 고민한다.','你在北京胡同长大，正在熟悉的街坊与外面的世界之间思考。'],gd:['선전의 빠른 변화 속에서 자란 당신은 기술과 실용적인 도전에 관심이 많다.','你在深圳快速变化的环境中长大，对技术与务实的挑战充满兴趣。'],sc:['청두의 예술과 교사 문화 속에서 자란 당신은 사람의 감정과 표현에 민감하다.','你在成都的艺术与教师文化中长大，对人的情感与表达格外敏锐。'],sd:['규율과 안정성을 중시하는 산둥 가정에서, 당신은 자신만의 답을 찾으려 한다.','在重视纪律与稳定的山东家庭里，你仍想寻找属于自己的答案。']};return m[s.p.o]||m.ne;
 }
 
+/* 현대극 장면 목록: 출신별 첫 장면과 출신 후속 선택지를 붙인다. 새 게임과 이어하기가 같은 목록을 써야 S.i 가 어긋나지 않는다 */
+function modernLifeData(s){const D=G.modern,scenes=[modernOriginOpening(s),...D.scenes.map(sc=>({...sc,c:Array.isArray(sc.c)?[...sc.c]:sc.c}))];
+  if(scenes[2])scenes[2].c.push(...modernOriginFollowups());return{...D,scenes}}
+/* 예전 저장은 이어할 때마다 목록이 한 칸 밀렸다. 마지막으로 고른 본편 장면을 기준으로 위치를 다시 맞춘다 */
+function fixSceneIndex(s){if(s.scv)return;const sc=s.D.scenes,last=(s.log||[]).reduce((m,l)=>Math.max(m,sc.findIndex(c=>c.t[0]===(l.t||[])[0]&&String(c.y)===String(l.y))),-1);
+  if(last>=0&&Math.abs(last-s.i)<=2)s.i=last;s.scv=1}
 function start(g,gd,oi,typed){
   const D=G[g],O=D.origins[oi];
   INTRO_SEEN.clear(); // 새 인생에서는 장면 소개 팝업을 다시 보여 준다
   /* 시대별 색 테마(ui-redesign.css)는 body 클래스로 고른다. 새 게임·다시 하기에도 이어하기와 같게 붙인다 */
   document.body.classList.remove('modern','palace','tang');document.body.classList.add(D.theme||(g==='hist'?'palace':'modern'));
-  S={g,D:g==='modern'?{...D,scenes:D.scenes.map(sc=>({...sc,c:Array.isArray(sc.c)?[...sc.c]:sc.c}))}:D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
+  S={g,D,i:-1,v:{},f:new Set(),log:[],p:{g:gd,o:O.id},typed};
   const pn=typed&&poolName(g,typed);const nm=pn?[pn[0],pn[1]]:typed?[esc(typed),esc(typed)]:D.defName[gd];S.nm=nm;
   D.stats.forEach(([k,,,n])=>S.v[k]=n);
   
@@ -955,12 +970,11 @@ function start(g,gd,oi,typed){
   S.tok={ko:{...t.ko,name:nm[0],home:O.n[0],od:O.d[0]},zh:{...t.zh,name:nm[1],home:O.n[1],od:O.d[1]}};
   S.seen={};S.privCow={};S.fired=new Set();S.partner=null;S.jeal=0;S.jealStage=0;S.cheat=0;S.cheatAt=0;S.betrayed=null;S.cheatWith=null;S.peak={};S.links=[];S.rel={};D.people.forEach(p=>S.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false});S.cul=0;S.notes=[];S.ap={};S.gain={};S.lastTag={};S.touch={};S.anc=0;S.dN=0;S.plan=null;
   S.relOpen=matchMedia('(min-width:900px)').matches;S.lastRel={};
-  if(g==='modern')S.D.scenes.unshift(modernOriginOpening(S));
-  if(g==='modern'&&S.D.scenes[2])S.D.scenes[2].c.push(...modernOriginFollowups());
+  if(g==='modern'){S.D=modernLifeData(S);S.scv=1}
   app.classList.remove('wide');
   showIntro();saveGame();
 }
-function showIntro(){const D=S.D;
+function showIntro(){HOLD=null;const D=S.D;
   const story=[...D.intro,...(S.g==='modern'?[modernOriginIntro(S)]:[])];
   app.classList.remove('wide');app.classList.add('mid');
   app.innerHTML=`<div class="intro"><div class="intro-t">${statsHTML()}<h2>${L(D.title)}</h2><div class="story">${story.map(P).join('')}</div><button class="btn" id="go" type="button">开始故事 · 이야기 시작</button></div><div class="intro-me">${meHTML()}</div></div>`;
@@ -1340,7 +1354,43 @@ const isRomEv=e=>ROM_RE.test(baseId(e.id));
 function syncMarriage(s){const l=s&&s.g==='modern'&&s.modernLife;if(!l||!s.spouse||l.marriageSeparated||s.marriageSeparated)return;
   if(s.fiance===s.spouse)s.fiance=null;
   l.marriageRegistered=true;if(!l.marriageYear)l.marriageYear=l.marriageRegistrationYear||+((s.D.scenes[s.i]||{}).y||0)||undefined}
-function next(){S.lastRel={};syncMarriage(S);if(typeof rakeBothCheck==='function')rakeBothCheck(S);if(typeof ldrTick==='function')ldrTick(S);
+/* 새로고침 대비: 사건을 뽑기 직전의 상태(before)를 잡아 두고, 답하기 전까지는 그 상태를 저장한다.
+ * 이어하면 같은 난수로 다시 뽑으므로 같은 사건이 나온다. 카드가 떠 있는 동안 한 일(거래·대출·부업)은 after 와의 차이로 합친다. */
+let HOLD=null;
+const seededRandom=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function dealCard(fn){
+  const s=S,seed=s.rs||1+Math.floor(Math.random()*2147483000);s.rs=seed;
+  const h=HOLD={s,before:packState(s),after:null};s.rs=0;
+  const rnd=Math.random;Math.random=seededRandom(seed);POOL=null;
+  try{fn()}finally{Math.random=rnd}
+  if(HOLD===h){if(POOL)h.before.opt=POOL;h.after=packState(s);saveGame()}
+}
+function mergeHeld(b,a,v){
+  const j=JSON.stringify;if(j(v)===j(a))return b;if(j(b)===j(a))return v;
+  if(typeof b==='number'&&typeof a==='number'&&typeof v==='number')return b+(v-a);
+  if(Array.isArray(b)&&Array.isArray(a)&&Array.isArray(v))return b.concat(v.slice(a.length));
+  const o=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  if(o(b)&&o(a)&&o(v)){const m={};for(const k of new Set([...Object.keys(b),...Object.keys(v)])){const x=mergeHeld(b[k],a[k],v[k]);if(x!==undefined)m[k]=x}return m}
+  return v;
+}
+/* 현대극의 일반 사건은 목록 순서가 아니라 섞어서 뽑는다. 이야기 줄거리(인연·결혼·외도·이직 등)는 원래 순서대로 먼저 나온다. */
+const MIX_RE=/^(BJ_CP_(?!GRAD_RELATIONSHIP$|gradbook$|ABROAD_RESULT$)|BJ_u_|i_|BJ_some_\d|BJ_cult|lk_|(credit|foe2?|aid|bday|qixi|gg|ktv|cj|520|zq|hosp|BJ_permit_renew|BJ_year_review|BJ_dyn_audit|BJ_ev_neglect)$)/;
+const EVSEEN_KEY='cnlife_evseen_v1';
+const evSeen=(()=>{try{return JSON.parse(localStorage.getItem(EVSEEN_KEY)||'{}')||{}}catch(e){return{}}})();
+function markEvSeen(id){if(!id)return;evSeen[id]=(evSeen[id]||0)+1;try{localStorage.setItem(EVSEEN_KEY,JSON.stringify(evSeen))}catch(e){}}
+/* 이전 회차에서 덜 본 사건을 먼저 */
+function pickInter(list,y){
+  const first=list[0];if(!first||!MIX_RE.test(first.id))return first;
+  /* 연인이 있으면 기념일·갈등이 원래 순서로 먼저 나온다(모두 섞으면 관계가 덜 쌓여 결혼이 줄어든다). 학생 때는 시기마다 두 번째 칸만 섞는다 */
+  if(curP(S)&&(STAGE(S)==='ad'||!S.evN))return first;
+  const due=list.find(e=>!MIX_RE.test(e.id)&&e.y1<=y);if(due)return due; /* 올해가 마지막 기회인 줄거리 사건 */
+  const mix=list.filter(e=>MIX_RE.test(e.id)),low=Math.min(...mix.map(e=>evSeen[e.id]||0)),c=mix.filter(e=>(evSeen[e.id]||0)===low);
+  return c[Math.floor(Math.random()*c.length)];
+}
+function next(){dealCard(drawNext)}
+function drawNext(){
+  if(S.pick){const sc=S.D.scenes;let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));if(j<sc.length&&dailyNext(j))return;S.pick=null} /* 이미 고른 일정을 다시 연다 */
+  S.lastRel={};syncMarriage(S);if(typeof rakeBothCheck==='function')rakeBothCheck(S);if(typeof ldrTick==='function')ldrTick(S);
   const sc=S.D.scenes;
   if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
   if(typeof window.gigReset==='function')window.gigReset(S);   // 부업 상자: 새 사건마다 3번 다시 충전
@@ -1352,9 +1402,9 @@ function next(){S.lastRel={};syncMarriage(S);if(typeof rakeBothCheck==='function
     {const py=S.i>=0?+sc[S.i].y:0,b=(S.D.inter||[]).find(e=>e.between&&!S.fired.has(e.id)&&e.y0>=py&&e.y0<y&&e.cond(S));if(b){S.fired.add(b.id);const ec=b.make(S);ec.y=String(b.y0);ec.k='event';return show(ec)}}
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const mine=e=>!H&&typeof mrSlot!=='undefined'&&mrSlot.owns(S,e);
-    const e=H?null:(S.D.inter||[]).find(e=>!e.extra&&!mine(e)&&elig(e));
+    const e=H?null:pickInter((S.D.inter||[]).filter(e=>!e.extra&&!mine(e)&&elig(e)),y);
     {const pk=S.pkAt===j?null:(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.pkAt=j;S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
-    if(e&&S.evN<2){S.evN++;S.fired.add(e.id);const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
+    if(e&&S.evN<2){S.evN++;S.fired.add(e.id);S.evId=e.id;const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
     /* 이번 생의 인연: 위 2칸과 별도로 시기마다 한 번 */
     if(!H&&S.g==='modern'&&S.mrAt!==j&&typeof mrSlot!=='undefined'){const m=mrSlot.next(S,elig);if(m){S.mrAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=sc[j].y;ec.k=m.k||'culture';return show(ec)}}
     /* 추가 생활 사건(extra): 기존 사건 칸을 빼앗지 않도록 장면마다 따로 한 번 */
@@ -1503,6 +1553,7 @@ function dead(){return S.v[S.D.death]<=0||[...S.f].some(k=>k.startsWith('over_')
 const softCost=v=>v>=9?7:v>=8?5:v>=7?3:1;
 function softGain(s,k,d){s.soft=s.soft||{};let v=s.v[k],p=(Number(s.soft[k])||0)+d,g=0;while(v<10&&p>=softCost(v)){p-=softCost(v);v++;g++}s.soft[k]=v>=10?0:p;return g}
 function choose(c,o){
+  HOLD=null;if(S.evId){markEvSeen(S.evId);S.evId=null}
   // 선택 효과가 관계·연인 상태를 바꾸기 전에 모든 선택지 문구를 보존한다.
   const choiceHistory=c.c.map((opt,idx)=>({idx,t:ctext(opt),o:opt.o||null}));
   S._chg={};
@@ -1723,7 +1774,7 @@ function lastWords(){
   return `<h3>${L(['마지막 한마디','最后一句话'],1)}</h3><div class="last">${avHTML(p,80)}<div><b>${n[1]}<span class="ko i">${n[0]}</span></b><q class="zh">${q[1]}</q><span class="ko">"${q[0]}"</span></div></div>`;
 }
 const endKind=k=>{const K=S.D.kinds||{};const n=K.bad&&K.bad.includes(k)?['坏结局','배드 엔딩']:K.mid&&K.mid.includes(k)?['普通结局','중도 엔딩']:K.happy&&K.happy.includes(k)?['好结局','해피 엔딩']:null;const tot=K.bad?K.bad.length+K.mid.length+K.happy.length:0;return n?`结局 · ${n[0]} <span class="ko i">${n[1]} · 전체 ${tot}종</span>`:'结局 · 엔딩'};
-function ending(){clearSave();
+function ending(){HOLD=null;clearSave();
   const [t,d]=S.D.end(S);try{const E=JSON.parse(localStorage.getItem('cnlife_ends')||'{}'),k=S.D.key||'x';E[k]=[...new Set([...(E[k]||[]),t[0]])];localStorage.setItem('cnlife_ends',JSON.stringify(E))}catch(e){}
   let lifeId=null;try{lifeId=LIVES.record(t)}catch(e){console.warn(e)}
   const O=S.D.origins.find(o=>o.id===S.p.o);S.focus=new Set();S.lastRel={};
@@ -1767,6 +1818,7 @@ function ending(){clearSave();
 }
 /* ───────── 전반부 세미 엔딩 → 후반부 이어가기 (시대 데이터의 semi 가 있을 때만) ───────── */
 function semiEnd(){
+  HOLD=null;
   const M=S.D.semi,R=S.semiR=M.judge(S),{type,gr}=R,b=M.bonus[type][gr]||{},bad=gr==='bad';
   const nm=Object.fromEntries(S.D.stats.map(([k,a,z])=>[k,[a,z]]));
   S.focus=new Set();S.lastRel={};app.classList.add('wide');if(bad){clearSave();
@@ -1825,7 +1877,8 @@ const PE=(id,y0,y1,ex,o)=>EV(id,y0,y1,s=>hasP(s)&&ex(s),s=>({k:'event',kl:curP(s
 /* ───────── 평성궁 추가: 마음에 둔 사람 이벤트 · 궁중 암투 ───────── */
 const romTarget=s=>{const P=curP(s);if(P&&s.rel[P]&&!s.rel[P].gone)return P;const c=romCands(s).filter(id=>s.rel[id].v>=(id==='gao'&&GK(s)==='palace'?0:1)).sort((a,b)=>(b==='gao')-(a==='gao')||s.rel[b].v-s.rel[a].v);return c[0]||null};
 home.onclick=pick;
-function saveGame(){if(!S||!S.D)return;try{const o={};for(const k in S){if(k==='D')continue;const v=S[k];o[k]=v instanceof Set?{__set:[...v]}:v}
+function packState(s){const o={};for(const k in s){if(k==='D')continue;const v=s[k];o[k]=v instanceof Set?{__set:[...v]}:v}return JSON.parse(JSON.stringify(o))}
+function saveGame(){if(!S||!S.D)return;try{let o=packState(S);if(HOLD&&HOLD.s===S)o=HOLD.after?mergeHeld(HOLD.before,HOLD.after,o):HOLD.before;
   localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,t:Date.now(),s:o}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 /* 구 교정 모드 저장 데이터는 현대극으로 변환해 이어서 플레이한다.
@@ -1918,13 +1971,13 @@ function migrateCampusSave(o){
   return o;
 }
 function readSave(){try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!r||!r.s)return null;if(r.s.g==='campus'){r.s=migrateCampusSave(r.s);try{localStorage.setItem(SAVE_KEY,JSON.stringify(r))}catch(e){}}return G[r.s.g]?r:null}catch(e){return null}}
-function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.scenes[o.i],y=sc?sc.y:(D.scenes[0]||{}).y,ti=o.part2&&D.title2?D.title2:D.title,nm=o.nm||['',''];
+function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.scenes[o.g==='modern'&&o.i>0?o.i-1:o.i],y=sc?sc.y:(D.scenes[0]||{}).y,ti=o.part2&&D.title2?D.title2:D.title,nm=o.nm||['',''];
   const d=new Date(r.t),ds=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   let pt='';try{const pid=o.partner||((D.people.find(p=>p.love&&(o.f&&o.f.__set||[]).includes(p.love))||{}).id);if(pid){const pp=D.people.find(p=>p.id===pid),n=typeof pp.n==='function'?pp.n({p:o.p,f:new Set((o.f&&o.f.__set)||[])}):pp.n;pt=`<div class="cont-p">♥ 恋人 ${n[1]}<span class="ko i">연인 ${n[0]}</span></div>`}}catch(e){}
   const im=`img/thumb/${STYLE}_${o.g==='modern'?'modern':'hist'}_${(o.p&&o.p.g)||'f'}.jpg`;
   return `<div class="cont big"><div class="cont-l"><img class="cont-i" src="${im}" alt=""><div class="cont-t"><span class="cont-k">${y?`${y}年 · 你的人生停在这里<span class="ko i">${y}년에서 멈춘 당신의 인생</span>`:'未完的人生 · 멈춘 인생'}</span><b>继续上次的人生<span class="ko i">이어하기</span></b><div class="cont-m">${ti[1]} · ${y||''} · ${nm[1]}<span class="ko i">${ti[0]} · ${nm[0]} · ${ds} 저장</span></div>${pt}</div></div><div class="cont-b"><button class="btn" id="cont" type="button">继续 · 이어하기</button><button class="btn ghost" id="contdel" type="button">删除存档 · 기록 지우기</button></div></div>`}
 function loadGame(){const r=readSave();if(!r)return pick();const o=r.s,D=G[o.g];
-  S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;
+  S={};for(const k in o){const v=o[k];S[k]=v&&typeof v==='object'&&v.__set?new Set(v.__set):v}S.D=D;HOLD=null;if(S.g==='modern'){S.D=modernLifeData(S);fixSceneIndex(S)}
                     // 기존 세이브의 경제 데이터는 유지하고 누락된 필드만 보충한다.
 if (S.g === 'hist') {
   const base = createHistoricalEconomy(S);
