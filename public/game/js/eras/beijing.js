@@ -2428,7 +2428,7 @@ MODERN.inter.unshift(
     h:['결혼식을 마쳤다고 법적인 혼인 관계가 자동으로 성립하는 것은 아니다. 두 사람은 신분증과 필요한 서류를 챙겨 혼인登记处를 찾았다. 결혼증(结婚证)을 받으면 법적으로도 부부가 된다.','办完婚礼并不代表法律上的婚姻关系自动成立。你们带好身份证件和所需材料，前往婚姻登记机关。领取结婚证后，才正式成为法律意义上的夫妻。'],
     c:[
      W(['두 사람의 뜻을 확인하고 혼인신고를 마친다','确认彼此意愿，完成结婚登记'],{fx:{bond:2,dream:1,money:-1},rel:{[curP(s)]:2,family:1},set:['BJ_marriage_registered','married_ok'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistered=true;L.marriageRegistrationYear=BJY(x)}},'서류에 서명하고 결혼증을 받아 들었다. 결혼식의 약속이 법적인 책임과 권리로 이어졌다.','你们签好文件，领到了结婚证。婚礼上的承诺，也成为法律上的权利与责任。'),
-     W(['서류에 문제가 있어 보완한 뒤 다시 방문한다','材料还需补充，准备齐全后再来'],{fx:{hp:-1},set:['BJ_marriage_registration_deferred'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistrationDeferred=true}},'빠진 서류를 확인해 다시 준비하기로 했다. 혼인신고를 마치기 전까지는 다음 가족 계획도 서두르지 않기로 했다.','你们确认了缺少的材料，决定准备齐全后再来。在完成登记之前，也不急着推进下一步家庭计划。')
+     W(['예약 시간을 다시 잡고 필요한 서류를 갖춰 혼인신고를 마친다','重新预约时间，备齐材料后完成登记'],{fx:{hp:-1,bond:1,money:-1},rel:{[curP(s)]:1},set:['BJ_marriage_registered','married_ok'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistered=true;L.marriageRegistrationYear=BJY(x)}},'서류를 다시 확인한 뒤 예약한 시간에 방문해 결혼증을 받았다. 번거로운 절차였지만 법적인 부부가 되었다.','你们重新核对材料，按预约时间前往登记并领到了结婚证。手续虽有些繁琐，但你们正式成为法律上的夫妻。')
     ]
    })),
    EV('BJ_child_pregnancy',2023,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.pregnancyConfirmed&&!l.childBorn&&BJY(s)>(l.childDecisionYear||0)&&!!s.spouse&&!!l.marriageRegistered},s=>({
@@ -2436,7 +2436,7 @@ MODERN.inter.unshift(
     h:['함께 준비하기로 한 뒤 시간이 흘렀다. 임신 테스트기에 두 줄이 나타났고, 병원에서 확인을 받아야 할 때다. 기쁜 마음과 함께 건강, 일, 돌봄 계획도 현실적으로 살펴보기로 했다.','决定一起准备之后，时间慢慢过去。验孕棒上出现了两道杠，你们准备去医院确认。喜悦之外，也开始认真考虑健康、工作与照护安排。'],
     c:[
      W(['병원에서 확인을 받고 산전 진료 일정을 함께 세운다','去医院确认，并一起安排产检'],{fx:{money:-1,bond:2,hp:-1},rel:{[curP(s)]:2},set:['BJ_pregnancy_confirmed'],run:x=>{const L=x.modernLife||(x.modernLife={});L.pregnancyConfirmed=true;L.pregnancyYear=BJY(x)}},'병원에서 임신을 확인했다. 두 사람은 산전 진료와 생활 습관을 함께 챙기고, 출산 전까지의 일정을 나눠 정리했다.','医院确认了怀孕。你们一起安排产检和生活作息，也分工整理了预产期前的计划。'),
-     W(['한 번 더 검사하고 충분히 상의한 뒤 다음 단계를 정한다','再检查一次，充分沟通后决定下一步'],{fx:{hp:1,bond:1},rel:{[curP(s)]:1},set:['BJ_pregnancy_recheck'],run:x=>{const L=x.modernLife||(x.modernLife={});L.pregnancyRecheck=true;L.pregnancyRecheckYear=BJY(x)}},'서두르지 않고 병원에서 다시 확인하기로 했다. 서로의 걱정을 듣고 다음 진료에 함께 가기로 약속했다.','你们决定不急着下结论，先去医院复查。听完彼此的担忧后，约好下次一起就诊。')
+     W(['한 번 더 검사한 뒤 병원에서 임신을 확인한다','复查后在医院确认怀孕'],{fx:{hp:1,bond:1},rel:{[curP(s)]:1},set:['BJ_pregnancy_confirmed'],run:x=>{const L=x.modernLife||(x.modernLife={});L.pregnancyConfirmed=true;L.pregnancyYear=BJY(x)}},'서두르지 않고 병원에서 다시 확인했다. 두 사람은 서로의 걱정을 나눈 뒤 산전 진료 일정을 함께 세웠다.','你们没有急着下结论，而是去医院复查。分享彼此的担忧后，一起安排了产检。')
     ]
    })),
    EV('BJ_child_birth',2016,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.childBorn&&!!l.pregnancyConfirmed&&BJY(s)>(l.pregnancyYear||0)&&!!s.spouse},s=>{
