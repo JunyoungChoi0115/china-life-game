@@ -7,7 +7,6 @@ const RELUI = (() => {
     const g = (typeof GK === 'function') ? GK(s) : s.g;
     if (g === 'palace') return { title: ['평성궁 관계표', '平城宫关系表'] };
     if (g === 'tang') return { title: ['장안 인물 관계표', '长安人物关系表'] };
-    if (g === 'campus') return { title: ['캠퍼스 인맥표', '校园关系表'] };
     return { title: ['인물 관계표', '人物关系表'] };
   }
 
