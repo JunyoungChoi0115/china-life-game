@@ -8,7 +8,7 @@
 const P=(ko,zh)=>[ko,zh];
 const ZM='zhoumingyuan',XY='xuyan';
 const PEOPLE=[
-  {id:ZM,img:ZM,n:['저우밍위안','周明远'],g:'m',role:['같은 고향 출신 사범대생, 훗날 교사','同乡的师范生，后来当了老师'],love:'tog_zmy'},
+  {id:ZM,img:s=>STAGE(s)==='ad'&&HAS.has('zhoumingyuan_ad')?'zhoumingyuan_ad':ZM,n:['저우밍위안','周明远'],g:'m',role:['같은 고향 출신 사범대생, 훗날 교사','同乡的师范生，后来当了老师'],love:'tog_zmy'},
   {id:XY,img:XY,n:['쉬옌','许砚'],g:'m',role:['그림을 그리는 미술대학생','学画画的美院学生'],love:'tog_xy'}];
 const CHARMS={[ZM]:['성실한 동향 선생님','踏实的同乡老师'],[XY]:['조용한 화가','安静的画家']};
 PEOPLE.forEach(p=>{if(!MODERN.people.some(x=>x.id===p.id))MODERN.people.push(p);if(!ROM.modern.includes(p.id))ROM.modern.push(p.id);AGEGAP[p.id]=0;CHARM[p.id]=CHARMS[p.id]});
