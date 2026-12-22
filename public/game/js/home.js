@@ -51,6 +51,15 @@
     state.hint = `${e[1]} (${e[0]}) — ${e[2]}`;
   }
 
+  /* 빠른 시작: 지금 고른 시대에서 성별·출신·이름을 무작위로 정해 바로 시작한다 */
+  function quick() {
+    if (document.getElementById('cont') && !confirm('이어 하던 인생이 있어요. 새로 시작하면 그 저장은 사라져요. 시작할까요?')) return;
+    state.gd = Math.random() < .5 ? 'f' : 'm';
+    state.oi = Math.floor(Math.random() * eraG().origins.length);
+    randomName();
+    enter();
+  }
+
   function slots(k) {
     return PH[k].map((t, i) => `<span class="hs${i ? '' : ' big'}"><img src="img/home/${k}_${i + 1}.jpg" alt="" decoding="async"${i ? ' loading="lazy"' : ''}><span class="hs-ph">PHOTO 0${i + 1} · 사진 삽입 자리</span><span class="hs-c">${t}</span></span>`).join('');
   }
@@ -106,6 +115,8 @@
     t.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
   }
 
+  const nmTxt = () => (state.nm.trim() || '기본 이름').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
   function render(focus) {
     const hist = state.era === 'hist', D = eraG(), O = D.origins;
     if (state.oi >= O.length) state.oi = 0;
@@ -129,6 +140,7 @@
       </div>
       <nav class="hv2-nav" aria-label="메뉴">
         ${typeof DEX !== 'undefined' && DEX.isAdmin && DEX.isAdmin() ? `<button type="button" data-hdr="dexbtn">${bi('도감', '图鉴')}</button>` : ''}
+        <button type="button" data-hdr="wbbtn">${bi('단어장', '生词本')}</button>
         <button type="button" data-hdr="lvbtn">${bi('인생 기록', '人生档案')}</button>
         <button type="button" data-hdr="setbtn">${bi('설정', '设置')}</button>
         <button type="button" data-hdr="kobtn">${bi('언어', '语言')}</button>
@@ -136,6 +148,8 @@
     </div>
 
     ${cont ? `<div class="hv2-cont">${cont}</div>` : ''}
+
+    <button type="button" class="hv2-quick" id="hv2quick"><b>🎲 ${bi('빠른 시작', '快速开始')}</b><span>${hist ? '시대극' : '현대극'} · 성별·출신·이름을 무작위로 정해 바로 시작</span></button>
 
     <section class="hv2-sec" aria-label="시대 선택">
       <div class="hv2-sh"><i>01</i><h2>${bi('시대', '时代')}</h2></div>
@@ -146,7 +160,8 @@
       <div class="hv2-l">
         <div class="hv2-sh"><i>02</i><h2>${hist ? bi('출신 가문', '家世') : bi('출신 지역', '籍贯')}</h2><span>${hist ? '시대극의 출신은 지역이 아닌 가문입니다. 지도는 1부·2부의 무대입니다.' : '출신에 따라 그 출신만의 선택지가 나옵니다.'}</span></div>
         <div class="hv2-mw">
-          <div class="hv2-map">
+          <button type="button" class="hv2-mt" id="hv2mt" aria-expanded="${!!state.map}">🗺 ${state.map ? '지도 접기' : '지도에서 보기'}</button>
+          <div class="hv2-map${state.map ? ' open' : ''}">
             <img src="img/home/map/base.svg" alt="중국 성(省) 경계 지도">
             <img src="img/home/map/ov_${ovName}.svg" alt="">
             ${pins.map(p => `<button type="button" class="hv2-pin${p.on ? ' on' : ''}${p.x > 440 ? ' fl' : ''}" data-k="${p.key}"${p.i !== undefined ? ` data-oi="${p.i}"` : ''} aria-label="${String(p.aria).replace(/<[^>]*>/g, '')}" style="left:${(p.x / 640 * 100).toFixed(2)}%;top:${(p.y / MAPH * 100).toFixed(2)}%">${p.n}<span>${p.lb}</span></button>`).join('')}
@@ -179,6 +194,8 @@
       </div>
     </section>
 
+    <div class="hv2-bar"><span><b id="hv2bn">${nmTxt()}</b><small>${cur.n[0]} · ${state.gd === 'f' ? '여성' : '남성'}</small></span><button type="button" id="hv2go2">인생 시작 →</button></div>
+
     <div class="hv2-ft"><p class="hv2-note">${L(['인물과 줄거리는 창작이며, ‘실제 사건’ 상자와 ‘실존 인물’만 실제 기록을 바탕으로 했습니다.', '人物与情节均为虚构；仅“历史事件”与标注为“真实人物”的角色依据史实。'])}</p><span>v${GAME_VERSION}</span></div>
     </div>`;
 
@@ -192,10 +209,13 @@
     app.querySelectorAll('[data-oi]').forEach(b => b.onclick = () => { state.oi = +b.dataset.oi; render(b.dataset.k); });
     app.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => { state.gd = b.dataset.gd; if (state.auto) randomName(); render(b.dataset.k); });
     const nm = document.getElementById('hv2nm');
-    nm.oninput = () => { state.nm = nm.value; state.auto = false; state.hint = ''; document.getElementById('hv2hint').textContent = ''; };
+    nm.oninput = () => { state.nm = nm.value; state.auto = false; state.hint = ''; document.getElementById('hv2hint').textContent = ''; document.getElementById('hv2bn').textContent = state.nm.trim() || '기본 이름'; };
     nm.onkeydown = e => { if (e.key === 'Enter') enter(); };
     document.getElementById('hv2rn').onclick = () => { randomName(); render('hv2rn'); };
     document.getElementById('hv2go').onclick = enter;
+    document.getElementById('hv2go2').onclick = enter;
+    document.getElementById('hv2quick').onclick = quick;
+    document.getElementById('hv2mt').onclick = () => { state.map = !state.map; render('hv2mt'); };
     const cb = document.getElementById('cont'); if (cb) cb.onclick = leaveForContinue;
     const db = document.getElementById('contdel'); if (db) db.onclick = () => { clearSave(); render(); };
     if (focus) { const f = app.querySelector(`[data-k="${focus}"]`) || document.getElementById(focus); if (f) f.focus({ preventScroll: true }); }

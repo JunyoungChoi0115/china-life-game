@@ -73,7 +73,7 @@
     const R=rows();if(!R.length)return'';MISS=missList();
     return `<h3>${L(['인생 연표 한 장','一页人生年表'],1)}</h3>
      <ol class="lcard">${R.map(r=>`<li><span class="lc-y"><b>${r.y}</b><small>${ageOf(r.y)>0?`${ageOf(r.y)}세`:''}</small></span><div>${r.ch.length?`<p class="lc-ch">${r.ch.map(c=>`<span>${c.i} ${L(c.t,1)}</span>`).join('')}</p>`:''}${r.big?`<p class="lc-t">${L(r.big.t,1)}</p><div class="lc-c">${L(r.big.c)}</div>`:''}</div></li>`).join('')}</ol>
-     <button class="btn ghost" id="lcsave" type="button">${L(['연표를 이미지로 저장','把年表存成图片'],1)}</button><p class="lc-msg" id="lcmsg" role="status"></p>
+     <button class="btn ghost" id="lcsave" type="button">${L(['연표를 이미지로 저장','把年表存成图片'],1)}</button><p class="lc-msg" id="lcmsg" role="status"></p>${window.WORDBOOK?WORDBOOK.endHTML():''}
      ${MISS.length?`<h3>${L(['놓친 갈림길','错过的岔路'],1)}</h3><p class="lc-lead">${L(['같은 순간, 다른 사람으로 태어났다면 이런 길도 있었다.','同样的时刻，如果生来是另一个人，还会有这样的路。'])}</p>
      <ul class="lmiss">${MISS.map((m,i)=>{const n=m.o?oName(m.o)||['','']:m.g==='f'?['여자 주인공','女主角']:['남자 주인공','男主角'];
        return `<li><p class="lm-h">${m.y} · ${L(m.e,1)}</p><p class="lm-w">${m.o?'🧭':'🎭'} ${L([`${n[0]}${m.o?' 출신이었다면':'이었다면'}`,m.o?`如果出身${n[1]}`:`如果是${n[1]}`],1)}</p><div class="lm-t">${L(m.t)}</div>${S.g==='modern'?`<button type="button" class="btn ghost" data-miss="${i}">${L([m.o?'이 출신으로 새로 시작':'이 성별로 새로 시작',m.o?'以这个出身重新开始':'以这个性别重新开始'],1)}</button>`:''}</li>`}).join('')}</ul>`:''}`;
@@ -82,6 +82,7 @@
     const b=document.getElementById('lcsave'),msg=document.getElementById('lcmsg');
     if(b)b.onclick=async()=>{b.disabled=true;msg.textContent='이미지를 만드는 중…';
       try{msg.textContent=await save(t)}catch(e){console.warn(e);msg.textContent='이미지를 만들지 못했어요. 화면 캡처로 저장해 주세요.'}b.disabled=false};
+    const w=document.getElementById('wbend');if(w)w.onclick=()=>WORDBOOK.open();
     app.querySelectorAll('[data-miss]').forEach(x=>x.onclick=()=>{const m=MISS[+x.dataset.miss],s=S,oi=s.D.origins.findIndex(o=>o.id===(m.o||s.p.o));start(s.g,m.g||s.p.g,Math.max(0,oi),m.g?'':s.typed)});
   };
 
