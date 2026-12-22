@@ -76,3 +76,10 @@ const uniq=a=>[...new Set(a)].sort();
 assert.deepEqual(uniq(traces.m),uniq(traces.f),'남녀 주인공의 단계별 상태가 다름');
 assert.deepEqual(errors.filter(e=>e.includes('[장면')),[],'장면 형식 오류');
 console.log(`✓ 가족 흐름: 남녀 ${cases}개 경로(결혼·혼인신고·임신·출산) 동일하게 완주, 유치원·둘째·학군집 확인`);
+
+/* 능력치 성장: 7까지는 그대로, 그 뒤로는 점점 더 많이 모아야 오른다. 모은 만큼은 사라지지 않는다 */
+{const g=(v,d,n)=>run(`(()=>{const s={v:{bond:${v}}};for(let i=0;i<${n};i++){s.v.bond+=softGain(s,'bond',${d})}return s.v.bond})()`);
+ assert.equal(g(3,2,2),7);assert.equal(g(7,1,2),7);assert.equal(g(7,1,3),8);assert.equal(g(7,1,8),9);assert.equal(g(7,1,15),10);assert.equal(g(9,2,20),10);
+ run(`start('modern','m',2,'t');S.cal={y:2015,m:1};S.modernLife={};modernLifeMarkAction(S,'ml_monthly_gift')`);
+ assert.ok(run(`monthlyRest(S,'ml_monthly_gift')&&!monthlyRest(S,'ml_monthly_budget')`));run('S.cal={y:2018,m:1}');assert.ok(!run(`monthlyRest(S,'ml_monthly_gift')`));
+ console.log('✓ 능력치 성장·월간 선택지 간격')}
