@@ -60,6 +60,14 @@ for(let i=0;i<years.length;i++){
   assert.equal(out.tok.ko.home,'쓰촨 청두 예술·교사 가정','origin token refreshed');
 }
 assert.ok(beijing.includes("s.f.has('study_abroad')||s.f.has('cp_abroad_departed')"),'abroad result accepts the migrated and new modern abroad flag');
+assert.ok(beijing.includes("EV('BJ_marriage_registration'"),'wedding is followed by a legal marriage registration event');
+assert.ok(beijing.includes("set:['BJ_marriage_registered','married_ok']"),'marriage registration activates the shared spouse state');
+assert.ok(beijing.includes("EV('BJ_child_pregnancy'"),'child planning has an explicit pregnancy confirmation event');
+assert.ok(beijing.includes("EV('BJ_child_birth'"),'pregnancy has a separate birth event');
+assert.ok(beijing.includes("l.childDecision==='yes'&&!l.pregnancyConfirmed&&!l.childBorn"),'pregnancy event is gated by a yes decision and cannot repeat');
+assert.ok(beijing.includes("!!s.spouse&&!!l.marriageRegistered"),'pregnancy requires legal marriage registration');
+assert.ok(beijing.includes("L.childDecision='yes';L.childDecisionYear=BJY(x)"),'child planning does not mark a child as already born');
+assert.ok(beijing.includes("l.childBorn&&BJY(s)>(s.modernLife.childBirthYear||0)"),'childcare return requires a prior birth');
 const modern={g:'modern',i:2};
 assert.equal(migrate(modern),modern,'modern save must be unchanged');
 const noEra=migrate(null);
