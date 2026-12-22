@@ -1813,6 +1813,8 @@ function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function migrateCampusSave(o){
   if(!o||o.g!=='campus')return o;
   const D=MODERN, years=[2003,2003,2003,2004,2004,2005,2005,2006,2006,2006,2006,2008,2009,2010];
+  const legacyOrigin=o.p&&o.p.o;
+  const originFlag={elite:'cp_hs_elite',county:'cp_hs_boarding',teach:'cp_hs_teacher_family',sport:'cp_hs_sports'};
   const idMap={desk:'guyan',crm:'rm',sujin:'BJ_debate_sujin',czhou:'czhou'};
   const mapId=id=>idMap[id]||id;
   const remapObject=(obj)=>{
@@ -1856,7 +1858,7 @@ function migrateCampusSave(o){
   if(Array.isArray(o.links))o.links=o.links.map(link=>Array.isArray(link)?[mapId(link[0]),mapId(link[1]),...link.slice(2)]:link);
   const flags=o.f&&o.f.__set?o.f.__set:Array.isArray(o.f)?o.f:[];
   const flagMap={gradschool:'grad',together:'cp_grad_together',same_uni:'cp_grad_together',breakup_grad:'cp_grad_breakup',athlete:'cp_track_team',abroad:'cp_abroad_departed',band:'cp_grad_band',beijing:'beipiao',tog_desk:'tog_gu'};
-  const migratedFlags=[...flags,...flags.map(k=>flagMap[k]).filter(Boolean)];
+  const migratedFlags=[...flags,...flags.map(k=>flagMap[k]).filter(Boolean),...(originFlag[legacyOrigin]?[originFlag[legacyOrigin]]:[])];
   o.f={__set:[...new Set(migratedFlags)]};
   const fired=o.fired&&o.fired.__set?o.fired.__set:Array.isArray(o.fired)?o.fired:[];
   o.fired={__set:[...new Set(fired)]};
