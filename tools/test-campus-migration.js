@@ -67,7 +67,7 @@ assert.ok(beijing.includes("EV('BJ_child_birth'"),'pregnancy has a separate birt
 assert.ok(beijing.includes("l.childDecision==='yes'&&!l.pregnancyConfirmed&&!l.childBorn"),'pregnancy event is gated by a yes decision and cannot repeat');
 assert.ok(beijing.includes("!!s.spouse&&!!l.marriageRegistered"),'pregnancy requires legal marriage registration');
 assert.ok(beijing.includes("L.childDecision='yes';L.childDecisionYear=BJY(x)"),'child planning does not mark a child as already born');
-assert.ok(beijing.includes("l.childBorn&&BJY(s)>(s.modernLife.childBirthYear||0)"),'childcare return requires a prior birth');
+assert.ok(beijing.includes("s.modernLife.childBorn&&BJY(s)>(s.modernLife.childBirthYear||0)"),"childcare return requires a prior birth");
 const modern={g:'modern',i:2};
 assert.equal(migrate(modern),modern,'modern save must be unchanged');
 const noEra=migrate(null);
