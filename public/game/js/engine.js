@@ -1887,7 +1887,7 @@ function migrateCampusSave(o){
   D.people.forEach(p=>{if(!o.rel[p.id])o.rel[p.id]={v:p.v||0,pt:(p.v||0)*10,met:!!p.met,gone:false}});
   return o;
 }
-function readSave(){try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!r||!r.s)return null;if(r.s.g==='campus'){r.s=migrateCampusSave(r.s);localStorage.setItem(SAVE_KEY,JSON.stringify(r))}return G[r.s.g]?r:null}catch(e){return null}}
+function readSave(){try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!r||!r.s)return null;if(r.s.g==='campus'){r.s=migrateCampusSave(r.s);try{localStorage.setItem(SAVE_KEY,JSON.stringify(r))}catch(e){}}return G[r.s.g]?r:null}catch(e){return null}}
 function contHTML(){const r=readSave();if(!r)return'';const o=r.s,D=G[o.g],sc=D.scenes[o.i],y=sc?sc.y:(D.scenes[0]||{}).y,ti=o.part2&&D.title2?D.title2:D.title,nm=o.nm||['',''];
   const d=new Date(r.t),ds=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   let pt='';try{const pid=o.partner||((D.people.find(p=>p.love&&(o.f&&o.f.__set||[]).includes(p.love))||{}).id);if(pid){const pp=D.people.find(p=>p.id===pid),n=typeof pp.n==='function'?pp.n({p:o.p,f:new Set((o.f&&o.f.__set)||[])}):pp.n;pt=`<div class="cont-p">♥ 恋人 ${n[1]}<span class="ko i">연인 ${n[0]}</span></div>`}}catch(e){}
