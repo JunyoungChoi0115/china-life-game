@@ -1,14 +1,7 @@
 /* 결혼 → 혼인신고 → 가족 계획 → 임신 → 출산 흐름을 남녀 주인공으로 실제 실행해 본다.
  * 글자가 있는지가 아니라, 조건(cond)·본문·선택지·결과가 끝까지 이어지는지를 확인한다. 사용법: node tools/test-family-flow.js */
-const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
-const GAME=path.join(__dirname,'..','public','game'),html=fs.readFileSync(path.join(GAME,'index.html'),'utf8');
-const stub=()=>{const fn=function(){return P};const P=new Proxy(fn,{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){}:k==='length'?0:P,set:()=>true,apply:()=>P,construct:()=>P,has:()=>true});return P};
-const store=new Map(),errors=[];
-const ctx={console:{...console,warn(){},error:(...a)=>errors.push(a.join(' '))},Math,JSON,Date,Set,Map,Object,Array,String,Number,RegExp,Promise,URL,URLSearchParams,Symbol,Error,isNaN,parseInt,parseFloat,setTimeout:()=>0,clearTimeout(){},requestAnimationFrame:()=>0,fetch:()=>new Promise(()=>{}),innerHeight:900,innerWidth:1300,scrollY:0,crypto:require("crypto").webcrypto,sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},alert(){},getComputedStyle:()=>stub(),
-  document:stub(),navigator:{userAgent:'node'},matchMedia:()=>({matches:false,addEventListener(){}}),location:{search:'',hash:'',href:'http://localhost/',pathname:'/'},scrollTo(){},addEventListener(){},
-  localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)}};
-ctx.window=ctx;vm.createContext(ctx);
-for(const[,f]of html.matchAll(/<script src="([^"]+)"><\/script>/g)){if(['js/main.js','js/settings.js','js/home.js'].includes(f))continue;vm.runInContext(fs.readFileSync(path.join(GAME,f),'utf8'),ctx,{filename:f})}
+const vm=require('vm'),assert=require('assert/strict');
+const {ctx,errors}=require('./lib-game-vm.js')();
 
 vm.runInContext(`
 const __F={
