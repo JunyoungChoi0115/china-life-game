@@ -1840,7 +1840,12 @@ function migrateCampusSave(o){
   if(!Number.isFinite(Number(o.v.money)))o.v.money=3;
   if(!Number.isFinite(Number(o.v.bond)))o.v.bond=4;
   delete o.v.score;delete o.v.mood;
-  o.rel=remapObject(o.rel)||{};
+  const legacyRel=o.rel||{},relMapped={};
+  for(const [id,r] of Object.entries(legacyRel)){
+    const k=mapId(id),v=r&&typeof r==='object'?{...r}:{v:Number(r)||0,pt:(Number(r)||0)*10};
+    if(!relMapped[k]||Number(v.pt??v.v*10)>Number(relMapped[k].pt??relMapped[k].v*10))relMapped[k]=v;
+  }
+  o.rel=relMapped;
   o.ex=remapObject(o.ex)||{};
   o.exAt=remapObject(o.exAt)||{};
   o.green=remapObject(o.green)||{};
