@@ -431,7 +431,7 @@ const MODERN={
      {t:['예란과 먼저 상의한다','先和叶澜谈谈'],if:s=>s.rel.mentor.met,fx:{bond:1},rel:{mentor:1},r:['“직함은 일을 해내는 방법 중 하나야.” 조언을 듣고 나서야 질문이 또렷해졌다.','“头衔只是完成工作的方式之一。”听完建议，你才理清了自己真正的问题。']}]},
  {y:'2018',t:['10년 만의 동창회','十年同学会'],h:['2018년 10월 1일부터 개인소득세 면세점이 월 3,500위안에서 5,000위안으로 올랐다.','2018年10月1日起，个人所得税起征点由每月3500元提高到5000元。'],
   x:[s=>s.ex&&s.ex.guyan==='mine'?['고교 졸업 10주년 동창회. 문이 열리고 {gu}가 들어온다. 헤어진 뒤 처음 보는 얼굴이다. 이유를 아는 동창 몇 명의 시선이 조용히 두 사람 사이를 오간다.','高中毕业十周年同学会。门开了，{gu}走了进来，这是分手后第一次见。几个知道原因的同学，目光悄悄在你们之间来回。']:s.ex&&s.ex.guyan?['고교 졸업 10주년 동창회. 문이 열리고, 헤어진 {gu}가 들어온다. 서로 연락이 끊긴 지 오래다. 동창들은 두 사람이 어떻게 됐는지 아직 잘 모른다.','高中毕业十周年同学会。门开了，已经分手的{gu}走了进来。你们早就断了联系，同学们还不太清楚两个人后来怎么了。']:s.f.has('tog_gu')?['고교 졸업 10주년 동창회. {gu}와 손을 잡고 들어서자 친구들이 소리쳤다. "결국 너희 둘이야?!"','高中毕业十周年同学会。你和{gu}牵着手走进去，同学们炸开了锅：“果然是你们俩！”']:['고교 졸업 10주년 동창회. 문이 열리고, {gu}가 들어온다. 쪽지를 주고받던 그 얼굴 그대로.','高中毕业十周年同学会。门开了，{gu}走了进来，还是当年传纸条时的那张脸。']],
-  pool:5,c:[{t:['동창들 앞에서 {gu}에게 청혼을 받는다','在同学们面前，接受{gu}的求婚'],if:s=>has('tog_gu')(s)&&!(s.ex&&s.ex.guyan),fx:{bond:2},set:['engaged'],rel:{guyan:2},r:['반지는 고교 때 쓰던 필통 안, 그 쪽지와 함께 들어 있었다.','戒指就藏在高中时的铅笔盒里，和那张纸条放在一起。']},
+  pool:5,c:[{t:['동창들 앞에서 {gu}에게 청혼을 받는다','在同学们面前，接受{gu}的求婚'],if:s=>has('tog_gu')(s)&&!(s.ex&&s.ex.guyan)&&!s.spouse&&!s.fiance,fx:{bond:2},set:['engaged'],rel:{guyan:2},r:['반지는 고교 때 쓰던 필통 안, 그 쪽지와 함께 들어 있었다.','戒指就藏在高中时的铅笔盒里，和那张纸条放在一起。']},
      {t:['{gu}에게 다가가 "그때 쪽지, 아직 있어?"라고 묻는다','走到{gu}面前：“那张纸条，还在吗？”'],if:s=>!s.f.has('tog_gu')&&!s.f.has('tog_xb')&&!s.f.has('tog_boss')&&!(s.ex&&s.ex.guyan)&&R('guyan',0)(s),fx:{bond:2},set:['tog_gu'],rel:{guyan:3},r:['{gu}는 대답 대신 지갑에서 누렇게 바랜 쪽지를 꺼냈다.','{gu}没有回答，而是从钱包里拿出那张已经泛黄的纸条。']},
      ...exReunion('guyan','{gu}'),...exReunion('rival','{rv}'),
      {slot:'f',t:['{rv}와 옛 성적 순위표 이야기를 하며 웃는다','和{rv}聊起当年的成绩排名榜，相视一笑'],if:s=>!!(s.rel.rival&&s.rel.rival.met&&!(s.ex&&s.ex.rival)&&curP(s)!=='rival'),fx:{bond:1},rel:{rival:1},r:['"그때 네가 1등이었지." "아니, 네가 1등이었어." 둘 다 같은 숫자를 기억하고 있었다.','“那时候你是第一。”“不，是你第一。”两人记得的竟是同一个名次。']},
@@ -2410,7 +2410,7 @@ MODERN.inter.unshift(
      W(['아이를 갖지 않는 삶도 존중하며 두 사람의 미래를 설계한다','尊重不生育的生活选择，一起规划两人的未来'],{fx:{dream:2,bond:1},rel:{[curP(s)]:2},set:['BJ_child_plan_seen','BJ_child_plan_none'],run:x=>{const L=x.modernLife||(x.modernLife={});L.childDecision='no';L.children=0;L.childDecisionYear=BJY(x)}},'부모 세대의 기대와 별개로 두 사람의 생각을 확인했다. 아이가 있든 없든 함께 살아갈 미래를 구체적으로 그려 보기로 했다.','你们没有把父母一辈的期待当成必须完成的任务，而是确认了彼此的想法，并开始规划无论是否有孩子都能共同生活的未来。')
     ]
    })),
-   EV('BJ_wedding_ceremony',2014,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&!!s.fiance&&s.fiance===curP(s)&&!s.spouse&&!!l.weddingBudgetResolved&&!l.weddingDelayed&&!l.weddingHeld&&!l.marriageRegistered},s=>{
+   EV('BJ_wedding_ceremony',2014,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&((!!s.fiance&&s.fiance===curP(s)&&!s.spouse&&!l.marriageRegistered)||(!!s.spouse&&s.spouse===curP(s)&&!l.marriageSeparated))&&!!l.weddingBudgetResolved&&!l.weddingDelayed&&!l.weddingHeld},s=>{ /* 혼인신고를 먼저 한 부부도 예식 비용을 정했다면 식을 올린다 */
     const l=s.modernLife,P=curP(s),N=NM(s,P),big=(l.weddingCost||0)>=6000,gift=big?4000:1200,
       done=x=>{const L=x.modernLife;L.weddingHeld=true;L.weddingYear=BJY(x)};
     return{k:'event',t:['결혼식 날','婚礼当天'],meet:[P,'family'],
@@ -2425,7 +2425,8 @@ MODERN.inter.unshift(
 
    EV('BJ_marriage_registration',2014,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&!!s.fiance&&s.fiance===curP(s)&&!s.spouse&&!!l.weddingHeld&&!l.marriageRegistered},s=>({
     k:'event',t:['혼인신고를 마치는 날','登记结婚的日子'],meet:[curP(s),'family'],
-    h:['결혼식을 마쳤다고 법적인 혼인 관계가 자동으로 성립하는 것은 아니다. 두 사람은 신분증과 필요한 서류를 챙겨 혼인登记处를 찾았다. 결혼증(结婚证)을 받으면 법적으로도 부부가 된다.','办完婚礼并不代表法律上的婚姻关系自动成立。你们带好身份证件和所需材料，前往婚姻登记机关。领取结婚证后，才正式成为法律意义上的夫妻。'],
+    h:['중국에서는 결혼식을 올렸다고 법적인 혼인 관계가 자동으로 성립하지 않는다. 혼인등기처(婚姻登记处)에서 결혼증(结婚证)을 받아야 법적으로도 부부가 된다.','在中国，办完婚礼并不代表法律上的婚姻关系自动成立。在婚姻登记处领取结婚证后，才正式成为法律意义上的夫妻。'],
+    x:[[`${NM(s,curP(s))[0]+josa(NM(s,curP(s))[0],'와')} 신분증과 필요한 서류를 챙겨 혼인등기처를 찾았다. 붉은 배경 앞에 나란히 앉아 사진을 찍고, 번호표를 쥔 채 차례를 기다린다.`,`你和${NM(s,curP(s))[1]}带好身份证件和所需材料，来到婚姻登记处。在红色背景前并肩拍了照，拿着号码牌等待叫号。`]],
     c:[
      W(['두 사람의 뜻을 확인하고 혼인신고를 마친다','确认彼此意愿，完成结婚登记'],{fx:{bond:2,dream:1,money:-1},rel:{[curP(s)]:2,family:1},set:['BJ_marriage_registered','married_ok'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistered=true;L.marriageRegistrationYear=BJY(x)}},'서류에 서명하고 결혼증을 받아 들었다. 결혼식의 약속이 법적인 책임과 권리로 이어졌다.','你们签好文件，领到了结婚证。婚礼上的承诺，也成为法律上的权利与责任。'),
      W(['예약 시간을 다시 잡고 필요한 서류를 갖춰 혼인신고를 마친다','重新预约时间，备齐材料后完成登记'],{fx:{hp:-1,bond:1,money:-1},rel:{[curP(s)]:1},set:['BJ_marriage_registered','married_ok'],run:x=>{const L=x.modernLife||(x.modernLife={});L.marriageRegistered=true;L.marriageRegistrationYear=BJY(x)}},'서류를 다시 확인한 뒤 예약한 시간에 방문해 결혼증을 받았다. 번거로운 절차였지만 법적인 부부가 되었다.','你们重新核对材料，按预约时间前往登记并领到了结婚证。手续虽有些繁琐，但你们正式成为法律上的夫妻。')
@@ -2433,13 +2434,16 @@ MODERN.inter.unshift(
    })),
    EV('BJ_child_pregnancy',2023,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.pregnancyConfirmed&&!l.childBorn&&BJY(s)>(l.childDecisionYear||0)&&!!s.spouse&&!!l.marriageRegistered},s=>({
     k:'event',t:['기다리던 두 줄','期待已久的两道杠'],meet:[curP(s)],
-    h:['함께 준비하기로 한 뒤 시간이 흘렀다. 임신 테스트기에 두 줄이 나타났고, 병원에서 확인을 받아야 할 때다. 기쁜 마음과 함께 건강, 일, 돌봄 계획도 현실적으로 살펴보기로 했다.','决定一起准备之后，时间慢慢过去。验孕棒上出现了两道杠，你们准备去医院确认。喜悦之外，也开始认真考虑健康、工作与照护安排。'],
+    h:['중국에서는 임신을 확인하면 병원에서 산전 진료 기록(建档)을 만들고 정기 검진을 받는다. 출산휴가와 배우자 돌봄휴가 일수는 지역마다 다르다.','在中国，确认怀孕后要在医院建档并定期产检。产假和配偶陪产假的天数因地区而异。'],
+    x:[(()=>{const N=NM(s,curP(s)),w=whoExpects(s);return w==='me'?[`함께 준비하기로 한 뒤 시간이 흘렀다. 아침에 확인한 임신 테스트기에 두 줄이 나타났다. 거실로 나가 ${N[0]}에게 말없이 내밀었다.`,`决定一起准备之后，时间慢慢过去。早上的验孕棒上出现了两道杠。你走到客厅，默默地递给了${N[1]}。`]
+      :w==='partner'?[`함께 준비하기로 한 뒤 시간이 흘렀다. 아침에 ${N[0]+josa(N[0],'가')} 말없이 임신 테스트기를 내밀었다. 두 줄이었다.`,`决定一起准备之后，时间慢慢过去。早上，${N[1]}默默地把验孕棒递到你面前——两道杠。`]
+      :['함께 준비하기로 한 뒤 시간이 흘렀다. 기다리던 소식이 왔고, 이제 병원에서 확인을 받아야 한다.','决定一起准备之后，时间慢慢过去。期待已久的消息来了，接下来要去医院确认。']})()],
     c:[
-     W(['병원에서 확인을 받고 산전 진료 일정을 함께 세운다','去医院确认，并一起安排产检'],{fx:{money:-1,bond:2,hp:-1},rel:{[curP(s)]:2},set:['BJ_pregnancy_confirmed'],run:x=>{const L=x.modernLife||(x.modernLife={});L.pregnancyConfirmed=true;L.pregnancyYear=BJY(x)}},'병원에서 임신을 확인했다. 두 사람은 산전 진료와 생활 습관을 함께 챙기고, 출산 전까지의 일정을 나눠 정리했다.','医院确认了怀孕。你们一起安排产检和生活作息，也分工整理了预产期前的计划。'),
-     W(['한 번 더 검사한 뒤 병원에서 임신을 확인한다','复查后在医院确认怀孕'],{fx:{hp:1,bond:1},rel:{[curP(s)]:1},set:['BJ_pregnancy_confirmed'],run:x=>{const L=x.modernLife||(x.modernLife={});L.pregnancyConfirmed=true;L.pregnancyYear=BJY(x)}},'서두르지 않고 병원에서 다시 확인했다. 두 사람은 서로의 걱정을 나눈 뒤 산전 진료 일정을 함께 세웠다.','你们没有急着下结论，而是去医院复查。分享彼此的担忧后，一起安排了产检。')
+     W(['병원에서 확인을 받고 산전 진료 일정을 함께 세운다','去医院确认，并一起安排产检'],{fx:{money:-1,bond:2,hp:-1},rel:{[curP(s)]:2},set:['BJ_pregnancy_confirmed'],run:x=>{markPregnancy(x)}},'병원에서 임신을 확인했다. 두 사람은 산전 진료와 생활 습관을 함께 챙기고, 출산 전까지의 일정을 나눠 정리했다.','医院确认了怀孕。你们一起安排产检和生活作息，也分工整理了预产期前的计划。'),
+     W(['한 번 더 검사한 뒤 병원에서 임신을 확인한다','复查后在医院确认怀孕'],{fx:{hp:1,bond:1},rel:{[curP(s)]:1},set:['BJ_pregnancy_confirmed'],run:x=>{markPregnancy(x)}},'서두르지 않고 병원에서 다시 확인했다. 두 사람은 서로의 걱정을 나눈 뒤 산전 진료 일정을 함께 세웠다.','你们没有急着下结论，而是去医院复查。分享彼此的担忧后，一起安排了产检。')
     ]
    })),
-   EV('BJ_child_birth',2016,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.childBorn&&!!l.pregnancyConfirmed&&BJY(s)>(l.pregnancyYear||0)&&!!s.spouse},s=>{
+   EV('BJ_child_birth',2016,2024,s=>{const l=s.modernLife;return bjCanCoupleCulture(s)&&!!l&&l.childDecision==='yes'&&!l.childBorn&&!!l.pregnancyConfirmed&&birthDue(s)&&!!s.spouse},s=>{
     const l=s.modernLife,P=curP(s),N=NM(s,P),pf=isFem(s,P),mf=s.p.g==='f',who=(mf&&!pf)?0:(!mf&&pf)?1:2,
       done=x=>{const L=x.modernLife;L.childBorn=true;L.childBirthYear=BJY(x);L.children=1;L.stress=Math.min(20,(L.stress||0)+1)};
     const intro=[

@@ -1330,7 +1330,11 @@ addEventListener('resize',()=>{if(app.classList.contains('wide'))fitPlay()});
 const isHistG=s=>['palace','tang'].includes(GK(s));
 const ROM_RE=/^(top_|conf_|lk_|tp_|t_lantern|t_qiqiao|qiqiao|txj|jeal|caught|cold|sus)/;
 const isRomEv=e=>ROM_RE.test(baseId(e.id));
-function next(){S.lastRel={};if(typeof rakeBothCheck==='function')rakeBothCheck(S);if(typeof ldrTick==='function')ldrTick(S);
+/* 어떤 경로로 결혼했든(예: 상견례, 인물 루트) 배우자가 있으면 혼인 등록 기록을 맞춘다. 별거·이혼은 건드리지 않는다 */
+function syncMarriage(s){const l=s&&s.g==='modern'&&s.modernLife;if(!l||!s.spouse||l.marriageSeparated||s.marriageSeparated)return;
+  if(s.fiance===s.spouse)s.fiance=null;
+  l.marriageRegistered=true;if(!l.marriageYear)l.marriageYear=l.marriageRegistrationYear||+((s.D.scenes[s.i]||{}).y||0)||undefined}
+function next(){S.lastRel={};syncMarriage(S);if(typeof rakeBothCheck==='function')rakeBothCheck(S);if(typeof ldrTick==='function')ldrTick(S);
   const sc=S.D.scenes;
   if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
   if(typeof window.gigReset==='function')window.gigReset(S);   // 부업 상자: 새 사건마다 3번 다시 충전
@@ -1435,6 +1439,7 @@ function ensureThreeEventChoices(c){
   return c;
 }
 function show(c){
+  if(c&&c.x===undefined){console.error('[장면 본문 없음] id='+(c.id||(c.t&&c.t[0])||'?'));c={...c,x:[]}} /* 본문이 빠진 장면도 멈추지 않게 한다 */
   if(c&&c.x!==undefined&&!Array.isArray(c.x)){ /* 본문이 배열이 아닌 장면도 멈추지 않게 맞추고, 어느 장면인지 오류 목록에 남긴다 */
     const bad=c.x;let fixed=[];
     try{const v=typeof bad==='function'?bad(S):bad;fixed=Array.isArray(v)?v:v==null?[]:[typeof v==='string'?[v,v]:v]}catch(e){fixed=[]}
@@ -1490,7 +1495,7 @@ function choose(c,o){
   // 선택 효과가 관계·연인 상태를 바꾸기 전에 모든 선택지 문구를 보존한다.
   const choiceHistory=c.c.map((opt,idx)=>({idx,t:ctext(opt),o:opt.o||null}));
   S._chg={};
-  const t=ctext(o),r=cheatText(o,S)||val(o.r,S),fx=[],cards=[];
+  const t=ctext(o),r0=cheatText(o,S),fx=[],cards=[];let r=r0||val(o.r,S);
   S.lastRel={};S.focus=new Set();S._cwNow=null;const cw=cheatWarn(o,S);
   
 /* 현대극: '돈'은 현금에서 계산한다. 현금 효과가 없는 기존 money 효과만 현금으로 환산한다. */
@@ -1541,9 +1546,12 @@ for(const k in (o.fx||{})){
   S.D.people.forEach(p=>{const R=S.rel[p.id];if(R&&R.met&&!(o.rel&&p.id in o.rel))prePt[p.id]={pt:ptOf(R),l:relLabel(p,R)}});
   const preMet=new Set(Object.keys(S.rel).filter(k=>S.rel[k].met));
   const preP=curP(S);
-  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;if(typeof syncStoryJob==='function')syncStoryJob(S);if(c._lifePeriodAction&&S.g==='modern'&&S.dN>=2&&typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete',fx);
+  (o.set||[]).forEach(f=>S.f.add(f));if((o.set||[]).some(f=>FALL[f]))S.fallAnc=S.anc;S._cw=cw;if(o.run)o.run(S);S._cw=null;
+  /* 확률로 갈리는 결과(s._rr 등)는 run 에서 정해지므로, 그 값을 읽는 결과 문장은 run 뒤에 다시 만든다 */
+  if(!r0&&o.run&&typeof o.r==='function'&&/\b\w+\._\w/.test(o.r.toString()))r=val(o.r,S)||r;
+  if(typeof syncStoryJob==='function')syncStoryJob(S);if(c._lifePeriodAction&&S.g==='modern'&&S.dN>=2&&typeof modernLifePeriodEnd==='function')modernLifePeriodEnd(S,'complete',fx);
   /* 약혼·결혼한 상대를 기록 (호칭 표시용) */
-  if((o.set||[]).includes('engaged')&&curP(S))S.fiance=curP(S);
+  if((o.set||[]).includes('engaged')&&curP(S)&&S.spouse!==curP(S))S.fiance=curP(S);
   if((o.set||[]).includes('married_ok')&&curP(S)){S.spouse=curP(S);S.fiance=null}
 
 // 시대 전환 이후 적용할 경제 효과
