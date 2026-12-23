@@ -92,9 +92,9 @@
   const colOf=s=>modernRegionFactor(s);
   const WAGE={sh:1.3,bj:1.3,gd:1.2,zj:1.1,sd:1,sc:.9,ne:.8,west:.7}; /* 지역별 시급 차이 */
   const JOBS={hs:{none:[0,'알바 안 하기','不打工',{}],holiday:[200,'주말·방학 알바','周末兼职',{score:-1}]},
-    uni:{none:[0,'알바 안 하기','不打工',{}],shop:[500,'가게·식당 알바','店里打工',{hp:-1}],tutor:[800,'과외','做家教',{hp:-1,score:-1}]},
+    uni:{none:[0,'알바 안 하기','不打工',{}],shop:[700,'가게·식당 알바','店里打工',{hp:-1}],tutor:[1100,'과외','做家教',{hp:-1,score:-1}]},
     /* 대학에 가지 않고 일하는 경우(공장·장사): 알바·과외 대신 야근 */
-    work:{none:[0,'야근 안 하기','不加班',{}],overtime:[800,'야근·잔업','加班加点',{hp:-1}],side:[500,'쉬는 날 부업','休息日做点副业',{hp:-1}]}};
+    work:{none:[0,'야근 안 하기','不加班',{}],overtime:[800,'야근·잔업','加班加点',{hp:-1}],side:[700,'쉬는 날 부업','休息日做点副业',{hp:-1}]}};
   /* 지출: 지역 평균 용돈에 대한 비율. [중, 한, 비율, 단계별 [배율, 영향]] */
   const SPEND={food:['零食·饭钱','간식·식비',.35,{save:[.6,{hp:-1}],mid:[1,{}],comfy:[1.5,{hp:1}]}],
     move:['交通·话费','교통·통신',.15,{save:[.6,{bond:-1}],mid:[1,{}],comfy:[1.6,{bond:1}]}],
@@ -117,6 +117,8 @@
     ['考级和培训班','자격증 시험·학원',[100,'自学备考','독학',{}],[700,'报培训班','학원 등록',{dream:1}]],
     TUITION,
     ['毕业旅行','졸업 여행',[0,'不去了','안 가기',{}],[1000,'和同学一起去','친구들과 가기',{bond:1}]]];
+  /* 대학생: 용돈은 지역 기준액의 90%, 시기별 큰 지출은 집에서 절반을 낸다. 일하는 경우(work)에는 적용하지 않는다 */
+  const UNI_ALLOW=.9,UNI_BIG_SELF=.5;
   const STATKO={dream:'꿈',mood:'마음',bond:'우정·연애',hp:'체력',score:'성적'};
   const effText=e=>Object.entries(e).filter(([k])=>k in S.v).map(([k,v])=>`${STATKO[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(' · ');
   const ten=n=>Math.round(n/10)*10;
@@ -130,7 +132,7 @@
     if(!pl||pl.anc!==s.anc||pl.stage!==planKey||pl.year!==modernPriceYear(s)){
       const nx=(s.D.scenes.slice(Math.max(0,s.i+1)).find(c=>!c.k)||s.D.scenes[s.i]||{}),yr=nx.y;
       const n=s.D.scenes.filter(c=>!c.k&&c.y===yr).length||2.4,w=Math.max(.4,Math.min(1.5,2.4/n));
-      pl=s.pocketPlan={anc:s.anc,stage:planKey,year:modernPriceYear(s),w,allow:ten(econRand(range[0],range[1])*share*w*(work?1:(FAMJ[s.p.o]||1))*priceFactor)};
+      pl=s.pocketPlan={anc:s.anc,stage:planKey,year:modernPriceYear(s),w,allow:ten(econRand(range[0],range[1])*(!work&&stage==='uni'?UNI_ALLOW:share)*w*(work?1:(FAMJ[s.p.o]||1))*priceFactor)};
     }
     const PW=pl.w||1;
     const pick=s.studentBudget||(s.studentBudget={});
@@ -143,7 +145,7 @@
     let big=null;
     if(stage==='uni'){
       const bigList=work?WORK_BIG:BIG;
-      const item=bigList[(s.uniBig||0)%bigList.length],[zh,ko,save0,full0]=item===TUITION&&s.f.has('local')?TUITION_HOME:item,sc=a=>[ten(a[0]*PW),...a.slice(1)],save=sc(save0),full=sc(full0),level=pick.big==='save'?'save':'full';
+      const item=bigList[(s.uniBig||0)%bigList.length],[zh,ko,save0,full0]=item===TUITION&&s.f.has('local')?TUITION_HOME:item,sc=a=>[ten(a[0]*PW*(work?1:UNI_BIG_SELF)),...a.slice(1)],save=sc(save0),full=sc(full0),level=pick.big==='save'?'save':'full';
       const c=level==='save'?save:full,scaled=a=>[ten(a[0]*priceFactor),...a.slice(1)],saveYear=scaled(save),fullYear=scaled(full),chosen=level==='save'?saveYear:fullYear;big={zh,ko,level,save:saveYear,full:fullYear,amount:chosen[0],eff:c[3]};
     }
     const expense=rows.reduce((a,r)=>a+r.amount,0)+(big?big.amount:0),income=pl.allow+wage;
@@ -169,11 +171,11 @@
     const b=student(S),cash=Number(S.cash)||0,left=cash+b.net;
     const home=(S.D.origins||[]).find(o=>o.id===S.p.o);
     const li=(zh,ko,amount,opts)=>`<li><div class="bp-h"><span>${zh}<span class="ko i">${ko}</span></span><b>${amount}</b></div><div class="bp-opts">${opts}</div></li>`;
-    const jobs=Object.entries(b.jobSet).map(([k,[pay,ko,zh,eff]])=>opt(`data-job="${k}"`,b.jobKey===k,zh,ko,[pay?`+${won(ten(pay*(WAGE[S.p.o]||1)*modernPriceFactor(S)))}元`:'',effText(eff)].filter(Boolean).join(' · '))).join('');
+    const jobs=Object.entries(b.jobSet).map(([k,[pay,ko,zh,eff]])=>opt(`data-job="${k}"`,b.jobKey===k,zh,ko,[pay?`+${won(ten(pay*(WAGE[S.p.o]||1)*(S.pocketPlan?.w||1)*modernPriceFactor(S)))}元`:'',effText(eff)].filter(Boolean).join(' · '))).join('');
     const rows=b.rows.map(r=>li(r.zh,r.ko,`${won(r.amount)}元`,Object.entries(r.lv).map(([k,[,eff]])=>opt(`data-spend="${r.key}" data-level="${k}"`,r.level===k,{save:'节省',mid:'普通',comfy:'宽裕'}[k],{save:'아끼기',mid:'보통',comfy:'넉넉히'}[k],effText(eff))).join(''))).join('');
     return`${sum('现金','현재 현금',`${won(cash)}元`)}
       ${b.work?sum('工资','월급 · 일하는 중',`${won(b.allow)}元`):sum('零花钱',`용돈${home?` · 출신 ${home.n[0]} · 집안 보정 ×${FAMJ[S.p.o]||1} · 거주 지역 물가 ×${colOf(S)}`:''}`,`${won(b.allow)}元`)}
-      <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}${licRow()}</ul>
+      <ul class="bp-list">${b.big?li(b.big.zh,`이번 시기 큰 지출 · ${b.big.ko}${b.work?'':' · 절반은 집에서 내 줘요'}`,`${won(b.big.amount)}元`,[['save',b.big.save],['full',b.big.full]].map(([k,[amt,zh,ko,eff]])=>opt(`data-spend="big" data-level="${k}"`,b.big.level===k,zh,ko,[`${won(amt)}元`,effText(eff)].filter(Boolean).join(' · '))).join('')):''}${li('兼职','알바',`${won(b.wage)}元`,jobs)}${rows}${licRow()}</ul>
       ${pbRow(cash)}
       ${sum('预计支出','예상 지출 합계',`−${won(b.expense)}元`)}
       ${sum('结算后余额',`정산 뒤 예상 잔액${left<0?' · 모자란 돈은 집에서 보태 줘요':''}`,`${won(Math.max(0,left))}元`,left<0?' bp-left neg':' bp-left')}`;
@@ -270,6 +272,7 @@
 .bp{padding:4px 2px}.bp h2{margin:0 0 4px}.bp .ko{display:block;font-weight:400;font-size:12px;opacity:.75}
 .bp-plus{font-size:12px;color:#1f8a5b;font-weight:700}.bp-custom{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font-size:13px}.bp-custom input{width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}.bp-list{list-style:none;padding:0;margin:8px 0}.bp-list li{border-top:1px solid var(--line);padding:8px 0}
 .bp-h,.bp-sum{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bp-h>b,.bp-sum>b{white-space:nowrap;text-align:right}
 .bp-sum{padding:6px 0;border-top:1px solid var(--line)}
 .bp-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .bp-opt{border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:6px 10px;cursor:pointer;font-size:13px;text-align:left}
