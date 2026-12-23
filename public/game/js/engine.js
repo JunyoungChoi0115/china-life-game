@@ -1412,23 +1412,27 @@ function drawNext(){
   if(S.g==='hist'&&!S.part2&&S.f.has('stay_zong')&&sc[j]&&+sc[j].y>=600){S.f.add('over_zong');return ending()}
   const direct=!!S._jumpDirect;S._jumpDirect=false;   // 관리자 '장면으로 이동': 사이 사건 없이 그 장면을 바로 띄운다
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
-  if(!dead()&&sc[j]){const fw=farewellDue(S,+sc[j].y);if(fw){fw.y=sc[j].y;return show(fw)}}
-  if(!dead()&&!direct&&j<sc.length){const y=+sc[j].y,H=isHistG(S);const sj=singleJealEvent(S);if(sj){S.fired.add(sj.id);sj.y=sc[j].y;return show(sj)}const elig=e=>!e.between&&!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
+  /* 카드에 적는 연도. 당나라로 넘어가기 직전의 사건은 아직 북위 선대의 일이므로 725년이 아니라 선대의 마지막 해로 적는다 */
+  const yl=sc[j]&&(S.g==='hist'&&!S.part2&&+sc[j].y>=600&&sc[S.i]?sc[S.i].y:sc[j].y);
+  if(!dead()&&sc[j]){const fw=farewellDue(S,+sc[j].y);if(fw){fw.y=yl;return show(fw)}}
+  if(!dead()&&!direct&&j<sc.length){const y=+sc[j].y,H=isHistG(S);const sj=singleJealEvent(S);if(sj){S.fired.add(sj.id);sj.y=yl;return show(sj)}const elig=e=>!e.between&&!S.fired.has(e.id)&&y>=e.y0&&y<=e.y1&&e.cond(S)&&!fallSkipEv(e);
     {const py=S.i>=0?+sc[S.i].y:0,b=(S.D.inter||[]).find(e=>e.between&&!S.fired.has(e.id)&&e.y0>=py&&e.y0<y&&e.cond(S));if(b){S.fired.add(b.id);const ec=b.make(S);ec.y=String(b.y0);ec.k='event';return show(ec)}}
     if(S.evAt!==j){S.evAt=j;S.evN=0}
     const mine=e=>!H&&typeof mrSlot!=='undefined'&&mrSlot.owns(S,e);
     const e=H?null:pickInter((S.D.inter||[]).filter(e=>!e.extra&&!mine(e)&&elig(e)),y);
-    {const pk=S.pkAt===j?null:(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.pkAt=j;S.fired.add(pk.id);const ec=pk.make(S);ec.y=sc[j].y;ec.k='stat';return show(ec)}}
-    if(e&&S.evN<2){S.evN++;S.fired.add(e.id);S.evId=e.id;const ec=e.make(S);ec.y=sc[j].y;ec.k=e.k||'culture';return show(ec);}
+    {const pk=S.pkAt===j?null:(S.D.inter||[]).find(e=>e.k==='stat'&&!S.fired.has(e.id)&&e.cond(S)&&!fallSkipEv(e));if(pk){S.pkAt=j;S.fired.add(pk.id);const ec=pk.make(S);ec.y=yl;ec.k='stat';return show(ec)}}
+    if(e&&S.evN<2){S.evN++;S.fired.add(e.id);S.evId=e.id;const ec=e.make(S);ec.y=yl;ec.k=e.k||'culture';return show(ec);}
     /* 이번 생의 인연: 위 2칸과 별도로 시기마다 한 번 */
-    if(!H&&S.g==='modern'&&S.mrAt!==j&&typeof mrSlot!=='undefined'){const m=mrSlot.next(S,elig);if(m){S.mrAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=sc[j].y;ec.k=m.k||'culture';return show(ec)}}
+    if(!H&&S.g==='modern'&&S.mrAt!==j&&typeof mrSlot!=='undefined'){const m=mrSlot.next(S,elig);if(m){S.mrAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=yl;ec.k=m.k||'culture';return show(ec)}}
     /* 추가 생활 사건(extra): 기존 사건 칸을 빼앗지 않도록 장면마다 따로 한 번 */
-    if(!H&&S.g==='modern'&&S.xtAt!==j){const m=(S.D.inter||[]).find(e=>e.extra&&elig(e));if(m){S.xtAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=sc[j].y;ec.k=m.k||'event';return show(ec)}}
+    if(!H&&S.g==='modern'&&S.xtAt!==j){const m=(S.D.inter||[]).find(e=>e.extra&&elig(e));if(m){S.xtAt=j;S.fired.add(m.id);const ec=m.make(S);ec.y=yl;ec.k=m.k||'event';return show(ec)}}
     if(H&&S.evN<2){const L=(S.D.inter||[]).filter(e=>e.k!=='stat'&&elig(e)),f=L.find(e=>e.k==='fall');
       const R=L.filter(isRomEv),I=L.filter(e=>!isRomEv(e)&&e.k!=='fall'),hR=S.hR||0,hI=S.hI||0,rnd=a=>a[Math.floor(Math.random()*a.length)];
       let e2=f||L.find(e=>e.k==='secret');if(!e2){if(R.length&&hR*2<=hI)e2=rnd(R);else if(I.length&&hI<2*(hR+1))e2=rnd(I);else if(R.length)e2=rnd(R)}
-      if(e2){if(!f){if(isRomEv(e2))S.hR=hR+1;else S.hI=hI+1}S.evN++;S.fired.add(e2.id);const ec=e2.make(S);ec.y=sc[j].y;ec.k=e2.k||'culture';return show(ec)}}
+      if(e2){if(!f){if(isRomEv(e2))S.hR=hR+1;else S.hI=hI+1}S.evN++;S.fired.add(e2.id);const ec=e2.make(S);ec.y=yl;ec.k=e2.k||'culture';return show(ec)}}
     if(dailyNext(j))return;}
+  /* 한 시기가 끝나면 다음 본편 장면 전에 요약 화면을 한 번 보여 준다(expansions/period_card.js) */
+  if(!direct&&j<sc.length&&typeof window.periodCard==='function'&&window.periodCard(j)){HOLD=null;saveGame();return}
   S.i=j;
   if(S.i>=sc.length||dead())return ending();
   show(sc[S.i]);
@@ -1536,7 +1540,7 @@ function show(c){
   opts.forEach(([o,j])=>{if(!reqFail(o)&&!SEEN[skey(c,j)])SEEN[skey(c,j)]=1});saveSeen();
   S.focus=new Set([...(c.meet||[]),...opts.flatMap(([o])=>Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)))].filter(k=>S.rel[k]));
   const chips=o=>{let ps=Object.keys(o.rel||{}).filter(k=>val(o.rel[k],S)).map(k=>S.D.people.find(p=>p.id===k));if(!ps.length&&(c.meet||[]).length){const rk=new Set([...Object.values(typeof RAKE!=='undefined'?RAKE:{}).map(r=>r&&r.id),...(typeof RAKE_RIVAL!=='undefined'?Object.values(RAKE_RIVAL).flat():[])]);ps=c.meet.filter(k=>rk.has(k)).map(k=>S.D.people.find(p=>p.id===k))}ps=ps.filter(Boolean);
-    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`);const tg=cheatTarget(o,S,cw);if(tg){const W=NM(S,tg);a.push(`<span class="chip warn">💔 外遇对象 · ${W[1]}<span class="ko i" style="color:inherit">바람 상대 ${W[0]}</span></span>`)}}{const sc=susChip(o);if(sc)a.push(sc)}if(o.o&&!o.obg)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
+    const a=[];const cw=cheatWarn(o,S);if(cw){const V=NM(S,cw);a.push(`<span class="chip warn">⚠ 外遇 · ${V[1]}<span class="ko i" style="color:inherit">바람 · 연인 ${V[0]}</span></span>`);const tg=cheatTarget(o,S,cw);if(tg){const W=NM(S,tg);a.push(`<span class="chip warn">💔 外遇对象 · ${W[1]}<span class="ko i" style="color:inherit">바람 상대 ${W[0]}</span></span>`)}}{const sc=susChip(o);if(sc)a.push(sc)}if((o.set||[]).some(f=>f==='stay_zong'||f.startsWith('over_')&&f!=='over_debt'))a.push('<span class="chip warn">⚠ 不可挽回的选择<span class="ko i" style="color:inherit">돌이킬 수 없는 선택 · 인생이 끝나요</span></span>');if(o.o&&!o.obg)a.push(`<span class="chip home">${S.D.key==='palace'?'家世专属':'家乡专属'}<span class="ko i" style="color:#fff">출신 전용</span></span>`);
     if(ps.length)a.push(`<span class="who">${ps.map(p=>{const n=val(p.n,S),im=imgOk(val(p.img,S));return `<span class="mini">${im?`<img src="${IMGDIR}/${im}.jpg" alt="">`:`<i>${n[1].slice(-2,-1)||n[1][0]}</i>`}${n[1]}</span>`}).join('')}</span>`);
     return a.length?`<span class="chips">${a.join('')}</span>`:''};
   const cnt=opts.length,gridCls=cnt<=1?'n-1':cnt===2?'n-2':cnt===3?'n-3':cnt===4?'n-4':cnt<=6?'n-6':'n-many';
@@ -1844,8 +1848,8 @@ function semiEnd(){
   const P=curP(S),kp=M.keepP[type].filter(id=>S.rel[id]&&S.rel[id].met&&!S.rel[id].gone&&id!==P).concat(P?[P]:[]);
   const who=kp.map(id=>{const n=val(S.D.people.find(x=>x.id===id).n,S);return `${n[1]}<span class="ko i">${n[0]}</span>`}).join(' · ');
   
-  app.innerHTML=`<div class="ending semi ${gr}"><em>前半生结局 · ${M.name[type][1]} · ${M.grade[gr][1]}<span class="ko i">전반부 세미 엔딩 · ${M.name[type][0]} · ${M.grade[gr][0]}</span></em><h2>${L(M.name[type])} — ${L(M.grade[gr])}</h2><p>${L(M.txt[type][gr])}</p><p id="semi-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
-   <h3>${L(['전반부 최종 능력치','前半生最终属性'],1)}</h3>${statsHTML()}
+  app.innerHTML=`<div class="ending semi ${gr}"><em>前半生结局 · ${M.name[type][1]} · ${M.grade[gr][1]}<span class="ko i">전반부 세미 엔딩 · ${M.name[type][0]} · ${M.grade[gr][0]}</span></em><h2>${L([`${M.name[type][0]} — ${M.grade[gr][0]}`,`${M.name[type][1]} — ${M.grade[gr][1]}`])}</h2><p>${L(M.txt[type][gr])}</p><p id="semi-reach-rate" style="margin-top:12px;font-weight:bold;opacity:0.85;"></p></div>
+   ${(!bad&&typeof window.semiTicket==='function'&&window.semiTicket())||`<h3>${L(['전반부 최종 능력치','前半生最终属性'],1)}</h3>${statsHTML()}`}
    ${bad?`<div class="semibox"><p>${L(['여기서 전반부가 끝났습니다. 이번 인생은 2011년으로 넘어가지 않습니다.','前半生到此结束，这一次的人生不会走进2011年。'])}</p><p>${L(['다시 도전하려면 체력을 지키면서(2 이상) 돈·꿈·연애 중 한두 가지를 키워 합계 20 이상을 노려 보세요.','想再挑战的话，保住体力（2以上），再把金钱、梦想、心动里的一两项养起来，总和争取到20以上。'])}</p></div>
    <button class="btn" id="re" type="button">同一人物重来 · 다시 도전</button><button class="btn ghost" id="ns" type="button">重新设定 · 인물 재설정</button><button class="btn ghost" id="ot" type="button">选择版本 · 버전 고르기</button>`
    :`<div class="semibox"><p>${L(M.bridge)}</p><p>${L(['전반부 능력치는 넘어가지 않습니다. 후반부는 기본 능력치에 고향 보정과 아래 보너스를 더해 시작합니다.','前半生的属性不会带过去。后半生从基础属性开始，加上家乡加成和下面的奖励。'])}</p>

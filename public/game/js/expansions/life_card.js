@@ -133,5 +133,5 @@
       try{await navigator.share({files:[file]});return'공유 창에서 저장하거나 보낼 수 있어요.'}catch(e){if(e.name==='AbortError')return''}}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     return'이미지를 저장했어요.'};
-  window.lifeCard={rows,missList,track};
+  window.lifeCard={rows,missList,track,cityNow,home:s=>HOME[s.p.o]||cityNow(s)};
 })();

@@ -94,7 +94,7 @@ function histPeriodSettle(s,fx){
     }
     /* 토지 소작료: 소유 토지마다 정기 수입. 안사의 난 이후 수입·징수 안정성 하락 */
     const land=Number(e.assets.land)||0;
-    if(land){const rent=econRand(60,90)*land*(phase===2?0.4:1);e.currency.amount+=rent;line(rent,'田租收入','토지 소작료','文')}
+    if(land){const rent=Math.round(econRand(60,90)*land*(phase===2?0.4:1)); /* 소수 금액이면 기록을 읽는 flow.js 에서 멈춘다 */e.currency.amount+=rent;line(rent,'田租收入','토지 소작료','文')}
     /* 관직 녹봉은 가문 수입과 별도로 지급하며 관직 단계에 따라 상승 */
     const rank=Number(e.status.officialRank)||0,office=HIST_OFFICE[rank-1];
     if(office){const stipend=Math.round(office.pay*(phase===2?0.6:1)/10)*10;e.currency.amount+=stipend;line(stipend,'官俸','관직 녹봉','文')}

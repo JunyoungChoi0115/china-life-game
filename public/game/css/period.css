@@ -1,0 +1,65 @@
+/* 시기 요약 화면(expansions/period_card.js): 현대극 기차표 · 시대극 통행증. 표 안은 밝은 종이색으로 고정한다(어두운 화면에서도 같다) */
+.pcard{width:100%;max-width:440px;margin:14px auto 28px;display:flex;flex-direction:column;gap:14px;color-scheme:light;word-break:keep-all;overflow-wrap:anywhere;--pin:#16302f;--psub:#40605f}
+.pcard *{box-sizing:border-box}
+.pcard .pctx{display:flex;flex-direction:column;min-width:0}
+.pcard .pcko{color:inherit!important;opacity:1!important;font-size:1em!important;margin:0!important;font-weight:inherit!important;font-family:inherit!important}
+/* 짧은 이름표·숫자는 한 언어만 */
+body:not(.noko) .pcard .pcone .pczh{display:none!important}
+.pcard .pczh{color:var(--psub)!important;opacity:1!important;font-size:13px;font-weight:400;line-height:1.4;font-family:'Noto Sans SC','PingFang SC',sans-serif}
+.pcard .pctx.in{display:inline;}.pcard .pctx.in .pczh{margin-left:6px;font-size:.86em}
+body.noko .pcard .pcko{display:none!important}body.noko .pcard .pczh{font-size:1em;font-weight:inherit;color:inherit!important;margin:0!important}
+body.komode:not(.kobig) .pcard .pczh{display:none!important}
+/* 기차표 */
+.pcard.rail{background:#20494a;border-radius:18px;padding:20px 16px 16px;font-family:'Noto Sans KR','Noto Sans SC',sans-serif;color:var(--pin)}
+.pcard .pc-title{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:baseline;margin:0!important;padding:0 6px;font-size:21px!important;font-weight:700;line-height:1.3;color:#fff!important}
+.pcard .pc-title .pczh{color:#cfe3df!important;font-size:14px}
+.pcard .pctk{background:#dcebf1;border-radius:14px;overflow:hidden}
+.pcard .tk-h{padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px}
+.pcard .tk-r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pcard .tk-r .pctx{font-size:24px;font-weight:900;line-height:1.2;letter-spacing:-.5px}
+.pcard .tk-r .pctx:last-child{align-items:flex-end;text-align:right}
+.pcard .tk-r svg{flex:none}
+.pcard .tk-r.stay .pctx:last-child{font-size:16px;letter-spacing:0;font-weight:700}
+.pcard .tk-n{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.pcard .tk-s{list-style:none;margin:0 14px!important;padding:16px 4px 12px!important;border-top:2px dashed #8fb0ba;display:flex;flex-direction:column;gap:20px}
+.pcard .tk-s li{display:grid;grid-template-columns:44px 17px minmax(0,1fr);gap:12px;position:relative;margin:0;padding:0;border:0;background:none}
+.pcard .tk-s li>b{font-size:17px;font-weight:900;line-height:1.4;font-variant-numeric:tabular-nums}
+.pcard .tk-s i{width:17px;height:17px;margin-top:3px;border-radius:50%;background:#dcebf1;border:3px solid #14534f;position:relative;z-index:1}
+.pcard .tk-s li:not(:last-child)::after{content:"";position:absolute;left:63px;top:16px;bottom:-28px;width:3px;background:#14534f}
+.pcard .tk-s .pctx{font-size:16px;font-weight:700;line-height:1.4;gap:2px}
+.pcard .pcseat{margin:0 14px 14px;padding:10px 12px;background:#fff;border-radius:10px;display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700}
+.pcard .pcseat img,.pcard .pcseat .pcnoimg{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 15%;flex:none}
+.pcard .pcseat .pcnoimg{background:#c7dde6;display:grid;place-items:center;font-weight:700}
+.pcard .pcseat small{display:block;font-size:13px;font-weight:400;color:var(--psub)}
+.pcard .tk-v{background:#c7dde6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:11px 8px;text-align:center}
+.pcard .tk-v b{display:block;font-size:22px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.pcard .tk-v .pctx{font-size:13px;color:#2c4c4b;align-items:center}
+/* 이어가기 */
+.pcard .pc-go{border:0;min-height:62px;border-radius:14px;background:#e87962;color:#2b0f08;font-family:inherit;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;cursor:pointer;width:100%;--psub:#2b0f08}
+.pcard .pc-go small{display:block;font-size:13px;color:inherit}
+.pcard .pc-go .pctx{font-size:18px;font-weight:900;line-height:1.35}
+.pcard .pc-go svg{flex:none}
+.pcard .pc-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(hover:hover){.pcard .pc-go:hover{filter:brightness(1.05)}}
+/* 통행증 */
+.pcard.pass{border-radius:6px;padding:16px;font-family:'Nanum Myeongjo','Noto Serif KR','Noto Serif SC','Songti SC',serif;--psub:#4a5a47;color:#28372d}
+.pcard.pass.tang{background:#315c43}.pcard.pass.wei{background:#762d25;--psub:#6b5243;color:#39271f}
+.pcard.pass .pczh{font-family:'Noto Serif SC','Songti SC',serif}
+.pcard .pcdoc{background:#ece5c8;border-radius:3px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:18px}
+.pcard .dc-h{display:flex;gap:16px}
+.pcard .dc-h>img{width:126px;height:168px;object-fit:cover;object-position:50% 10%;flex:none}
+.pcard .dc-t{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;flex:1}
+.pcard .dc-t h2{margin:0!important;display:block!important;font-size:27px!important;font-weight:800;line-height:1.25;color:inherit!important}
+.pcard .dc-t h2 .pczh{font-size:21px;font-weight:700;color:inherit!important}
+.pcard .dc-d{font-size:14px;line-height:1.55;color:var(--psub)}
+.pcard .dc-n{font-size:16px;line-height:1.55}
+.pcard .dc-s{list-style:none;margin:0!important;padding:0!important;border-top:2px solid currentColor}
+.pcard .dc-s li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:13px 0;border:0;border-bottom:1px solid #b9b18c;margin:0;background:none}
+.pcard .dc-s li>b{font-size:18px;font-weight:800;line-height:1.35}
+.pcard .dc-s .pctx{font-size:16.5px;font-weight:700;line-height:1.45;gap:2px}
+.pcard .dc-f{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pcard .dc-v{display:grid;grid-template-columns:repeat(2,auto);gap:6px 22px;font-size:16px;white-space:nowrap}
+.pcard .pcseal{width:78px;height:78px;border:4px solid #a5281b;color:#a5281b;display:grid;place-items:center;font:900 29px/1.08 'Noto Serif SC','Songti SC',serif;writing-mode:vertical-rl;transform:rotate(-5deg);flex:none}
+.pcard.pass .pc-go{border-radius:4px;background:#d9b25f;color:#2a2006;--psub:#2a2006}
+/* 전반부 결산: 표 아래에 보너스 안내가 이어진다 */
+#app .semi-pass{max-width:440px;margin:18px auto 22px}

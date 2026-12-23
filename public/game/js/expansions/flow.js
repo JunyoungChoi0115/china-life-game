@@ -80,7 +80,7 @@
         return mine.map(html=>{
           const box=document.createElement('div');box.innerHTML=html;
           const span=box.firstElementChild,ko=span.querySelector('.ko').textContent,zh=span.firstChild.textContent.trim();
-          const m=ko.match(/^(.*) ([+−])([\d,]+)(\D*)$/),mz=zh.match(/^(.*) [+−]/);
+          const m=ko.match(/^(.*) ([+−])([\d,.]+)(\D*)$/),mz=zh.match(/^(.*) [+−]/);
           const d=(m[2]==='+'?1:-1)*Number(m[3].replace(/,/g,'')),u=m[4],name=m[1],z=mz?mz[1]:zh;
           const bal=u==='文'&&!/빚/.test(name)?'coin':null;
           return{d,u,bal,ko:name,zh:z,bad:span.className==='down'||/빚/.test(name),k:/빚/.test(name)?'debt':null};
