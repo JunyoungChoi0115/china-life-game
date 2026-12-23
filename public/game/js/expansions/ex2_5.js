@@ -85,7 +85,9 @@ const SOLO_END={
  hist_poor:{c:s=>noP(s)&&SOLO_N(s)>=2&&(s.v.power<=3||s.v.life<=3),e:[P('가문도 처자식도 없는 초야의 늙은 선비','无家族亦无妻儿的山野老书生'),P('세속의 인연과 권세를 모두 물리쳤으나, 난세 속에서 의지할 가솔조차 없이 낡은 암자에서 홀로 세월을 보낸다. 청빈하고 자유로웠으나 겨울밤의 찬 바람만은 유난히 시렸다.','你拒绝了世俗的缘分与权势，却在乱世里连个可依靠的家人都没有，独自在破旧的庵堂里度日。清贫而自在，唯有冬夜的寒风格外刺骨。')]}
 };
 const overOf=s=>[...s.f].some(k=>k.startsWith('over_'));
+const MERIT=new Set(['장안을 되찾은 사람','누명을 벗긴 붓','가문의 누명을 벗기다','성당의 예인','이원의 스승','낙양지귀','성당의 이름','서시의 거상','시인의 벗','내명부를 호령하는 상궁']);
 const wrapEnd=(D,keys,hist)=>{if(!D||D.__soloEnd)return;D.__soloEnd=1;const o=D.end;D.end=function(s){
+  if(hist){const b=o.call(this,s);if(MERIT.has(b[0][0]))return b}   /* 이룬 일이 있으면 독신 엔딩보다 먼저 */
   if(s.v[s.D.death]>0&&!overOf(s)&&(!hist||s.part2||isHistG(s))){for(const k of keys){const x=SOLO_END[k];if(x.c(s))return x.e}}
   return o.call(this,s)}};
 wrapEnd(G.modern,['mod_icon','mod_lonely'],false);

@@ -93,7 +93,7 @@
   /* ───── 결과 후속: 불륜 / 바람 정황을 알게 된 뒤 ───── */
   window.FOLLOW=window.FOLLOW||{};
   const T=(ko,zh)=>[ko,zh];
-  window.FOLLOW.pf_aff=s=>{const P=partner(s)||s.susP,N=NM(s,P);return{id:'pf_aff',k:'event',kl:['疑心 · 证据','의심 · 손에 쥔 증거'],t:['证据在手','손에 쥔 증거'],
+  window.FOLLOW.pf_aff=s=>{const P=partner(s)||s.susP,N=NM(s,P);return{id:'pf_aff',k:'event',kl:['疑心 · 证据','의심 · 손에 쥔 증거'],t:['손에 쥔 증거','证据在手'],
     h:['중국어로 연인 몰래 다른 사람을 만나는 일을 \'出轨(외도)\', 동시에 두 사람을 만나는 것을 \'劈腿(양다리)\'라 하고, 그런 사람은 \'渣男·渣女\'라고 부른다.','在中文里，背着恋人和别人往来叫“出轨”，同时脚踏两条船叫“劈腿”，这样的人被称作“渣男”“渣女”。'],
     x:[[`휴대폰에는 사진이 저장돼 있다. ${NJ(N,'에게')} 이 이야기를 어떻게 꺼낼지, 아니면 꺼내지 않을지 생각해야 한다. 손에 쥔 건 증거인데, 마음은 오히려 비어 있다.`,`手机里存着照片。你得想想怎么向${N[1]}开口，或者要不要开口。证据在手，心里却空了一块。`]],
     c:[{t:T('증거를 내밀고 분명하게 따진다','把证据摆出来，当面问个清楚'),nosus:1,run:x=>{x.susT=clampS((x.susT||0)+2);x.coldWar=true;addRelPts(x,P,-4);if(x.pInf)x.pInf[P]=Math.max(0,(x.pInf[P]||0)-2);const st=x.partnerAffair&&x.partnerAffair[P];if(st){st.active=false;st.resolved='confronted';st.resolvedAt=x.anc}},
@@ -102,7 +102,7 @@
        r:T('메시지는 한 줄이었다. "다 알고 있어. 끝내자." 답장은 오지 않았다. 밤새 잠을 설쳤지만, 이상하게 숨은 쉬어졌다.','消息只有一行：“我都知道了，结束吧。”没有回音。一夜没睡好，呼吸却奇怪地顺畅了。')},
       {t:T('모른 척하고 조금 더 지켜본다','先装作不知道，再观察一阵'),nosus:1,fx:{hp:-1},run:x=>{x.susM=clampS(Math.max(8,x.susM||0))},
        r:T('웃으며 저녁을 먹었다. 웃음이 얼굴에 붙어 있지 않았다. 선택을 미룬 건지, 마음을 정리하는 중인지 스스로도 알 수 없었다.','笑着吃完了晚饭，笑却没贴在脸上。是在拖延选择，还是在整理心情，连你自己也说不清。')}]}};
-  window.FOLLOW.pf_fling=s=>{const P=partner(s)||s.susP,N=NM(s,P);return{id:'pf_fling',k:'event',kl:['疑心 · 苗头','의심 · 바람 정황'],t:['不算证据的证据','증거라 하기엔 애매한 정황'],
+  window.FOLLOW.pf_fling=s=>{const P=partner(s)||s.susP,N=NM(s,P);return{id:'pf_fling',k:'event',kl:['疑心 · 苗头','의심 · 바람 정황'],t:['증거라 하기엔 애매한 정황','不算证据的证据'],
     h:['선을 넘기 직전의 모호한 관계를 중국어로 \'暧昧(아이메이)\'라 한다. 확실한 증거는 없어도 신뢰에는 이미 금이 갈 수 있다.','越界之前那种说不清的关系，中文叫“暧昧”。没有确凿证据，信任也可能已经出现裂缝。'],
     x:[[`확실한 증거라고 할 수는 없다. 그래도 ${NJ(N,'가')} 무언가를 숨기고 있다는 사실만은 분명하다. 지금 짚고 넘어가면 더 커지기 전에 멈출 수 있을지도 모른다.`,`算不上确凿的证据，但${N[1]}在瞒着什么，这一点很清楚。现在点破，也许还来得及在事情变大前叫停。`]],
     c:[{t:T('본 것을 그대로 말하고 선을 긋자고 한다','把看到的如实说出来，要求划清界线'),nosus:1,trust:1,run:x=>{x.susT=clampS((x.susT||0)+1);addRelPts(x,P,2);if(x.pInf)x.pInf[P]=Math.max(0,(x.pInf[P]||0)-3);const st=x.partnerAffair&&x.partnerAffair[P];if(st){st.active=false;st.resolved='talked';st.resolvedAt=x.anc}},

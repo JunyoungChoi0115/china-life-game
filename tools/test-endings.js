@@ -1,0 +1,19 @@
+/* 시대극 엔딩이 고른 일과 맞는지, 실직·집 구매 제안이 행동력과 상관없이 나오는지 확인한다. 사용법: node tools/test-endings.js */
+const vm=require('vm');const {ctx}=require('./lib-game-vm.js')();
+const bad=vm.runInContext(`(()=>{const bad=[],want=(n,got,w)=>{if(got!==w)bad.push(n+': '+got+' (기대: '+w+')')};
+ const tang=(g,f,v)=>{start('hist',g,0,'t');toPart2(S);S.partner=null;Object.assign(S.v,{favor:7,wit:7,power:8,life:8},v);f.forEach(x=>S.f.add(x));return S.D.end(S)[0][0]};
+ const solo=['solo_a','solo_b','solo_c'];
+ want('선조만 궁문을 열어 준 판',tang('m',['restore',...solo]),'종남산의 푸른 학, 천하를 유람하는 자유인');
+ want('새 황제를 도운 남자',tang('m',['restore','ca_restore',...solo]),'장안을 되찾은 사람');
+ want('새 황제를 도운 여자',tang('f',['restore','ca_restore']),'장안을 되찾은 사람');
+ want('인맥 7 이상인 여자',tang('f',solo,{favor:5,wit:5,power:7}),'내명부를 호령하는 상궁');
+ want('인맥이 모자란 독신 여자',tang('f',solo,{power:6}),'종남산의 푸른 학, 천하를 유람하는 자유인');
+ start('hist','f',0,'t');S.i=S.D.scenes.findIndex(s=>+s.y>=600)-1;S.log.push({y:'452',t:['x','x'],c:['x','x']});S.f.add('stay_zong');next();
+ want('종애 편: 당나라로 넘어가지 않음',!!S.part2+'/'+S.f.has('over_zong')+'/'+S.D.end(S)[0][0],'false/true/함께 무너진 권세');
+ const modern=l=>{start('modern','f',2,'t');S.i=S.D.scenes.findIndex(s=>+s.y===2018);S.log.push({y:'2017',t:['졸업, 그리고 첫 직장','x'],c:['x','x']});S.modernLife={version:1,started:true,jobStatus:'employed',salary:8000,applications:0,savings:0,debt:0,...l}};
+ const ev=id=>MODERN.inter.find(e=>e.id===id);
+ modern({jobStatus:'unemployed',salary:0,idleMonths:6});if(!ev('BJ_ml_offer_auto').cond(S))bad.push('실직 6개월: 제안이 안 나옴');else{const c=ev('BJ_ml_offer_auto').make(S);if(ev('BJ_ml_offer_auto').cond(S))bad.push('재취업 제안이 바로 되풀이됨');c.c[0].run(S);want('제안 수락',S.modernLife.jobStatus,'employed')}
+ modern({});S.cash=20000;if(ev('BJ_ml_home_auto').cond(S))bad.push('돈이 없는데 집 제안');S.cash=300000;if(!ev('BJ_ml_home_auto').cond(S))bad.push('계약금이 있는데 집 제안이 없음');else{ev('BJ_ml_home_auto').make(S);if(ev('BJ_ml_home_auto').cond(S))bad.push('집 제안이 되풀이됨')}
+ return bad})()`,ctx);
+if(bad.length){console.error(bad.map(b=>'오류 '+b).join('\n'));process.exit(1)}
+console.log('✓ 엔딩·제안: 시대극 엔딩 6가지, 재취업·집 제안 조건 확인');
