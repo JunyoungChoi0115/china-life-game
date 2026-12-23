@@ -13,10 +13,17 @@ const bad=vm.runInContext(`(()=>{const bad=[],want=(n,got,w)=>{if(got!==w)bad.pu
  /* 당나라로 넘어가기 직전에 끼는 선대의 사건은 북위 연도로 적힌다 */
  {let c=null;const base=show;show=x=>{c=x;return base(x)};start('hist','m',0,'t');const k=S.D.scenes.findIndex(s=>+s.y>=600)-1;S.i=k;S.log.push({y:'452',t:['x','x'],c:['x','x']});S.v.life=1;next();show=base;
   if(!c||c.k!=='stat')bad.push('선대 사건을 띄우지 못함');else want('선대 사건 연도',String(c.y),String(S.D.scenes[k].y))}
+ /* 시기 요약 화면: 정해진 때에 한 번만 나온다 */
+ for(const[era,g,p2,at,id]of[['modern','f',0,s=>s.t[0]==='고3의 여름','hs'],['modern','m',0,(s,i,A)=>+s.y<=2019&&+A[i+1]?.y>2019,'thirty'],['hist','f',0,(s,i,A)=>+s.y<600&&+A[i+1]?.y>=600,'wei'],['hist','m',1,(s,i,A)=>+s.y<=742&&+A[i+1]?.y>742,'kaiyuan']]){
+  start(era,g,0,'t');if(p2)toPart2(S);S.semiDone=1;if(id==='thirty')S.modernLife={version:1,started:true,jobStatus:'employed',salary:8000,applications:0,savings:0,debt:0,employers:[]};const A=S.D.scenes;S.i=A.findIndex(at);S.log.push({y:A[S.i].y,t:A[S.i].t,c:['가','甲']});window.periodGo=null;
+  if(!periodCard(S.i+1))bad.push('시기 요약이 안 나옴: '+id);else{if(!window.periodGo){bad.push('시기 요약에서 나갈 수 없음: '+id);continue}window.periodGo();want('본 시기 기록 '+id,(S.pcSeen||[]).join(),id)}
+  S.i=A.findIndex(at);if(periodCard(S.i+1))bad.push('시기 요약이 두 번 나옴: '+id)}
+ /* 안사의 난 이후 소작료가 소수로 떨어져 선택이 멈추던 오류 */
+ start('hist','m',0,'t');toPart2(S);S.i=S.D.scenes.findIndex(s=>+s.y===755);for(let k=0;k<30;k++){S.economy.assets.land=3;S.economy.settledI=null;try{histPeriodSettle(S,[])}catch(e){}if(!Number.isInteger(S.economy.currency.amount)){bad.push('755년 소작료가 소수: '+S.economy.currency.amount);break}}
  const modern=l=>{start('modern','f',2,'t');S.i=S.D.scenes.findIndex(s=>+s.y===2018);S.log.push({y:'2017',t:['졸업, 그리고 첫 직장','x'],c:['x','x']});S.modernLife={version:1,started:true,jobStatus:'employed',salary:8000,applications:0,savings:0,debt:0,...l}};
  const ev=id=>MODERN.inter.find(e=>e.id===id);
  modern({jobStatus:'unemployed',salary:0,idleMonths:6});if(!ev('BJ_ml_offer_auto').cond(S))bad.push('실직 6개월: 제안이 안 나옴');else{const c=ev('BJ_ml_offer_auto').make(S);if(ev('BJ_ml_offer_auto').cond(S))bad.push('재취업 제안이 바로 되풀이됨');c.c[0].run(S);want('제안 수락',S.modernLife.jobStatus,'employed')}
  modern({});S.cash=20000;if(ev('BJ_ml_home_auto').cond(S))bad.push('돈이 없는데 집 제안');S.cash=300000;if(!ev('BJ_ml_home_auto').cond(S))bad.push('계약금이 있는데 집 제안이 없음');else{ev('BJ_ml_home_auto').make(S);if(ev('BJ_ml_home_auto').cond(S))bad.push('집 제안이 되풀이됨')}
  return bad})()`,ctx);
 if(bad.length){console.error(bad.map(b=>'오류 '+b).join('\n'));process.exit(1)}
-console.log('✓ 엔딩·제안: 시대극 엔딩 6가지, 재취업·집 제안 조건 확인');
+console.log('✓ 엔딩·제안: 시대극 엔딩 6가지, 시기 요약 4곳, 재취업·집 제안 조건 확인');
