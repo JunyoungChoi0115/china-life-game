@@ -1564,8 +1564,9 @@ function show(c){
   scrollTo(0,0);
 }
 function dead(){return S.v[S.D.death]<=0||[...S.f].some(k=>k.startsWith('over_'))}
-/* 다음 단계까지 필요한 상승량: 7까지는 1, 7에서 8은 3, 8에서 9는 5, 9에서 10은 7. 모은 만큼은 S.soft 에 남는다 */
-const softCost=v=>v>=9?7:v>=8?5:v>=7?3:1;
+/* 다음 단계까지 필요한 상승량: 5까지는 1, 5→6은 2, 6→7은 4, 7→8은 6, 8→9는 9, 9→10은 12. 모은 만큼은 S.soft 에 남는다.
+ * 현대극 꿈·연애와 시대극 총애·지략·권세(목숨·안위 제외)에 함께 쓴다 */
+const softCost=v=>v>=9?12:v>=8?9:v>=7?6:v>=6?4:v>=5?2:1;
 function softGain(s,k,d){s.soft=s.soft||{};let v=s.v[k],p=(Number(s.soft[k])||0)+d,g=0;while(v<10&&p>=softCost(v)){p-=softCost(v);v++;g++}s.soft[k]=v>=10?0:p;return g}
 function choose(c,o){
   HOLD=null;if(S.evId){markEvSeen(S.evId);S.evId=null}
@@ -1597,14 +1598,12 @@ for(const k in (o.fx||{})){
     // 기존 능력치 처리: 원래 로직 유지
     if(applyHistoricalEconomyEffect(k,d,S,fx))continue;
     if(!(k in S.v))continue;
-    /* 현대극 꿈·연애: 높을수록 천천히 오른다(SOFT_COST 참고) */
-    if(d>0&&S.g==='modern'&&(k==='dream'||k==='bond')){
+    /* 높을수록 천천히 오른다(softCost 참고). 체력·목숨은 바로 회복되고, 현대극의 돈은 현금에서 계산한다 */
+    if(d>0&&k!==S.D.death){
       const g=softGain(S,k,d);
       if(!g){if(S.v[k]<10){const st=S.D.stats.find(x=>x[0]===k),c=softCost(S.v[k]);fx.push(`<span class="up" style="opacity:.7">${st[2]} ↗ ${S.soft[k]}/${c}<span class="ko i">${st[1]}이 조금 쌓였어요</span></span>`.replace(st[1]+'이',st[1]+josa(st[1],'이')))}continue}
       d=g;
     }
-    else if(d>1&&k!==S.D.death&&S.v[k]>=(typeof S.D.soft==='function'?S.D.soft(S):S.D.soft||8))d=Math.ceil(d/2);
-    else if(d===1&&k!==S.D.death&&S.v[k]>=9&&Math.random()<.5)d=0;
     if(!d)continue;
     S.v[k]=clamp(S.v[k]+d);
     const st=S.D.stats.find(x=>x[0]===k);

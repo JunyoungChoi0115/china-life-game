@@ -1703,7 +1703,6 @@ MODERN.slow=true;
  *   (장면만 랜덤으로 고른 시뮬레이션 기준 bad 약 15% · happy 약 30%)
  * 유형: 연애형·우정형·커리어형 점수(0–10) 중 1위가 2위보다 1.5 이상 높으면 그 유형, 아니면 균형형
  * 이어가기: 기본 스탯(money3·dream3·bond4·hp8) + 출신 fx + 유형×등급 보너스. 플래그는 경로(서사 연속) + 유형 핵심만, 호감도는 유형 인물만 mid 40%·happy 60% */
-MODERN.soft=s=>s.semiDone?8:7; // 전반부는 7 이상에서 오르는 폭 절반(꿈·연애 조기 포화 완화), 후반부는 엔진 기본 8
 MODERN.semi={at:'졸업, 그리고 첫 직장',relMax:3,
   pathF:['beijing','local','nouni','factory','retake','trade'],
   keepF:{love:['tog_gu','tog_xb','tog_rival','tog_ch','tog_ax','xiabei','xb_meet','xb_close','xb_job','xb_debt','desk_warm','night'],

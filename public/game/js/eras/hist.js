@@ -5,7 +5,7 @@ const HMAP={han:'hm',xb:'gl',tu:'meat',mer:'sog',med:'hm',art:'jf',temple:'hm',p
 const HINH={gao:'tli',cui:'tcui',kang:'kzhe',suyue:'niannu',yuan:'guoying',prince:'tcui',juqu:'manto'};
 function toPart2(s){
   if(s.f.has('stay_zong')){s.f.add('over_zong');return}
-  const pe=PALACE.end(s);s.p1end=pe;s.part2=true;s.p.o2=HMAP[s.p.o]||'hm';
+  const pe=PALACE.end(s);s.p1end=pe;s.part2=true;s.soft={};s.p.o2=HMAP[s.p.o]||'hm';
   transitionHistoricalEconomy(s);
   /* 1부 관계는 따로 보존한다 */
   s.p1rel=Object.fromEntries(PALACE.people.filter(p=>s.rel[p.id]&&s.rel[p.id].met).map(p=>[p.id,{...s.rel[p.id]}]));

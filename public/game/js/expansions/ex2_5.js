@@ -87,7 +87,7 @@ const SOLO_END={
 const overOf=s=>[...s.f].some(k=>k.startsWith('over_'));
 const MERIT=new Set(['장안을 되찾은 사람','누명을 벗긴 붓','가문의 누명을 벗기다','성당의 예인','이원의 스승','낙양지귀','성당의 이름','서시의 거상','시인의 벗']);
 /* 상궁은 권세·명성·재주를 모두 갖췄을 때만 이룬 일로 본다(아니면 독신 엔딩이 먼저) */
-const merit=(s,t)=>MERIT.has(t)||t==='내명부를 호령하는 상궁'&&['power','favor','wit'].every(k=>s.v[k]>=9);
+const merit=(s,t)=>MERIT.has(t)||t==='내명부를 호령하는 상궁'&&['power','favor','wit'].every(k=>s.v[k]>=8);
 const wrapEnd=(D,keys,hist)=>{if(!D||D.__soloEnd)return;D.__soloEnd=1;const o=D.end;D.end=function(s){
   if(hist){const b=o.call(this,s);if(merit(s,b[0][0]))return b}   /* 이룬 일이 있으면 독신 엔딩보다 먼저 */
   if(s.v[s.D.death]>0&&!overOf(s)&&(!hist||s.part2||isHistG(s))){for(const k of keys){const x=SOLO_END[k];if(x.c(s))return x.e}}

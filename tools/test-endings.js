@@ -6,7 +6,7 @@ const bad=vm.runInContext(`(()=>{const bad=[],want=(n,got,w)=>{if(got!==w)bad.pu
  want('선조만 궁문을 열어 준 판',tang('m',['restore',...solo]),'종남산의 푸른 학, 천하를 유람하는 자유인');
  want('새 황제를 도운 남자',tang('m',['restore','ca_restore',...solo]),'장안을 되찾은 사람');
  want('새 황제를 도운 여자',tang('f',['restore','ca_restore']),'장안을 되찾은 사람');
- want('모두 갖춘 여자',tang('f',solo,{favor:9,wit:9,power:9}),'내명부를 호령하는 상궁');
+ want('모두 갖춘 여자',tang('f',solo,{favor:8,wit:8,power:8}),'내명부를 호령하는 상궁');
  want('독신 여자',tang('f',solo),'종남산의 푸른 학, 천하를 유람하는 자유인');
  start('hist','f',0,'t');S.i=S.D.scenes.findIndex(s=>+s.y>=600)-1;S.log.push({y:'452',t:['x','x'],c:['x','x']});S.f.add('stay_zong');next();
  want('종애 편: 당나라로 넘어가지 않음',!!S.part2+'/'+S.f.has('over_zong')+'/'+S.D.end(S)[0][0],'false/true/함께 무너진 권세');
