@@ -1408,6 +1408,8 @@ function drawNext(){
   if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
   if(typeof window.gigReset==='function')window.gigReset(S);   // 부업 상자: 새 사건마다 3번 다시 충전
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
+  /* 종애 편에 남은 선대의 이야기는 당나라로 넘어가기 전에 끝난다 */
+  if(S.g==='hist'&&!S.part2&&S.f.has('stay_zong')&&sc[j]&&+sc[j].y>=600){S.f.add('over_zong');return ending()}
   const direct=!!S._jumpDirect;S._jumpDirect=false;   // 관리자 '장면으로 이동': 사이 사건 없이 그 장면을 바로 띄운다
   if(S.D.semi&&!S.semiDone&&!dead()&&sc[j]&&sc[j].t[0]===S.D.semi.at)return semiEnd();
   if(!dead()&&sc[j]){const fw=farewellDue(S,+sc[j].y);if(fw){fw.y=sc[j].y;return show(fw)}}

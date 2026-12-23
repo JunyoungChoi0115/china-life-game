@@ -763,8 +763,21 @@ function birthDue(s){const l=s.modernLife||{};if(l.pregnancyYm&&s.cal)return s.c
 (()=>{
   const first=MODERN.daily.find(e=>e.id==='ml_job_offer'),title=['새 직장 제안','新的工作邀约'];
   MODERN.daily.push({...first,id:'BJ_ml_job_reoffer',y0:2014,y1:2024,tz:['면접 결과가 왔다, 새 직장을 받아들일까?','面试结果来了，要接受新工作吗？'],
-    cond:s=>s.g==='modern'&&STAGE(s)==='ad'&&!!s.modernLife?.reemploy&&s.modernLife.jobStatus==='unemployed'&&s.modernLife.applications>=3,
+    cond:s=>s.g==='modern'&&STAGE(s)==='ad'&&!!s.modernLife?.reemploy&&s.modernLife.jobStatus==='unemployed'&&s.modernLife.applications>=1,
     make:s=>({...first.make(s),id:'BJ_ml_job_reoffer',t:title,x:[['지원했던 회사에서 연락이 왔다. 제시한 조건을 보고 다시 일을 시작할지 정해야 한다.','投过简历的公司来消息了。看过条件后，你得决定是否重新开始工作。']]})});
+})();
+
+/* 행동력과 상관없이 한 번은 오는 제안(extra: 시기마다 따로 한 칸). 카드 내용과 선택지는 기존 일상 이벤트를 그대로 쓴다.
+ * 재취업: 일을 쉰 지 6개월마다 / 내 집 마련: 계약금을 처음 모았을 때 */
+(()=>{
+  const day=id=>MODERN.daily.find(e=>e.id===id),since=l=>{const n=l.idleMonths||0;return n<(l.offerIdle||0)?n:n-(l.offerIdle||0)};
+  MODERN.inter.push(
+    {id:'BJ_ml_offer_auto',y0:2014,y1:2024,k:'event',extra:true,
+      cond:s=>s.g==='modern'&&STAGE(s)==='ad'&&s.modernLife?.jobStatus==='unemployed'&&!s.fired.has('BJ_ml_job_reoffer')&&since(s.modernLife)>=6,
+      make:s=>{const l=s.modernLife;l.offerIdle=l.idleMonths||0;l.reemploy=true;s.fired.delete('BJ_ml_offer_auto');return day('BJ_ml_job_reoffer').make(s)}},
+    {id:'BJ_ml_home_auto',y0:2015,y1:2024,k:'event',extra:true,
+      cond:s=>s.g==='modern'&&!s.fired.has('ml_home_purchase')&&day('ml_home_purchase').cond(s),
+      make:s=>{s.fired.add('ml_home_purchase');return day('ml_home_purchase').make(s)}});
 })();
 
 /* 구직이 길어질 때의 구제: 헤드헌터 연락(4개월 뒤), 가족·친구의 손길(6개월 뒤 또는 부채 5,000위안 이상). 지원 횟수·연도 제한 없음 */
