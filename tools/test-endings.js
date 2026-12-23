@@ -10,6 +10,9 @@ const bad=vm.runInContext(`(()=>{const bad=[],want=(n,got,w)=>{if(got!==w)bad.pu
  want('인맥이 모자란 독신 여자',tang('f',solo,{power:6}),'종남산의 푸른 학, 천하를 유람하는 자유인');
  start('hist','f',0,'t');S.i=S.D.scenes.findIndex(s=>+s.y>=600)-1;S.log.push({y:'452',t:['x','x'],c:['x','x']});S.f.add('stay_zong');next();
  want('종애 편: 당나라로 넘어가지 않음',!!S.part2+'/'+S.f.has('over_zong')+'/'+S.D.end(S)[0][0],'false/true/함께 무너진 권세');
+ /* 당나라로 넘어가기 직전에 끼는 선대의 사건은 북위 연도로 적힌다 */
+ {let c=null;const base=show;show=x=>{c=x;return base(x)};start('hist','m',0,'t');const k=S.D.scenes.findIndex(s=>+s.y>=600)-1;S.i=k;S.log.push({y:'452',t:['x','x'],c:['x','x']});S.v.life=1;next();show=base;
+  if(!c||c.k!=='stat')bad.push('선대 사건을 띄우지 못함');else want('선대 사건 연도',String(c.y),String(S.D.scenes[k].y))}
  const modern=l=>{start('modern','f',2,'t');S.i=S.D.scenes.findIndex(s=>+s.y===2018);S.log.push({y:'2017',t:['졸업, 그리고 첫 직장','x'],c:['x','x']});S.modernLife={version:1,started:true,jobStatus:'employed',salary:8000,applications:0,savings:0,debt:0,...l}};
  const ev=id=>MODERN.inter.find(e=>e.id===id);
  modern({jobStatus:'unemployed',salary:0,idleMonths:6});if(!ev('BJ_ml_offer_auto').cond(S))bad.push('실직 6개월: 제안이 안 나옴');else{const c=ev('BJ_ml_offer_auto').make(S);if(ev('BJ_ml_offer_auto').cond(S))bad.push('재취업 제안이 바로 되풀이됨');c.c[0].run(S);want('제안 수락',S.modernLife.jobStatus,'employed')}
