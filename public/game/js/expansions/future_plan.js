@@ -21,8 +21,8 @@
     {id:'cd',n:['청두','成都'],hint:['여유로운 생활과 낮은 물가','生活节奏悠闲，物价较低'],rent:.7,fx:{hp:1,bond:1}},
     {id:'wh',n:['우한','武汉'],hint:['대학 도시이고 집값 부담이 적다','高校云集，房价压力小'],rent:.7,fx:{hp:1}},
     {id:'nj',n:['난징','南京'],hint:['교육·연구 기반이 좋고 조용하다','教育科研资源好，安静'],rent:.8,fx:{bond:1}}];
-  const cityList=s=>{const o=(s.D.origins||[]).find(x=>x.id===s.p.o);
-    return[...CITIES,{id:'home',n:(o&&o.n)||['고향','老家'],hint:['부모님 곁에서 비용을 아끼며 시작한다','回到父母身边，省下开销重新开始'],rent:.5,fx:{bond:1,dream:-1},family:1}]};
+  const cityList=()=>{
+    return[...CITIES,{id:'home',n:['고향','老家'],hint:['부모님 곁에서 비용을 아끼며 시작한다','回到父母身边，省下开销重新开始'],rent:.5,fx:{bond:1,dream:-1},family:1}]};
 
   /* 0) 시작: 하나씩 정할지, 미룰지 */
   F.future_talk=s=>{
@@ -70,15 +70,15 @@
   F.fut_city=s=>{
     const{P,N,NJ}=pInfo(s),l=life(s),from=s._cityFrom||'talk',together=l.cohabitation==='together';
     /* 지금 사는 도시: 이주할 때는 목록에서 빼고, 앞날을 이야기할 때는 '계속 산다'로 바꾼다(월세·직장 그대로) */
-    const here=residentCity(s).id,at=ct=>ct.family?['고향','老家']:ct.n,stay=ct=>({t:[`지금 사는 ${at(ct)[0]}에서 계속 산다`,`继续留在现在住的${at(ct)[1]}`],fx:{bond:1},
+    const here=residentCity(s).id,stay=ct=>({t:[`지금 사는 ${ct.n[0]}에서 계속 산다`,`继续留在现在住的${ct.n[1]}`],fx:{bond:1},
       run:x=>{fut(x).city=ct.n[0];x.f.add('fut_city');x._cityFrom=null;x._follow=futNext(x)},
-      r:[`둘 다 익숙한 ${at(ct)[0]}에 남기로 했다. 일자리와 집은 그대로 두고 다음 이야기로 넘어갔다.`,`两人决定留在熟悉的${at(ct)[1]}。工作和住处都不变，接着商量下一件事。`]});
+      r:[`둘 다 익숙한 ${ct.n[0]}에 남기로 했다. 일자리와 집은 그대로 두고 다음 이야기로 넘어갔다.`,`两人决定留在熟悉的${ct.n[1]}。工作和住处都不变，接着商量下一件事。`]});
     const c=cityList(s).filter(ct=>from!=='move'||ct.id!==here).map(ct=>ct.id===here?stay(ct):({t:[`${ct.n[0]} · ${ct.hint[0]}`,`${ct.n[1]} · ${ct.hint[1]}`],fx:ct.fx,rel:ct.family&&s.rel.family?{family:1}:undefined,
       run:x=>{const L=life(x);if(typeof relocQueue==='function')relocQueue(x,ct);fut(x).city=ct.n[0];L.moveCity=ct.n[0];L.moveCityId=ct.id;x.f.add('fut_city');
         if(L.housing&&L.housing!=='owned'&&L.rent>0)L.rent=Math.max(0,Math.round(L.rent*ct.rent/100)*100);
         if(ct.family&&L.housing!=='owned'){L.housing='family';L.rent=0}
         x._cityFrom=null;x._follow=from==='talk'?futNext(x):null},
-      r:[`${ct.n[0]}로 가기로 했다. ${together?'함께 사는 집부터 다시 알아봐야 한다.':'서로의 일자리와 집을 각자 알아보기로 했다.'}`,`决定去${ct.n[1]}。${together?'得先重新找一起住的房子。':'你们决定各自去找工作和住处。'}`]}));
+      r:[`${ct.n[0]}${josa(ct.n[0],'로')} 가기로 했다. ${together?'함께 사는 집부터 다시 알아봐야 한다.':'서로의 일자리와 집을 각자 알아보기로 했다.'}`,`决定去${ct.n[1]}。${together?'得先重新找一起住的房子。':'你们决定各自去找工作和住处。'}`]}));
     return{id:'fut_city',k:'event',kl:['城市 · 어디서 살까','미래 이야기 3 · 도시'],t:['어느 도시로 갈까','去哪座城市'],
      h:['중국에서는 도시 등급(一线·新一线)에 따라 월세, 연봉, 호구(户口) 조건이 크게 다르다. 연인과 함께 정할 때는 일자리와 집값, 가족과의 거리를 같이 따져야 한다.','在中国，不同级别的城市（一线、新一线）在房租、薪资和户口条件上差别很大。和恋人一起选择时，要同时考虑工作、房价以及与家人的距离。'],
      x:[[from==='move'?`${NJ('와')} 함께 이주하기로 했다. 어느 도시로 갈까. ${together?'지금 함께 살고 있어서 집과 짐부터 같이 정리해야 한다.':'지금은 따로 지내고 있다.'}`:`${NJ('와')} 앞으로 살 도시를 정한다. ${together?'지금 함께 살고 있어서 이사도 같이 해야 한다.':'지금은 따로 지내고 있다.'}`,

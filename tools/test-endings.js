@@ -28,6 +28,10 @@ const bad=vm.runInContext(`(()=>{const bad=[],want=(n,got,w)=>{if(got!==w)bad.pu
  modern({moveCityId:'cd',moveCity:'청두',rent:1000,housing:'rent'});S.log.push({y:'2022',t:['x','x'],c:['x','x']});want('이어지는 사건의 연도',String(followYear(S)),'2022');want('다른 도시 사건의 연도',String(FOLLOW.EX_own_city(S).y),'2022');
  S._cityFrom='move';if(FOLLOW.fut_city(S).c.some(o=>/^청두/.test(o.t[0])))bad.push('사는 도시로 또 이주할 수 있음');
  S._cityFrom=null;const stay=FOLLOW.fut_city(S).c.find(o=>/계속 산다/.test(o.t[0]));if(!stay)bad.push('지금 도시에 남는 선택지가 없음');else{stay.run(S);want('남을 때 월세',S.modernLife.rent,1000)}
+ /* 도시 이름의 조사(선전으로·상하이로)와 고향 이름 */
+ for(let o=0;o<S.D.origins.length;o++){start('modern','f',o,'t');S.i=S.D.scenes.findIndex(s=>+s.y===2018);S.modernLife={version:1,started:true,jobStatus:'employed',salary:8000,rent:1000,housing:'rent',moveCityId:'bj',moveCity:'베이징'};S._cityFrom='move';
+  const got=FOLLOW.fut_city(S).c.map(o=>o.r[0].split(' 가기로')[0]).join();if(o===0||got!=='상하이로,선전으로,광저우로,항저우로,청두로,우한으로,난징으로,고향으로')want('도시 이름의 조사',got,'상하이로,선전으로,광저우로,항저우로,청두로,우한으로,난징으로,고향으로');
+  S.modernLife.moveCityId='home';want('고향에 사는 도시 이름',residentCity(S).n.join(),'고향,老家')}
  return bad})()`,ctx);
 if(bad.length){console.error(bad.map(b=>'오류 '+b).join('\n'));process.exit(1)}
 console.log('✓ 엔딩·제안: 시대극 엔딩 6가지, 시기 요약 4곳, 재취업·집 제안 조건, 도시 정하기 확인');
