@@ -75,7 +75,7 @@
 
   const notice=EV(NOTE_ID,2010,2024,s=>{const l=s.modernLife;return s.g==='modern'&&!!l&&!!l.relocNote&&yr(s)-l.relocNote.yr<=1},s=>{
     const l=s.modernLife,n=l.relocNote,sale=n.sale;
-    const ko=[`${n.from.n[0]}에서 ${n.to.n[0]}로 생활 기반을 옮기게 됐다.`],zh=[`生活要从${n.from.n[1]}搬到${n.to.n[1]}了。`];
+    const ko=[`${n.from.n[0]}에서 ${n.to.n[0]}${josa(n.to.n[0],'로')} 생활 기반을 옮기게 됐다.`],zh=[`生活要从${n.from.n[1]}搬到${n.to.n[1]}了。`];
     if(sale){ko.push(`${n.far?'먼 도시라 ':''}살던 집은 처분했다. 시세 ${won(sale.value)}위안에서 거래 비용 ${won(sale.fee)}위안과 남은 대출 ${won(sale.loan)}위안을 정산하고 ${won(sale.proceeds)}위안을 현금으로 확보했다.`);zh.push(`原来的房子已出售。按市价${won(sale.value)}元，扣除交易费${won(sale.fee)}元和剩余房贷${won(sale.loan)}元后，${won(sale.proceeds)}元转为现金。`)}
     if(n.job==='talk'){ko.push(n.far?'거리가 멀어 지금 회사를 그대로 다닐 수는 없다. 팀장과 직장 문제를 먼저 협의해야 한다.':'가까운 도시지만 타고 다닐 자가용이 없어 통근이 어렵다. 팀장과 직장 문제를 먼저 협의해야 한다.');zh.push(n.far?'距离太远，没法继续在现在的公司上班，需要先和组长谈工作的事。':'虽是邻近城市，但没有自驾车，通勤很困难，需要先和组长谈工作的事。')}
     else if(n.job==='commute'){ko.push('가까운 도시라 직장은 그대로 두고 자가용으로 출퇴근하기로 했다. 매일 오가는 길이 쌓이면 체력이 서서히 줄어든다.');zh.push('距离不远，工作保持不变，你决定开车通勤。日复一日的奔波，会让体力慢慢下降。')}
