@@ -1400,12 +1400,15 @@ function pickInter(list,y){
   const mix=list.filter(e=>MIX_RE.test(e.id)),low=Math.min(...mix.map(e=>evSeen[e.id]||0)),c=mix.filter(e=>(evSeen[e.id]||0)===low);
   return c[Math.floor(Math.random()*c.length)];
 }
+/* 이어지는 사건의 연도: 막간 사건은 다음 장면의 연도로 나오므로, 바로 앞 기록보다 이르지 않게 한다 */
+function followYear(s){const sc=s.D.scenes[s.i],y=sc?sc.y:'',l=s.log[s.log.length-1],n=l?parseInt(l.y,10):NaN;
+  if(!n)return y;if(s.g==='hist'&&n<600)return l.y;return n>(parseInt(y,10)||0)?l.y:y}
 function next(){dealCard(drawNext)}
 function drawNext(){
   if(S.pick){const sc=S.D.scenes;let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));if(j<sc.length&&dailyNext(j))return;S.pick=null} /* 이미 고른 일정을 다시 연다 */
   S.lastRel={};syncMarriage(S);if(typeof rakeBothCheck==='function')rakeBothCheck(S);if(typeof ldrTick==='function')ldrTick(S);
   const sc=S.D.scenes;
-  if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||(sc[S.i]?sc[S.i].y:'');return show(fc)}}
+  if(S._follow&&!dead()){const fk=S._follow;S._follow=null;const fc=window.FOLLOW&&window.FOLLOW[fk]&&window.FOLLOW[fk](S);if(fc){fc.y=fc.y||followYear(S);return show(fc)}}
   if(typeof window.gigReset==='function')window.gigReset(S);   // 부업 상자: 새 사건마다 3번 다시 충전
   let j=S.i;do{j++}while(j<sc.length&&!ok(sc[j],S));
   /* 종애 편에 남은 선대의 이야기는 당나라로 넘어가기 전에 끝난다 */

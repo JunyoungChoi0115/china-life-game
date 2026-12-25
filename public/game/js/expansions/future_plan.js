@@ -7,7 +7,7 @@
   const ORDER=['wedding','home','city','money','meet'];
   const fut=s=>s.fut||(s.fut={});
   const life=s=>s.modernLife||(s.modernLife={});
-  const yearNow=s=>+((s.D.scenes[s.i]||{}).y||2022);
+  const yearNow=s=>parseInt(followYear(s),10)||2022;
   const won=n=>Math.round(n).toLocaleString('ko-KR');
   const pInfo=s=>{const P=curP(s),N=P?NM(s,P):['연인','恋人'];return{P,N,NJ:(j)=>N[0]+josa(N[0],j)}};
   const futNext=s=>{const f=fut(s),k=ORDER.find(k=>f[k]==null);if(!k){s.f.add('fut_done');return null}return'fut_'+k};
@@ -69,8 +69,11 @@
   /* 3) 도시 — 이주 장면에서도 같은 카드를 쓴다 */
   F.fut_city=s=>{
     const{P,N,NJ}=pInfo(s),l=life(s),from=s._cityFrom||'talk',together=l.cohabitation==='together';
-    const cur=cityList(s)[0];
-    const c=cityList(s).map(ct=>({t:[`${ct.n[0]} · ${ct.hint[0]}`,`${ct.n[1]} · ${ct.hint[1]}`],fx:ct.fx,rel:ct.family&&s.rel.family?{family:1}:undefined,
+    /* 지금 사는 도시: 이주할 때는 목록에서 빼고, 앞날을 이야기할 때는 '계속 산다'로 바꾼다(월세·직장 그대로) */
+    const here=residentCity(s).id,at=ct=>ct.family?['고향','老家']:ct.n,stay=ct=>({t:[`지금 사는 ${at(ct)[0]}에서 계속 산다`,`继续留在现在住的${at(ct)[1]}`],fx:{bond:1},
+      run:x=>{fut(x).city=ct.n[0];x.f.add('fut_city');x._cityFrom=null;x._follow=futNext(x)},
+      r:[`둘 다 익숙한 ${at(ct)[0]}에 남기로 했다. 일자리와 집은 그대로 두고 다음 이야기로 넘어갔다.`,`两人决定留在熟悉的${at(ct)[1]}。工作和住处都不变，接着商量下一件事。`]});
+    const c=cityList(s).filter(ct=>from!=='move'||ct.id!==here).map(ct=>ct.id===here?stay(ct):({t:[`${ct.n[0]} · ${ct.hint[0]}`,`${ct.n[1]} · ${ct.hint[1]}`],fx:ct.fx,rel:ct.family&&s.rel.family?{family:1}:undefined,
       run:x=>{const L=life(x);if(typeof relocQueue==='function')relocQueue(x,ct);fut(x).city=ct.n[0];L.moveCity=ct.n[0];L.moveCityId=ct.id;x.f.add('fut_city');
         if(L.housing&&L.housing!=='owned'&&L.rent>0)L.rent=Math.max(0,Math.round(L.rent*ct.rent/100)*100);
         if(ct.family&&L.housing!=='owned'){L.housing='family';L.rent=0}
