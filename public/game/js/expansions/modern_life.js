@@ -423,7 +423,7 @@ function settlePartnerHousehold(s,l,costs){
 const CITY_NAMES={bj:['베이징','北京'],sh:['상하이','上海'],sz:['선전','深圳'],gz:['광저우','广州'],hz:['항저우','杭州'],cd:['청두','成都'],wh:['우한','武汉'],nj:['난징','南京']};
 function residentCity(s){const l=(s&&s.modernLife)||{};let id='bj';
   if(l.moveCityId)id=l.moveCityId;else if(s&&s.f&&s.f.has('shenzhen'))id='sz';else if(s&&s.f&&s.f.has('shanghai'))id='sh';
-  if(id==='home'){const o=((s.D&&s.D.origins)||[]).find(x=>x.id===s.p.o);return{id,n:(o&&o.n)||['고향','老家']}}
+  if(id==='home')return{id,n:['고향','老家']};
   return{id,n:CITY_NAMES[id]||[l.moveCity||'베이징','北京']}}
 function modernLifePeriodEnd(s,reason,fx){
   if(!s||s.g!=='modern')return;
@@ -1637,7 +1637,7 @@ function modernLifeCashFloor(s,fx){
       r:[`여유 자금이 있어서 급하게 이력서를 뿌리지 않아도 됐다. ${rp.to.n[0]}에서 동네부터 익히며 조건이 맞는 회사를 천천히 찾기로 했다.`,`手头有积蓄，不必慌着海投简历。你打算先在${rp.to.n[1]}熟悉环境，再慢慢挑条件合适的公司。`]});
     return{k:'event',kl:['职场 · 搬迁协商','직장 · 이주와 회사 협의'],t:['이사 전에 회사와 먼저 협의한다','搬家之前，先和公司谈'],
       h:['다른 도시로 옮기면 출퇴근이 불가능해지므로 재택 전환, 사내 전근, 퇴사 후 재취업 중 하나를 회사와 협의해야 한다. 협의 결과는 업무 능력과 경력, 팀 사정에 따라 달라진다.','搬到另一座城市后无法通勤，需要和公司协商远程办公、内部调动或离职后重新求职。结果取决于工作能力、资历和团队情况。'],
-      x:[[`${rp.from.n[0]}에서 ${rp.to.n[0]}로 생활 기반을 옮기게 됐다. 가까운 거리가 아니라서 지금 회사를 그대로 다닐 수는 없다. 팀장과 면담 일정을 잡았다.`,`生活要从${rp.from.n[1]}搬到${rp.to.n[1]}了。距离不近，没法再继续在现在的公司通勤。你约了组长面谈。`]],
+      x:[[`${rp.from.n[0]}에서 ${rp.to.n[0]}${josa(rp.to.n[0],'로')} 생활 기반을 옮기게 됐다. 가까운 거리가 아니라서 지금 회사를 그대로 다닐 수는 없다. 팀장과 면담 일정을 잡았다.`,`生活要从${rp.from.n[1]}搬到${rp.to.n[1]}了。距离不近，没法再继续在现在的公司通勤。你约了组长面谈。`]],
       c};
   });
   window.ldrCityOf=s=>(s&&s.ldr&&s.ldr===curP(s)&&s.ldrCity)?s.ldrCity.n:null;
